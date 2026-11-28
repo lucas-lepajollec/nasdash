@@ -13,6 +13,7 @@ import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import ConfirmModal from '../../ConfirmModal';
 import { CalmeHeading } from '../shared/CalmeControls';
+import { matches, SettingsSearch } from '../shared/SettingsSearch';
 import { MONITORING_INFO, MonitoringConnectionDialog, testConnection, type TestResult } from '@/components/integrations/MonitoringConnectionDialog';
 import { ServiceConnectionDialog } from '@/components/integrations/ServiceConnectionDialog';
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
@@ -98,6 +99,8 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
   const [tests, setTests] = useState<Record<string, Status>>({});
   const [addingHost, setAddingHost] = useState<DockerHostDraft['type'] | null>(null);
   const [removingHost, setRemovingHost] = useState<{ id: string; name: string } | null>(null);
+  const [query, setQuery] = useState('');
+  const searching = query.trim() !== '';
   const demoMode = config?.demoMode === true;
   const instances = monitoringInstances(config);
   const devices = config?.devices ?? [];
@@ -163,18 +166,32 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
 
   const scrollTo = (section: IntegrationSection) => document.getElementById(integrationSectionId(section))?.scrollIntoView({ behavior: 'smooth' });
 
-  const section = (id: IntegrationSection, title: string, hint: string, rows: React.ReactNode[], empty: string, tiles: React.ReactNode) => (
-    <section className="ndc-set-block ndc-int-section" id={integrationSectionId(id)}>
-      <CalmeHeading info={hint}>{title}</CalmeHeading>
-      {rows.length ? <div className="ndc-int-rows">{rows}</div> : <div className="ndc-int-empty">{empty}</div>}
-      <div className="ndc-int-add-label">{t('integrations.addLabel')}</div>
-      <div className="ndc-int-tiles">{tiles}</div>
-    </section>
-  );
+  // A search keeps the categories whose name matches, whole, and otherwise only the connections and services that do.
+  let sectionsShown = 0;
+  const words = (node: React.ReactNode) => {
+    const props = (React.isValidElement(node) ? node.props : {}) as { name?: string; details?: string; description?: string; logo?: string };
+    return [props.name, props.details, props.description, props.logo];
+  };
+  const section = (id: IntegrationSection, title: string, hint: string, rows: React.ReactNode[], empty: string, tiles: React.ReactNode[]) => {
+    const whole = matches(query, title);
+    const shownRows = whole ? rows : rows.filter(row => matches(query, ...words(row)));
+    const shownTiles = whole ? tiles : tiles.filter(tile => matches(query, ...words(tile)));
+    if (searching && !shownRows.length && !shownTiles.length) return null;
+    sectionsShown += 1;
+    return (
+      <section className="ndc-set-block ndc-int-section" id={integrationSectionId(id)}>
+        <CalmeHeading info={hint}>{title}</CalmeHeading>
+        {shownRows.length ? <div className="ndc-int-rows">{shownRows}</div> : !searching && <div className="ndc-int-empty">{empty}</div>}
+        {shownTiles.length > 0 && <div className="ndc-int-add-label">{t('integrations.addLabel')}</div>}
+        {shownTiles.length > 0 && <div className="ndc-int-tiles">{shownTiles}</div>}
+      </section>
+    );
+  };
 
   return (
     <div className="ndc-set-page ndc-int-page">
-      <section className="ndc-set-block">
+      <SettingsSearch value={query} onChange={setQuery} label={t('settings.search.integrations')} placeholder={t('settings.search.integrationsPlaceholder')} />
+      {!searching && <section className="ndc-set-block">
         <div className="ndc-setup">
           <button type="button" className={`ndc-setup-step ${instances.length ? 'is-done' : 'is-next'}`} onClick={() => scrollTo('monitoring')}>
             <span className="ndc-setup-number" aria-hidden="true">{instances.length ? <CheckCircle2 size={15} /> : 1}</span>
@@ -191,7 +208,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
             </span>
           </button>
         </div>
-      </section>
+      </section>}
 
       {section(
         'monitoring', t('integrations.monitoring'), t('integrations.monitoringHint'),
@@ -280,6 +297,8 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
           </React.Fragment>
         );
       })}
+
+      {searching && sectionsShown === 0 && <p className="ndc-page-search-empty">{t('settings.search.none', { query: query.trim() })}</p>}
 
       {editing && <MonitoringConnectionDialog type={editing.type} instance={editing.instance} onClose={() => setEditing(null)} showSensitive={showSensitive} />}
       {service && <ServiceConnectionDialog type={service.type} instance={service.instance} onClose={() => setService(null)} onSaved={instance => { if (instance.type !== 'tailscale' && instance.type !== 'headscale') { tested.current.add(instance.id); void runTest(instance); } }} />}

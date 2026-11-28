@@ -618,6 +618,9 @@ body[data-soft-edges="on"][data-design="calme"] .nd-mhead .nd-search input {
   /* A section: back on the left, close on the right, a large title. */
   .ndc-settings .nd-settings-content { padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(28px + env(safe-area-inset-bottom, 0px)) !important; }
   .ndc-settings-head { margin-bottom: 18px; padding-right: 48px; }
+  /* The page's search held under the notch. */
+  .ndc-page-search-bar { top: env(safe-area-inset-top, 0px); }
+  .ndc-page-search input { height: 44px !important; font-size: 16px !important; }
   .ndc-settings .ndc-settings-back {
     display: inline-flex !important;
     align-items: center;

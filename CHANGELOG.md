@@ -6,8 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Game servers** widget, laid out like the devices fleet: each server with its own icon, its version, how long it has run and its world size, its message of the day, its players, CPU and memory as bars in the theme's accent, and who is playing; a stopped server is dimmed, and how many are online sits beside the title. From Crafty Controller (API key; for administrators, start, stop and restart beside the server on hover, the last two after a confirmation) or a Minecraft Java server asked directly like the game does (no account; its icon, version, message, players and latency, the SRV record followed when no port is given; a server that does not answer is shown offline).
+- **Retro library** widget: RomM (client API token or account), laid out like the media library: games, platforms and saves as figures, the biggest platforms as shelves of their latest covers (the others as text), and the games added last as covers or a list, like the reading widget.
+- **Repositories** widget: Forgejo, Gitea, GitHub (or GitHub Enterprise) and GitLab (or a self-managed one) with an access token: the account's activity as a grid of days in the theme's accent (up to a year, as wide as the widget), what waits for you (reviews asked, issues assigned, unread notifications or GitLab to-dos), then your repositories by latest activity with their latest commit, CI state when it is running or failing, open pull requests and issues, and latest release. Show the activity, the repositories or both; forks, mirrors and commits can be hidden.
+- Public demo: a Crafty Controller with two fictional servers, a RomM library of free games and homebrew, and a forge with fictional repositories.
+
+### Changed
+
+- **Wallpaper that follows the theme**, now the first of the shipped wallpapers and the default of new installations: the same soft folds, re-tinted for each of the 26 themes (a portrait picture on phones; NasDash's own theme takes the light picture in light mode). Wallpapers already chosen stay as they are.
+- **No more tinted pills**: update levels, request states, market changes, integration states, connection test results, Docker resource use and setup alerts are plain words; only what needs attention takes the theme's red. Approve, decline, update and game server controls are one neutral tile, visible at rest, and Docker's start, update and stop buttons are no longer tinted.
+- **Search on the Integrations and Widgets settings pages**, the dashboard's own search field held at the top of the page: integrations by service, connection or category, widgets by name, purpose, group or page.
+- The public demo uses the new wallpaper and a calmer arrangement of its Home, Services and Machines pages.
+
 ### Fixed
 
+- On light themes, the settings window, dialogs and menus followed the card opacity of Appearance and let the dashboard show through; they stay opaque again.
 - Home Screen app on iPhone: no more blur over the top of the screen. The deprecated
   `black-translucent` status bar style made iOS 26 and later blur the top of installed apps;
   NasDash now uses the default style, an opaque status bar in the theme colour with the app
