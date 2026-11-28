@@ -2623,6 +2623,11 @@ const en: Dictionary = {
   'widgets.games.meter.cpu': "CPU",
   'widgets.games.meter.memory': "Memory",
   'wallpaper.theme': "Follows the theme",
+  'settings.search.widgets': "Search widgets",
+  'settings.search.widgetsPlaceholder': "Search a widget…",
+  'settings.search.integrations': "Search integrations",
+  'settings.search.integrationsPlaceholder': "Search a service or connection…",
+  'settings.search.none': "Nothing matches “{query}”.",
 };
 
 const fr: Dictionary = {
@@ -5232,6 +5237,11 @@ const fr: Dictionary = {
   'widgets.games.meter.cpu': "CPU",
   'widgets.games.meter.memory': "Mémoire",
   'wallpaper.theme': "Suit le thème",
+  'settings.search.widgets': "Rechercher un widget",
+  'settings.search.widgetsPlaceholder': "Rechercher un widget…",
+  'settings.search.integrations': "Rechercher une intégration",
+  'settings.search.integrationsPlaceholder': "Rechercher un service ou une connexion…",
+  'settings.search.none': "Rien ne correspond à « {query} ».",
 };
 
 const es: Dictionary = {
@@ -7841,6 +7851,11 @@ const es: Dictionary = {
   'widgets.games.meter.cpu': "CPU",
   'widgets.games.meter.memory': "Memoria",
   'wallpaper.theme': "Sigue el tema",
+  'settings.search.widgets': "Buscar un widget",
+  'settings.search.widgetsPlaceholder': "Buscar un widget…",
+  'settings.search.integrations': "Buscar una integración",
+  'settings.search.integrationsPlaceholder': "Buscar un servicio o una conexión…",
+  'settings.search.none': "Nada coincide con «{query}».",
 };
 
 const de: Dictionary = {
@@ -10450,6 +10465,11 @@ const de: Dictionary = {
   'widgets.games.meter.cpu': "CPU",
   'widgets.games.meter.memory': "Speicher",
   'wallpaper.theme': "Folgt dem Design",
+  'settings.search.widgets': "Widgets durchsuchen",
+  'settings.search.widgetsPlaceholder': "Widget suchen…",
+  'settings.search.integrations': "Integrationen durchsuchen",
+  'settings.search.integrationsPlaceholder': "Dienst oder Verbindung suchen…",
+  'settings.search.none': "Nichts passt zu „{query}“.",
 };
 
 const it: Dictionary = {
@@ -13058,6 +13078,11 @@ const it: Dictionary = {
   'widgets.games.meter.cpu': "CPU",
   'widgets.games.meter.memory': "Memoria",
   'wallpaper.theme': "Segue il tema",
+  'settings.search.widgets': "Cerca un widget",
+  'settings.search.widgetsPlaceholder': "Cerca un widget…",
+  'settings.search.integrations': "Cerca un'integrazione",
+  'settings.search.integrationsPlaceholder': "Cerca un servizio o una connessione…",
+  'settings.search.none': "Nessun risultato per «{query}».",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

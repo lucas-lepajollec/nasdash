@@ -120,9 +120,10 @@
   box-shadow: none !important;
 }
 
+/* Dialogs and menus stay opaque: the card opacity of Appearance is for the cards on the wallpaper only. */
 .light .nd-settings-modal,
 .light dialog:not(.nd-demo-dialog) {
-  background: var(--nd-card-bg) !important;
+  background: var(--nd-bg-surface, var(--nd-card-bg)) !important;
   border-color: var(--nd-card-border, rgba(0, 0, 0, 0.15)) !important;
   box-shadow: none !important;
   color: var(--nd-text) !important;
@@ -134,11 +135,11 @@
 }
 
 .light .nd-settings-content {
-  background: var(--nd-card-bg) !important;
+  background: transparent !important;
 }
 
 .light .nd-settings-card {
-  background: var(--nd-card-bg) !important;
+  background: var(--nd-subcard-bg) !important;
   border: 1px solid var(--nd-card-border, rgba(0, 0, 0, 0.12)) !important;
 }
 
@@ -195,7 +196,7 @@
 }
 
 .light .nd-dropdown {
-  background: var(--nd-card-bg) !important;
+  background: var(--nd-bg-surface, var(--nd-card-bg)) !important;
   border-color: var(--nd-card-border, rgba(0, 0, 0, 0.12)) !important;
   box-shadow: none !important;
   color: var(--nd-text) !important;
