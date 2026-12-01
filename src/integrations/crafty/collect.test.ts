@@ -19,6 +19,11 @@ beforeEach(() => {
 });
 
 describe('Crafty Controller', () => {
+  it('says when the key sees no server (a key without Full Access only sees servers given through a role)', async () => {
+    json.mockResolvedValue({ status: 'ok', data: [] } as never);
+    await expect(craftyKit.test!(source)).rejects.toMatchObject({ key: 'integrations.crafty.noServers' });
+    await expect(craftyKit.collect(source)).rejects.toMatchObject({ key: 'integrations.crafty.noServers' });
+  });
   it('maps the servers and their live statistics', async () => {
     const summary = await craftyKit.collect(source);
     expect(summary.servers).toEqual([

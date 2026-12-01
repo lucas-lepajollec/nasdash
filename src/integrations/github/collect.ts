@@ -24,7 +24,22 @@ import { commitOf, demoRepositories, forgeJson, forgePost, optional, quietly, RE
  * minutes, well within 5,000 an hour.
  */
 const API = 'https://api.github.com';
-const withApi = (instance: IntegrationInstance): IntegrationInstance => (instance.settings.url ?? '').trim() ? instance : { ...instance, settings: { ...instance.settings, url: API } };
+/**
+ * The API address from what people paste: empty, github.com or a profile link
+ * (`github.com/someone`) → api.github.com; an Enterprise server's web address
+ * gains `/api/v3`, its API address stays as is.
+ */
+export function githubApi(value: string | undefined): string {
+  const text = (value ?? '').trim();
+  if (!text) return API;
+  let url: URL;
+  try { url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`); } catch { return text; }
+  if (/^(www\.|api\.)?github\.com$/i.test(url.hostname)) return API;
+  const path = url.pathname.replace(/\/+$/, '');
+  const api = /\/api\/v3(\/|$)/.exec(path);
+  return `${url.origin}${api ? path.slice(0, api.index) : ''}/api/v3`;
+}
+const withApi = (instance: IntegrationInstance): IntegrationInstance => ({ ...instance, settings: { ...instance.settings, url: githubApi(instance.settings.url) } });
 const auth = (instance: IntegrationInstance) => ({ Authorization: `Bearer ${instance.secrets?.apiKey ?? ''}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
 const repoPath = (fullName: string) => fullName.split('/').map(encodeURIComponent).join('/');
 
