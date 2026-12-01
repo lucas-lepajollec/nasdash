@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-01
+## [0.4.2] - 2026-12-01
 
 ### Upgrading from 0.4.1
 
@@ -762,8 +762,8 @@ The first release of the new NasDash: every page is a free grid of widgets, the 
 
 Earlier development remains available in Git history; this changelog does not invent releases that were never deliberately published.
 
-[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.5.0...HEAD
-[0.5.0]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.1...v0.5.0
+[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/lucas-lepajollec/nasdash/compare/v0.3.10...v0.4.0
 [0.3.10]: https://github.com/lucas-lepajollec/nasdash/compare/v0.3.9...v0.3.10
