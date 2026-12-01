@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Retro library: choose how many platforms get a shelf of covers (0 to 12), and which platforms are shown and in what order. Shelves fill their lines evenly instead of dropping to two.
 - **Wallpaper that follows the theme**, now the first of the shipped wallpapers and the default of new installations: the same soft folds, re-tinted for each of the 26 themes (a portrait picture on phones; NasDash's own theme takes the light picture in light mode). Wallpapers already chosen stay as they are.
 - **No more tinted pills**: update levels, request states, market changes, integration states, connection test results, Docker resource use and setup alerts are plain words; only what needs attention takes the theme's red. Approve, decline, update and game server controls are one neutral tile, visible at rest, and Docker's start, update and stop buttons are no longer tinted.
 - **Search on the Integrations and Widgets settings pages**, the dashboard's own search field held at the top of the page: integrations by service, connection or category, widgets by name, purpose, group or page.
