@@ -485,6 +485,7 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-speed-line small { color: var(--nd-text-muted); font-size: 0.5em; font-weight: 500; letter-spacing: 0; }
 .ndw-speed-line > .is-quiet { color: var(--nd-text-muted); font-size: 0.8em; }
 .ndw-settings-checks { display: flex; flex-direction: column; max-height: 220px; overflow-y: auto; }
+.ndw-settings-checks.is-tall { max-height: 340px; }
 
 /* ---------- Uptime Kuma: one line per monitor (dot, name, beats, uptime) ---------- */
 .ndw-uptime-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }

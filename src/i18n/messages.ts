@@ -2629,6 +2629,10 @@ const en: Dictionary = {
   'settings.search.integrationsPlaceholder': "Search a service or connection…",
   'settings.search.none': "Nothing matches “{query}”.",
   'integrations.crafty.noServers': "Crafty shows this key no server. A key without Full Access only sees the servers given to its user through a role, even for a super user: create a role with your servers in Crafty and give it to the user.",
+  'widgets.retro.shelves': "Cover shelves",
+  'widgets.retro.shelvesHint': "The first platforms of the list below get a shelf of their latest covers; the others follow as text. 0 shows them all as text.",
+  'widgets.retro.platformsShown': "Platforms, in order",
+  'widgets.retro.platformGames': "{count} games",
 };
 
 const fr: Dictionary = {
@@ -5244,6 +5248,10 @@ const fr: Dictionary = {
   'settings.search.integrationsPlaceholder': "Rechercher un service ou une connexion…",
   'settings.search.none': "Rien ne correspond à « {query} ».",
   'integrations.crafty.noServers': "Crafty ne montre aucun serveur à cette clé. Une clé sans Full Access ne voit que les serveurs donnés à son utilisateur par un rôle, même pour un super-utilisateur : créez dans Crafty un rôle avec vos serveurs et attribuez-le à l’utilisateur.",
+  'widgets.retro.shelves': "Étagères de couvertures",
+  'widgets.retro.shelvesHint': "Les premières plateformes de la liste ci-dessous ont une étagère avec leurs dernières couvertures ; les autres suivent en texte. 0 les affiche toutes en texte.",
+  'widgets.retro.platformsShown': "Plateformes, dans l’ordre",
+  'widgets.retro.platformGames': "{count} jeux",
 };
 
 const es: Dictionary = {
@@ -7859,6 +7867,10 @@ const es: Dictionary = {
   'settings.search.integrationsPlaceholder': "Buscar un servicio o una conexión…",
   'settings.search.none': "Nada coincide con «{query}».",
   'integrations.crafty.noServers': "Crafty no muestra ningún servidor a esta clave. Una clave sin Full Access solo ve los servidores dados a su usuario mediante un rol, incluso para un superusuario: cree en Crafty un rol con sus servidores y asígnelo al usuario.",
+  'widgets.retro.shelves': "Estantes de portadas",
+  'widgets.retro.shelvesHint': "Las primeras plataformas de la lista de abajo tienen un estante con sus últimas portadas; las demás siguen como texto. 0 las muestra todas como texto.",
+  'widgets.retro.platformsShown': "Plataformas, en orden",
+  'widgets.retro.platformGames': "{count} juegos",
 };
 
 const de: Dictionary = {
@@ -10474,6 +10486,10 @@ const de: Dictionary = {
   'settings.search.integrationsPlaceholder': "Dienst oder Verbindung suchen…",
   'settings.search.none': "Nichts passt zu „{query}“.",
   'integrations.crafty.noServers': "Crafty zeigt diesem Schlüssel keinen Server. Ein Schlüssel ohne Full Access sieht nur die Server, die seinem Benutzer über eine Rolle gegeben wurden, auch bei einem Superuser: Legen Sie in Crafty eine Rolle mit Ihren Servern an und weisen Sie sie dem Benutzer zu.",
+  'widgets.retro.shelves': "Cover-Regale",
+  'widgets.retro.shelvesHint': "Die ersten Plattformen der Liste unten erhalten ein Regal mit ihren neuesten Covern; die anderen folgen als Text. 0 zeigt alle als Text.",
+  'widgets.retro.platformsShown': "Plattformen, in Reihenfolge",
+  'widgets.retro.platformGames': "{count} Spiele",
 };
 
 const it: Dictionary = {
@@ -13088,6 +13104,10 @@ const it: Dictionary = {
   'settings.search.integrationsPlaceholder': "Cerca un servizio o una connessione…",
   'settings.search.none': "Nessun risultato per «{query}».",
   'integrations.crafty.noServers': "Crafty non mostra alcun server a questa chiave. Una chiave senza Full Access vede solo i server assegnati al suo utente tramite un ruolo, anche per un superutente: crea in Crafty un ruolo con i tuoi server e assegnalo all’utente.",
+  'widgets.retro.shelves': "Scaffali di copertine",
+  'widgets.retro.shelvesHint': "Le prime piattaforme dell’elenco qui sotto hanno uno scaffale con le loro ultime copertine; le altre seguono come testo. 0 le mostra tutte come testo.",
+  'widgets.retro.platformsShown': "Piattaforme, in ordine",
+  'widgets.retro.platformGames': "{count} giochi",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {
