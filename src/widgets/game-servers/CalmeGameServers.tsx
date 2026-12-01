@@ -85,12 +85,12 @@ function Servers({ data, tools, widgetId, settings }: { data: GameServersSummary
 /** The server's own icon, pixels kept sharp; its initial on a plain tile when it has none. */
 function ServerIcon({ server, url }: { server: GameServer; url: (icon: string) => string }) {
   const [failed, setFailed] = useState(false);
+  // Only the server's own picture: without one, no placeholder takes the room.
+  if (!server.icon || failed) return null;
   return (
     <span className="ndw-game-icon" aria-hidden="true">
-      {server.icon && !failed
-        // eslint-disable-next-line @next/next/no-img-element -- the server's icon relayed by NasDash, with a fallback
-        ? <img src={url(server.icon)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
-        : server.name.trim().charAt(0).toUpperCase()}
+      {/* eslint-disable-next-line @next/next/no-img-element -- the server's icon relayed by NasDash */}
+      <img src={url(server.icon)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
     </span>
   );
 }

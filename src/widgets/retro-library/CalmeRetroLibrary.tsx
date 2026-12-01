@@ -84,7 +84,7 @@ export default function CalmeRetroLibrary(props: { widgetId: string; settings: W
             <CalmeField label={t('widgets.retro.platformsShown')}>
               <div className="ndw-settings-checks is-tall">
                 <CalmeOrderList moveUpLabel={t('Monter')} moveDownLabel={t('Descendre')} onMove={move}
-                  items={all.map(platform => ({ id: platform.id, label: platform.name, sub: t('widgets.retro.platformGames', { count: platform.games }), enabled: !hidden.has(platform.id), onToggle: (on: boolean) => toggle(platform.id, on) }))} />
+                  items={all.map(platform => ({ id: platform.id, label: platform.name, sub: platform.covers?.length ? t('widgets.retro.platformGames', { count: platform.games }) : `${t('widgets.retro.platformGames', { count: platform.games })} · ${t('widgets.retro.noCovers')}`, enabled: !hidden.has(platform.id), onToggle: (on: boolean) => toggle(platform.id, on) }))} />
               </div>
             </CalmeField>
           )}
@@ -110,7 +110,7 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
   // The first platforms in the chosen order that have covers, as many as asked; the others as text.
   const pictured = covers ? platforms.filter(platform => platform.covers?.length).slice(0, shelves) : [];
   // As few lines as the width allows, filled evenly (four shelves where three fit: two by two).
-  const fit = Math.max(1, Math.min(4, Math.floor((width + 12) / 190)));
+  const fit = Math.max(1, Math.min(6, Math.floor((width + 12) / 230)));
   const columns = pictured.length ? Math.ceil(pictured.length / Math.ceil(pictured.length / fit)) : 1;
   // A still unfinished last line: its last shelf stretches over the free columns rather than standing alone.
   const spare = pictured.length % columns ? columns - (pictured.length % columns) : 0;
@@ -124,7 +124,7 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
         {data.totals.sizeBytes ? <span className="ndw-mx-figures-end"><span className="ndw-mx-meta">{formatBytes(data.totals.sizeBytes, language)}</span></span> : null}
       </div>
       {show !== 'recent' && pictured.length > 0 && (
-        <div className="ndw-mx-shelves is-small" style={{ '--ndw-cols': columns } as React.CSSProperties}>
+        <div className="ndw-mx-shelves is-small is-fill" style={{ '--ndw-cols': columns } as React.CSSProperties}>
           {pictured.map((platform, index) => {
             const urls = platform.covers!.map(url);
             return (
@@ -141,7 +141,7 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
         </div>
       )}
       {show !== 'recent' && plain.length > 0 && (
-        <ul className="ndw-retro-platforms" style={{ '--ndw-cols': Math.max(1, Math.min(3, Math.floor((width + 24) / 180))) } as React.CSSProperties}>
+        <ul className="ndw-retro-platforms" style={{ '--ndw-cols': Math.max(1, Math.min(6, Math.floor((width + 24) / 260))) } as React.CSSProperties}>
           {plain.map(platform => (
             <li key={platform.id} className="ndw-kit-row-head">
               <span className="ndw-kit-row-name" title={platform.name}>{platform.name}</span>
