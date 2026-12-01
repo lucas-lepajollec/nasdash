@@ -107,9 +107,20 @@ export function toGameServer(server: unknown, stats: unknown, instance?: Integra
   };
 }
 
-export async function collectCrafty(instance: IntegrationInstance): Promise<GameServersSummary> {
+/**
+ * The servers this key sees. A key without Full Access sees only the servers
+ * its user reaches through a role, even when that user is a super user (who
+ * has no role and sees everything in the panel): an empty list says so.
+ */
+async function serverList(instance: IntegrationInstance): Promise<unknown[]> {
   const list = data(await craftyRequest(instance, '/api/v2/servers'));
   if (!Array.isArray(list)) throw new ServiceError('widgets.error.parse');
+  if (!list.length) throw new ServiceError('integrations.crafty.noServers', 404);
+  return list;
+}
+
+export async function collectCrafty(instance: IntegrationInstance): Promise<GameServersSummary> {
+  const list = await serverList(instance);
   const servers = array(list).slice(0, MAX_SERVERS);
   const stats = await Promise.all(servers.map(server => {
     const id = String(object(server).server_id ?? '');
@@ -151,7 +162,7 @@ const demoAction = (state: GameServer['state']) => (_instance: IntegrationInstan
 export const craftyKit: KitServer<GameServersSummary> = {
   ttlMs: 20_000,
   collect: collectCrafty,
-  test: async instance => { const list = data(await craftyRequest(instance, '/api/v2/servers')); if (!Array.isArray(list)) throw new ServiceError('widgets.error.parse'); },
+  test: async instance => { await serverList(instance); },
   demo: instance => demoGameServers(instance, 'crafty'),
   image: iconImage,
   actions: {

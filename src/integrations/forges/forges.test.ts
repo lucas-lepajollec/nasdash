@@ -7,7 +7,7 @@ import { githubKit, runState } from '../github/collect';
 import { gitlabKit, pipelineState } from '../gitlab/collect';
 import { actionsState, commitOf, localDay, toActivity, totalCount } from './shared';
 import { giteaActivity } from './gitea';
-import { githubActivity } from '../github/collect';
+import { githubActivity, githubApi } from '../github/collect';
 import { gitlabActivity } from '../gitlab/collect';
 import gitea from './samples/gitea.json';
 
@@ -141,5 +141,16 @@ describe('forges, activity and latest commit', () => {
   it('keeps the first line of a commit message', () => {
     expect(commitOf('Fix the login\n\nLong body', 'alex', '2026-11-26T08:00:00Z')).toEqual({ message: 'Fix the login', author: 'alex', at: Date.parse('2026-11-26T08:00:00Z') });
     expect(commitOf('', 'alex', undefined)).toBeUndefined();
+  });
+});
+
+describe('GitHub address', () => {
+  it('reads api.github.com from an empty field, github.com or a profile link', () => {
+    for (const value of [undefined, '', 'github.com', 'https://github.com/', 'github.com/someone', 'https://www.github.com/someone/repo', 'https://api.github.com']) expect(githubApi(value)).toBe('https://api.github.com');
+  });
+  it('reaches an Enterprise server through /api/v3', () => {
+    expect(githubApi('https://git.example.com')).toBe('https://git.example.com/api/v3');
+    expect(githubApi('git.example.com/someone')).toBe('https://git.example.com/api/v3');
+    expect(githubApi('https://git.example.com/api/v3/')).toBe('https://git.example.com/api/v3');
   });
 });

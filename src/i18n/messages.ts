@@ -2508,7 +2508,7 @@ const en: Dictionary = {
   'setup.games.title': "To show your game servers",
   'setup.games.connect': "Connect Crafty Controller or a Minecraft server",
   'setup.games.connectAction': "Integrations",
-  'integrations.info.crafty': "Crafty Controller (port 8443) with an API key made in its panel: the servers, their players and load. Starting, stopping and restarting need the Commands permission.",
+  'integrations.info.crafty': "Crafty Controller (port 8443) with an API key made in its panel: the servers, their players and load. Without Full Access, the key sees the servers its user gets through a role; starting, stopping and restarting need the Commands permission.",
   'integrations.crafty.url': "Crafty Controller address",
   'integrations.crafty.apiKey': "API key",
   'integrations.info.minecraft': "A Minecraft Java server asked like the game does, without an account: whether it is up, its version, message and players.",
@@ -2572,7 +2572,7 @@ const en: Dictionary = {
   'integrations.gitea.url': "Gitea address",
   'integrations.gitea.apiKey': "Access token",
   'integrations.info.github': "GitHub with a personal access token: a classic one with repo and notifications shows everything, a fine-grained one shows no notifications.",
-  'integrations.github.url': "API address (empty: github.com)",
+  'integrations.github.url': "Address (empty: github.com)",
   'integrations.github.apiKey': "Personal access token",
   'integrations.info.gitlab': "GitLab with a personal access token (read_api scope): projects, pipelines, releases and what waits for you.",
   'integrations.gitlab.url': "Address (empty: gitlab.com)",
@@ -2628,6 +2628,7 @@ const en: Dictionary = {
   'settings.search.integrations': "Search integrations",
   'settings.search.integrationsPlaceholder': "Search a service or connection…",
   'settings.search.none': "Nothing matches “{query}”.",
+  'integrations.crafty.noServers': "Crafty shows this key no server. A key without Full Access only sees the servers given to its user through a role, even for a super user: create a role with your servers in Crafty and give it to the user.",
 };
 
 const fr: Dictionary = {
@@ -5122,7 +5123,7 @@ const fr: Dictionary = {
   'setup.games.title': "Pour afficher vos serveurs de jeux",
   'setup.games.connect': "Connecter Crafty Controller ou un serveur Minecraft",
   'setup.games.connectAction': "Intégrations",
-  'integrations.info.crafty': "Crafty Controller (port 8443) avec une clé d’API créée dans son panneau : les serveurs, leurs joueurs et leur charge. Démarrer, arrêter et redémarrer demandent la permission Commandes.",
+  'integrations.info.crafty': "Crafty Controller (port 8443) avec une clé d’API créée dans son panneau : les serveurs, leurs joueurs et leur charge. Sans Full Access, la clé voit les serveurs que son utilisateur reçoit par un rôle ; démarrer, arrêter et redémarrer demandent la permission Commandes.",
   'integrations.crafty.url': "Adresse de Crafty Controller",
   'integrations.crafty.apiKey': "Clé d’API",
   'integrations.info.minecraft': "Un serveur Minecraft Java interrogé comme le fait le jeu, sans compte : s’il est en ligne, sa version, son message et ses joueurs.",
@@ -5186,7 +5187,7 @@ const fr: Dictionary = {
   'integrations.gitea.url': "Adresse de Gitea",
   'integrations.gitea.apiKey': "Jeton d’accès",
   'integrations.info.github': "GitHub avec un jeton d’accès personnel : un jeton classique avec repo et notifications montre tout, un jeton à portée fine ne montre pas les notifications.",
-  'integrations.github.url': "Adresse de l’API (vide : github.com)",
+  'integrations.github.url': "Adresse (vide : github.com)",
   'integrations.github.apiKey': "Jeton d’accès personnel",
   'integrations.info.gitlab': "GitLab avec un jeton d’accès personnel (portée read_api) : projets, pipelines, releases et ce qui vous attend.",
   'integrations.gitlab.url': "Adresse (vide : gitlab.com)",
@@ -5242,6 +5243,7 @@ const fr: Dictionary = {
   'settings.search.integrations': "Rechercher une intégration",
   'settings.search.integrationsPlaceholder': "Rechercher un service ou une connexion…",
   'settings.search.none': "Rien ne correspond à « {query} ».",
+  'integrations.crafty.noServers': "Crafty ne montre aucun serveur à cette clé. Une clé sans Full Access ne voit que les serveurs donnés à son utilisateur par un rôle, même pour un super-utilisateur : créez dans Crafty un rôle avec vos serveurs et attribuez-le à l’utilisateur.",
 };
 
 const es: Dictionary = {
@@ -7736,7 +7738,7 @@ const es: Dictionary = {
   'setup.games.title': "Para mostrar sus servidores de juegos",
   'setup.games.connect': "Conectar Crafty Controller o un servidor de Minecraft",
   'setup.games.connectAction': "Integraciones",
-  'integrations.info.crafty': "Crafty Controller (puerto 8443) con una clave de API creada en su panel: los servidores, sus jugadores y su carga. Iniciar, detener y reiniciar requieren el permiso Comandos.",
+  'integrations.info.crafty': "Crafty Controller (puerto 8443) con una clave de API creada en su panel: los servidores, sus jugadores y su carga. Sin Full Access, la clave ve los servidores que su usuario recibe mediante un rol; iniciar, detener y reiniciar requieren el permiso Commands.",
   'integrations.crafty.url': "Dirección de Crafty Controller",
   'integrations.crafty.apiKey': "Clave de API",
   'integrations.info.minecraft': "Un servidor de Minecraft Java consultado como lo hace el juego, sin cuenta: si está en línea, su versión, su mensaje y sus jugadores.",
@@ -7800,7 +7802,7 @@ const es: Dictionary = {
   'integrations.gitea.url': "Dirección de Gitea",
   'integrations.gitea.apiKey': "Token de acceso",
   'integrations.info.github': "GitHub con un token de acceso personal: uno clásico con repo y notifications lo muestra todo, uno de grano fino no muestra las notificaciones.",
-  'integrations.github.url': "Dirección de la API (vacía: github.com)",
+  'integrations.github.url': "Dirección (vacía: github.com)",
   'integrations.github.apiKey': "Token de acceso personal",
   'integrations.info.gitlab': "GitLab con un token de acceso personal (ámbito read_api): proyectos, pipelines, versiones y lo que le espera.",
   'integrations.gitlab.url': "Dirección (vacía: gitlab.com)",
@@ -7856,6 +7858,7 @@ const es: Dictionary = {
   'settings.search.integrations': "Buscar una integración",
   'settings.search.integrationsPlaceholder': "Buscar un servicio o una conexión…",
   'settings.search.none': "Nada coincide con «{query}».",
+  'integrations.crafty.noServers': "Crafty no muestra ningún servidor a esta clave. Una clave sin Full Access solo ve los servidores dados a su usuario mediante un rol, incluso para un superusuario: cree en Crafty un rol con sus servidores y asígnelo al usuario.",
 };
 
 const de: Dictionary = {
@@ -10350,7 +10353,7 @@ const de: Dictionary = {
   'setup.games.title': "Um Ihre Spieleserver anzuzeigen",
   'setup.games.connect': "Crafty Controller oder einen Minecraft-Server verbinden",
   'setup.games.connectAction': "Integrationen",
-  'integrations.info.crafty': "Crafty Controller (Port 8443) mit einem in seinem Panel erstellten API-Schlüssel: die Server, ihre Spieler und ihre Last. Starten, Stoppen und Neustarten brauchen die Berechtigung Befehle.",
+  'integrations.info.crafty': "Crafty Controller (Port 8443) mit einem im Panel erstellten API-Schlüssel: die Server, ihre Spieler und ihre Last. Ohne Full Access sieht der Schlüssel die Server, die sein Benutzer über eine Rolle erhält; Starten, Stoppen und Neustarten erfordern die Berechtigung Commands.",
   'integrations.crafty.url': "Adresse von Crafty Controller",
   'integrations.crafty.apiKey': "API-Schlüssel",
   'integrations.info.minecraft': "Ein Minecraft-Java-Server, abgefragt wie vom Spiel, ohne Konto: ob er läuft, seine Version, Nachricht und Spieler.",
@@ -10414,7 +10417,7 @@ const de: Dictionary = {
   'integrations.gitea.url': "Adresse von Gitea",
   'integrations.gitea.apiKey': "Zugriffstoken",
   'integrations.info.github': "GitHub mit einem persönlichen Zugriffstoken: ein klassisches mit repo und notifications zeigt alles, ein feingranulares zeigt keine Benachrichtigungen.",
-  'integrations.github.url': "API-Adresse (leer: github.com)",
+  'integrations.github.url': "Adresse (leer: github.com)",
   'integrations.github.apiKey': "Persönliches Zugriffstoken",
   'integrations.info.gitlab': "GitLab mit einem persönlichen Zugriffstoken (Bereich read_api): Projekte, Pipelines, Releases und was auf Sie wartet.",
   'integrations.gitlab.url': "Adresse (leer: gitlab.com)",
@@ -10470,6 +10473,7 @@ const de: Dictionary = {
   'settings.search.integrations': "Integrationen durchsuchen",
   'settings.search.integrationsPlaceholder': "Dienst oder Verbindung suchen…",
   'settings.search.none': "Nichts passt zu „{query}“.",
+  'integrations.crafty.noServers': "Crafty zeigt diesem Schlüssel keinen Server. Ein Schlüssel ohne Full Access sieht nur die Server, die seinem Benutzer über eine Rolle gegeben wurden, auch bei einem Superuser: Legen Sie in Crafty eine Rolle mit Ihren Servern an und weisen Sie sie dem Benutzer zu.",
 };
 
 const it: Dictionary = {
@@ -12963,7 +12967,7 @@ const it: Dictionary = {
   'setup.games.title': "Per mostrare i tuoi server di gioco",
   'setup.games.connect': "Collega Crafty Controller o un server Minecraft",
   'setup.games.connectAction': "Integrazioni",
-  'integrations.info.crafty': "Crafty Controller (porta 8443) con una chiave API creata nel suo pannello: i server, i giocatori e il carico. Avviare, arrestare e riavviare richiedono il permesso Comandi.",
+  'integrations.info.crafty': "Crafty Controller (porta 8443) con una chiave API creata nel suo pannello: i server, i loro giocatori e il carico. Senza Full Access, la chiave vede i server che il suo utente riceve tramite un ruolo; avviare, fermare e riavviare richiedono il permesso Commands.",
   'integrations.crafty.url': "Indirizzo di Crafty Controller",
   'integrations.crafty.apiKey': "Chiave API",
   'integrations.info.minecraft': "Un server Minecraft Java interrogato come fa il gioco, senza account: se è attivo, la versione, il messaggio e i giocatori.",
@@ -13027,7 +13031,7 @@ const it: Dictionary = {
   'integrations.gitea.url': "Indirizzo di Gitea",
   'integrations.gitea.apiKey': "Token di accesso",
   'integrations.info.github': "GitHub con un token di accesso personale: uno classico con repo e notifications mostra tutto, uno a grana fine non mostra le notifiche.",
-  'integrations.github.url': "Indirizzo API (vuoto: github.com)",
+  'integrations.github.url': "Indirizzo (vuoto: github.com)",
   'integrations.github.apiKey': "Token di accesso personale",
   'integrations.info.gitlab': "GitLab con un token di accesso personale (ambito read_api): progetti, pipeline, release e ciò che ti aspetta.",
   'integrations.gitlab.url': "Indirizzo (vuoto: gitlab.com)",
@@ -13083,6 +13087,7 @@ const it: Dictionary = {
   'settings.search.integrations': "Cerca un'integrazione",
   'settings.search.integrationsPlaceholder': "Cerca un servizio o una connessione…",
   'settings.search.none': "Nessun risultato per «{query}».",
+  'integrations.crafty.noServers': "Crafty non mostra alcun server a questa chiave. Una chiave senza Full Access vede solo i server assegnati al suo utente tramite un ruolo, anche per un superutente: crea in Crafty un ruolo con i tuoi server e assegnalo all’utente.",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

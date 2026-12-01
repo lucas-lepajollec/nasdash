@@ -22,6 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- The GitHub connection accepts github.com or a profile link in its address field, and reaches an Enterprise server from its web address.
+- Crafty Controller says why a key sees no server: without Full Access, a key only sees the servers its user gets through a role, even for a super user.
 - On light themes, the settings window, dialogs and menus followed the card opacity of Appearance and let the dashboard show through; they stay opaque again.
 - Home Screen app on iPhone: no more blur over the top of the screen. The deprecated
   `black-translucent` status bar style made iOS 26 and later blur the top of installed apps;
