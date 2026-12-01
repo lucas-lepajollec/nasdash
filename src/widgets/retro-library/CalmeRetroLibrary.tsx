@@ -17,7 +17,9 @@ const SHOWS = ['both', 'recent', 'platforms'] as const;
 const DISPLAYS = ['covers', 'list'] as const;
 export const RECENT = { min: 2, max: 24, default: 6 } as const;
 /** Platforms shown as shelves with their covers (a widget setting); the others follow as text. */
-export const SHELVES = { min: 0, max: 12, default: 4 } as const;
+export const SHELVES = { min: 0, max: 40, default: 4 } as const;
+/** The slider goes up to every platform that has covers, so all of them can be shelves. */
+export const shelfLimit = (platforms: Platform[] | undefined) => Math.max(1, Math.min(SHELVES.max, platforms ? platforms.filter(platform => platform.covers?.length).length : 12));
 
 type Platform = RetroLibrarySummary['platforms'][number];
 const ids = (value: unknown) => Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
@@ -51,6 +53,7 @@ export default function CalmeRetroLibrary(props: { widgetId: string; settings: W
       extraSettings={(draft, change, data) => {
         const covers = pick(draft.display, DISPLAYS, 'covers') === 'covers';
         const all = data ? orderedPlatforms(data.platforms, draft, true) : [];
+        const limit = shelfLimit(data?.platforms);
         const hidden = new Set(ids(draft.hiddenPlatforms));
         const move = (index: number, direction: -1 | 1) => {
           const order = all.map(platform => platform.id);
@@ -76,16 +79,14 @@ export default function CalmeRetroLibrary(props: { widgetId: string; settings: W
           </CalmeRow>
           {covers && (
             <CalmeRow label={t('widgets.retro.shelves')} info={t('widgets.retro.shelvesHint')} stacked>
-              <CalmeSlider label={t('widgets.retro.shelves')} min={SHELVES.min} max={SHELVES.max} step={1} value={bounded(draft.shelves, SHELVES.min, SHELVES.max, SHELVES.default)}
+              <CalmeSlider label={t('widgets.retro.shelves')} min={SHELVES.min} max={limit} step={1} value={Math.min(limit, bounded(draft.shelves, SHELVES.min, SHELVES.max, SHELVES.default))}
                 onChange={value => change({ shelves: value })} onCommit={value => change({ shelves: value === SHELVES.default ? null : value })} format={String} />
             </CalmeRow>
           )}
           {all.length > 1 && (
             <CalmeField label={t('widgets.retro.platformsShown')}>
-              <div className="ndw-settings-checks is-tall">
-                <CalmeOrderList moveUpLabel={t('Monter')} moveDownLabel={t('Descendre')} onMove={move}
+              <CalmeOrderList moveUpLabel={t('Monter')} moveDownLabel={t('Descendre')} onMove={move}
                   items={all.map(platform => ({ id: platform.id, label: platform.name, sub: platform.covers?.length ? t('widgets.retro.platformGames', { count: platform.games }) : `${t('widgets.retro.platformGames', { count: platform.games })} · ${t('widgets.retro.noCovers')}`, enabled: !hidden.has(platform.id), onToggle: (on: boolean) => toggle(platform.id, on) }))} />
-              </div>
             </CalmeField>
           )}
         </>

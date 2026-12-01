@@ -485,7 +485,6 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-speed-line small { color: var(--nd-text-muted); font-size: 0.5em; font-weight: 500; letter-spacing: 0; }
 .ndw-speed-line > .is-quiet { color: var(--nd-text-muted); font-size: 0.8em; }
 .ndw-settings-checks { display: flex; flex-direction: column; max-height: 220px; overflow-y: auto; }
-.ndw-settings-checks.is-tall { max-height: 340px; }
 
 /* ---------- Uptime Kuma: one line per monitor (dot, name, beats, uptime) ---------- */
 .ndw-uptime-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -1587,6 +1586,8 @@ button.ndw-music-next-row:hover .ndw-music-next-title { color: var(--nd-accent);
 .ndw-game-name { overflow: hidden; color: var(--nd-text); font-size: 0.86rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .ndw-game-sub { color: var(--nd-text-dimmed); font-size: 0.7rem; line-height: 1.4; overflow-wrap: anywhere; }
 .ndw-game-part { white-space: nowrap; }
+/* Narrow: the details wrap word by word rather than running under the controls. */
+@container (max-width: 380px) { .ndw-game-part { white-space: normal; } }
 .ndw-game-crashed { color: var(--nd-red); }
 .ndw-game-server.is-off .ndw-game-icon, .ndw-game-server.is-off .ndw-game-text { opacity: 0.55; }
 .ndw-game-motd { color: var(--nd-text-muted); font-size: 0.76rem; line-height: 1.4; overflow-wrap: anywhere; }
