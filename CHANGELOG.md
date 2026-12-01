@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Game servers: on a wide widget, each server takes one line (name and details, measures, controls); a server without an icon of its own shows no placeholder letter. Repositories: the activity grid spans the whole width of a wide widget.
 - Retro library: choose how many platforms get a shelf of covers (0 to 12), and which platforms are shown and in what order. Shelves fill their lines evenly instead of dropping to two.
 - **Wallpaper that follows the theme**, now the first of the shipped wallpapers and the default of new installations: the same soft folds, re-tinted for each of the 26 themes (a portrait picture on phones; NasDash's own theme takes the light picture in light mode). Wallpapers already chosen stay as they are.
 - **No more tinted pills**: update levels, request states, market changes, integration states, connection test results, Docker resource use and setup alerts are plain words; only what needs attention takes the theme's red. Approve, decline, update and game server controls are one neutral tile, visible at rest, and Docker's start, update and stop buttons are no longer tinted.
@@ -23,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Crafty Controller: memory sent in bytes showed as terabytes, and a version or message Crafty could not read showed as “False”.
 - The GitHub connection accepts github.com or a profile link in its address field, and reaches an Enterprise server from its web address.
 - Crafty Controller says why a key sees no server: without Full Access, a key only sees the servers its user gets through a role, even for a super user.
 - On light themes, the settings window, dialogs and menus followed the card opacity of Appearance and let the dashboard show through; they stay opaque again.

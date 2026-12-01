@@ -28,9 +28,9 @@ function data(answer: unknown): unknown {
   return body.data;
 }
 
-/** "42.2MB", "1.5 GB" or a plain number (megabytes) → bytes. */
+/** "42.2MB", "1.5 GB" or a plain number → bytes. Crafty sends bytes as a number; a small one (older versions) is megabytes. */
 export function memoryBytes(value: unknown): number | undefined {
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return Math.round(value * 1024 * 1024);
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return Math.round(value < 1024 * 1024 ? value * 1024 * 1024 : value);
   const match = /^\s*([\d.]+)\s*([KMGT]?)i?B?\s*$/i.exec(typeof value === 'string' ? value : '');
   if (!match) return undefined;
   const amount = Number(match[1]);
@@ -80,6 +80,9 @@ function startedAt(value: unknown, now: number): number | undefined {
   return Number.isFinite(time) && time <= now + 60_000 ? Math.min(time, now) : undefined;
 }
 
+/** Crafty writes `False` (or `None`) in a text field it could not read, such as the version or message of a server it cannot ping. */
+const readable = (value: unknown) => { const text = string(value).trim(); return /^(false|none|null|undefined)$/i.test(text) ? '' : text; };
+
 export function toGameServer(server: unknown, stats: unknown, instance?: IntegrationInstance, now = Date.now()): GameServer | undefined {
   const item = object(server), live = object(stats);
   const id = String(item.server_id ?? '');
@@ -87,14 +90,14 @@ export function toGameServer(server: unknown, stats: unknown, instance?: Integra
   const state: GameServer['state'] = live.crashed === true ? 'crashed' : live.updating === true ? 'updating' : live.waiting_start === true ? 'starting' : live.running === true ? 'online' : 'offline';
   const online = state === 'online';
   const names = online ? playerNames(live.players) : [];
-  const motd = online ? plainMotd(live.desc) : '';
+  const motd = online ? plainMotd(readable(live.desc)) : '';
   const icon = instance ? rememberIcon(instance, id, live.icon) : undefined;
   const started = online ? startedAt(live.started, now) : undefined;
   const world = memoryBytes(live.world_size);
   return {
     id, name: string(item.server_name).slice(0, 120) || id, state,
     ...(motd && motd !== 'Unable to Connect' ? { motd } : {}),
-    ...(string(live.version) ? { version: string(live.version).slice(0, 40) } : {}),
+    ...(readable(live.version) ? { version: readable(live.version).slice(0, 40) } : {}),
     ...(online ? { players: number(live.online), maxPlayers: number(live.max) } : {}),
     ...(names.length ? { playerNames: names } : {}),
     ...(online && percent(live.cpu) !== undefined ? { cpuPercent: percent(live.cpu) } : {}),

@@ -11,7 +11,7 @@ import { Stat } from '@/components/widgets/media/visual';
 
 export const ROWS = { min: 2, max: 12, default: 6 } as const;
 const SHOWS = ['both', 'activity', 'repositories'] as const;
-/** Activity squares: between 9 and 14 px, 3 px apart; the grid spans the widget's width. */
+/** Activity squares: between 9 and 14 px high, 3 px apart; the weeks share the widget's whole width (wider than high on a wide widget). */
 const CELL = 9, MAX_CELL = 14, GAP = 3;
 
 /** The repositories a widget lists: forks and mirrors only when asked. */
@@ -23,7 +23,7 @@ export function shownRepositories(repositories: ForgeRepository[], settings: Wid
 export function weeksThatFit(width: number): number {
   return Math.max(8, Math.min(53, Math.floor((width + GAP) / (CELL + GAP))));
 }
-/** The square size that makes those weeks span the width. */
+/** The height of a day: the width of a week, at most 14 px. */
 export function cellSize(width: number, weeks: number): number {
   return Math.max(CELL, Math.min(MAX_CELL, Math.floor((width - (weeks - 1) * GAP) / weeks)));
 }
@@ -159,10 +159,10 @@ function Activity({ activity }: { activity: ForgeActivity }) {
         <>
           {weeks >= 12 && (
             <div className="ndw-repo-months" aria-hidden="true">
-              {months.map(month => <span key={month.column} style={{ left: month.column * (size + GAP) }}>{month.label}</span>)}
+              {months.map(month => <span key={month.column} style={{ left: `calc((100% + ${GAP}px) * ${month.column} / ${weeks})` }}>{month.label}</span>)}
             </div>
           )}
-          <div className="ndw-repo-grid" role="img" aria-label={summary}>
+          <div className="ndw-repo-grid" role="img" aria-label={summary} style={{ '--ndw-repo-weeks': weeks } as React.CSSProperties}>
             {cells.map(cell => (
               <span key={cell.date.getTime()} className={`ndw-repo-day is-l${cell.level}`} title={cell.count === 1 ? t('widgets.repos.dayOne', { date: day.format(cell.date) }) : t('widgets.repos.day', { count: cell.count, date: day.format(cell.date) })} />
             ))}

@@ -1575,6 +1575,9 @@ button.ndw-music-next-row:hover .ndw-music-next-title { color: var(--nd-accent);
 .ndw-game-server:first-child { padding-top: 2px; }
 .ndw-game-server:last-child { padding-bottom: 2px; border-bottom: none; }
 .ndw-game-server > :not(.ndw-game-icon) { grid-column: 2; min-width: 0; }
+/* No icon of its own: the text takes the whole width (no placeholder letter). */
+.ndw-game-server:not(:has(> .ndw-game-icon)) { grid-template-columns: minmax(0, 1fr); }
+.ndw-game-server:not(:has(> .ndw-game-icon)) > * { grid-column: 1; }
 .ndw-game-icon { grid-row: 1; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; overflow: hidden; border-radius: 9px; background: var(--nd-subcard-bg); color: var(--nd-text-muted); font-size: 1rem; font-weight: 500; }
 .ndw-game-icon img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 .ndw-game-head { display: flex; align-items: center; gap: 8px; min-height: 40px; }
@@ -1591,6 +1594,18 @@ button.ndw-music-next-row:hover .ndw-music-next-title { color: var(--nd-accent);
 .ndw-game-meters .ndc-m-value { font-size: 0.74rem; }
 .ndw-game-players { color: var(--nd-text-dimmed); font-size: 0.7rem; line-height: 1.4; }
 .ndw-game-actions { display: inline-flex; flex-shrink: 0; gap: 6px; }
+/* Wide: one line per server, its name and details, its measures, its controls. */
+@container (min-width: 760px) {
+  .ndw-game-server { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.25fr) auto; grid-template-areas: "icon text meters actions" "icon motd meters actions" "icon players meters actions"; column-gap: 28px; row-gap: 0; align-items: center; }
+  .ndw-game-server:not(:has(> .ndw-game-icon)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; grid-template-areas: "text meters actions" "motd meters actions" "players meters actions"; }
+  .ndw-game-head { display: contents; }
+  .ndw-game-server > .ndw-game-icon { grid-area: icon; }
+  .ndw-game-text { grid-area: text; }
+  .ndw-game-actions, .ndw-game-head > .nd-spinner { grid-area: actions; }
+  .ndw-game-server > .ndw-game-motd { grid-area: motd; margin-top: 4px; }
+  .ndw-game-server > .ndw-game-meters { grid-area: meters; max-width: none; }
+  .ndw-game-server > .ndw-game-players { grid-area: players; margin-top: 4px; }
+}
 @container (max-width: 300px) {
   .ndw-game-server { grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; }
   .ndw-game-icon { width: 32px; height: 32px; border-radius: 7px; }
@@ -1618,7 +1633,7 @@ button.ndw-music-next-row:hover .ndw-music-next-title { color: var(--nd-accent);
 .ndw-repo-activity { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .ndw-repo-months { position: relative; height: 12px; color: var(--nd-text-dimmed); font-size: 0.6rem; line-height: 12px; }
 .ndw-repo-months > span { position: absolute; top: 0; white-space: nowrap; }
-.ndw-repo-grid { display: grid; grid-auto-columns: var(--ndw-repo-cell, 10px); grid-auto-flow: column; grid-template-rows: repeat(7, var(--ndw-repo-cell, 10px)); gap: 3px; }
+.ndw-repo-grid { display: grid; grid-template-columns: repeat(var(--ndw-repo-weeks, 53), minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(7, var(--ndw-repo-cell, 10px)); gap: 3px; }
 .ndw-repo-day { border-radius: 2px; background: color-mix(in srgb, var(--nd-text) 7%, transparent); }
 .ndw-repo-day.is-l1 { background: color-mix(in srgb, var(--nd-accent) 28%, transparent); }
 .ndw-repo-day.is-l2 { background: color-mix(in srgb, var(--nd-accent) 50%, transparent); }

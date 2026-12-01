@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IntegrationInstance } from '@/lib/types';
 vi.mock('@/lib/widgetData/services', async original => ({ ...await original<typeof import('@/lib/widgetData/services')>(), serviceJson: vi.fn(), serviceBytes: vi.fn() }));
 import { serviceBytes, serviceJson, ServiceError } from '@/lib/widgetData/services';
-import { craftyKit, memoryBytes, playerNames, plainMotd } from './collect';
+import { craftyKit, memoryBytes, playerNames, plainMotd, toGameServer } from './collect';
 import sample from './samples/service.json';
 
 const json = vi.mocked(serviceJson);
@@ -56,6 +56,7 @@ describe('Crafty Controller', () => {
   it('reads Crafty values', () => {
     expect(memoryBytes('42.2MB')).toBe(Math.round(42.2 * 1024 ** 2));
     expect(memoryBytes(512)).toBe(512 * 1024 ** 2);
+    expect(memoryBytes(2_249_000_000)).toBe(2_249_000_000);
     expect(memoryBytes('')).toBeUndefined();
     expect(playerNames("['Alex', 'Sam']")).toEqual(['Alex', 'Sam']);
     expect(playerNames('[]')).toEqual([]);
@@ -64,5 +65,10 @@ describe('Crafty Controller', () => {
   it('has a fictional demo with actions', () => {
     craftyKit.actions!.stop.demo!(source, 'survival');
     expect(craftyKit.demo(source).servers.find(server => server.id === 'survival')?.state).toBe('offline');
+  });
+  it('leaves out the text fields Crafty could not read', () => {
+    const server = toGameServer({ server_id: 'abc', server_name: 'My World' }, { running: true, version: 'False', desc: 'False', online: 0, max: 0 });
+    expect(server?.version).toBeUndefined();
+    expect(server?.motd).toBeUndefined();
   });
 });
