@@ -28,7 +28,7 @@ Configuration stays on your own server in a persistent Docker volume or bind-mou
 
 ## Product preview
 
-Every service, address, metric, and log line below comes from NasDash's isolated public-demo profile, or from a throwaway new installation for the first-start screens. No personal installation or real infrastructure is connected during capture. Screenshots show NasDash **0.3.6**, captured on **29 October 2026**, with the English interface. [Capture provenance](docs/assets/screenshots/manifest.json) records the source revision, dimensions, and image hashes.
+Screenshots show NasDash **0.4.2**, captured on **1 December 2026** with the English interface. They use fictional demo data and an isolated fresh installation for the first-start screens. [Capture provenance](docs/assets/screenshots/manifest.json) records the source revision, dimensions, and image hashes.
 
 The demo has one page per part of a homelab:
 
@@ -44,6 +44,10 @@ The demo has one page per part of a homelab:
 | --- | --- |
 | <img src="docs/assets/screenshots/nasdash-demo-downloads.jpg" alt="NasDash downloads page with the *arr apps and download clients" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-music.jpg" alt="NasDash music page with fictional albums and playlists" width="640" /> |
 
+| Game servers | Retro library | Repositories |
+| --- | --- | --- |
+| <img src="docs/assets/screenshots/nasdash-demo-game-servers.jpg" alt="Crafty game servers with player counts and controls" width="420" /> | <img src="docs/assets/screenshots/nasdash-demo-retro-library.jpg" alt="RomM library with platforms and game covers" width="420" /> | <img src="docs/assets/screenshots/nasdash-demo-repositories.jpg" alt="Forgejo repository activity, checks and releases" width="420" /> |
+
 First start: a setup code, then a short guide and a tour of the dashboard.
 
 | Setup code | First-run guide |
@@ -54,11 +58,15 @@ First start: a setup code, then a short guide and a tour of the dashboard.
 | --- | --- |
 | <img src="docs/assets/screenshots/nasdash-demo-editor.jpg" alt="NasDash free-grid page editor with widget controls" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-library.jpg" alt="NasDash searchable widget library" width="640" /> |
 
-Theme, wallpaper, and glass are first-class product surfaces, not a single default look:
+The wallpaper can follow the active theme. In Settings, search Integrations or Widgets to find a connection or a widget type.
 
 | Appearance settings | Themes gallery |
 | --- | --- |
 | <img src="docs/assets/screenshots/nasdash-demo-settings.jpg" alt="NasDash appearance settings with wallpaper, blur and veil" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-themes.jpg" alt="NasDash themes and icons gallery" width="640" /> |
+
+| Search integrations | Search widgets |
+| --- | --- |
+| <img src="docs/assets/screenshots/nasdash-demo-settings-integrations.jpg" alt="Settings Integrations filtered to Crafty Controller" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-settings-widgets.jpg" alt="Settings Widgets filtered to the Retro library" width="640" /> |
 
 <details>
 <summary>More pages, themes, and mobile</summary>

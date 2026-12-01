@@ -11,7 +11,7 @@ const outputDirectory = path.join(projectDirectory, 'docs', 'assets', 'screensho
 const port = Number.parseInt(process.env.NASDASH_CAPTURE_PORT || '2511', 10);
 const baseURL = `http://127.0.0.1:${port}`;
 const captureURL = `${baseURL}/?lang=en`;
-const fixedTime = '2026-10-10T10:00:00.000Z';
+const fixedTime = new Date().toISOString();
 const nextEntryPoint = path.join(projectDirectory, 'node_modules', 'next', 'dist', 'bin', 'next');
 const LIGHT_THEMES = new Set([
   'apple-light',
@@ -30,7 +30,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
   throw new Error(`Invalid capture port: ${process.env.NASDASH_CAPTURE_PORT}`);
 }
 
-async function isPortAvailable() {
+async function isPortAvailable(port) {
   return new Promise(resolve => {
     const socket = net.createConnection({ host: '127.0.0.1', port });
     socket.setTimeout(500);
@@ -46,8 +46,10 @@ async function isPortAvailable() {
   });
 }
 
-if (!(await isPortAvailable())) {
-  throw new Error(`Refusing to capture: ${baseURL} is already in use.`);
+for (const capturePort of [port, port + 1]) {
+  if ([2499, 2510, 2547, 2548].includes(capturePort) || capturePort > 65_535 || !(await isPortAvailable(capturePort))) {
+    throw new Error(`Capture port unavailable: ${capturePort}.`);
+  }
 }
 
 const stagingDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'nasdash-captures-'));
@@ -181,18 +183,36 @@ async function waitForDockerDetail(page) {
   await page.getByText(/jellyfin container starting/).waitFor({ timeout: 20_000 });
 }
 
-async function capture(page, name, fullPage = name.startsWith('nasdash-demo-home'), { demo = true } = {}) {
+async function capture(page, name, fullPage = name.startsWith('nasdash-demo-home'), { demo = true, widget } = {}) {
   await settle(page);
   if (demo) {
     await dismissDemoChrome(page);
     await assertReadyForCapture(page);
   }
+  const viewport = page.viewportSize();
+  if (fullPage) {
+    // Let the fixed wallpaper cover the whole composition before taking the shot.
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: viewport.width, height });
+    await settle(page);
+  }
   const destination = path.join(stagingDirectory, `${name}.jpg`);
-  await page.screenshot({ path: destination, type: 'jpeg', quality: 88, fullPage });
-  const png = await page.screenshot({ type: 'png', fullPage });
+  const target = widget ?? page;
+  const framing = widget ? {} : { fullPage };
+  await target.screenshot({ path: destination, type: 'jpeg', quality: 88, ...framing });
+  const png = await target.screenshot({ type: 'png', ...framing });
   if (name === 'nasdash-demo-home') await fs.writeFile(path.join(stagingDirectory, 'legacy-home.png'), png);
-  shots.push({ file: `${name}.jpg`, width: png.readUInt32BE(16), height: png.readUInt32BE(20), viewport: page.viewportSize(), fullPage, sha256: crypto.createHash('sha256').update(await fs.readFile(destination)).digest('hex') });
+  shots.push({ file: `${name}.jpg`, width: png.readUInt32BE(16), height: png.readUInt32BE(20), viewport, fullPage, sha256: crypto.createHash('sha256').update(await fs.readFile(destination)).digest('hex') });
+  if (fullPage) await page.setViewportSize(viewport);
   console.log(`[NASDASH] Captured ${name}.jpg`);
+}
+
+async function captureWidget(page, id, witness, name) {
+  const widget = page.locator(`[data-widget-id="${id}"]`).filter({ visible: true });
+  await widget.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await widget.getByText(witness, { exact: true }).first().waitFor({ timeout: 20_000 });
+  await widget.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+  await capture(page, name, false, { widget });
 }
 
 async function selectDesktopTab(page, name) {
@@ -230,9 +250,19 @@ async function applyTheme(page, theme) {
     theme,
     mode: LIGHT_THEMES.has(theme) ? 'light' : 'dark',
   });
-  await page.waitForFunction(expected => expected === 'nasdash'
-    ? ![...document.body.classList].some(name => name.startsWith('theme-'))
-    : document.body.classList.contains(`theme-${expected}`), theme);
+  await page.waitForFunction(({ theme, light }) => {
+    const matchesTheme = theme === 'nasdash'
+      ? ![...document.body.classList].some(name => name.startsWith('theme-'))
+      : document.body.classList.contains(`theme-${theme}`);
+    return matchesTheme && document.body.classList.contains('light') === light;
+  }, { theme, light: LIGHT_THEMES.has(theme) });
+  const wallpaper = `/wallpapers/themes/${theme}.webp`;
+  await page.locator(`div[style*="${wallpaper}"]`).first().waitFor();
+  await page.evaluate(async src => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+  }, wallpaper);
 }
 
 async function openSettings(page) {
@@ -245,48 +275,59 @@ async function closeSettings(page) {
   await page.getByRole('dialog', { name: 'NasDash Settings' }).waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {});
 }
 
-/**
- * A throwaway new installation for the first-start screens. Its setup code is
- * read from the server log and never printed; the data folder is deleted after.
- */
+/** A throwaway installation with a generated setup code and an empty dashboard. */
 async function startFreshInstall() {
   const freshPort = port + 1;
   const dataDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'nasdash-capture-fresh-'));
-  // The tracked examples only (`*.example.json`), as a new installation starts.
-  for (const entry of await fs.readdir(path.join(projectDirectory, 'data'))) {
-    if (entry.endsWith('.example.json')) await fs.copyFile(path.join(projectDirectory, 'data', entry), path.join(dataDirectory, entry));
-  }
-  let log = '';
+  await fs.writeFile(path.join(dataDirectory, 'config.json'), JSON.stringify({
+    version: 1,
+    settings: {
+      setupPending: true, securityMode: 'private', title: 'NasDash', uiLanguage: 'en',
+      theme: 'nasdash', mode: 'dark', emojiTheme: 'lucide', backgroundImage: '/wallpapers/nasdash-aurora.jpg',
+      cardOpacity: 0.6, surfaceBlur: 24, wallpaperDim: 0.15,
+    },
+    devices: [], dockerHosts: [], integrations: [],
+  }));
+  const code = crypto.randomBytes(6).toString('hex').toUpperCase().match(/.{4}/g).join('-');
   const child = spawn(process.execPath, [nextEntryPoint, 'dev', '-H', '127.0.0.1', '-p', String(freshPort)], {
     cwd: projectDirectory,
     env: {
       ...process.env,
       NASDASH_DEMO_MODE: 'false',
       NASDASH_DATA_DIR: dataDirectory,
+      NASDASH_ADMIN_PASSWORD: code,
       NASDASH_JWT_SECRET: 'nasdash-screenshot-runtime-only',
       NASDASH_NEXT_DIST_DIR: '.next-capture-fresh',
       NEXT_TELEMETRY_DISABLED: '1',
     },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: 'ignore',
     windowsHide: true,
     detached: process.platform !== 'win32',
   });
-  child.stdout.on('data', chunk => { log += chunk; });
-  child.stderr.on('data', chunk => { log += chunk; });
   const url = `http://127.0.0.1:${freshPort}`;
   const deadline = Date.now() + 120_000;
-  let code;
-  while (Date.now() < deadline && !code) {
-    try { await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1_000) }); } catch {}
-    code = log.match(/Setup code: ([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})/)?.[1];
-    if (!code) await new Promise(resolve => setTimeout(resolve, 250));
-  }
-  if (!code) throw new Error('The new installation did not print its setup code.');
   const stop = async () => {
-    try { process.kill(-child.pid, 'SIGTERM'); } catch {}
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise(resolve => child.once('exit', resolve));
+      if (process.platform === 'win32') child.kill();
+      else process.kill(-child.pid, 'SIGTERM');
+      await exited;
+    }
     await fs.rm(dataDirectory, { recursive: true, force: true });
   };
-  return { url, code, stop };
+  try {
+    while (Date.now() < deadline && child.exitCode === null && child.signalCode === null) {
+      try {
+        const response = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1_000) });
+        if (response.ok) return { url, code, stop };
+      } catch {}
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    throw new Error('The new installation did not become ready.');
+  } catch (error) {
+    await stop();
+    throw error;
+  }
 }
 
 let browser;
@@ -315,19 +356,34 @@ try {
 
   await selectDesktopTab(desktopPage, 'Machines');
   await desktopPage.getByText('Atlas NAS', { exact: true }).filter({ visible: true }).first().waitFor();
-  await capture(desktopPage, 'nasdash-demo-machines');
+  await capture(desktopPage, 'nasdash-demo-machines', true);
 
   await selectDesktopTab(desktopPage, 'Docker');
   await waitForDockerDetail(desktopPage);
-  await capture(desktopPage, 'nasdash-demo-docker');
+  await capture(desktopPage, 'nasdash-demo-docker', true);
+  await captureWidget(desktopPage, 'docker-repositories', 'dashboard', 'nasdash-demo-repositories');
 
   await selectDesktopTab(desktopPage, 'Network');
   await desktopPage.getByText(/Excellent/).filter({ visible: true }).first().waitFor({ timeout: 20_000 });
-  await capture(desktopPage, 'nasdash-demo-networks');
+  await capture(desktopPage, 'nasdash-demo-networks', true);
 
   for (const [tab, filename] of [['Media', 'nasdash-demo-media'], ['Downloads', 'nasdash-demo-downloads'], ['Music', 'nasdash-demo-music'], ['Feeds', 'nasdash-demo-feeds']]) {
     await selectDesktopTab(desktopPage, tab);
-    await capture(desktopPage, filename);
+    if (tab === 'Feeds') {
+      // Frame the feed, markets and tasks above the third-party web embed.
+      await settle(desktopPage);
+      const viewport = desktopPage.viewportSize();
+      const embed = await desktopPage.locator('[data-widget-id="feeds-webpage"]').boundingBox();
+      await desktopPage.setViewportSize({ width: viewport.width, height: Math.floor(embed.y) });
+      await capture(desktopPage, filename, false);
+      await desktopPage.setViewportSize(viewport);
+      continue;
+    }
+    await capture(desktopPage, filename, tab === 'Media');
+    if (tab === 'Media') {
+      await captureWidget(desktopPage, 'media-game-servers', 'Survival', 'nasdash-demo-game-servers');
+      await captureWidget(desktopPage, 'media-retro-library', 'Micro Mages', 'nasdash-demo-retro-library');
+    }
   }
   await selectDesktopTab(desktopPage, 'Home');
 
@@ -338,9 +394,22 @@ try {
   await capture(desktopPage, 'nasdash-demo-themes');
   await closeSettings(desktopPage);
 
+  await openSettings(desktopPage);
+  const settings = desktopPage.getByRole('dialog', { name: 'NasDash Settings' });
+  for (const [section, query, result, filename] of [
+    ['Integrations', 'crafty', 'Crafty Controller', 'nasdash-demo-settings-integrations'],
+    ['Widgets', 'retro', 'Retro library', 'nasdash-demo-settings-widgets'],
+  ]) {
+    await settings.getByRole('button', { name: section, exact: true }).and(settings.locator('.ndc-settings-nav-item')).click();
+    await settings.getByRole('searchbox', { name: `Search ${section.toLowerCase()}` }).fill(query);
+    await settings.locator('.ndc-set-page').getByText(result, { exact: true }).first().waitFor();
+    await capture(desktopPage, filename);
+  }
+  await settings.getByRole('button', { name: 'Close settings' }).filter({ visible: true }).first().click();
+
   await selectDesktopTab(desktopPage, 'Home');
   await desktopPage.locator('.nd-hw-actions').filter({ visible: true }).first().getByTitle('Edit Mode').click();
-  await capture(desktopPage, 'nasdash-demo-editor');
+  await capture(desktopPage, 'nasdash-demo-editor', true);
   await desktopPage.getByRole('button', { name: 'Add a widget', exact: true }).click();
   await desktopPage.getByRole('dialog', { name: 'Add a widget' }).waitFor();
   await capture(desktopPage, 'nasdash-demo-library');
@@ -382,6 +451,7 @@ try {
   await mobilePage.getByRole('button', { name: 'Open menu' }).click();
   await mobilePage.getByRole('dialog', { name: 'Menu', exact: true }).getByRole('button', { name: 'Docker', exact: true }).click();
   await waitForDockerDetail(mobilePage);
+  await mobilePage.evaluate(() => window.scrollTo(0, 0));
   await capture(mobilePage, 'nasdash-demo-mobile-docker');
   await mobile.close();
 
@@ -406,6 +476,10 @@ try {
       await firstPage.getByRole('button', { name: 'Continue', exact: true }).click();
       await firstPage.waitForTimeout(1_200);
       await capture(firstPage, step, false, { demo: false });
+      if (step === 'nasdash-guide-widgets') {
+        // A fresh install has no saved weather location. Leave only the clock for the tour.
+        await firstPage.getByRole('button', { name: /^Weather/, pressed: true }).click();
+      }
     }
     await firstPage.getByRole('button', { name: 'Open the dashboard', exact: true }).click();
     const bubble = firstPage.locator('.nd-tour-bubble');
