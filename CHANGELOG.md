@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Retro library: on a wide widget the cover shelves share the whole width and the other platforms spread over up to six columns; covers are read for the 24 biggest platforms, and the settings say which platforms have none.
 - Game servers: on a wide widget, each server takes one line (name and details, measures, controls); a server without an icon of its own shows no placeholder letter. Repositories: the activity grid spans the whole width of a wide widget.
 - Retro library: choose how many platforms get a shelf of covers (0 to 12), and which platforms are shown and in what order. Shelves fill their lines evenly instead of dropping to two.
 - **Wallpaper that follows the theme**, now the first of the shipped wallpapers and the default of new installations: the same soft folds, re-tinted for each of the 26 themes (a portrait picture on phones; NasDash's own theme takes the light picture in light mode). Wallpapers already chosen stay as they are.

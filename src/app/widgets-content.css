@@ -1309,6 +1309,8 @@ a.ndw-mx-qrow:hover .ndw-media-title { color: var(--nd-accent); }
 
 /* Library: a card per library with pictures, its newest posters fanned over a blur. */
 .ndw-mx-shelves { display: grid; grid-template-columns: repeat(var(--ndw-cols, 3), minmax(0, 340px)); justify-content: start; gap: 12px; }
+/* Shelves that share the whole width (the retro library). */
+.ndw-mx-shelves.is-fill { grid-template-columns: repeat(var(--ndw-cols, 3), minmax(0, 1fr)); }
 .ndw-mx-shelf { position: relative; display: flex; align-items: flex-end; height: var(--ndw-shelf-h, 200px); overflow: hidden; border-radius: 12px; clip-path: inset(0 round 12px); background: rgb(10 11 13); isolation: isolate; }
 .ndw-mx-shelf > .ndw-mx-backdrop { z-index: -2; }
 /* Three sizes; the fan grows with the card. Pictures crossfade: the new set fades in over the old. */

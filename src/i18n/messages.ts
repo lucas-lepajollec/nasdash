@@ -2633,6 +2633,7 @@ const en: Dictionary = {
   'widgets.retro.shelvesHint': "The first platforms of the list below get a shelf of their latest covers; the others follow as text. 0 shows them all as text.",
   'widgets.retro.platformsShown': "Platforms, in order",
   'widgets.retro.platformGames': "{count} games",
+  'widgets.retro.noCovers': "no covers, shown as text",
 };
 
 const fr: Dictionary = {
@@ -5252,6 +5253,7 @@ const fr: Dictionary = {
   'widgets.retro.shelvesHint': "Les premières plateformes de la liste ci-dessous ont une étagère avec leurs dernières couvertures ; les autres suivent en texte. 0 les affiche toutes en texte.",
   'widgets.retro.platformsShown': "Plateformes, dans l’ordre",
   'widgets.retro.platformGames': "{count} jeux",
+  'widgets.retro.noCovers': "sans couverture, affichée en texte",
 };
 
 const es: Dictionary = {
@@ -7871,6 +7873,7 @@ const es: Dictionary = {
   'widgets.retro.shelvesHint': "Las primeras plataformas de la lista de abajo tienen un estante con sus últimas portadas; las demás siguen como texto. 0 las muestra todas como texto.",
   'widgets.retro.platformsShown': "Plataformas, en orden",
   'widgets.retro.platformGames': "{count} juegos",
+  'widgets.retro.noCovers': "sin portadas, se muestra como texto",
 };
 
 const de: Dictionary = {
@@ -10490,6 +10493,7 @@ const de: Dictionary = {
   'widgets.retro.shelvesHint': "Die ersten Plattformen der Liste unten erhalten ein Regal mit ihren neuesten Covern; die anderen folgen als Text. 0 zeigt alle als Text.",
   'widgets.retro.platformsShown': "Plattformen, in Reihenfolge",
   'widgets.retro.platformGames': "{count} Spiele",
+  'widgets.retro.noCovers': "ohne Cover, als Text angezeigt",
 };
 
 const it: Dictionary = {
@@ -13108,6 +13112,7 @@ const it: Dictionary = {
   'widgets.retro.shelvesHint': "Le prime piattaforme dell’elenco qui sotto hanno uno scaffale con le loro ultime copertine; le altre seguono come testo. 0 le mostra tutte come testo.",
   'widgets.retro.platformsShown': "Piattaforme, in ordine",
   'widgets.retro.platformGames': "{count} giochi",
+  'widgets.retro.noCovers': "senza copertine, mostrata come testo",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

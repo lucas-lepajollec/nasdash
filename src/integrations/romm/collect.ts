@@ -18,7 +18,7 @@ import { coverBytes } from '../reading/shared';
  * server.
  */
 /** Platforms whose latest covers are read, so any of them can be chosen as a shelf in the widget. */
-const PICTURED = 12;
+const PICTURED = 24;
 const ROM_QUERY = 'order_by=created_at&order_dir=desc&with_provider_metadata=false&with_char_index=false&with_filter_values=false&with_rom_id_index=false';
 const RESOURCES = '/assets/romm/resources/';
 const headers = (instance: IntegrationInstance): Record<string, string> => instance.settings.auth === 'login'
