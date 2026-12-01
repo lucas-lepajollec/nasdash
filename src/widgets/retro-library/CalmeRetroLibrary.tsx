@@ -7,7 +7,8 @@ import type { RetroGame, RetroLibrarySummary } from '@/lib/widgetData/contracts'
 import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { formatBytes } from '@/components/widgets/deviceReadings';
-import { CalmeRow, CalmeSegmented, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeOrderList, CalmeRow, CalmeSegmented, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeField } from '@/components/shared/CalmeDialog';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useBoxWidth, useRelativeTime, useStableGrid } from '@/components/widgets/content/kit';
 import { Backdrop, Fan, Figure } from '@/components/widgets/media/visual';
@@ -15,8 +16,21 @@ import { Backdrop, Fan, Figure } from '@/components/widgets/media/visual';
 const SHOWS = ['both', 'recent', 'platforms'] as const;
 const DISPLAYS = ['covers', 'list'] as const;
 export const RECENT = { min: 2, max: 24, default: 6 } as const;
-/** Platforms shown as shelves with their covers; the others follow as text. */
-const SHELVES = 4;
+/** Platforms shown as shelves with their covers (a widget setting); the others follow as text. */
+export const SHELVES = { min: 0, max: 12, default: 4 } as const;
+
+type Platform = RetroLibrarySummary['platforms'][number];
+const ids = (value: unknown) => Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+/** The platforms in the order chosen in the settings (new ones after, by size), without the hidden ones unless asked. */
+export function orderedPlatforms(platforms: Platform[], settings: WidgetSettings, withHidden = false): Platform[] {
+  const order = ids(settings.platformOrder);
+  const hidden = new Set(ids(settings.hiddenPlatforms));
+  const rank = (platform: Platform) => { const index = order.indexOf(platform.id); return index < 0 ? order.length : index; };
+  return platforms.map((platform, index) => ({ platform, index }))
+    .sort((a, b) => rank(a.platform) - rank(b.platform) || a.index - b.index)
+    .map(entry => entry.platform)
+    .filter(platform => withHidden || !hidden.has(platform.id));
+}
 
 /** A cover through NasDash (an administrator's unsaved settings travel with it, like other widget images). */
 function coverUrl(widgetId: string, cover: string, draft?: WidgetSettings): string {
@@ -34,7 +48,21 @@ export default function CalmeRetroLibrary(props: { widgetId: string; settings: W
   const { t } = useI18n();
   return (
     <KitWidget<RetroLibrarySummary> widget="retro-library" refreshMs={300_000} skeleton={[40, 160, 120]} {...props}
-      extraSettings={(draft, change) => (
+      extraSettings={(draft, change, data) => {
+        const covers = pick(draft.display, DISPLAYS, 'covers') === 'covers';
+        const all = data ? orderedPlatforms(data.platforms, draft, true) : [];
+        const hidden = new Set(ids(draft.hiddenPlatforms));
+        const move = (index: number, direction: -1 | 1) => {
+          const order = all.map(platform => platform.id);
+          [order[index], order[index + direction]] = [order[index + direction], order[index]];
+          change({ platformOrder: order });
+        };
+        const toggle = (id: string, on: boolean) => {
+          const next = new Set(hidden);
+          if (on) next.delete(id); else next.add(id);
+          change({ hiddenPlatforms: next.size ? [...next] : null });
+        };
+        return (
         <>
           <CalmeRow label={t('widgets.retro.show')}>
             <CalmeSegmented label={t('widgets.retro.show')} value={pick(draft.show, SHOWS, 'both')} options={SHOWS.map(value => ({ value, label: t(`widgets.retro.show.${value}`) }))} onChange={value => change({ show: value === 'both' ? null : value })} />
@@ -46,8 +74,23 @@ export default function CalmeRetroLibrary(props: { widgetId: string; settings: W
             <CalmeSlider label={t('widgets.retro.recentCount')} min={RECENT.min} max={RECENT.max} step={1} value={bounded(draft.recent, RECENT.min, RECENT.max, RECENT.default)}
               onChange={value => change({ recent: value })} onCommit={value => change({ recent: value === RECENT.default ? null : value })} format={String} />
           </CalmeRow>
+          {covers && (
+            <CalmeRow label={t('widgets.retro.shelves')} info={t('widgets.retro.shelvesHint')} stacked>
+              <CalmeSlider label={t('widgets.retro.shelves')} min={SHELVES.min} max={SHELVES.max} step={1} value={bounded(draft.shelves, SHELVES.min, SHELVES.max, SHELVES.default)}
+                onChange={value => change({ shelves: value })} onCommit={value => change({ shelves: value === SHELVES.default ? null : value })} format={String} />
+            </CalmeRow>
+          )}
+          {all.length > 1 && (
+            <CalmeField label={t('widgets.retro.platformsShown')}>
+              <div className="ndw-settings-checks is-tall">
+                <CalmeOrderList moveUpLabel={t('Monter')} moveDownLabel={t('Descendre')} onMove={move}
+                  items={all.map(platform => ({ id: platform.id, label: platform.name, sub: t('widgets.retro.platformGames', { count: platform.games }), enabled: !hidden.has(platform.id), onToggle: (on: boolean) => toggle(platform.id, on) }))} />
+              </div>
+            </CalmeField>
+          )}
         </>
-      )}>
+        );
+      }}>
       {data => <Library data={data} widgetId={props.widgetId} settings={props.settings} />}
     </KitWidget>
   );
@@ -62,12 +105,16 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
   const covers = pick(settings.display, DISPLAYS, 'covers') === 'covers';
   const recent = data.recent.slice(0, bounded(settings.recent, RECENT.min, RECENT.max, RECENT.default));
   const url = (cover: string) => coverUrl(widgetId, cover, user?.role === 'admin' ? settings : undefined);
-  const columns = Math.max(1, Math.min(SHELVES, Math.floor((width + 12) / 190)));
-  // Whole rows of shelves only: a lone shelf on a second line goes to the text list instead.
-  // One shelf per line (a phone): two of them, the rest as text.
-  const withCovers = covers ? data.platforms.filter(platform => platform.covers?.length).slice(0, columns === 1 ? 2 : SHELVES) : [];
-  const pictured = withCovers.length > columns ? withCovers.slice(0, withCovers.length - (withCovers.length % columns)) : withCovers;
-  const plain = data.platforms.filter(platform => !pictured.includes(platform)).slice(0, 12);
+  const shelves = bounded(settings.shelves, SHELVES.min, SHELVES.max, SHELVES.default);
+  const platforms = orderedPlatforms(data.platforms, settings);
+  // The first platforms in the chosen order that have covers, as many as asked; the others as text.
+  const pictured = covers ? platforms.filter(platform => platform.covers?.length).slice(0, shelves) : [];
+  // As few lines as the width allows, filled evenly (four shelves where three fit: two by two).
+  const fit = Math.max(1, Math.min(4, Math.floor((width + 12) / 190)));
+  const columns = pictured.length ? Math.ceil(pictured.length / Math.ceil(pictured.length / fit)) : 1;
+  // A still unfinished last line: its last shelf stretches over the free columns rather than standing alone.
+  const spare = pictured.length % columns ? columns - (pictured.length % columns) : 0;
+  const plain = platforms.filter(platform => !pictured.includes(platform)).slice(0, 12);
   return (
     <div className="ndw-kit ndw-retro" ref={box}>
       <div className="ndw-mx-figures is-wrap">
@@ -77,11 +124,11 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
         {data.totals.sizeBytes ? <span className="ndw-mx-figures-end"><span className="ndw-mx-meta">{formatBytes(data.totals.sizeBytes, language)}</span></span> : null}
       </div>
       {show !== 'recent' && pictured.length > 0 && (
-        <div className="ndw-mx-shelves is-small" style={{ '--ndw-cols': Math.min(columns, pictured.length) } as React.CSSProperties}>
-          {pictured.map(platform => {
+        <div className="ndw-mx-shelves is-small" style={{ '--ndw-cols': columns } as React.CSSProperties}>
+          {pictured.map((platform, index) => {
             const urls = platform.covers!.map(url);
             return (
-              <div key={platform.id} className="ndw-mx-shelf">
+              <div key={platform.id} className="ndw-mx-shelf" style={spare && index === pictured.length - 1 ? { gridColumn: `span ${spare + 1}` } : undefined}>
                 <Backdrop src={urls[urls.length === 3 ? 1 : 0]} blur />
                 <span className="ndw-mx-fan" aria-hidden="true"><Fan urls={urls} /></span>
                 <span className="ndw-mx-shelf-foot">
