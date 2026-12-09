@@ -3157,7 +3157,6 @@ body.light {
 .ndc-dev.is-offline > :not(.ndc-dev-head):not(.ndc-dev-error) { opacity: 0.45; }
 .ndc-dev-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ndc-dev-head.is-compact { gap: 10px; }
-.ndc-dev-icon { width: 34px; height: 34px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--nd-subcard-bg); font-size: 1rem; }
 .ndc-dev-id { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .ndc-dev-name { font-size: 0.92rem; font-weight: 500; color: var(--nd-text); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-dev-sub { font-size: 0.7rem; color: var(--nd-text-dimmed); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

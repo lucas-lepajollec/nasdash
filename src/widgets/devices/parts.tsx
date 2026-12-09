@@ -4,7 +4,6 @@ import React from 'react';
 import type { HistoryRange } from '@/integrations/history';
 import type { Device } from '@/lib/types';
 import { useI18n } from '@/i18n/I18nProvider';
-import { Emoji } from '@/components/shared/Emoji';
 import type { DeviceSnapshot } from './deviceData';
 import { uptimeText } from './format';
 
@@ -47,7 +46,6 @@ export function DeviceHeader({ device, snapshot, state, showSensitive, compact }
   const status = state === 'offline' ? t('devices.calme.offline') : state === 'waiting' ? t('devices.calme.waiting') : uptime ? t('devices.calme.onlineSince', { uptime }) : t('devices.calme.online');
   return (
     <div className={`ndc-dev-head ${compact ? 'is-compact' : ''}`}>
-      {!compact && <span className="ndc-dev-icon" aria-hidden="true"><Emoji emoji={device.icon || '🖥️'} /></span>}
       <span className="ndc-dev-id">
         <span className="ndc-dev-name">{device.name}</span>
         {(details || compact) && <span className="ndc-dev-sub">{compact ? [device.system, state === 'online' ? uptime : status].filter(Boolean).join(' · ') : details}</span>}
