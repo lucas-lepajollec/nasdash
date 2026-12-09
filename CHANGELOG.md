@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Quieter status marks: what is healthy no longer shows a green dot, tick or border (services, machines, containers, Docker hosts, Tailscale devices, uptime, integration states); only what is stopped, down or in alert shows a mark, in the theme's red, and an offline Tailscale device says so. Latency shows its quality as signal bars in the theme's accent, uptime beats, finished downloads and done states use the accent too.
+- Quieter status marks: what is healthy no longer shows a green dot, tick or border (machines, containers, Docker hosts, Tailscale devices, uptime, integration states); only what is stopped, down or in alert shows a mark, in the theme's red, and an offline Tailscale device says so. Latency shows its quality as signal bars in the theme's accent, uptime beats, finished downloads and done states use the accent too.
 - The current page in the page menu (pill, segmented and icons styles, and the group menus) is a solid accent fill with contrasting text.
 - The upcoming releases tab for running series is called "Airing" in English.
 
