@@ -3,6 +3,7 @@ import type { RetroGame, RetroLibrarySummary } from '@/lib/widgetData/contracts'
 import { array, date, number, object, serviceJson, string, ServiceError } from '@/lib/widgetData/services';
 import type { KitServer } from '../kitServer';
 import { coverBytes } from '../reading/shared';
+import { demoArtId } from '@/lib/demo/library';
 
 /**
  * RomM (`backend/endpoints`, docs.romm.app › API authentication, checked
@@ -99,16 +100,26 @@ export async function collectRomm(instance: IntegrationInstance): Promise<RetroL
   return toRetroLibrary(instance, stats, platforms, roms, Date.now(), platformRoms);
 }
 
-/** The public demo: free games and homebrew, with drawn covers (the demo's image route draws any id it does not ship). */
+/** The public demo: made-up games with covers drawn for NasDash (`public/demo/art/retro-*.webp`). */
+const DEMO_SHELVES: [string, string, number, [string, string][]][] = [
+  ['1', 'Game Boy', 61, [['lantern-moth', 'Lantern Moth'], ['pocket-comet', 'Pocket Comet'], ['tidepool-tales', 'Tidepool Tales']]],
+  ['2', 'NES', 54, [['brick-knight', 'Brick Knight'], ['star-ferry', 'Star Ferry'], ['mole-patrol', 'Mole Patrol']]],
+  ['3', 'Super Nintendo', 41, [['sky-harbor', 'Sky Harbor'], ['rune-racer', 'Rune Racer'], ['frost-hollow', 'Frost Hollow']]],
+  ['4', 'Game Boy Advance', 33, [['clockwork-fox', 'Clockwork Fox'], ['coral-kingdom', 'Coral Kingdom'], ['ember-quest', 'Ember Quest']]],
+];
 export function demoRetro(instance: IntegrationInstance): RetroLibrarySummary {
   const day = 86_400_000, now = Date.now();
-  const games: [string, string][] = [['Micro Mages', 'NES'], ['Tobu Tobu Girl', 'Game Boy'], ['Celeste Classic', 'PICO-8'], ['Anguna', 'Game Boy Advance'], ['Blade Buster', 'NES'], ['Deadeus', 'Game Boy'], ['Super Bat Puncher', 'NES'], ['Gelatinous', 'Game Boy']];
-  const platform = (id: string, name: string, count: number, picture: boolean) => ({ id, name, games: count, ...(picture ? { covers: [1, 2, 3].map(step => `romm-demo-${id}-${step}`) } : {}) });
+  const cover = (slug: string) => demoArtId(`retro-${slug}`);
+  // Newest first, taking turns between the shelves.
+  const games = [0, 1, 2].flatMap(step => DEMO_SHELVES.map(([, platform, , list]) => ({ platform, slug: list[step][0], name: list[step][1] }))).slice(0, 8);
   return {
     provider: 'romm', name: instance.name,
     totals: { platforms: 6, games: 214, saves: 38, states: 12, screenshots: 57, sizeBytes: 18.4 * 1024 ** 3 },
-    platforms: [platform('1', 'Game Boy', 61, true), platform('2', 'NES', 54, true), platform('3', 'Super Nintendo', 41, true), platform('4', 'Game Boy Advance', 33, true), platform('5', 'PICO-8', 17, false), platform('6', 'Mega Drive', 8, false)],
-    recent: games.map(([name, game], index) => ({ id: String(index + 1), name, platform: game, cover: `romm-demo-game-${index + 1}`, addedAt: now - (index + 1) * day })),
+    platforms: [
+      ...DEMO_SHELVES.map(([id, name, games, list]) => ({ id, name, games, covers: list.map(([slug]) => cover(slug)) })),
+      { id: '5', name: 'PICO-8', games: 17 }, { id: '6', name: 'Mega Drive', games: 8 },
+    ],
+    recent: games.map((game, index) => ({ id: String(index + 1), name: game.name, platform: game.platform, cover: cover(game.slug), addedAt: now - (index + 1) * day })),
     fetchedAt: now,
   };
 }

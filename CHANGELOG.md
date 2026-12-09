@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Demo: the retro library and the game servers show real pictures (covers of made-up games and server icons drawn for NasDash) instead of placeholder landscapes.
 - New wallpapers: four pixel-art scenes (pond, valley, footbridge, grotto) that take the colours of every theme, pale in the light themes so text stays readable. The pond is the default; the earlier wallpapers are retired and a dashboard that used one now shows the pond.
 - Status marks follow one pattern: a small flat dot in the same place on every row, on the name's line (machines, containers, Docker hosts, Tailscale devices, uptime, latency, integration states), green when it runs and red when it is stopped or down, instead of ticks, glows, pulses and coloured borders.
 - The current page in the page menu (pill, segmented and icons styles, and the group menus) is a solid accent fill with contrasting text.
