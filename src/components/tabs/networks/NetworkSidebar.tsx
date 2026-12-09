@@ -10,7 +10,7 @@ import { buildPortInventory, type PortEntry } from './portInventory';
 /** Where a port was found, in the interface language: the service category, the Docker host, or both. */
 function sourceLabel(item: PortEntry, t: (key: string) => string): string {
   if (item.origins.includes('service')) {
-    const label = item.secondary ? t('ports.secondaryAddress') : item.category ?? 'NasDash';
+    const label = item.secondary ? t('ports.secondaryAddress') : (item.category ? t(item.category) : 'NasDash');
     return item.origins.includes('docker') ? `${label} · Docker` : label;
   }
   return item.dockerHost ? `Docker · ${item.dockerHost}` : 'Docker';

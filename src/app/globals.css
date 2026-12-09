@@ -1376,7 +1376,7 @@ body {
 }
 
 .nd-status-dot--running {
-  background: color-mix(in srgb, var(--nd-text) 30%, transparent);
+  display: none;
 }
 
 .nd-status-dot--exited {

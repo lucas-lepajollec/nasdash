@@ -68,7 +68,7 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
               </span>
               <span className="ndc-mesh-sub">{[showSensitive ? device.ip : '•••', device.os].filter(Boolean).join(' · ')}</span>
             </span>
-            <span className={`ndc-dot ${device.online ? 'ndc-dot--online' : ''}`} title={device.online ? t('En ligne') : t('Hors ligne')} />
+            {!device.online && <span className="ndc-mesh-off">{t('Hors ligne')}</span>}
           </li>
         ))}
       </ul>
