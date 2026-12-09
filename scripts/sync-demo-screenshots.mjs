@@ -56,7 +56,7 @@ if (targets.landing) {
   await fs.rm(screens, { recursive: true, force: true });
   await fs.mkdir(screens, { recursive: true });
   const gallery = {};
-  for (const name of ['media', 'machines', 'docker', 'networks', 'music', 'downloads']) {
+  for (const name of ['media', 'machines', 'docker', 'networks', 'music', 'downloads', 'game-servers', 'retro-library', 'repositories']) {
     const file = `nasdash-demo-${name}.jpg`;
     const shot = manifest.shots.find(item => item.file === file);
     if (!shot) throw new Error(`Missing gallery capture: ${file}`);
