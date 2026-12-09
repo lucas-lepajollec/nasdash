@@ -434,6 +434,8 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-kit-row-value.is-quiet { color: var(--nd-text-dimmed); }
 .ndw-kit-chips { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--nd-text-dimmed); font-size: 0.72rem; }
 .ndw-kit-chips > .is-on { color: var(--nd-text); }
+.ndw-kit-chips > span::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--nd-text-dimmed); vertical-align: 1px; opacity: 0.6; }
+.ndw-kit-chips > .is-on::before { background: var(--nd-accent); opacity: 1; }
 .ndw-kit-chart { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* Container updates: a count, then one row per container (icon, name and jump, versions, action). */
 .ndw-upd { container-type: inline-size; }
@@ -489,7 +491,7 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-uptime-list { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .ndw-uptime-row { display: grid; grid-template-columns: auto minmax(5ch, max-content) minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 0; font-size: 0.78rem; }
 .ndw-uptime-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nd-text-dimmed); }
-.ndw-uptime-row.is-up .ndw-uptime-dot { background: transparent; }
+.ndw-uptime-row.is-up .ndw-uptime-dot { background: var(--nd-accent); }
 .ndw-uptime-row.is-down .ndw-uptime-dot { background: var(--nd-red); }
 .ndw-uptime-row.is-pending .ndw-uptime-dot, .ndw-uptime-row.is-maintenance .ndw-uptime-dot { background: var(--nd-text-dimmed); }
 .ndw-uptime-name { min-width: 0; overflow: hidden; color: var(--nd-text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }

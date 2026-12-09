@@ -1164,13 +1164,9 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
 .ndc-net-value small { font-size: 0.4em; letter-spacing: 0; color: var(--nd-text-dimmed); }
 
 .ndc-net-state { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--nd-text-muted); }
-/* Latency quality as signal bars in the accent; slow turns them red. */
-.ndc-net-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
-.ndc-net-bars > i { width: 3px; border-radius: 1px; background: color-mix(in srgb, var(--nd-text) 16%, transparent); }
-.ndc-net-bars > i:nth-child(1) { height: 40%; } .ndc-net-bars > i:nth-child(2) { height: 70%; } .ndc-net-bars > i:nth-child(3) { height: 100%; }
-.ndc-net-bars > i.is-on { background: var(--nd-accent); }
-.ndc-net-state--bad { color: var(--nd-red); }
-.ndc-net-state--bad .ndc-net-bars > i.is-on { background: var(--nd-red); }
+.ndc-net-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--nd-accent); }
+.ndc-net-state--warn::before { background: var(--nd-text-dimmed); }
+.ndc-net-state--bad::before { background: var(--nd-red); }
 
 .ndc-net-chart { height: 110px; margin: 12px -8px 0; }
 .ndc-net-pulse { fill: var(--nd-accent); opacity: 0.25; transform-box: fill-box; transform-origin: center; animation: ndc-net-pulse 2s ease-out infinite; }
@@ -1213,9 +1209,10 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
   background: var(--nd-text-dimmed);
 }
 
+/* One small flat dot on every row, in the same place: the theme's accent when it runs, red when it is
+   stopped or down, dimmed otherwise (the Vercel status dot pattern). */
 .ndc-dot--running,
-/* Healthy needs no mark (the space stays, so rows keep their alignment); only what is stopped or offline shows one. */
-.ndc-dot--online { display: none; }
+.ndc-dot--online { background: var(--nd-accent); }
 .ndc-dot--stopped,
 .ndc-dot--offline { background: var(--nd-red); }
 .ndc-dot--other { background: var(--nd-text-dimmed); }
@@ -1414,7 +1411,6 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
 
 .ndc-mesh-device:hover { background: var(--nd-subcard-bg); }
 .ndc-mesh-device.is-offline { opacity: 0.5; }
-.ndc-mesh-off { flex-shrink: 0; font-size: 0.68rem; color: var(--nd-text-dimmed); }
 
 .ndc-mesh-icon { display: inline-flex; color: var(--nd-text-dimmed); flex-shrink: 0; }
 
@@ -1518,7 +1514,6 @@ body[data-design="calme"] .nd-port-protocol--exited { color: var(--nd-red); }
 }
 
 .ndc-counters > div { display: flex; flex-direction: column-reverse; gap: 4px; min-width: 0; }
-.ndc-counters > .is-alert dd { color: var(--nd-red); }
 
 .ndc-counters dt {
   display: flex;
@@ -3171,10 +3166,10 @@ body.light {
 .ndc-dev-state--offline.ndc-dev-status { color: var(--nd-text-dimmed); }
 .ndc-dev-state--waiting.ndc-dev-status { color: var(--nd-text-dimmed); }
 /* Online needs no mark: only a machine that is not answering, or in alert, shows one. */
-.ndc-dev-state--online .ndc-dot, .ndc-dot.ndc-dev-state--online { display: none; }
+.ndc-dev-state--online .ndc-dot, .ndc-dot.ndc-dev-state--online { background: var(--nd-accent); }
 .ndc-dev-state--offline .ndc-dot, .ndc-dot.ndc-dev-state--offline { background: color-mix(in srgb, var(--nd-text) 30%, transparent); }
 .ndc-dev-state--waiting .ndc-dot, .ndc-dot.ndc-dev-state--waiting { background: color-mix(in srgb, var(--nd-text) 20%, transparent); }
-.ndc-dot.ndc-dev-state--alert { background: var(--ndc-kind-alert); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ndc-kind-alert) 18%, transparent); }
+.ndc-dot.ndc-dev-state--alert { background: var(--ndc-kind-alert); }
 .ndc-dev-error { font-size: 0.72rem; color: var(--nd-text-muted); }
 
 .ndc-dev-top { display: flex; align-items: center; gap: 22px; min-width: 0; }

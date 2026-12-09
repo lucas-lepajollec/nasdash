@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { ArrowUpRight, Globe, GripVertical, CheckCircle2, XCircle } from 'lucide-react';
+import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { ArrowUpRight, Globe, GripVertical } from 'lucide-react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { Service } from '@/lib/types';
 import { useConfig } from '@/hooks/useConfig';
@@ -139,57 +139,20 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
 
   const activeLayout = layout === 'grid' ? 'bento' : layout;
   const isLogoOnly = activeLayout?.startsWith('bento-logo');
-  const statusIconSize = activeLayout === 'compact' ? 16 : 20;
-  const statusColor = delayedStatus?.status === 'online' ? 'var(--nd-green)' : (delayedStatus?.status === 'offline' ? 'var(--nd-red)' : 'var(--nd-text-dimmed)');
+  const statusColor = delayedStatus?.status === 'online' ? 'var(--nd-accent)' : (delayedStatus?.status === 'offline' ? 'var(--nd-red)' : 'var(--nd-text-dimmed)');
 
-  // Opaque: with background blur the card colour is translucent, and a
-  // translucent mark would show the blurred wallpaper through it.
-  const markColor = 'rgb(var(--nd-card-bg-rgb, 22, 27, 34))';
-
+  // One small flat dot, in the same place on every service: the theme's accent when it answers,
+  // red when it does not, dimmed while the first check runs.
   const renderStatusIndicator = () => {
     if (!service.localUrl || editMode) return null;
     if (pingIndicatorMode === 'none') return null;
-    
-    // Pour bento/logo, une pastille simple en haut à droite
+    const dot: CSSProperties = { width: 7, height: 7, borderRadius: '50%', flexShrink: 0, background: statusColor, opacity: delayedStatus ? 1 : 0.4, transition: 'background 0.3s ease, opacity 0.3s ease' };
+
     if (activeLayout === 'bento' || isLogoOnly) {
       if (pingIndicatorMode === 'standard_only') return null;
-      return (
-        <div style={{
-          position: 'absolute',
-          top: 8,
-          right: 8,
-          width: 8,
-          height: 8,
-          borderRadius: '50%',
-          background: statusColor,
-          opacity: delayedStatus ? (delayedStatus.status === 'online' ? 0.45 : 0.6) : 0,
-          transform: delayedStatus ? 'scale(1)' : 'scale(0)',
-          transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
-          zIndex: 5
-        }} />
-      );
+      return <div style={{ ...dot, position: 'absolute', top: 9, right: 9, zIndex: 5 }} />;
     }
-
-    // Pour standard et compact, l'icône de succès ronde ou croix rouge tout à droite
-    return (
-      <div style={{ 
-        marginLeft: 'auto', 
-        paddingLeft: 8, 
-        display: 'flex', 
-        alignItems: 'center',
-        transform: delayedStatus ? 'scale(1)' : 'scale(0.8)',
-        opacity: delayedStatus ? 1 : 0.3,
-        transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)'
-      }}>
-        {delayedStatus?.status === 'online' ? (
-          <CheckCircle2 size={statusIconSize} color={markColor} fill={statusColor} style={{ borderRadius: '50%', opacity: 0.45 }} />
-        ) : delayedStatus?.status === 'offline' ? (
-          <XCircle size={statusIconSize} color={markColor} fill={statusColor} style={{ borderRadius: '50%', opacity: 0.6 }} />
-        ) : (
-          <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--nd-text-dimmed)', opacity: 0.3 }} />
-        )}
-      </div>
-    );
+    return <div style={{ ...dot, marginLeft: 'auto' }} />;
   };
 
 

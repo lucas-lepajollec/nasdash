@@ -63,7 +63,7 @@ export default function CalmeNetworkGraph({ editMode, isVisible = true }: { edit
         <div className="ndc-net-graph">
           <div className="ndc-net-now">
             <span className="ndc-net-value">{current}<small> ms</small></span>
-            <span className={`ndc-net-state ndc-net-state--${state.tone}`}><span className="ndc-net-bars" aria-hidden="true">{[1, 2, 3].map(level => <i key={level} className={level <= (state.tone === 'good' ? 3 : state.tone === 'warn' ? 2 : 1) ? 'is-on' : ''} />)}</span>{state.label}</span>
+            <span className={`ndc-net-state ndc-net-state--${state.tone}`}>{state.label}</span>
           </div>
           <div className="ndc-net-chart">
             {/* Hidden pages keep the box but draw no chart: it would redraw every 5 s for nothing. */}

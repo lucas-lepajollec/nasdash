@@ -40,8 +40,8 @@ function DockerCounters({ loading }: { loading: boolean }) {
   const stopped = visibleContainers.filter(container => container.state === 'exited').length;
   return (
     <dl className={`ndc-counters ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
-      <div><dt>{t('Actifs')}</dt><dd>{loading ? '–' : running}</dd></div>
-      <div className={stopped > 0 ? 'is-alert' : ''}><dt>{t('Stoppés')}</dt><dd>{loading ? '–' : stopped}</dd></div>
+      <div><dt><span className="ndc-dot ndc-dot--running" />{t('Actifs')}</dt><dd>{loading ? '–' : running}</dd></div>
+      <div><dt><span className={`ndc-dot ${stopped > 0 ? 'ndc-dot--stopped' : ''}`} />{t('Stoppés')}</dt><dd>{loading ? '–' : stopped}</dd></div>
     </dl>
   );
 }
