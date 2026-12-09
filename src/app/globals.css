@@ -1376,7 +1376,7 @@ body {
 }
 
 .nd-status-dot--running {
-  background: var(--nd-accent);
+  background: var(--nd-green);
 }
 
 .nd-status-dot--exited {

@@ -92,9 +92,10 @@ export async function collectRomm(instance: IntegrationInstance): Promise<RetroL
     rommRequest(instance, '/api/platforms'),
     rommRequest(instance, `/api/roms?${ROM_QUERY}&limit=24`),
   ]);
-  // The biggest platforms' latest covers, for their shelves; a refusal only leaves a shelf without pictures.
+  // The biggest platforms' latest covers, for their shelves (the last twelve games, so three with a cover are found
+  // even when the newest have none); a refusal only leaves a shelf without pictures.
   const biggest = Array.isArray(platforms) ? array(platforms).map(object).filter(platform => number(platform.rom_count) > 0).sort((a, b) => number(b.rom_count) - number(a.rom_count)).slice(0, PICTURED).map(platform => String(number(platform.id))) : [];
-  const platformRoms = Object.fromEntries(await Promise.all(biggest.map(async id => [id, await rommRequest(instance, `/api/roms?${ROM_QUERY}&limit=3&platform_ids=${encodeURIComponent(id)}&platform_id=${encodeURIComponent(id)}`).catch(() => undefined)] as const)));
+  const platformRoms = Object.fromEntries(await Promise.all(biggest.map(async id => [id, await rommRequest(instance, `/api/roms?${ROM_QUERY}&limit=12&platform_ids=${encodeURIComponent(id)}&platform_id=${encodeURIComponent(id)}`).catch(() => undefined)] as const)));
   return toRetroLibrary(instance, stats, platforms, roms, Date.now(), platformRoms);
 }
 

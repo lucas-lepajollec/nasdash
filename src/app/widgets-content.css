@@ -413,7 +413,7 @@ a:visited .ndw-rss-title { color: var(--nd-text-muted); }
 .ndw-kit { display: flex; flex-direction: column; gap: 14px; min-width: 0; container-type: inline-size; }
 .ndw-kit-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .ndw-kit-state { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 0.74rem; white-space: nowrap; color: var(--nd-text-muted); }
-.ndw-kit-state > svg { flex-shrink: 0; color: var(--nd-accent); }
+.ndw-kit-state > svg { flex-shrink: 0; color: var(--nd-green); }
 .ndw-kit-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--nd-text); }
 .ndw-kit-word { flex-shrink: 0; color: var(--nd-text-dimmed); font-size: 0.68rem; }
 .ndw-kit-state.is-pending > svg { color: var(--nd-accent); }
@@ -435,14 +435,14 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-kit-chips { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--nd-text-dimmed); font-size: 0.72rem; }
 .ndw-kit-chips > .is-on { color: var(--nd-text); }
 .ndw-kit-chips > span::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--nd-text-dimmed); vertical-align: 1px; opacity: 0.6; }
-.ndw-kit-chips > .is-on::before { background: var(--nd-accent); opacity: 1; }
+.ndw-kit-chips > .is-on::before { background: var(--nd-green); opacity: 1; }
 .ndw-kit-chart { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* Container updates: a count, then one row per container (icon, name and jump, versions, action). */
 .ndw-upd { container-type: inline-size; }
 .ndw-upd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; min-width: 0; }
 .ndw-upd-count { display: inline-flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; }
 .ndw-upd-number { flex-shrink: 0; color: var(--nd-text); font-family: var(--font-geist), system-ui, sans-serif; font-size: 1.9rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.ndw-upd-ok { flex-shrink: 0; color: var(--nd-accent); }
+.ndw-upd-ok { flex-shrink: 0; color: var(--nd-green); }
 .ndw-upd-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--nd-text); font-size: 0.8rem; }
 .ndw-upd-label-main { white-space: nowrap; }
 .ndw-upd-label > .ndw-media-sub { white-space: nowrap; }
@@ -491,7 +491,7 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-uptime-list { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .ndw-uptime-row { display: grid; grid-template-columns: auto minmax(5ch, max-content) minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 0; font-size: 0.78rem; }
 .ndw-uptime-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nd-text-dimmed); }
-.ndw-uptime-row.is-up .ndw-uptime-dot { background: var(--nd-accent); }
+.ndw-uptime-row.is-up .ndw-uptime-dot { background: var(--nd-green); }
 .ndw-uptime-row.is-down .ndw-uptime-dot { background: var(--nd-red); }
 .ndw-uptime-row.is-pending .ndw-uptime-dot, .ndw-uptime-row.is-maintenance .ndw-uptime-dot { background: var(--nd-text-dimmed); }
 .ndw-uptime-name { min-width: 0; overflow: hidden; color: var(--nd-text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
@@ -501,7 +501,7 @@ a.ndw-uptime-name:hover { color: var(--nd-accent); }
 .ndw-uptime-beats { display: flex; justify-content: flex-end; align-items: flex-end; gap: 2px; height: 14px; min-width: 0; overflow: hidden; }
 .ndw-uptime.is-aligned .ndw-uptime-row { grid-template-columns: auto minmax(5ch, min(var(--ndw-uptime-name), 45%)) minmax(0, 1fr) auto; }
 /* Each beat stretches a little (3 to 8 px) so the line fills its column; the oldest are dropped when it is too narrow. */
-.ndw-uptime-beats > span { flex: 1 1 0; min-width: 3px; max-width: 8px; height: 100%; border-radius: 2px; background: color-mix(in srgb, var(--nd-accent) 55%, transparent); }
+.ndw-uptime-beats > span { flex: 1 1 0; min-width: 3px; max-width: 8px; height: 100%; border-radius: 2px; background: color-mix(in srgb, var(--nd-green) 70%, transparent); }
 .ndw-uptime-beats > .is-down { background: var(--nd-red); }
 .ndw-uptime-beats > .is-pending, .ndw-uptime-beats > .is-maintenance { background: color-mix(in srgb, var(--nd-text) 45%, transparent); }
 .ndw-uptime-beats > .is-unknown { background: var(--nd-card-border); }
@@ -1231,7 +1231,7 @@ a.ndw-mx-hero:hover > .ndw-mx-backdrop { transform: scale(1.025); }
 .ndw-mx-track.is-muted > span { background: var(--nd-text-dimmed); }
 .ndw-mx-track.is-warn > span { background: var(--nd-yellow); }
 .ndw-mx-track.is-bad > span { background: var(--nd-red); }
-.ndw-mx-track.is-done > span { background: var(--nd-accent); }
+.ndw-mx-track.is-done > span { background: var(--nd-green); }
 .ndw-mx-hero .ndw-mx-track { background: rgb(255 255 255 / 0.18); }
 .ndw-mx-ring { flex-shrink: 0; }
 .ndw-mx-ring-bg { fill: none; stroke: color-mix(in srgb, var(--nd-text) 10%, transparent); }
@@ -1239,7 +1239,7 @@ a.ndw-mx-hero:hover > .ndw-mx-backdrop { transform: scale(1.025); }
 .ndw-mx-ring.is-muted .ndw-mx-ring-fg { stroke: var(--nd-text-dimmed); }
 .ndw-mx-ring.is-warn .ndw-mx-ring-fg { stroke: var(--nd-yellow); }
 .ndw-mx-ring.is-bad .ndw-mx-ring-fg { stroke: var(--nd-red); }
-.ndw-mx-ring.is-done .ndw-mx-ring-fg { stroke: var(--nd-accent); }
+.ndw-mx-ring.is-done .ndw-mx-ring-fg { stroke: var(--nd-green); }
 
 /* Figures: Geist, large; the unit and label in mono. */
 .ndw-mx-figures { display: flex; align-items: flex-end; gap: 26px; min-width: 0; }

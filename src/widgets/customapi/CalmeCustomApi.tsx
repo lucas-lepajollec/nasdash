@@ -25,7 +25,7 @@ export function fieldsOf(settings: WidgetSettings): CustomApiField[] {
     : [];
 }
 
-const TONE_COLOR: Record<NonNullable<Tone>, string> = { ok: 'var(--nd-accent)', warn: 'var(--nd-yellow)', crit: 'var(--nd-red)' };
+const TONE_COLOR: Record<NonNullable<Tone>, string> = { ok: 'var(--nd-green)', warn: 'var(--nd-yellow)', crit: 'var(--nd-red)' };
 
 /**
  * Any JSON API, read by the server from a connection saved in Settings →

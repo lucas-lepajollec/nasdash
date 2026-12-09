@@ -8,13 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Status marks follow one pattern: a small flat dot in the same place on every row (machines, containers, Docker hosts, Tailscale devices, uptime, latency, integration states), in the theme's accent when it runs and red when it is stopped or down, instead of green ticks, glows and borders. Uptime beats, finished downloads and done states use the accent too.
+- Status marks follow one pattern: a small flat dot in the same place on every row, on the name's line (machines, containers, Docker hosts, Tailscale devices, uptime, latency, integration states), green when it runs and red when it is stopped or down, instead of ticks, glows, pulses and coloured borders.
 - The current page in the page menu (pill, segmented and icons styles, and the group menus) is a solid accent fill with contrasting text.
 - The device widget no longer shows the machine's icon beside its name.
 - The upcoming releases tab for running series is called "Airing" in English.
 
 ### Fixed
 
+- Retro library: the shelves slider goes up to every platform, not only those whose newest games have covers; covers are looked for among each platform's last twelve games instead of three, and a platform without any shows its name and count.
 - Network map group names and the port list sources are translated (the demo's groups showed in French).
 
 ## [0.4.2] - 2026-12-01

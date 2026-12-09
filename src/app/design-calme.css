@@ -1164,7 +1164,7 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
 .ndc-net-value small { font-size: 0.4em; letter-spacing: 0; color: var(--nd-text-dimmed); }
 
 .ndc-net-state { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--nd-text-muted); }
-.ndc-net-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--nd-accent); }
+.ndc-net-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--nd-green); }
 .ndc-net-state--warn::before { background: var(--nd-text-dimmed); }
 .ndc-net-state--bad::before { background: var(--nd-red); }
 
@@ -1209,17 +1209,18 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
   background: var(--nd-text-dimmed);
 }
 
-/* One small flat dot on every row, in the same place: the theme's accent when it runs, red when it is
+/* One small flat dot on every row, in the same place: green when it runs, red when it is
    stopped or down, dimmed otherwise (the Vercel status dot pattern). */
 .ndc-dot--running,
-.ndc-dot--online { background: var(--nd-accent); }
+.ndc-dot--online { background: var(--nd-green); }
 .ndc-dot--stopped,
 .ndc-dot--offline { background: var(--nd-red); }
 .ndc-dot--other { background: var(--nd-text-dimmed); }
-/* Beside a name over a second line, the dot sits on the name's line, not between the two. */
-:is(.ndc-fleet-id, .ndc-mesh-device) > .ndc-dot { align-self: flex-start; margin-top: calc(9.6px - 3px); }
-.ndc-ctr > .ndc-dot { transform: translateY(-9.7px); }
-.ndc-dev-head.is-compact > .ndc-dot { align-self: flex-start; margin-top: calc(9.2px - 3px); }
+/* Beside a name over a second line, the dot sits on the name's line, not between the two, 1 px under the line's
+   centre: the letters' visual centre (x-height) is lower than the line box's. */
+:is(.ndc-fleet-id, .ndc-mesh-device) > .ndc-dot { align-self: flex-start; margin-top: calc(9.6px - 2px); }
+.ndc-ctr > .ndc-dot { transform: translateY(-8.7px); }
+.ndc-dev-head.is-compact > .ndc-dot { align-self: flex-start; margin-top: calc(9.2px - 2px); }
 
 
 
@@ -1477,7 +1478,7 @@ body[data-design="calme"] .nd-port-protocol--exited { color: var(--nd-red); }
 }
 
 .ndc-check--busy { box-shadow: inset 2px 0 0 var(--nd-red); }
-.ndc-check svg { color: var(--nd-accent); }
+.ndc-check svg { color: var(--nd-green); }
 .ndc-check--busy svg { color: var(--nd-red); }
 .ndc-check strong { color: var(--nd-text) !important; font-weight: 500; }
 
@@ -3169,7 +3170,7 @@ body.light {
 .ndc-dev-state--offline.ndc-dev-status { color: var(--nd-text-dimmed); }
 .ndc-dev-state--waiting.ndc-dev-status { color: var(--nd-text-dimmed); }
 /* Online needs no mark: only a machine that is not answering, or in alert, shows one. */
-.ndc-dev-state--online .ndc-dot, .ndc-dot.ndc-dev-state--online { background: var(--nd-accent); }
+.ndc-dev-state--online .ndc-dot, .ndc-dot.ndc-dev-state--online { background: var(--nd-green); }
 .ndc-dev-state--offline .ndc-dot, .ndc-dot.ndc-dev-state--offline { background: color-mix(in srgb, var(--nd-text) 30%, transparent); }
 .ndc-dev-state--waiting .ndc-dot, .ndc-dot.ndc-dev-state--waiting { background: color-mix(in srgb, var(--nd-text) 20%, transparent); }
 .ndc-dot.ndc-dev-state--alert { background: var(--ndc-kind-alert); }
