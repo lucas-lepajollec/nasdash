@@ -80,7 +80,6 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [showSecretSections, setShowSecretSections] = useState(false);
   const [activeBgUrl, setActiveBgUrl] = useState('');
   const [isMobile, setIsMobile] = useState(false);
-  const [bgStyle, setBgStyle] = useState({ top: '-10vh', height: '120vh' });
   const customCssSafeMode = typeof window === 'undefined' || isCustomCssSafeMode(window.location.search);
 
   useEffect(() => {
@@ -290,16 +289,6 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
-    if (window.innerWidth <= 768) {
-      const h = window.screen.height;
-      setBgStyle({
-        top: `-${h * 0.1}px`,
-        height: `${h * 1.2}px`
-      });
-    }
   }, []);
 
   // Addresses to ping, as a stable key: saving an unrelated setting (theme,
@@ -647,11 +636,13 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     >
       <div 
         style={{
+          // Exactly the screen, so the picture is not enlarged; `lvh` is the height with the browser's bars
+          // hidden, so the wallpaper still reaches the bottom when a phone's toolbar slides away.
           position: 'fixed',
-          top: bgStyle.top,
-          left: '-10vw',
-          width: '120vw',
-          height: bgStyle.height,
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100lvh',
           zIndex: -1,
           backgroundColor: 'var(--nd-bg)',
           // The veil of Appearance sits between the wallpaper and the cards (dark in dark mode, light in light mode).

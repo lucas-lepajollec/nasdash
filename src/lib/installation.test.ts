@@ -38,7 +38,7 @@ describe('supplied installation defaults', () => {
     const { readPagesDocument } = await import('./pages/store');
     const config = readConfig();
     const pages = readPagesDocument();
-    expect(config.settings).toMatchObject({ uiLanguage: 'en', securityMode: 'private', setupPending: true, backgroundImage: '/wallpapers/nasdash-aurora.jpg', emojiTheme: 'lucide' });
+    expect(config.settings).toMatchObject({ uiLanguage: 'en', securityMode: 'private', setupPending: true, backgroundImage: '/wallpapers/scenes/pond/', emojiTheme: 'lucide' });
     expect(config.settings.surfaceBlur).toBeGreaterThan(0);
     expect(config.devices).toEqual([]);
     expect(config.dockerHosts).toEqual([]);

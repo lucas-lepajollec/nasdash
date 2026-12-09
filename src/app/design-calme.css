@@ -1165,7 +1165,7 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
 
 .ndc-net-state { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--nd-text-muted); }
 .ndc-net-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--nd-green); }
-.ndc-net-state--warn::before { background: var(--nd-yellow); }
+.ndc-net-state--warn::before { background: var(--nd-text-dimmed); }
 .ndc-net-state--bad::before { background: var(--nd-red); }
 
 .ndc-net-chart { height: 110px; margin: 12px -8px 0; }
@@ -1209,11 +1209,18 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
   background: var(--nd-text-dimmed);
 }
 
+/* One small flat dot on every row, in the same place: green when it runs, red when it is
+   stopped or down, dimmed otherwise (the Vercel status dot pattern). */
 .ndc-dot--running,
 .ndc-dot--online { background: var(--nd-green); }
 .ndc-dot--stopped,
 .ndc-dot--offline { background: var(--nd-red); }
-.ndc-dot--other { background: var(--nd-yellow); }
+.ndc-dot--other { background: var(--nd-text-dimmed); }
+/* Beside a name over a second line, the dot sits on the name's line, not between the two, 1 px under the line's
+   centre: the letters' visual centre (x-height) is lower than the line box's. */
+:is(.ndc-fleet-id, .ndc-mesh-device) > .ndc-dot { align-self: flex-start; margin-top: calc(9.6px - 2px); }
+.ndc-ctr > .ndc-dot { transform: translateY(-8.7px); }
+.ndc-dev-head.is-compact > .ndc-dot { align-self: flex-start; margin-top: calc(9.2px - 2px); }
 
 
 
@@ -1467,7 +1474,7 @@ body[data-design="calme"] .nd-port-protocol--exited { color: var(--nd-red); }
   background: var(--nd-subcard-bg);
   font-size: 0.74rem;
   color: var(--nd-text);
-  box-shadow: inset 2px 0 0 var(--nd-green);
+  box-shadow: none;
 }
 
 .ndc-check--busy { box-shadow: inset 2px 0 0 var(--nd-red); }
@@ -3075,7 +3082,7 @@ body {
   --ndc-kind-memory: hsl(262 62% 72%);
   --ndc-kind-disk: hsl(36 72% 62%);
   --ndc-kind-gpu: hsl(152 45% 55%);
-  --ndc-kind-alert: hsl(24 88% 60%);
+  --ndc-kind-alert: var(--nd-red);
   --ndc-series-5: hsl(330 65% 70%);
   --ndc-series-6: hsl(210 70% 68%);
 }
@@ -3084,7 +3091,7 @@ body.light {
   --ndc-kind-memory: hsl(262 48% 52%);
   --ndc-kind-disk: hsl(32 78% 42%);
   --ndc-kind-gpu: hsl(152 50% 34%);
-  --ndc-kind-alert: hsl(20 85% 46%);
+  --ndc-kind-alert: var(--nd-red);
   --ndc-series-5: hsl(330 55% 48%);
   --ndc-series-6: hsl(210 62% 45%);
 }
@@ -3155,18 +3162,18 @@ body.light {
 .ndc-dev.is-offline > :not(.ndc-dev-head):not(.ndc-dev-error) { opacity: 0.45; }
 .ndc-dev-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ndc-dev-head.is-compact { gap: 10px; }
-.ndc-dev-icon { width: 34px; height: 34px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--nd-subcard-bg); font-size: 1rem; }
 .ndc-dev-id { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .ndc-dev-name { font-size: 0.92rem; font-weight: 500; color: var(--nd-text); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-dev-sub { font-size: 0.7rem; color: var(--nd-text-dimmed); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-dev-status { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 0.7rem; white-space: nowrap; }
-.ndc-dev-state--online.ndc-dev-status { color: var(--nd-green); }
+.ndc-dev-state--online.ndc-dev-status { color: var(--nd-text-muted); }
 .ndc-dev-state--offline.ndc-dev-status { color: var(--nd-text-dimmed); }
 .ndc-dev-state--waiting.ndc-dev-status { color: var(--nd-text-dimmed); }
-.ndc-dev-state--online .ndc-dot, .ndc-dot.ndc-dev-state--online { background: var(--nd-green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nd-green) 16%, transparent); }
+/* Online needs no mark: only a machine that is not answering, or in alert, shows one. */
+.ndc-dev-state--online .ndc-dot, .ndc-dot.ndc-dev-state--online { background: var(--nd-green); }
 .ndc-dev-state--offline .ndc-dot, .ndc-dot.ndc-dev-state--offline { background: color-mix(in srgb, var(--nd-text) 30%, transparent); }
 .ndc-dev-state--waiting .ndc-dot, .ndc-dot.ndc-dev-state--waiting { background: color-mix(in srgb, var(--nd-text) 20%, transparent); }
-.ndc-dot.ndc-dev-state--alert { background: var(--ndc-kind-alert); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ndc-kind-alert) 18%, transparent); }
+.ndc-dot.ndc-dev-state--alert { background: var(--ndc-kind-alert); }
 .ndc-dev-error { font-size: 0.72rem; color: var(--nd-text-muted); }
 
 .ndc-dev-top { display: flex; align-items: center; gap: 22px; min-width: 0; }
@@ -4086,7 +4093,10 @@ body[data-design="calme"] .nd-hw .nd-btn { border-radius: var(--nd-field-radius)
   flex: 1; width: 100%; margin: 0; padding: 8px 10px; border-bottom: none; border-radius: 4px; text-align: left;
 }
 .nd-header-more-panel .nd-header-tab-link:hover { color: var(--nd-text); background: color-mix(in srgb, var(--nd-text) 6%, transparent); }
-.nd-header-more-panel .nd-header-tab-link.is-active { color: var(--nd-text); background: color-mix(in srgb, var(--nd-accent) 12%, transparent); }
+/* The current page: a solid accent fill with contrasting text, like the main buttons. */
+:root { --ndc-on-accent: hsl(222 40% 8%); }
+body.light { --ndc-on-accent: #fff; }
+.nd-header-more-panel .nd-header-tab-link.is-active { color: var(--ndc-on-accent); background: var(--nd-accent); font-weight: 500; }
 .nd-header-more-panel .nd-header-tab-rename { top: 50%; right: 6px; transform: translateY(-50%); }
 .nd-header-more-panel .nd-header-tab-delete { top: 50%; left: auto; right: 26px; transform: translateY(-50%); }
 .nd-header-more-panel .nd-header-tab-input { flex: 1; margin: 4px 10px; }
@@ -4114,7 +4124,7 @@ body[data-design="calme"] .nd-hw-menu.has-per-row .nd-header-menu { column-gap: 
 body[data-design="calme"] .nd-hw-menu--pill .nd-header-menu { gap: 4px !important; }
 .nd-hw-menu--pill .nd-header-tab-link { margin: 0; padding: 7px 14px; border-bottom: none; border-radius: var(--nd-field-radius); transition: background 0.15s ease, color 0.15s ease; }
 .nd-hw-menu--pill .nd-header-tab-link:hover { color: var(--nd-text); background: color-mix(in srgb, var(--nd-text) 6%, transparent); }
-.nd-hw-menu--pill .nd-header-tab-link.is-active { color: var(--nd-accent); background: color-mix(in srgb, var(--nd-accent) 14%, transparent); }
+.nd-hw-menu--pill .nd-header-tab-link.is-active { color: var(--ndc-on-accent); background: var(--nd-accent); font-weight: 500; }
 
 /* Segmented: one quiet track holding the pages, the page shown raised in it. */
 body[data-design="calme"] .nd-hw-menu--segmented .nd-header-menu {
@@ -4123,7 +4133,7 @@ body[data-design="calme"] .nd-hw-menu--segmented .nd-header-menu {
 }
 .nd-hw-menu--segmented .nd-header-tab-link { margin: 0; padding: 6px 14px; border-bottom: none; border-radius: max(2px, calc(var(--nd-field-radius) - 3px)); transition: background 0.15s ease, color 0.15s ease; }
 .nd-hw-menu--segmented .nd-header-tab-link:hover { color: var(--nd-text); }
-.nd-hw-menu--segmented .nd-header-tab-link.is-active { color: var(--nd-accent); background: color-mix(in srgb, var(--nd-accent) 16%, transparent); }
+.nd-hw-menu--segmented .nd-header-tab-link.is-active { color: var(--ndc-on-accent); background: var(--nd-accent); font-weight: 500; }
 
 /* Icons: each page an icon over its name, like a dock. */
 body[data-design="calme"] .nd-hw-menu--icons .nd-header-menu { gap: 4px !important; }
@@ -4137,7 +4147,7 @@ body[data-design="calme"] .nd-hw-menu--icons .nd-header-menu { gap: 4px !importa
 body[data-design="calme"] .nd-hw-menu--icons .nd-header-tab-name { font-size: 0.68rem !important; }
 .nd-hw-menu--icons .nd-header-tab-link:hover .nd-header-tab-icon { background: color-mix(in srgb, var(--nd-text) 12%, transparent); }
 .nd-hw-menu--icons .nd-header-tab-link.is-active { color: var(--nd-text); }
-.nd-hw-menu--icons .nd-header-tab-link.is-active .nd-header-tab-icon { color: var(--nd-accent); background: color-mix(in srgb, var(--nd-accent) 18%, transparent); }
+.nd-hw-menu--icons .nd-header-tab-link.is-active .nd-header-tab-icon { color: var(--ndc-on-accent); background: var(--nd-accent); }
 .nd-hw-menu--icons .nd-header-tab-more-chevron { display: none; }
 
 /* The style picker of the menu dialog: each look drawn small. */

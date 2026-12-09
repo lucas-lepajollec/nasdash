@@ -18,8 +18,8 @@ const DISPLAYS = ['covers', 'list'] as const;
 export const RECENT = { min: 2, max: 24, default: 6 } as const;
 /** Platforms shown as shelves with their covers (a widget setting); the others follow as text. */
 export const SHELVES = { min: 0, max: 40, default: 4 } as const;
-/** The slider goes up to every platform that has covers, so all of them can be shelves. */
-export const shelfLimit = (platforms: Platform[] | undefined) => Math.max(1, Math.min(SHELVES.max, platforms ? platforms.filter(platform => platform.covers?.length).length : 12));
+/** The slider goes up to every platform, so all of them can be shelves (one without covers shows its name and count). */
+export const shelfLimit = (platforms: Platform[] | undefined) => Math.max(1, Math.min(SHELVES.max, platforms ? platforms.length : 12));
 
 type Platform = RetroLibrarySummary['platforms'][number];
 const ids = (value: unknown) => Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
@@ -108,8 +108,8 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
   const url = (cover: string) => coverUrl(widgetId, cover, user?.role === 'admin' ? settings : undefined);
   const shelves = bounded(settings.shelves, SHELVES.min, SHELVES.max, SHELVES.default);
   const platforms = orderedPlatforms(data.platforms, settings);
-  // The first platforms in the chosen order that have covers, as many as asked; the others as text.
-  const pictured = covers ? platforms.filter(platform => platform.covers?.length).slice(0, shelves) : [];
+  // The first platforms in the chosen order, as many as asked; the others as text.
+  const pictured = covers ? platforms.slice(0, shelves) : [];
   // As few lines as the width allows, filled evenly (four shelves where three fit: two by two).
   const fit = Math.max(1, Math.min(6, Math.floor((width + 12) / 230)));
   const columns = pictured.length ? Math.ceil(pictured.length / Math.ceil(pictured.length / fit)) : 1;
@@ -127,11 +127,11 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
       {show !== 'recent' && pictured.length > 0 && (
         <div className="ndw-mx-shelves is-small is-fill" style={{ '--ndw-cols': columns } as React.CSSProperties}>
           {pictured.map((platform, index) => {
-            const urls = platform.covers!.map(url);
+            const urls = (platform.covers ?? []).map(url);
             return (
               <div key={platform.id} className="ndw-mx-shelf" style={spare && index === pictured.length - 1 ? { gridColumn: `span ${spare + 1}` } : undefined}>
                 <Backdrop src={urls[urls.length === 3 ? 1 : 0]} blur />
-                <span className="ndw-mx-fan" aria-hidden="true"><Fan urls={urls} /></span>
+                {urls.length > 0 && <span className="ndw-mx-fan" aria-hidden="true"><Fan urls={urls} /></span>}
                 <span className="ndw-mx-shelf-foot">
                   <span className="ndw-media-row-text"><span className="ndw-mx-title">{platform.name}</span></span>
                   <span className="ndw-mx-shelf-count">{number.format(platform.games)}</span>

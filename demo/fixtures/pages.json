@@ -6,56 +6,56 @@
       "name": "Home",
       "icon": "lucide:House",
       "description": "Services & monitoring",
-      "revision": 11,
+      "revision": 15,
       "widgets": [
         {
           "id": "page-search-dashboard",
           "type": "page-search",
+          "settings": {},
           "x": 0,
           "y": 0,
           "w": 4,
-          "h": 13,
-          "settings": {}
+          "h": 19
         },
         {
           "id": "page-menu-dashboard",
           "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
           "x": 4,
           "y": 0,
           "w": 15,
-          "h": 13,
-          "settings": {
-            "align": "center"
-          }
+          "h": 19
         },
         {
           "id": "page-actions-dashboard",
           "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
           "x": 19,
           "y": 0,
           "w": 5,
-          "h": 13,
-          "settings": {
-            "align": "end"
-          }
+          "h": 19
         },
         {
           "id": "home-clock",
           "type": "clock",
           "settings": {},
           "x": 0,
-          "y": 14,
+          "y": 20,
           "w": 6,
-          "h": 45
+          "h": 44
         },
         {
           "id": "home-weather",
           "type": "weather",
           "settings": {},
           "x": 0,
-          "y": 59,
+          "y": 64,
           "w": 6,
-          "h": 91
+          "h": 87
         },
         {
           "id": "home-devices",
@@ -98,17 +98,17 @@
             ]
           },
           "x": 6,
-          "y": 14,
+          "y": 20,
           "w": 10,
-          "h": 45
+          "h": 56
         },
         {
           "id": "home-quotes",
           "type": "quotes",
           "settings": {},
-          "x": 0,
-          "y": 246,
-          "w": 24,
+          "x": 6,
+          "y": 206,
+          "w": 10,
           "h": 40
         },
         {
@@ -116,9 +116,9 @@
           "type": "calendar",
           "settings": {},
           "x": 16,
-          "y": 14,
+          "y": 20,
           "w": 8,
-          "h": 130
+          "h": 79
         },
         {
           "id": "home-cat-media",
@@ -127,9 +127,9 @@
             "categoryId": "category-media"
           },
           "x": 6,
-          "y": 149,
+          "y": 167,
           "w": 10,
-          "h": 45
+          "h": 39
         },
         {
           "id": "home-cat-infrastructure",
@@ -138,18 +138,18 @@
             "categoryId": "category-infrastructure"
           },
           "x": 6,
-          "y": 59,
-          "w": 10,
-          "h": 90
+          "y": 76,
+          "w": 5,
+          "h": 91
         },
         {
           "id": "w-i8nhrw68qub",
           "type": "ups",
           "settings": {},
           "x": 0,
-          "y": 150,
+          "y": 151,
           "w": 6,
-          "h": 70
+          "h": 62
         },
         {
           "id": "w-w49vlhe7qkn",
@@ -158,29 +158,41 @@
             "integrationId": "navidrome-demo"
           },
           "x": 16,
-          "y": 144,
+          "y": 99,
           "w": 8,
-          "h": 80
+          "h": 89
         },
         {
           "id": "w-32cgyhj9h4n",
           "type": "bookmarks",
           "settings": {
-            "display": "icons"
+            "display": "tiles",
+            "search": true
           },
-          "x": 6,
-          "y": 194,
-          "w": 10,
-          "h": 30
+          "x": 16,
+          "y": 188,
+          "w": 8,
+          "h": 42
         },
         {
           "id": "w-xf3947cntb",
           "type": "networkgraph",
           "settings": {},
           "x": 0,
-          "y": 220,
+          "y": 213,
           "w": 6,
-          "h": 40
+          "h": 59
+        },
+        {
+          "id": "w-erblb21rv3",
+          "type": "service-category",
+          "settings": {
+            "categoryId": "category-library-automation"
+          },
+          "x": 11,
+          "y": 76,
+          "w": 5,
+          "h": 87
         }
       ]
     },
@@ -189,38 +201,39 @@
       "name": "Services",
       "icon": "lucide:LayoutGrid",
       "description": "Every self-hosted service",
-      "revision": 3,
+      "revision": 5,
       "widgets": [
         {
           "id": "page-search-services",
           "type": "page-search",
+          "settings": {},
           "x": 0,
           "y": 0,
           "w": 4,
-          "h": 13,
-          "settings": {}
+          "h": 19
         },
         {
           "id": "page-menu-services",
           "type": "page-menu",
+          "settings": {
+            "align": "center",
+            "ownSettings": false
+          },
           "x": 4,
           "y": 0,
           "w": 15,
-          "h": 13,
-          "settings": {
-            "align": "center"
-          }
+          "h": 19
         },
         {
           "id": "page-actions-services",
           "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
           "x": 19,
           "y": 0,
           "w": 5,
-          "h": 13,
-          "settings": {
-            "align": "end"
-          }
+          "h": 19
         },
         {
           "id": "services-media",
@@ -229,9 +242,9 @@
             "categoryId": "category-media"
           },
           "x": 0,
-          "y": 14,
+          "y": 20,
           "w": 6,
-          "h": 70
+          "h": 60
         },
         {
           "id": "services-infra",
@@ -240,9 +253,9 @@
             "categoryId": "category-infrastructure"
           },
           "x": 6,
-          "y": 14,
+          "y": 20,
           "w": 6,
-          "h": 94
+          "h": 91
         },
         {
           "id": "services-auto",
@@ -251,18 +264,18 @@
             "categoryId": "category-automation"
           },
           "x": 12,
-          "y": 14,
+          "y": 20,
           "w": 6,
-          "h": 79
+          "h": 76
         },
         {
           "id": "services-quickstats",
           "type": "quickstats",
           "settings": {},
           "x": 18,
-          "y": 14,
+          "y": 20,
           "w": 6,
-          "h": 42
+          "h": 38
         },
         {
           "id": "services-notes",
@@ -299,9 +312,9 @@
             ]
           },
           "x": 18,
-          "y": 56,
+          "y": 58,
           "w": 6,
-          "h": 59
+          "h": 55
         },
         {
           "id": "services-library",
@@ -310,9 +323,9 @@
             "categoryId": "category-library-automation"
           },
           "x": 0,
-          "y": 84,
+          "y": 80,
           "w": 6,
-          "h": 90
+          "h": 87
         },
         {
           "id": "services-network",
@@ -321,9 +334,9 @@
             "categoryId": "category-network"
           },
           "x": 6,
-          "y": 108,
+          "y": 111,
           "w": 6,
-          "h": 82
+          "h": 79
         },
         {
           "id": "services-bookmarks",
@@ -332,16 +345,16 @@
             "display": "tree"
           },
           "x": 18,
-          "y": 115,
+          "y": 113,
           "w": 6,
-          "h": 46
+          "h": 43
         },
         {
           "id": "services-spacer",
           "type": "spacer",
           "settings": {},
           "x": 0,
-          "y": 224,
+          "y": 209,
           "w": 24,
           "h": 30
         },
@@ -352,7 +365,7 @@
           "x": 0,
           "y": 190,
           "w": 24,
-          "h": 34
+          "h": 19
         }
       ]
     },
@@ -361,38 +374,39 @@
       "name": "Machines",
       "icon": "lucide:Server",
       "description": "Every machine, its measures and its history",
-      "revision": 4,
+      "revision": 5,
       "widgets": [
         {
           "id": "page-search-machines",
           "type": "page-search",
+          "settings": {},
           "x": 0,
           "y": 0,
           "w": 4,
-          "h": 13,
-          "settings": {}
+          "h": 13
         },
         {
           "id": "page-menu-machines",
           "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
           "x": 4,
           "y": 0,
           "w": 15,
-          "h": 13,
-          "settings": {
-            "align": "center"
-          }
+          "h": 13
         },
         {
           "id": "page-actions-machines",
           "type": "page-actions",
+          "settings": {
+            "align": "end",
+            "customTitle": ""
+          },
           "x": 19,
           "y": 0,
           "w": 5,
-          "h": 13,
-          "settings": {
-            "align": "end"
-          }
+          "h": 13
         },
         {
           "id": "machines-fleet",
@@ -756,47 +770,47 @@
       "name": "Docker",
       "icon": "lucide:Container",
       "description": "Containers, images and volumes",
-      "revision": 5,
+      "revision": 6,
       "widgets": [
         {
           "id": "page-search-docker",
           "type": "page-search",
+          "settings": {},
           "x": 0,
           "y": 0,
           "w": 4,
-          "h": 13,
-          "settings": {}
+          "h": 19
         },
         {
           "id": "page-menu-docker",
           "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
           "x": 4,
           "y": 0,
           "w": 15,
-          "h": 13,
-          "settings": {
-            "align": "center"
-          }
+          "h": 19
         },
         {
           "id": "page-actions-docker",
           "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
           "x": 19,
           "y": 0,
           "w": 5,
-          "h": 13,
-          "settings": {
-            "align": "end"
-          }
+          "h": 19
         },
         {
           "id": "docker-hosts",
           "type": "docker-hosts",
           "settings": {},
           "x": 0,
-          "y": 14,
+          "y": 20,
           "w": 6,
-          "h": 30
+          "h": 45
         },
         {
           "id": "docker-container-list",
@@ -805,16 +819,16 @@
             "visibleRows": 8
           },
           "x": 0,
-          "y": 44,
+          "y": 65,
           "w": 6,
-          "h": 167
+          "h": 185
         },
         {
           "id": "docker-explorer",
           "type": "docker-explorer",
           "settings": {},
           "x": 6,
-          "y": 14,
+          "y": 20,
           "w": 18,
           "h": 170
         },
@@ -826,18 +840,18 @@
             "itemsPerPage": 4
           },
           "x": 12,
-          "y": 184,
+          "y": 190,
           "w": 12,
-          "h": 75
+          "h": 71
         },
         {
           "id": "docker-actions",
           "type": "dockeractions",
           "settings": {},
           "x": 6,
-          "y": 184,
+          "y": 190,
           "w": 6,
-          "h": 48
+          "h": 44
         },
         {
           "id": "docker-updates",
@@ -846,9 +860,9 @@
             "integrationId": "wud-demo"
           },
           "x": 6,
-          "y": 232,
+          "y": 234,
           "w": 6,
-          "h": 60
+          "h": 86
         },
         {
           "id": "docker-repositories",
@@ -857,9 +871,9 @@
             "integrationId": "forgejo-demo"
           },
           "x": 0,
-          "w": 12,
-          "h": 80,
-          "y": 292
+          "y": 250,
+          "w": 6,
+          "h": 147
         }
       ]
     },
@@ -868,38 +882,38 @@
       "name": "Network",
       "icon": "lucide:Network",
       "description": "Map, DNS, VPN and network tools",
-      "revision": 3,
+      "revision": 7,
       "widgets": [
         {
           "id": "page-search-networks",
           "type": "page-search",
+          "settings": {},
           "x": 0,
           "y": 0,
           "w": 4,
-          "h": 13,
-          "settings": {}
+          "h": 19
         },
         {
           "id": "page-menu-networks",
           "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
           "x": 4,
           "y": 0,
           "w": 15,
-          "h": 13,
-          "settings": {
-            "align": "center"
-          }
+          "h": 19
         },
         {
           "id": "page-actions-networks",
           "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
           "x": 19,
           "y": 0,
           "w": 5,
-          "h": 13,
-          "settings": {
-            "align": "end"
-          }
+          "h": 19
         },
         {
           "id": "network-dns",
@@ -913,23 +927,25 @@
               "share",
               "cached",
               "recursive"
-            ]
+            ],
+            "style": "compact"
           },
           "x": 0,
-          "y": 14,
+          "y": 95,
           "w": 8,
-          "h": 78
+          "h": 41
         },
         {
           "id": "network-dns-adguard",
           "type": "dns",
           "settings": {
-            "integrationId": "adguard-demo"
+            "integrationId": "adguard-demo",
+            "style": "ring"
           },
           "x": 0,
-          "y": 92,
+          "y": 136,
           "w": 8,
-          "h": 78
+          "h": 85
         },
         {
           "id": "network-speed",
@@ -965,18 +981,18 @@
             ]
           },
           "x": 20,
-          "y": 14,
+          "y": 20,
           "w": 4,
-          "h": 50
+          "h": 46
         },
         {
           "id": "network-tools",
           "type": "network-tools",
           "settings": {},
           "x": 8,
-          "y": 14,
+          "y": 20,
           "w": 8,
-          "h": 195
+          "h": 200
         },
         {
           "id": "network-vpn",
@@ -985,47 +1001,48 @@
             "integrationId": "gluetun-demo"
           },
           "x": 16,
-          "y": 14,
+          "y": 20,
           "w": 4,
-          "h": 96
+          "h": 90
         },
         {
           "id": "network-speedtest",
           "type": "speedtest",
           "settings": {
-            "integrationId": "speedtest-demo"
+            "integrationId": "speedtest-demo",
+            "customTitle": ""
           },
-          "x": 16,
-          "y": 112,
-          "w": 8,
-          "h": 60
+          "x": 20,
+          "y": 66,
+          "w": 4,
+          "h": 86
         },
         {
           "id": "network-graph",
           "type": "networkgraph",
           "settings": {},
           "x": 16,
-          "y": 172,
+          "y": 168,
           "w": 8,
-          "h": 63
+          "h": 59
         },
         {
           "id": "network-tailscale",
           "type": "tailscale",
           "settings": {},
-          "x": 0,
-          "y": 170,
-          "w": 8,
-          "h": 48
+          "x": 16,
+          "y": 110,
+          "w": 4,
+          "h": 57
         },
         {
           "id": "network-topology",
           "type": "network-topology",
           "settings": {},
           "x": 0,
-          "y": 235,
+          "y": 227,
           "w": 24,
-          "h": 458
+          "h": 468
         },
         {
           "id": "network-uptime",
@@ -1034,9 +1051,9 @@
             "integrationId": "uptimekuma-demo"
           },
           "x": 0,
-          "y": 693,
+          "y": 19,
           "w": 8,
-          "h": 70
+          "h": 76
         }
       ]
     },
@@ -1045,38 +1062,38 @@
       "name": "Media",
       "icon": "lucide:Clapperboard",
       "description": "Films, series and photos",
-      "revision": 2,
+      "revision": 6,
       "widgets": [
         {
           "id": "page-search-media",
           "type": "page-search",
+          "settings": {},
           "x": 0,
           "y": 0,
           "w": 4,
-          "h": 13,
-          "settings": {}
+          "h": 19
         },
         {
           "id": "page-menu-media",
           "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
           "x": 4,
           "y": 0,
           "w": 15,
-          "h": 13,
-          "settings": {
-            "align": "center"
-          }
+          "h": 19
         },
         {
           "id": "page-actions-media",
           "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
           "x": 19,
           "y": 0,
           "w": 5,
-          "h": 13,
-          "settings": {
-            "align": "end"
-          }
+          "h": 19
         },
         {
           "id": "media-nowplaying",
@@ -1086,20 +1103,29 @@
             "showUsers": true
           },
           "x": 0,
-          "y": 14,
-          "w": 16,
-          "h": 145
+          "y": 20,
+          "w": 13,
+          "h": 135
         },
         {
           "id": "media-library",
           "type": "media-library",
           "settings": {
-            "integrationId": "jellyfin-demo"
+            "integrationId": "jellyfin-demo",
+            "counts": [
+              "movies",
+              "series",
+              "episodes",
+              "artists",
+              "albums",
+              "books"
+            ],
+            "shelf": "small"
           },
-          "x": 16,
-          "y": 14,
-          "w": 8,
-          "h": 174
+          "x": 13,
+          "y": 20,
+          "w": 11,
+          "h": 92
         },
         {
           "id": "media-photos",
@@ -1110,9 +1136,9 @@
             "count": 12
           },
           "x": 0,
-          "y": 159,
-          "w": 16,
-          "h": 85
+          "y": 232,
+          "w": 13,
+          "h": 70
         },
         {
           "id": "media-follow",
@@ -1121,21 +1147,22 @@
             "source": "library",
             "mediaId": "jellyfin-demo"
           },
-          "x": 16,
-          "y": 188,
-          "w": 8,
-          "h": 82
+          "x": 13,
+          "y": 112,
+          "w": 11,
+          "h": 78
         },
         {
           "id": "media-photos-stats",
           "type": "photos-stats",
           "settings": {
-            "showUsers": true
+            "showUsers": true,
+            "added": false
           },
           "x": 0,
-          "y": 244,
-          "w": 16,
-          "h": 146
+          "y": 302,
+          "w": 13,
+          "h": 143
         },
         {
           "id": "media-posters",
@@ -1146,9 +1173,9 @@
             "count": 16
           },
           "x": 0,
-          "y": 390,
-          "w": 24,
-          "h": 76
+          "y": 155,
+          "w": 13,
+          "h": 77
         },
         {
           "id": "media-requests",
@@ -1156,10 +1183,10 @@
           "settings": {
             "integrationId": "seerr-demo"
           },
-          "x": 0,
-          "y": 466,
-          "w": 12,
-          "h": 80
+          "x": 13,
+          "y": 190,
+          "w": 11,
+          "h": 99
         },
         {
           "id": "media-reading",
@@ -1167,10 +1194,10 @@
           "settings": {
             "integrationId": "audiobookshelf-demo"
           },
-          "x": 12,
-          "y": 466,
-          "w": 12,
-          "h": 80
+          "x": 8,
+          "y": 445,
+          "w": 5,
+          "h": 134
         },
         {
           "id": "media-game-servers",
@@ -1179,9 +1206,9 @@
             "integrationId": "crafty-demo"
           },
           "x": 0,
-          "w": 12,
-          "h": 70,
-          "y": 546
+          "y": 445,
+          "w": 8,
+          "h": 67
         },
         {
           "id": "media-retro-library",
@@ -1189,10 +1216,10 @@
           "settings": {
             "integrationId": "romm-demo"
           },
-          "x": 12,
-          "y": 546,
-          "w": 12,
-          "h": 90
+          "x": 13,
+          "y": 289,
+          "w": 11,
+          "h": 183
         }
       ]
     },
@@ -1206,33 +1233,33 @@
         {
           "id": "page-search-downloads",
           "type": "page-search",
+          "settings": {},
           "x": 0,
           "y": 0,
           "w": 4,
-          "h": 13,
-          "settings": {}
+          "h": 13
         },
         {
           "id": "page-menu-downloads",
           "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
           "x": 4,
           "y": 0,
           "w": 15,
-          "h": 13,
-          "settings": {
-            "align": "center"
-          }
+          "h": 13
         },
         {
           "id": "page-actions-downloads",
           "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
           "x": 19,
           "y": 0,
           "w": 5,
-          "h": 13,
-          "settings": {
-            "align": "end"
-          }
+          "h": 13
         },
         {
           "id": "downloads-arr",
@@ -1282,33 +1309,33 @@
         {
           "id": "page-search-music",
           "type": "page-search",
+          "settings": {},
           "x": 0,
           "y": 0,
           "w": 4,
-          "h": 13,
-          "settings": {}
+          "h": 13
         },
         {
           "id": "page-menu-music",
           "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
           "x": 4,
           "y": 0,
           "w": 15,
-          "h": 13,
-          "settings": {
-            "align": "center"
-          }
+          "h": 13
         },
         {
           "id": "page-actions-music",
           "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
           "x": 19,
           "y": 0,
           "w": 5,
-          "h": 13,
-          "settings": {
-            "align": "end"
-          }
+          "h": 13
         },
         {
           "id": "music-nowplaying",
@@ -1375,60 +1402,63 @@
       "name": "Feeds",
       "icon": "lucide:Newspaper",
       "description": "News, markets and the lab agenda",
-      "revision": 2,
+      "revision": 5,
       "widgets": [
         {
           "id": "page-search-feeds",
           "type": "page-search",
+          "settings": {},
           "x": 0,
           "y": 0,
           "w": 4,
-          "h": 13,
-          "settings": {}
+          "h": 19
         },
         {
           "id": "page-menu-feeds",
           "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
           "x": 4,
           "y": 0,
           "w": 15,
-          "h": 13,
-          "settings": {
-            "align": "center"
-          }
+          "h": 19
         },
         {
           "id": "page-actions-feeds",
           "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
           "x": 19,
           "y": 0,
           "w": 5,
-          "h": 13,
-          "settings": {
-            "align": "end"
-          }
+          "h": 19
         },
         {
           "id": "feeds-rss",
           "type": "rss",
           "settings": {
-            "display": "magazine",
+            "display": "list",
             "limit": 6,
-            "images": true
+            "images": true,
+            "grouping": "tabs"
           },
           "x": 0,
-          "y": 14,
-          "w": 12,
-          "h": 114
+          "y": 20,
+          "w": 7,
+          "h": 71
         },
         {
           "id": "feeds-markets",
           "type": "markets",
-          "settings": {},
-          "x": 12,
-          "y": 14,
-          "w": 12,
-          "h": 90
+          "settings": {
+            "display": "chart"
+          },
+          "x": 7,
+          "y": 19,
+          "w": 9,
+          "h": 110
         },
         {
           "id": "feeds-countdown",
@@ -1437,10 +1467,10 @@
             "label": "New year",
             "date": "2028-01-01"
           },
-          "x": 12,
-          "y": 104,
-          "w": 6,
-          "h": 40
+          "x": 16,
+          "y": 124,
+          "w": 8,
+          "h": 39
         },
         {
           "id": "feeds-timer",
@@ -1449,10 +1479,10 @@
             "mode": "timer",
             "style": "animated"
           },
-          "x": 18,
-          "y": 104,
-          "w": 6,
-          "h": 40
+          "x": 16,
+          "y": 19,
+          "w": 8,
+          "h": 49
         },
         {
           "id": "feeds-notes",
@@ -1461,9 +1491,9 @@
             "text": "# Maintenance\n- Replace the backup drive in the **NAS** before Friday\n- Renew the domain (expires in March)\n\nRouter admin guide: https://docs.nasdash.lucas-homelab.fr"
           },
           "x": 0,
-          "y": 128,
-          "w": 12,
-          "h": 50
+          "y": 91,
+          "w": 7,
+          "h": 43
         },
         {
           "id": "feeds-todo",
@@ -1487,10 +1517,10 @@
               }
             ]
           },
-          "x": 12,
-          "y": 144,
-          "w": 12,
-          "h": 50
+          "x": 16,
+          "y": 68,
+          "w": 8,
+          "h": 56
         },
         {
           "id": "feeds-webpage",
@@ -1500,9 +1530,9 @@
             "height": 420
           },
           "x": 0,
-          "y": 194,
+          "y": 217,
           "w": 24,
-          "h": 100
+          "h": 121
         },
         {
           "id": "feeds-notifications",
@@ -1511,9 +1541,21 @@
             "integrationId": "ntfy-demo"
           },
           "x": 0,
-          "y": 294,
-          "w": 8,
-          "h": 70
+          "y": 134,
+          "w": 7,
+          "h": 83
+        },
+        {
+          "id": "w-73c9kkx7etq",
+          "type": "markets",
+          "settings": {
+            "range": "1d",
+            "display": "bars"
+          },
+          "x": 7,
+          "y": 129,
+          "w": 9,
+          "h": 53
         }
       ]
     }

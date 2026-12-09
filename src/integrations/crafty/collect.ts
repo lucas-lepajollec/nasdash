@@ -3,6 +3,7 @@ import type { GameServer, GameServersSummary } from '@/lib/widgetData/contracts'
 import { createHash } from 'node:crypto';
 import { array, assertStatus, number, object, serviceBytes, serviceJson, string, ServiceError } from '@/lib/widgetData/services';
 import type { KitServer } from '../kitServer';
+import { demoArtId } from '@/lib/demo/library';
 
 /**
  * Crafty Controller 4, API v2 (`docs.craftycontrol.com` OpenAPI spec and
@@ -150,12 +151,12 @@ export function demoGameServers(instance: IntegrationInstance, provider: GameSer
   const players = ['Alex', 'Sam', 'Robin', 'Charlie'].slice(0, 2 + (minute % 3));
   const survival: GameServer = {
     id: 'survival', name: provider === 'minecraft' ? instance.name : 'Survival', state: demoState('survival', 'online'),
-    motd: 'A fictional world for the NasDash demo', version: '1.21.4', players: players.length, maxPlayers: 20, playerNames: players, icon: 'icon-demo-survival',
+    motd: 'A fictional world for the NasDash demo', version: '1.21.4', players: players.length, maxPlayers: 20, playerNames: players, icon: demoArtId('server-survival'),
     ...(provider === 'crafty'
       ? { cpuPercent: 18 + (minute % 7), memoryPercent: 42, memoryBytes: 3.4 * 1024 ** 3, startedAt: (minute - 197) * 60_000, worldBytes: 1.4 * 1024 ** 3, controllable: true }
       : { latencyMs: 24 + (minute % 9) }),
   };
-  const creative: GameServer = { id: 'creative', name: 'Creative', state: demoState('creative', 'offline'), version: '1.21.4', icon: 'icon-demo-creative', worldBytes: 380 * 1024 ** 2, controllable: true };
+  const creative: GameServer = { id: 'creative', name: 'Creative', state: demoState('creative', 'offline'), version: '1.21.4', icon: demoArtId('server-creative'), worldBytes: 380 * 1024 ** 2, controllable: true };
   if (creative.state === 'online') Object.assign(creative, { players: 0, maxPlayers: 10, cpuPercent: 4, memoryPercent: 18, memoryBytes: 1.5 * 1024 ** 3, startedAt: Date.now() - 30_000 });
   for (const server of [survival, creative]) if (server.state !== 'online') { delete server.players; delete server.playerNames; delete server.cpuPercent; delete server.memoryPercent; delete server.memoryBytes; delete server.motd; delete server.startedAt; }
   return { provider, name: instance.name, servers: provider === 'crafty' ? [survival, creative] : [survival], fetchedAt: Date.now() };

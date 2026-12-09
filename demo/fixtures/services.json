@@ -154,50 +154,57 @@
     "title": "Bibliothèque & téléchargements",
     "emoji": "📚",
     "order": 3,
-    "layout": "compact",
+    "layout": "standard",
     "isSecret": false,
     "services": [
       {
         "id": "service-sonarr",
         "name": "Sonarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg",
-        "localUrl": "https://sonarr.demo.invalid"
+        "localUrl": "https://sonarr.demo.invalid",
+        "secondaryUrl": ""
       },
       {
         "id": "service-radarr",
         "name": "Radarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg",
-        "localUrl": "https://radarr.demo.invalid"
+        "localUrl": "https://radarr.demo.invalid",
+        "secondaryUrl": ""
       },
       {
         "id": "service-lidarr",
         "name": "Lidarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/lidarr.svg",
-        "localUrl": "https://lidarr.demo.invalid"
+        "localUrl": "https://lidarr.demo.invalid",
+        "secondaryUrl": ""
       },
       {
         "id": "service-prowlarr",
         "name": "Prowlarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prowlarr.svg",
-        "localUrl": "https://prowlarr.demo.invalid"
+        "localUrl": "https://prowlarr.demo.invalid",
+        "secondaryUrl": ""
       },
       {
         "id": "service-qbittorrent",
         "name": "qBittorrent",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/qbittorrent.svg",
-        "localUrl": "https://qbittorrent.demo.invalid"
+        "localUrl": "https://qbittorrent.demo.invalid",
+        "secondaryUrl": ""
       },
       {
         "id": "service-bazarr",
         "name": "Bazarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bazarr.svg",
-        "localUrl": "https://bazarr.demo.invalid"
+        "localUrl": "https://bazarr.demo.invalid",
+        "secondaryUrl": ""
       },
       {
         "id": "service-readarr",
         "name": "Readarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/readarr.svg",
-        "localUrl": "https://readarr-offline.demo.invalid"
+        "localUrl": "https://readarr-offline.demo.invalid",
+        "secondaryUrl": ""
       }
     ]
   },

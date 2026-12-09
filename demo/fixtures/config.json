@@ -2,27 +2,119 @@
   "version": 1,
   "settings": {
     "rssFeeds": [
-      { "id": "feed-homelab", "url": "https://news.example/feed.xml", "title": "Homelab Gazette" },
-      { "id": "feed-selfhost", "url": "https://selfhost.example/rss", "title": "Self-host Weekly" }
+      {
+        "id": "feed-homelab",
+        "url": "https://news.example/feed.xml",
+        "title": "Homelab Gazette"
+      },
+      {
+        "id": "feed-selfhost",
+        "url": "https://selfhost.example/rss",
+        "title": "Self-host Weekly"
+      }
     ],
     "bookmarks": [
-      {"id": "bookmark-knowledge", "kind": "folder", "title": "Knowledge", "icon": "lucide:BookOpen", "color": "#38bdf8"},
-      {"id": "bookmark-archive", "kind": "link", "title": "Internet Archive", "url": "https://archive.org", "parentId": "bookmark-knowledge", "description": "Books, films and the Wayback Machine"},
-      {"id": "bookmark-osm", "kind": "link", "title": "OpenStreetMap", "url": "https://www.openstreetmap.org", "parentId": "bookmark-knowledge", "description": "The map made by its users"},
-      {"id": "bookmark-open-source", "kind": "folder", "title": "Open source", "icon": "lucide:Code", "color": "#a78bfa"},
-      {"id": "bookmark-debian", "kind": "link", "title": "Debian", "url": "https://www.debian.org", "parentId": "bookmark-open-source", "description": "The universal operating system"},
-      {"id": "bookmark-kde", "kind": "link", "title": "KDE", "url": "https://kde.org", "parentId": "bookmark-open-source"},
-      {"id": "bookmark-fdroid", "kind": "link", "title": "F-Droid", "url": "https://f-droid.org", "parentId": "bookmark-open-source", "description": "Free apps for Android"},
-      {"id": "bookmark-open-web", "kind": "folder", "title": "Open web", "parentId": "bookmark-open-source", "icon": "lucide:Globe", "color": "#34d399"},
-      {"id": "bookmark-mozilla", "kind": "link", "title": "Mozilla", "url": "https://www.mozilla.org", "parentId": "bookmark-open-web"},
-      {"id": "bookmark-eff", "kind": "link", "title": "EFF", "url": "https://www.eff.org", "parentId": "bookmark-open-web", "description": "Defending digital freedom"},
-      {"id": "bookmark-wikipedia", "kind": "link", "title": "Wikipedia", "url": "https://en.wikipedia.org"}
+      {
+        "id": "bookmark-knowledge",
+        "kind": "folder",
+        "title": "Knowledge",
+        "icon": "lucide:BookOpen",
+        "color": "#38bdf8"
+      },
+      {
+        "id": "bookmark-archive",
+        "kind": "link",
+        "title": "Internet Archive",
+        "url": "https://archive.org",
+        "parentId": "bookmark-knowledge",
+        "description": "Books, films and the Wayback Machine"
+      },
+      {
+        "id": "bookmark-osm",
+        "kind": "link",
+        "title": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org",
+        "parentId": "bookmark-knowledge",
+        "description": "The map made by its users"
+      },
+      {
+        "id": "bookmark-open-source",
+        "kind": "folder",
+        "title": "Open source",
+        "icon": "lucide:Code",
+        "color": "#a78bfa"
+      },
+      {
+        "id": "bookmark-debian",
+        "kind": "link",
+        "title": "Debian",
+        "url": "https://www.debian.org",
+        "parentId": "bookmark-open-source",
+        "description": "The universal operating system"
+      },
+      {
+        "id": "bookmark-kde",
+        "kind": "link",
+        "title": "KDE",
+        "url": "https://kde.org",
+        "parentId": "bookmark-open-source"
+      },
+      {
+        "id": "bookmark-fdroid",
+        "kind": "link",
+        "title": "F-Droid",
+        "url": "https://f-droid.org",
+        "parentId": "bookmark-open-source",
+        "description": "Free apps for Android"
+      },
+      {
+        "id": "bookmark-open-web",
+        "kind": "folder",
+        "title": "Open web",
+        "parentId": "bookmark-open-source",
+        "icon": "lucide:Globe",
+        "color": "#34d399"
+      },
+      {
+        "id": "bookmark-mozilla",
+        "kind": "link",
+        "title": "Mozilla",
+        "url": "https://www.mozilla.org",
+        "parentId": "bookmark-open-web"
+      },
+      {
+        "id": "bookmark-eff",
+        "kind": "link",
+        "title": "EFF",
+        "url": "https://www.eff.org",
+        "parentId": "bookmark-open-web",
+        "description": "Defending digital freedom"
+      },
+      {
+        "id": "bookmark-wikipedia",
+        "kind": "link",
+        "title": "Wikipedia",
+        "url": "https://en.wikipedia.org"
+      }
     ],
     "marketSymbols": [
-      { "id": "symbol-demo", "symbol": "DEMO" },
-      { "id": "symbol-acme", "symbol": "ACME" },
-      { "id": "symbol-orbt", "symbol": "ORBT" },
-      { "id": "symbol-nova", "symbol": "NOVA-USD", "label": "Nova" }
+      {
+        "id": "symbol-demo",
+        "symbol": "DEMO"
+      },
+      {
+        "id": "symbol-acme",
+        "symbol": "ACME"
+      },
+      {
+        "id": "symbol-orbt",
+        "symbol": "ORBT"
+      },
+      {
+        "id": "symbol-nova",
+        "symbol": "NOVA-USD",
+        "label": "Nova"
+      }
     ],
     "title": "HOME LAB",
     "titleTablet": "",
@@ -34,7 +126,17 @@
     "theme": "nasdash",
     "mode": "dark",
     "dockPosition": "right",
-    "tabOrder": ["dashboard", "services", "machines", "docker", "networks", "media", "downloads", "music", "feeds"],
+    "tabOrder": [
+      "dashboard",
+      "services",
+      "machines",
+      "docker",
+      "networks",
+      "media",
+      "downloads",
+      "music",
+      "feeds"
+    ],
     "tabIcons": {},
     "hiddenSections": [],
     "hideHeaderTitle": true,
@@ -46,12 +148,36 @@
       "right": "title",
       "splitMenuAround": "none"
     },
-    "headerLayoutMobile": { "left": "search", "center": "none" },
+    "headerLayoutMobile": {
+      "left": "search",
+      "center": "none"
+    },
     "showHeaderMenuIcons": false,
     "pageMenu": {
+      "style": "tabs",
+      "icons": false,
+      "align": "center",
+      "perRow": 0,
+      "maxPages": 0,
       "groups": [
-        { "id": "infrastructure", "name": "Infrastructure", "pages": ["machines", "docker", "networks"] },
-        { "id": "library", "name": "Library", "pages": ["media", "music", "downloads"] }
+        {
+          "id": "infrastructure",
+          "name": "Infrastructure",
+          "pages": [
+            "machines",
+            "docker",
+            "networks"
+          ]
+        },
+        {
+          "id": "library",
+          "name": "Library",
+          "pages": [
+            "media",
+            "music",
+            "downloads"
+          ]
+        }
       ]
     },
     "showPingDetails": false,
@@ -69,7 +195,7 @@
     "hideDock": true,
     "customCss": "",
     "enablePerfMonitor": false,
-    "backgroundImage": "/wallpapers/themes/",
+    "backgroundImage": "/wallpapers/scenes/pond/",
     "cardOpacity": 0.6,
     "surfaceBlur": 24,
     "wallpaperDim": 0.15,
@@ -79,7 +205,12 @@
     "clockTimezone": "",
     "calendarUrl": "",
     "weatherLocations": [
-      { "id": "demo-paris", "name": "Paris", "lat": 48.8566, "lon": 2.3522 }
+      {
+        "id": "demo-paris",
+        "name": "Paris",
+        "lat": 48.8566,
+        "lon": 2.3522
+      }
     ],
     "activeWeatherLocationId": "demo-paris",
     "weatherWidgetStyle": "extended",
@@ -157,7 +288,12 @@
           "colsDesktop": 2,
           "colsMobile": 2,
           "hideValues": false,
-          "visibleStats": ["CPU", "RAM", "Disque (Données)", "Disque (Système)"],
+          "visibleStats": [
+            "CPU",
+            "RAM",
+            "Disque (Données)",
+            "Disque (Système)"
+          ],
           "enableAlerts": false,
           "coloredGraphs": true
         },
@@ -166,7 +302,12 @@
           "colsDesktop": 2,
           "colsMobile": 2,
           "hideValues": false,
-          "visibleStats": ["CPU", "RAM", "Disque (Stockage)", "GPU"],
+          "visibleStats": [
+            "CPU",
+            "RAM",
+            "Disque (Stockage)",
+            "GPU"
+          ],
           "enableAlerts": false,
           "coloredGraphs": true
         }
@@ -179,7 +320,12 @@
           "colsDesktop": 2,
           "colsMobile": 2,
           "hideValues": false,
-          "visibleStats": ["CPU", "RAM", "Disque (Données)", "Disque (Système)"],
+          "visibleStats": [
+            "CPU",
+            "RAM",
+            "Disque (Données)",
+            "Disque (Système)"
+          ],
           "enableAlerts": false,
           "coloredGraphs": true
         },
@@ -188,7 +334,12 @@
           "colsDesktop": 2,
           "colsMobile": 2,
           "hideValues": false,
-          "visibleStats": ["CPU", "RAM", "Disque (Stockage)", "GPU"],
+          "visibleStats": [
+            "CPU",
+            "RAM",
+            "Disque (Stockage)",
+            "GPU"
+          ],
           "enableAlerts": false,
           "coloredGraphs": true
         }
@@ -203,18 +354,51 @@
         "props": {}
       }
     ],
-    "docker-dockercontainersProps": { "autoScroll": true, "itemsPerPage": 8 },
+    "docker-dockercontainersProps": {
+      "autoScroll": true,
+      "itemsPerPage": 8
+    },
     "panels": {
       "home-left": {
         "widgets": [
-          { "id": "clock-demo", "type": "clock", "props": {} },
+          {
+            "id": "clock-demo",
+            "type": "clock",
+            "props": {}
+          },
           {
             "id": "devices-demo",
             "type": "devices",
             "props": {
               "deviceConfigs": {
-                "demo-device-1": { "statStyle": "vertical", "colsDesktop": 2, "colsMobile": 2, "hideValues": false, "visibleStats": ["CPU", "RAM", "Disque (Données)", "Disque (Système)"], "enableAlerts": false, "coloredGraphs": true },
-                "demo-device-2": { "statStyle": "graph", "colsDesktop": 2, "colsMobile": 2, "hideValues": false, "visibleStats": ["CPU", "RAM", "Disque (Stockage)", "GPU"], "enableAlerts": false, "coloredGraphs": true }
+                "demo-device-1": {
+                  "statStyle": "vertical",
+                  "colsDesktop": 2,
+                  "colsMobile": 2,
+                  "hideValues": false,
+                  "visibleStats": [
+                    "CPU",
+                    "RAM",
+                    "Disque (Données)",
+                    "Disque (Système)"
+                  ],
+                  "enableAlerts": false,
+                  "coloredGraphs": true
+                },
+                "demo-device-2": {
+                  "statStyle": "graph",
+                  "colsDesktop": 2,
+                  "colsMobile": 2,
+                  "hideValues": false,
+                  "visibleStats": [
+                    "CPU",
+                    "RAM",
+                    "Disque (Stockage)",
+                    "GPU"
+                  ],
+                  "enableAlerts": false,
+                  "coloredGraphs": true
+                }
               }
             }
           }
@@ -222,39 +406,144 @@
       },
       "home-right": {
         "widgets": [
-          { "id": "quickstats-demo", "type": "quickstats", "props": {} },
-          { "id": "calendar-demo", "type": "calendar", "props": {} },
-          { "id": "weather-demo", "type": "weather", "props": {} }
+          {
+            "id": "quickstats-demo",
+            "type": "quickstats",
+            "props": {}
+          },
+          {
+            "id": "calendar-demo",
+            "type": "calendar",
+            "props": {}
+          },
+          {
+            "id": "weather-demo",
+            "type": "weather",
+            "props": {}
+          }
         ]
       },
       "home-bottom": {
         "widgets": [
-          { "id": "network-demo", "type": "networkgraph", "props": {} }
+          {
+            "id": "network-demo",
+            "type": "networkgraph",
+            "props": {}
+          }
         ]
       },
       "docker-widgets": {
         "widgets": [
-          { "id": "docker-containers-demo", "type": "dockercontainers", "props": { "autoScroll": true, "itemsPerPage": 4 } },
-          { "id": "docker-actions-demo", "type": "dockeractions", "props": {} }
+          {
+            "id": "docker-containers-demo",
+            "type": "dockercontainers",
+            "props": {
+              "autoScroll": true,
+              "itemsPerPage": 4
+            }
+          },
+          {
+            "id": "docker-actions-demo",
+            "type": "dockeractions",
+            "props": {}
+          }
         ]
       },
       "networks-widgets": {
         "widgets": [
-          { "id": "networkgraph-networks-demo", "type": "networkgraph", "props": {} }
+          {
+            "id": "networkgraph-networks-demo",
+            "type": "networkgraph",
+            "props": {}
+          }
         ]
       }
-    }
+    },
+    "hideOutlines": true
   },
   "integrations": [
-    { "id": "sonarr-demo", "type": "sonarr", "name": "Sonarr", "settings": { "url": "https://sonarr.demo.invalid", "allowSelfSigned": "false" } },
-    { "id": "radarr-demo", "type": "radarr", "name": "Radarr", "settings": { "url": "https://radarr.demo.invalid", "allowSelfSigned": "false" } },
-    { "id": "lidarr-demo", "type": "lidarr", "name": "Lidarr", "settings": { "url": "https://lidarr.demo.invalid", "allowSelfSigned": "false" } },
-    { "id": "prowlarr-demo", "type": "prowlarr", "name": "Prowlarr", "settings": { "url": "https://prowlarr.demo.invalid", "allowSelfSigned": "false" } },
-    { "id": "qbittorrent-demo", "type": "qbittorrent", "name": "qBittorrent", "settings": { "url": "https://qbittorrent.demo.invalid", "allowSelfSigned": "false" } },
-    { "id": "sabnzbd-demo", "type": "sabnzbd", "name": "SABnzbd", "settings": { "url": "https://sabnzbd.demo.invalid", "allowSelfSigned": "false" } },
-    { "id": "navidrome-demo", "type": "navidrome", "name": "Navidrome · Atlas NAS", "settings": { "url": "https://music.demo.invalid", "username": "demo-listener", "allowSelfSigned": "false" } },
-    { "id": "jellyfin-demo", "type": "jellyfin", "name": "Jellyfin · Atlas NAS", "settings": { "url": "https://jellyfin.demo.invalid", "allowSelfSigned": "false" } },
-    { "id": "plex-demo", "type": "plex", "name": "Plex · Atlas NAS", "settings": { "url": "https://plex.demo.invalid", "allowSelfSigned": "false" } },
+    {
+      "id": "sonarr-demo",
+      "type": "sonarr",
+      "name": "Sonarr",
+      "settings": {
+        "url": "https://sonarr.demo.invalid",
+        "allowSelfSigned": "false"
+      }
+    },
+    {
+      "id": "radarr-demo",
+      "type": "radarr",
+      "name": "Radarr",
+      "settings": {
+        "url": "https://radarr.demo.invalid",
+        "allowSelfSigned": "false"
+      }
+    },
+    {
+      "id": "lidarr-demo",
+      "type": "lidarr",
+      "name": "Lidarr",
+      "settings": {
+        "url": "https://lidarr.demo.invalid",
+        "allowSelfSigned": "false"
+      }
+    },
+    {
+      "id": "prowlarr-demo",
+      "type": "prowlarr",
+      "name": "Prowlarr",
+      "settings": {
+        "url": "https://prowlarr.demo.invalid",
+        "allowSelfSigned": "false"
+      }
+    },
+    {
+      "id": "qbittorrent-demo",
+      "type": "qbittorrent",
+      "name": "qBittorrent",
+      "settings": {
+        "url": "https://qbittorrent.demo.invalid",
+        "allowSelfSigned": "false"
+      }
+    },
+    {
+      "id": "sabnzbd-demo",
+      "type": "sabnzbd",
+      "name": "SABnzbd",
+      "settings": {
+        "url": "https://sabnzbd.demo.invalid",
+        "allowSelfSigned": "false"
+      }
+    },
+    {
+      "id": "navidrome-demo",
+      "type": "navidrome",
+      "name": "Navidrome · Atlas NAS",
+      "settings": {
+        "url": "https://music.demo.invalid",
+        "username": "demo-listener",
+        "allowSelfSigned": "false"
+      }
+    },
+    {
+      "id": "jellyfin-demo",
+      "type": "jellyfin",
+      "name": "Jellyfin · Atlas NAS",
+      "settings": {
+        "url": "https://jellyfin.demo.invalid",
+        "allowSelfSigned": "false"
+      }
+    },
+    {
+      "id": "plex-demo",
+      "type": "plex",
+      "name": "Plex · Atlas NAS",
+      "settings": {
+        "url": "https://plex.demo.invalid",
+        "allowSelfSigned": "false"
+      }
+    },
     {
       "id": "customapi-demo",
       "type": "customapi",
@@ -550,7 +839,10 @@
       "icon": "Power",
       "actionType": "switch",
       "targets": [
-        { "hostId": "mock-host-1", "containerName": "web-server" }
+        {
+          "hostId": "mock-host-1",
+          "containerName": "web-server"
+        }
       ]
     },
     {
@@ -559,8 +851,14 @@
       "icon": "Play",
       "actionType": "start",
       "targets": [
-        { "hostId": "mock-host-1", "containerName": "prometheus" },
-        { "hostId": "mock-host-1", "containerName": "grafana" }
+        {
+          "hostId": "mock-host-1",
+          "containerName": "prometheus"
+        },
+        {
+          "hostId": "mock-host-1",
+          "containerName": "grafana"
+        }
       ]
     },
     {
@@ -569,7 +867,10 @@
       "icon": "Layers",
       "actionType": "switch",
       "targets": [
-        { "hostId": "mock-host-1", "containerName": "jellyfin-media" }
+        {
+          "hostId": "mock-host-1",
+          "containerName": "jellyfin-media"
+        }
       ]
     }
   ],
