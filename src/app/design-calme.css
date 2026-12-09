@@ -1164,8 +1164,8 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
 .ndc-net-value small { font-size: 0.4em; letter-spacing: 0; color: var(--nd-text-dimmed); }
 
 .ndc-net-state { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--nd-text-muted); }
-.ndc-net-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--nd-green); }
-.ndc-net-state--warn::before { background: var(--nd-yellow); }
+.ndc-net-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--nd-text) 30%, transparent); }
+.ndc-net-state--warn::before { background: var(--nd-text-dimmed); }
 .ndc-net-state--bad::before { background: var(--nd-red); }
 
 .ndc-net-chart { height: 110px; margin: 12px -8px 0; }
@@ -1210,10 +1210,10 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
 }
 
 .ndc-dot--running,
-.ndc-dot--online { background: var(--nd-green); }
+.ndc-dot--online { background: color-mix(in srgb, var(--nd-text) 30%, transparent); }
 .ndc-dot--stopped,
 .ndc-dot--offline { background: var(--nd-red); }
-.ndc-dot--other { background: var(--nd-yellow); }
+.ndc-dot--other { background: var(--nd-text-dimmed); }
 
 
 
@@ -1467,11 +1467,11 @@ body[data-design="calme"] .nd-port-protocol--exited { color: var(--nd-red); }
   background: var(--nd-subcard-bg);
   font-size: 0.74rem;
   color: var(--nd-text);
-  box-shadow: inset 2px 0 0 var(--nd-green);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--nd-text) 30%, transparent);
 }
 
 .ndc-check--busy { box-shadow: inset 2px 0 0 var(--nd-red); }
-.ndc-check svg { color: var(--nd-green); }
+.ndc-check svg { color: var(--nd-text-dimmed); }
 .ndc-check--busy svg { color: var(--nd-red); }
 .ndc-check strong { color: var(--nd-text) !important; font-weight: 500; }
 
@@ -3075,7 +3075,7 @@ body {
   --ndc-kind-memory: hsl(262 62% 72%);
   --ndc-kind-disk: hsl(36 72% 62%);
   --ndc-kind-gpu: hsl(152 45% 55%);
-  --ndc-kind-alert: hsl(24 88% 60%);
+  --ndc-kind-alert: var(--nd-red);
   --ndc-series-5: hsl(330 65% 70%);
   --ndc-series-6: hsl(210 70% 68%);
 }
@@ -3084,7 +3084,7 @@ body.light {
   --ndc-kind-memory: hsl(262 48% 52%);
   --ndc-kind-disk: hsl(32 78% 42%);
   --ndc-kind-gpu: hsl(152 50% 34%);
-  --ndc-kind-alert: hsl(20 85% 46%);
+  --ndc-kind-alert: var(--nd-red);
   --ndc-series-5: hsl(330 55% 48%);
   --ndc-series-6: hsl(210 62% 45%);
 }
@@ -3160,10 +3160,11 @@ body.light {
 .ndc-dev-name { font-size: 0.92rem; font-weight: 500; color: var(--nd-text); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-dev-sub { font-size: 0.7rem; color: var(--nd-text-dimmed); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-dev-status { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 0.7rem; white-space: nowrap; }
-.ndc-dev-state--online.ndc-dev-status { color: var(--nd-green); }
+.ndc-dev-state--online.ndc-dev-status { color: var(--nd-text-muted); }
 .ndc-dev-state--offline.ndc-dev-status { color: var(--nd-text-dimmed); }
 .ndc-dev-state--waiting.ndc-dev-status { color: var(--nd-text-dimmed); }
-.ndc-dev-state--online .ndc-dot, .ndc-dot.ndc-dev-state--online { background: var(--nd-green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nd-green) 16%, transparent); }
+/* Online needs no mark: only a machine that is not answering, or in alert, shows one. */
+.ndc-dev-state--online .ndc-dot, .ndc-dot.ndc-dev-state--online { background: color-mix(in srgb, var(--nd-text) 30%, transparent); }
 .ndc-dev-state--offline .ndc-dot, .ndc-dot.ndc-dev-state--offline { background: color-mix(in srgb, var(--nd-text) 30%, transparent); }
 .ndc-dev-state--waiting .ndc-dot, .ndc-dot.ndc-dev-state--waiting { background: color-mix(in srgb, var(--nd-text) 20%, transparent); }
 .ndc-dot.ndc-dev-state--alert { background: var(--ndc-kind-alert); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ndc-kind-alert) 18%, transparent); }

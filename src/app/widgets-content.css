@@ -413,7 +413,7 @@ a:visited .ndw-rss-title { color: var(--nd-text-muted); }
 .ndw-kit { display: flex; flex-direction: column; gap: 14px; min-width: 0; container-type: inline-size; }
 .ndw-kit-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .ndw-kit-state { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 0.74rem; white-space: nowrap; color: var(--nd-text-muted); }
-.ndw-kit-state > svg { flex-shrink: 0; color: var(--nd-green); }
+.ndw-kit-state > svg { flex-shrink: 0; color: var(--nd-text-dimmed); }
 .ndw-kit-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--nd-text); }
 .ndw-kit-word { flex-shrink: 0; color: var(--nd-text-dimmed); font-size: 0.68rem; }
 .ndw-kit-state.is-pending > svg { color: var(--nd-accent); }
@@ -435,14 +435,14 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-kit-chips { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--nd-text-dimmed); font-size: 0.72rem; }
 .ndw-kit-chips > .is-on { color: var(--nd-text); }
 .ndw-kit-chips > span::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--nd-text-dimmed); vertical-align: 1px; opacity: 0.6; }
-.ndw-kit-chips > .is-on::before { background: var(--nd-green); opacity: 1; }
+.ndw-kit-chips > .is-on::before { background: var(--nd-text-muted); opacity: 1; }
 .ndw-kit-chart { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* Container updates: a count, then one row per container (icon, name and jump, versions, action). */
 .ndw-upd { container-type: inline-size; }
 .ndw-upd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; min-width: 0; }
 .ndw-upd-count { display: inline-flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; }
 .ndw-upd-number { flex-shrink: 0; color: var(--nd-text); font-family: var(--font-geist), system-ui, sans-serif; font-size: 1.9rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.ndw-upd-ok { flex-shrink: 0; color: var(--nd-green); }
+.ndw-upd-ok { flex-shrink: 0; color: var(--nd-text-dimmed); }
 .ndw-upd-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--nd-text); font-size: 0.8rem; }
 .ndw-upd-label-main { white-space: nowrap; }
 .ndw-upd-label > .ndw-media-sub { white-space: nowrap; }
@@ -491,9 +491,9 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-uptime-list { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .ndw-uptime-row { display: grid; grid-template-columns: auto minmax(5ch, max-content) minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 0; font-size: 0.78rem; }
 .ndw-uptime-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nd-text-dimmed); }
-.ndw-uptime-row.is-up .ndw-uptime-dot { background: var(--nd-green); }
+.ndw-uptime-row.is-up .ndw-uptime-dot { background: color-mix(in srgb, var(--nd-text) 30%, transparent); }
 .ndw-uptime-row.is-down .ndw-uptime-dot { background: var(--nd-red); }
-.ndw-uptime-row.is-pending .ndw-uptime-dot, .ndw-uptime-row.is-maintenance .ndw-uptime-dot { background: var(--nd-yellow); }
+.ndw-uptime-row.is-pending .ndw-uptime-dot, .ndw-uptime-row.is-maintenance .ndw-uptime-dot { background: var(--nd-text-dimmed); }
 .ndw-uptime-name { min-width: 0; overflow: hidden; color: var(--nd-text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 a.ndw-uptime-name:hover { color: var(--nd-accent); }
 .ndw-uptime-row.is-down .ndw-uptime-name { color: var(--nd-red); }
@@ -501,9 +501,9 @@ a.ndw-uptime-name:hover { color: var(--nd-accent); }
 .ndw-uptime-beats { display: flex; justify-content: flex-end; align-items: flex-end; gap: 2px; height: 14px; min-width: 0; overflow: hidden; }
 .ndw-uptime.is-aligned .ndw-uptime-row { grid-template-columns: auto minmax(5ch, min(var(--ndw-uptime-name), 45%)) minmax(0, 1fr) auto; }
 /* Each beat stretches a little (3 to 8 px) so the line fills its column; the oldest are dropped when it is too narrow. */
-.ndw-uptime-beats > span { flex: 1 1 0; min-width: 3px; max-width: 8px; height: 100%; border-radius: 2px; background: color-mix(in srgb, var(--nd-green) 70%, transparent); }
+.ndw-uptime-beats > span { flex: 1 1 0; min-width: 3px; max-width: 8px; height: 100%; border-radius: 2px; background: color-mix(in srgb, var(--nd-text) 22%, transparent); }
 .ndw-uptime-beats > .is-down { background: var(--nd-red); }
-.ndw-uptime-beats > .is-pending, .ndw-uptime-beats > .is-maintenance { background: var(--nd-yellow); }
+.ndw-uptime-beats > .is-pending, .ndw-uptime-beats > .is-maintenance { background: color-mix(in srgb, var(--nd-text) 45%, transparent); }
 .ndw-uptime-beats > .is-unknown { background: var(--nd-card-border); }
 .ndw-uptime-figure { min-width: 7ch; color: var(--nd-text-muted); font-size: 0.7rem; font-variant-numeric: tabular-nums; text-align: right; }
 .ndw-uptime.is-compact .ndw-uptime-list { gap: 5px; }
@@ -680,12 +680,13 @@ a.ndw-uptime-name:hover { color: var(--nd-accent); }
 .ndw-timer-main:focus-visible, .ndw-timer-reset:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 2px; }
 .ndw-timer-durations { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .ndw-countdown.is-large .ndw-timer-durations { justify-content: center; }
-.ndw-chip.is-filled { border-color: transparent; outline: none; background: color-mix(in srgb, var(--nd-accent) 34%, var(--nd-card-bg, #161b22)); color: #fff; font-weight: 500; }
+/* Timer durations: neutral buttons like the widgets' actions (no tinted pills); the running one a shade stronger. */
+.ndw-chip.is-filled { border-color: transparent; outline: none; background: color-mix(in srgb, var(--nd-text) 8%, transparent); color: var(--nd-text); font-weight: 500; }
 .ndw-chip.is-filled:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 2px; }
-.ndw-chip.is-filled:hover { border-color: transparent; background: color-mix(in srgb, var(--nd-accent) 48%, var(--nd-card-bg, #161b22)); color: #fff; }
-.ndw-chip-group.is-on > .ndw-chip.is-filled { color: #fff; border-color: transparent; background: color-mix(in srgb, var(--nd-accent) 62%, var(--nd-card-bg, #161b22)); }
+.ndw-chip.is-filled:hover { border-color: transparent; background: color-mix(in srgb, var(--nd-text) 15%, transparent); color: var(--nd-text); }
+.ndw-chip-group.is-on > .ndw-chip.is-filled { color: var(--nd-text); border-color: transparent; background: color-mix(in srgb, var(--nd-text) 20%, transparent); }
 .ndw-chip-group:has(> .ndw-chip-remove) > .ndw-chip.is-filled { border-right: none; }
-.ndw-chip-group:has(> .ndw-chip.is-filled) > .ndw-chip-remove { border-color: transparent; background: color-mix(in srgb, var(--nd-accent) 22%, var(--nd-card-bg, #161b22)); color: #fff; }
+.ndw-chip-group:has(> .ndw-chip.is-filled) > .ndw-chip-remove { border-color: transparent; background: color-mix(in srgb, var(--nd-text) 8%, transparent); color: var(--nd-text-muted); }
 @media (prefers-reduced-motion: reduce) { .ndw-timer-main, .ndw-timer-reset { transition: none; } .ndw-timer-main:hover, .ndw-timer-main:active { transform: none; } }
 .ndw-timer-actions, .ndw-timer-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
 .ndw-chip { padding: 3px 9px; border: 1px solid var(--nd-card-border); border-radius: 999px; background: transparent; color: var(--nd-text-muted); font: inherit; font-size: 0.7rem; cursor: pointer; }
@@ -1001,7 +1002,7 @@ a.ndw-uptime-name:hover { color: var(--nd-accent); }
 .ndw-api-link-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndw-api-value.is-warn { color: var(--nd-yellow); }
 .ndw-api-value.is-crit { color: var(--nd-red); }
-.ndw-api-value.is-ok { color: var(--nd-green); }
+.ndw-api-value.is-ok { color: var(--nd-text); }
 .ndw-api-unit { margin-inline-start: 3px; font-size: 0.55em; font-weight: 400; color: var(--nd-text-dimmed); letter-spacing: 0; }
 .ndw-api-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nd-text-dimmed); font-size: 0.68rem; letter-spacing: 0.02em; }
 .ndw-api-figures { display: grid; --fit-min: 96px; --fit-max: 170px; grid-template-columns: repeat(auto-fill, minmax(min(var(--fit-min), 100%), 1fr)); gap: 16px 18px; }
@@ -1057,7 +1058,7 @@ a.ndw-uptime-name:hover { color: var(--nd-accent); }
 .ndw-api-kind { color: var(--nd-text-dimmed); white-space: nowrap; }
 .ndw-api-preview { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nd-text-dimmed); }
 .ndw-api-preview.is-number { color: var(--nd-accent); }
-.ndw-api-preview.is-boolean { color: var(--nd-green); }
+.ndw-api-preview.is-boolean { color: var(--nd-text-muted); }
 .ndw-api-preview.is-string { color: color-mix(in srgb, var(--nd-text) 75%, var(--nd-yellow)); }
 .ndw-api-leaf.is-blocked { opacity: 0.45; }
 .ndw-api-pick { display: inline-flex; flex-shrink: 0; margin-inline-start: auto; padding: 3px; border: 1px solid var(--nd-card-border); border-radius: 6px; color: var(--nd-text-dimmed); background: var(--nd-card-bg); cursor: pointer; opacity: 0; transition: opacity 0.12s ease; }
@@ -1192,7 +1193,7 @@ a.ndw-media-hero:hover .ndw-media-hero-art { transform: scale(1.03); }
 .ndw-mx-state { flex-shrink: 0; color: var(--nd-text-muted); font-size: 0.66rem; white-space: nowrap; }
 .ndw-mx-state.is-warn, .ndw-mx-warn { color: var(--nd-yellow); }
 .ndw-mx-state.is-bad { color: var(--nd-red); }
-.ndw-mx-state.is-done { color: var(--nd-green); }
+.ndw-mx-state.is-done { color: var(--nd-text-muted); }
 .ndw-mx-empty { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
 .ndw-mx-end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 .ndw-mx-when { color: var(--nd-text); font-family: var(--font-geist), system-ui, sans-serif; font-size: 0.88rem; font-weight: 600; white-space: nowrap; }
@@ -1231,7 +1232,7 @@ a.ndw-mx-hero:hover > .ndw-mx-backdrop { transform: scale(1.025); }
 .ndw-mx-track.is-muted > span { background: var(--nd-text-dimmed); }
 .ndw-mx-track.is-warn > span { background: var(--nd-yellow); }
 .ndw-mx-track.is-bad > span { background: var(--nd-red); }
-.ndw-mx-track.is-done > span { background: var(--nd-green); }
+.ndw-mx-track.is-done > span { background: var(--nd-accent); }
 .ndw-mx-hero .ndw-mx-track { background: rgb(255 255 255 / 0.18); }
 .ndw-mx-ring { flex-shrink: 0; }
 .ndw-mx-ring-bg { fill: none; stroke: color-mix(in srgb, var(--nd-text) 10%, transparent); }
@@ -1239,7 +1240,7 @@ a.ndw-mx-hero:hover > .ndw-mx-backdrop { transform: scale(1.025); }
 .ndw-mx-ring.is-muted .ndw-mx-ring-fg { stroke: var(--nd-text-dimmed); }
 .ndw-mx-ring.is-warn .ndw-mx-ring-fg { stroke: var(--nd-yellow); }
 .ndw-mx-ring.is-bad .ndw-mx-ring-fg { stroke: var(--nd-red); }
-.ndw-mx-ring.is-done .ndw-mx-ring-fg { stroke: var(--nd-green); }
+.ndw-mx-ring.is-done .ndw-mx-ring-fg { stroke: var(--nd-accent); }
 
 /* Figures: Geist, large; the unit and label in mono. */
 .ndw-mx-figures { display: flex; align-items: flex-end; gap: 26px; min-width: 0; }

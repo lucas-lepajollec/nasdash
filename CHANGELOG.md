@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Quieter status marks: what is healthy no longer shows a green dot, tick or border (services, machines, containers, Docker hosts, latency, uptime, integration states); a neutral dot keeps the rows aligned, and only what is stopped, down or in alert shows a mark, in the theme's red. Finished downloads and done states use the theme's accent.
+- Timer duration buttons are neutral instead of tinted.
+- The upcoming releases tab for running series is called "Airing" in English.
+
+### Fixed
+
+- Network map group names are translated (the demo's groups showed in French).
+
 ## [0.4.2] - 2026-12-01
 
 ### Upgrading from 0.4.1

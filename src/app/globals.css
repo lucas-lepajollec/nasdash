@@ -1362,9 +1362,9 @@ body {
   box-shadow: 0 0 0 1px var(--nd-accent), 0 0 12px var(--nd-accent-glow);
 }
 
-.nd-container-card--running { border-left: 3px solid var(--nd-green); }
+.nd-container-card--running { border-left: 3px solid transparent; }
 .nd-container-card--exited { border-left: 3px solid var(--nd-red); }
-.nd-container-card--paused { border-left: 3px solid var(--nd-yellow); }
+.nd-container-card--paused { border-left: 3px solid var(--nd-text-dimmed); }
 .nd-container-card--restarting { border-left: 3px solid var(--nd-orange); }
 
 /* Status dot */
@@ -1376,9 +1376,7 @@ body {
 }
 
 .nd-status-dot--running {
-  background: var(--nd-green);
-  box-shadow: 0 0 6px var(--nd-green);
-  animation: nd-pulse-dot 2s ease-in-out infinite;
+  background: color-mix(in srgb, var(--nd-text) 30%, transparent);
 }
 
 .nd-status-dot--exited {
@@ -1386,8 +1384,7 @@ body {
 }
 
 .nd-status-dot--paused {
-  background: var(--nd-yellow);
-  box-shadow: 0 0 6px var(--nd-yellow);
+  background: var(--nd-text-dimmed);
 }
 
 /* Terminal / Logs */

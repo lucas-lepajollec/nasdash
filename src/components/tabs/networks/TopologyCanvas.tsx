@@ -203,7 +203,7 @@ export function TopologyCanvas({ topology, serviceUrls, editMode, searchQuery = 
                     onMouseLeave={() => setHovered(null)}
                   >
                     <button type="button" className="ndc-map-group-title" disabled={!editMode} onClick={() => editMode && onEditGroup(placed.group)} title={editMode ? t("Modifier le groupe") : undefined}>
-                      {placed.group.name}
+                      {t(placed.group.name)}
                     </button>
                   </div>
                 );
@@ -334,7 +334,7 @@ function TopologyList({ topology, editMode, matches, showSensitive, onEditNode, 
   const { t } = useI18n();
   const names = new Map<string, string>([
     ...topology.nodes.map(node => [node.id, node.name] as const),
-    ...topology.groups.map(group => [group.id, group.name] as const),
+    ...topology.groups.map(group => [group.id, t(group.name)] as const),
   ]);
   const linksOf = (id: string, groupId?: string) => topology.connections.filter(connection =>
     connection.fromId === id || connection.toId === id || (!!groupId && (connection.fromId === groupId || connection.toId === groupId)));
@@ -384,7 +384,7 @@ function TopologyList({ topology, editMode, matches, showSensitive, onEditNode, 
               return (
                 <div key={group.id} className="ndc-maplist-group">
                   <button type="button" className="ndc-maplist-group-title" disabled={!editMode} onClick={() => editMode && onEditGroup(group)}>
-                    {group.name}
+                    {t(group.name)}
                     {groupLinks.length > 0 && <span className="ndc-maplist-group-links">{groupLinks.map(connection => [connection.type === 'bidirectional' ? '↔' : connection.fromId === group.id ? '→' : '←', names.get(connection.fromId === group.id ? connection.toId : connection.fromId) ?? '?'].join(' ')).join(' · ')}</span>}
                   </button>
                   <ul>{members.map(nodeRow)}</ul>
