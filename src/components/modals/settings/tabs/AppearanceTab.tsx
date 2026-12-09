@@ -192,6 +192,8 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
   };
 
   const pickBackground = (url: string) => {
+    // A wallpaper that follows the theme is a folder: nothing to load first.
+    if (url.endsWith('/')) { setBackgroundImage(url); void updateConfig({ backgroundImage: url }); return; }
     const img = new Image();
     img.src = url;
     img.onload = async () => {

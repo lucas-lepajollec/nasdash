@@ -1,6 +1,6 @@
 import { LIGHT_THEMES } from './themes';
 
-/** The themes drawn in `public/wallpapers/themes` (`nasdash` is the default theme). */
+/** The themes each scene is drawn for (`nasdash` is the default theme; `apple-light` stands for any other light one). */
 export const THEMED_WALLPAPERS = [
   'nasdash', 'apple-dark', 'apple-light', 'catppuccin-latte', 'catppuccin-macchiato', 'cyberpunk', 'dracula', 'everforest-dark', 'everforest-light',
   'github-dark', 'github-light', 'gruvbox-dark', 'gruvbox-light', 'kanagawa-wave', 'matrix-cyber', 'midnight', 'nord', 'nord-light', 'ocean',
@@ -8,33 +8,31 @@ export const THEMED_WALLPAPERS = [
 ];
 
 /**
- * The wallpaper that follows the theme: the same soft folds, re-tinted for each
- * theme (`public/wallpapers/themes/<theme>.webp`, and `-portrait` for phones; made
- * for NasDash with an image model, then converted to WebP).
- * Saved as this value; drawn through `resolveWallpaper`.
+ * The wallpapers shipped with NasDash: pixel-art scenes, each drawn once per theme in that theme's colours
+ * (`public/wallpapers/scenes/<scene>/<theme>.webp`, and `-portrait` for phones; made for NasDash with an image
+ * model, then tinted per theme). A scene is saved as its folder and drawn through `resolveWallpaper`.
  */
-export const THEME_WALLPAPER = '/wallpapers/themes/';
-export function themeWallpaper(theme: string | undefined, phone = false, light = false): string {
+export const SCENE_WALLPAPERS = ['pond', 'valley', 'bridge', 'grotto'] as const;
+const sceneFolder = (scene: string) => `/wallpapers/scenes/${scene}/`;
+const isSceneFolder = (value: string | null | undefined): value is string => SCENE_WALLPAPERS.some(scene => value === sceneFolder(scene));
+/** Wallpapers earlier versions shipped (the tinted folds, then five drawn landscapes): saved values now draw the first scene. */
+const RETIRED_WALLPAPERS = ['/wallpapers/themes/', ...['aurora', 'dusk', 'mist', 'waves', 'dawn'].map(name => `/wallpapers/nasdash-${name}.jpg`)];
+const current = (value: string | null | undefined) => (value && RETIRED_WALLPAPERS.includes(value) ? sceneFolder(SCENE_WALLPAPERS[0]) : value);
+export function themeWallpaper(theme: string | undefined, phone = false, light = false, folder: string = sceneFolder(SCENE_WALLPAPERS[0])): string {
   // NasDash's own theme in light mode takes the light picture.
   const known = (!theme || theme === 'nasdash') && light ? 'apple-light' : THEMED_WALLPAPERS.includes(theme ?? '') ? theme! : LIGHT_THEMES.includes(theme ?? '') ? 'apple-light' : 'nasdash';
-  return `${THEME_WALLPAPER}${known}${phone ? '-portrait' : ''}.webp`;
+  return `${folder}${known}${phone ? '-portrait' : ''}.webp`;
 }
 /** The picture a saved wallpaper value draws, for this theme and screen. */
 export function resolveWallpaper(value: string | null | undefined, theme: string | undefined, phone = false, light = false): string {
-  return value === THEME_WALLPAPER ? themeWallpaper(theme, phone, light) : value ?? '';
+  const saved = current(value);
+  return isSceneFolder(saved) ? themeWallpaper(theme, phone, light, saved) : saved ?? '';
 }
 
-/** Wallpapers shipped in `public/wallpapers`: the one that follows the theme, then those drawn by `scripts/generate-wallpapers.mjs`. The first is the default. */
-export const BUNDLED_WALLPAPERS = [
-  { id: 'theme', src: THEME_WALLPAPER },
-  { id: 'aurora', src: '/wallpapers/nasdash-aurora.jpg' },
-  { id: 'dusk', src: '/wallpapers/nasdash-dusk.jpg' },
-  { id: 'mist', src: '/wallpapers/nasdash-mist.jpg' },
-  { id: 'waves', src: '/wallpapers/nasdash-waves.jpg' },
-  { id: 'dawn', src: '/wallpapers/nasdash-dawn.jpg' },
-] as const;
+/** The wallpapers offered in Appearance; the first is the default. */
+export const BUNDLED_WALLPAPERS = SCENE_WALLPAPERS.map(scene => ({ id: scene, src: sceneFolder(scene) }));
 export const DEFAULT_WALLPAPER = BUNDLED_WALLPAPERS[0].src;
-export const isBundledWallpaper = (value: unknown): value is string => typeof value === 'string' && BUNDLED_WALLPAPERS.some(item => item.src === value);
+export const isBundledWallpaper = (value: unknown): value is string => typeof value === 'string' && (BUNDLED_WALLPAPERS.some(item => item.src === value) || RETIRED_WALLPAPERS.includes(value));
 
 /** An image uploaded in Appearance: `/api/logos/<file>`. */
 const UPLOADED = /^\/api\/logos\/([A-Za-z0-9._-]+)$/;
