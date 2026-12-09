@@ -1216,6 +1216,10 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
 .ndc-dot--stopped,
 .ndc-dot--offline { background: var(--nd-red); }
 .ndc-dot--other { background: var(--nd-text-dimmed); }
+/* Beside a name over a second line, the dot sits on the name's line, not between the two. */
+:is(.ndc-fleet-id, .ndc-mesh-device) > .ndc-dot { align-self: flex-start; margin-top: calc(9.6px - 3px); }
+.ndc-ctr > .ndc-dot { transform: translateY(-9.7px); }
+.ndc-dev-head.is-compact > .ndc-dot { align-self: flex-start; margin-top: calc(9.2px - 3px); }
 
 
 
