@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-09
+
+### Upgrading from 0.4.2
+
+- Pull and recreate NasDash with the same data mount; nothing to migrate. A dashboard that used one of the earlier bundled wallpapers now shows the pond scene. Roll back by recreating the recorded `0.4.2` image.
+
 ### Changed
 
 - Demo: the retro library and the game servers show real pictures (covers of made-up games and server icons drawn for NasDash) instead of placeholder landscapes.
@@ -20,6 +26,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The wallpaper is shown at its real framing instead of 20 % enlarged, and on phones it reaches the bottom of the screen when the browser's toolbar slides away.
 - Retro library: the shelves slider goes up to every platform, not only those whose newest games have covers; covers are looked for among each platform's last twelve games instead of three, and a platform without any shows its name and count.
 - Network map group names and the port list sources are translated (the demo's groups showed in French).
+### Security
+
+- `minimatch` is pinned to 11.0.12 in the development tools, closing a regular-expression denial-of-service advisory.
 
 ## [0.4.2] - 2026-12-01
 
@@ -777,7 +786,8 @@ The first release of the new NasDash: every page is a free grid of widgets, the 
 
 Earlier development remains available in Git history; this changelog does not invent releases that were never deliberately published.
 
-[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/lucas-lepajollec/nasdash/compare/v0.3.10...v0.4.0
