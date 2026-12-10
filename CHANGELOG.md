@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Long lists in the Domains (list display), Tailscale and News feeds (list, headlines and magazine) widgets are shown page by page ("‹ 1 / 3 ›"), or scroll by themselves in a slow loop that stops under the pointer, as on the Docker containers widget; Container updates is shown page by page. Each widget's settings choose the items per page (or show all) and, where offered, automatic scrolling, instead of a number of rows with "show more". A number of rows chosen before stays the page size. Tailscale gets a settings button for it.
 - Rows of the Domains, Certificates, Container updates and Tailscale widgets hover like the Docker containers' (rounded, with room around them, inside the block).
 - A service's hover bubble is kept for its secondary address (another address or a linked service); its proxy address no longer gets one.
+- On touch screens, a long press on a service opens its secondary-address bubble (a tap elsewhere closes it); a normal tap still opens the service.
 - The service forms show the proxy address and "Open through the proxy first" only once a reverse proxy is connected in Integrations, or for a service that already has a proxy address.
 
 ### Fixed

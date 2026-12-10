@@ -36,6 +36,10 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
   const [secondaryIconFailed, setSecondaryIconFailed] = useState(false);
   const [secondaryOpen, setSecondaryOpen] = useState(false);
   const tooltipRef = useRef<HTMLAnchorElement>(null);
+  const rootRef = useRef<HTMLElement | null>(null);
+  // Touch screens have no hover: a long press opens the bubble instead.
+  const pressRef = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const longPressedRef = useRef(false);
   const { config, pingResults } = useConfig();
   // Through the reverse proxy first, when asked: while its address does not
   // answer, the local address is used instead, with a warning.
@@ -43,7 +47,8 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
   const proxyDown = Boolean(service.proxyFirst && proxyUrl && service.localUrl && pingResults[proxyUrl]?.status === 'offline');
   const viaProxy = Boolean(proxyUrl && ((service.proxyFirst && !proxyDown) || !service.localUrl));
   const mainUrl = viaProxy ? proxyUrl : service.localUrl;
-  // The second way in (another address or a linked service, or a Tailscale link), offered on hover.
+  // The second way in (another address or a linked service, or a Tailscale link), offered on hover
+  // (a long press on touch screens).
   // The proxy address is another road to the same service: it never gets a bubble.
   const secondaryUrl = service.secondaryUrl || service.tailscaleUrl || undefined;
   const secondaryIcon = service.secondaryLogo || (service.tailscaleUrl && !service.secondaryUrl ? '/api/logos/logo-tailscale.png' : service.logo);
@@ -72,6 +77,24 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [secondaryOpen]);
+
+  // A tap anywhere outside the service closes a bubble opened by a long press.
+  useEffect(() => {
+    if (!secondaryOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setSecondaryOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [secondaryOpen]);
+
+  useEffect(() => () => { if (pressRef.current) clearTimeout(pressRef.current.timer); }, []);
+
+  const cancelPress = () => {
+    if (!pressRef.current) return;
+    clearTimeout(pressRef.current.timer);
+    pressRef.current = null;
+  };
 
   useEffect(() => {
     if (!secondaryOpen) return;
@@ -135,6 +158,7 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
   const setNodeRef = (node: HTMLElement | null) => {
     setDraggable(node);
     setDroppable(node);
+    rootRef.current = node;
   };
 
   const logoContent = service.logo && !imgError ? (
@@ -205,10 +229,38 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
 
 
   return (
-    <div ref={setNodeRef} data-service-id={service.id} data-secondary-open={secondaryOpen} className={`nd-service nd-service--${activeLayout}`}
+    <div ref={setNodeRef} data-service-id={service.id} data-secondary-open={secondaryOpen} data-secondary={canOpenSecondary || undefined} className={`nd-service nd-service--${activeLayout}`}
       onPointerEnter={event => { if (canOpenSecondary && event.pointerType !== 'touch') setSecondaryOpen(true); }}
-      onPointerMove={event => { if (canOpenSecondary && event.pointerType !== 'touch') setSecondaryOpen(true); }}
-      onPointerLeave={event => { if (!event.currentTarget.querySelector(':focus-visible')) setSecondaryOpen(false); }}
+      onPointerDown={event => {
+        longPressedRef.current = false;
+        if (!canOpenSecondary || event.pointerType !== 'touch') return;
+        cancelPress();
+        const timer = window.setTimeout(() => {
+          pressRef.current = null;
+          longPressedRef.current = true;
+          setSecondaryOpen(true);
+        }, 450);
+        pressRef.current = { timer, x: event.clientX, y: event.clientY };
+      }}
+      onPointerMove={event => {
+        if (event.pointerType !== 'touch') {
+          if (canOpenSecondary) setSecondaryOpen(true);
+          return;
+        }
+        const press = pressRef.current;
+        if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) cancelPress();
+      }}
+      onPointerUp={cancelPress}
+      onPointerCancel={cancelPress}
+      onPointerLeave={event => { if (event.pointerType !== 'touch' && !event.currentTarget.querySelector(':focus-visible')) setSecondaryOpen(false); }}
+      onContextMenu={event => { if (pressRef.current || longPressedRef.current) event.preventDefault(); }}
+      onClickCapture={event => {
+        // The finger lifting after a long press must not also open the main address.
+        if (!longPressedRef.current) return;
+        longPressedRef.current = false;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
       onFocusCapture={event => { if (canOpenSecondary && event.target.matches(':focus-visible')) setSecondaryOpen(true); }}
       onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSecondaryOpen(false); }}
       onKeyDown={event => { if (event.key === 'Escape') setSecondaryOpen(false); }}
