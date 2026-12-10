@@ -22,6 +22,9 @@ import { forgejoKit } from './forgejo/collect';
 import { giteaKit } from './gitea/collect';
 import { githubKit } from './github/collect';
 import { gitlabKit } from './gitlab/collect';
+import { caddyKit } from './caddy/collect';
+import { npmKit } from './npm/collect';
+import { traefikKit } from './traefik/collect';
 // new:integration imports
 
 export interface KitAction {
@@ -69,6 +72,9 @@ const SERVERS: Record<string, KitServer> = {
   gitea: giteaKit,
   github: githubKit,
   gitlab: gitlabKit,
+  caddy: caddyKit,
+  npm: npmKit,
+  traefik: traefikKit,
   // new:integration servers
 };
 

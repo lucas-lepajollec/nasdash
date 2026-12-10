@@ -2041,6 +2041,17 @@ body[data-design="calme"] .ndc-settings .nd-settings-content h4 { font-weight: 5
 .ndc-set-empty { padding: 12px 0; font-size: 0.78rem; color: var(--nd-text-dimmed); border-top: 1px solid var(--nd-card-border); }
 
 .ndc-settings-nav-item--sub { padding-left: 20px; }
+/* An option found by the search: its label, then the section it is in. */
+.ndc-settings-nav-option { display: flex; flex-direction: column; gap: 1px; white-space: normal; }
+.ndc-settings-nav-option-label { overflow: hidden; color: var(--nd-text); text-overflow: ellipsis; white-space: nowrap; }
+.ndc-settings-nav-option-section { overflow: hidden; color: var(--nd-text-dimmed); font-size: 0.68rem; text-overflow: ellipsis; white-space: nowrap; }
+/* The option the search opened on, marked a moment. */
+.ndc-found { border-radius: 6px; animation: ndc-found 2.2s ease-out; }
+@keyframes ndc-found {
+  0%, 35% { background: color-mix(in srgb, var(--nd-accent) 14%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--nd-accent) 14%, transparent); }
+  100% { background: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .ndc-found { animation: none; background: color-mix(in srgb, var(--nd-accent) 12%, transparent); } }
 .ndc-crumb-link { padding: 0; border: none; background: transparent; color: inherit; font: inherit; cursor: pointer; text-transform: inherit; }
 .ndc-crumb-link:hover { color: var(--nd-accent); }
 .ndc-demo-tag { margin-left: 8px; cursor: help; text-transform: lowercase; }
@@ -2397,6 +2408,7 @@ body[data-blur="on"] .nd-page-widget .nd-sidebar-card:not(.nd-sidebar-card .nd-s
 .ndc-dialog-actions { display: flex; gap: 8px; }
 
 .ndc-field-block { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.ndc-field-block > .ndc-proxy-suggestion { align-self: flex-start; }
 .ndc-field-label { display: flex; align-items: center; font-size: 0.76rem; color: var(--nd-text-muted); }
 .ndc-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ndc-field-inline { display: flex; align-items: flex-end; gap: 10px; }

@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Reverse proxy integrations: Caddy (admin API), Nginx Proxy Manager and Traefik (API), read only. NasDash opens each name once to check that it answers and to read its certificate.
+- Domains widget: the proxy's names, where they lead and whether they answer, as a list, grouped by machine (named after the dashboard's machines) or compact, with the category service's logo. An administrator lists new names (from a category service or any address); the widget shows the configuration to paste into the proxy (Caddyfile blocks, Traefik dynamic configuration, or the values for Nginx Proxy Manager) and each name leaves the waiting list once the proxy serves it. NasDash never writes the proxy's configuration.
+- Certificates widget: who signed each name's certificate and the time left, as a list, a summary ring or a tile.
+- Services have an optional proxy address. The service form offers the name a connected proxy serves for the local address, and "Open through the proxy first" opens the card through it, falling back to the local address with a warning while it does not answer.
+- An address served by a connected proxy shows its name in the ping details ("OK · Caddy") instead of "self-signed certificate".
+- The settings search finds single options (a row, a field or a heading with its hint and choices), opens their section and marks them, instead of matching section names only.
+
 ## [0.4.3] - 2026-12-09
 
 ### Upgrading from 0.4.2

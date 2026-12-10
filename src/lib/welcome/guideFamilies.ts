@@ -37,7 +37,7 @@ export const SUGGESTIONS: { family: string; widgets: string[] }[] = [
   { family: 'power', widgets: ['ups'] },
   { family: 'photos', widgets: ['photos', 'photos-stats'] },
   // Kit widgets join the family of their connections.
-  ...KIT_FAMILIES.map(family => ({ family: family.guide, widgets: [family.widget] })),
+  ...KIT_FAMILIES.map(family => ({ family: family.guide, widgets: [family.widget, ...(family.also ?? [])] })),
 ];
 export const ALWAYS = ['clock', 'weather', 'calendar', 'bookmarks'];
 export const PRESELECTED = new Set(['devices', 'dockercontainers', 'media-nowplaying', 'music-nowplaying', 'media-downloads', 'dns', 'vpn', 'ups', 'clock', 'weather']);

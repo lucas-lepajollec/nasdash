@@ -697,6 +697,14 @@
       }
     },
     {
+      "id": "caddy-demo",
+      "type": "caddy",
+      "name": "Caddy",
+      "settings": {
+        "url": "http://caddy.demo.invalid:2019"
+      }
+    },
+    {
       "id": "crafty-demo",
       "type": "crafty",
       "name": "Crafty Controller",

@@ -16,6 +16,8 @@ export interface KitFamily {
   section: string;
   /** The widget type that reads these connections. */
   widget: string;
+  /** Other widget types reading the same connections and the same summary (the certificates of the proxy names…). */
+  also?: readonly string[];
   /** Service integration ids (`<id>/manifest.ts`, lowercase letters only, as demo ids require). */
   types: readonly string[];
   guide: KitGuideFamily;
@@ -32,6 +34,7 @@ const FAMILIES = [
   { section: 'games', widget: 'game-servers', types: ['crafty', 'minecraft'], guide: 'media' },
   { section: 'retro', widget: 'retro-library', types: ['romm'], guide: 'media' },
   { section: 'forges', widget: 'repositories', types: ['forgejo', 'gitea', 'github', 'gitlab'], guide: 'docker' },
+  { section: 'proxy', widget: 'proxy-domains', also: ['proxy-certificates'], types: ['caddy', 'npm', 'traefik'], guide: 'network' },
   // new:integration families
 ] as const satisfies readonly KitFamily[];
 
@@ -40,10 +43,11 @@ export type KitSection = (typeof FAMILIES)[number]['section'];
 export const KIT_FAMILIES: readonly KitFamily[] = FAMILIES;
 
 export const KIT_TYPES: readonly string[] = KIT_FAMILIES.flatMap(family => family.types);
-export const KIT_WIDGETS: readonly string[] = KIT_FAMILIES.map(family => family.widget);
+const familyWidgets = (family: KitFamily): readonly string[] => [family.widget, ...(family.also ?? [])];
+export const KIT_WIDGETS: readonly string[] = KIT_FAMILIES.flatMap(familyWidgets);
 export const KIT_SECTIONS: readonly string[] = KIT_FAMILIES.map(family => family.section);
 
-export const kitFamilyOfWidget = (widget: string): KitFamily | undefined => KIT_FAMILIES.find(family => family.widget === widget);
+export const kitFamilyOfWidget = (widget: string): KitFamily | undefined => KIT_FAMILIES.find(family => familyWidgets(family).includes(widget));
 export const kitFamilyOfSection = (section: string): KitFamily | undefined => KIT_FAMILIES.find(family => family.section === section);
 export const isKitType = (type: string) => KIT_TYPES.includes(type);
 

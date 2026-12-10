@@ -6,11 +6,24 @@ import { isDemoMode } from '@/lib/demoMode';
 import { collectConfiguredPingTargets, resolveConfiguredPingTarget } from '@/lib/pingTargets';
 import { recordTaskRun } from '@/lib/tasks';
 import { pingUrl, type PingResult } from '@/lib/ping';
+import { servedBy, servedNames, type ServedName } from '@/integrations/proxy/served';
 
 export const dynamic = 'force-dynamic';
 const MAX_PING_BODY_BYTES = 128 * 1024;
 
 type PingStatus = Omit<PingResult, 'status'> & { status: string };
+
+const hostOf = (url: string) => { try { return new URL(url).hostname; } catch { return ''; } };
+
+/** An address that answers through a connected reverse proxy names it: "Caddy" rather than "self-signed". */
+function withProxy(results: Record<string, PingStatus>, names: readonly ServedName[]): Record<string, PingStatus> {
+  if (!names.length) return results;
+  for (const [url, result] of Object.entries(results)) {
+    const proxy = result.status === 'online' ? servedBy(url, names) : undefined;
+    if (proxy) result.proxy = proxy;
+  }
+  return results;
+}
 
 async function pingOne(url: string, allowedTargets: Set<string>) {
   const configuredUrl = resolveConfiguredPingTarget(url, allowedTargets);
@@ -36,8 +49,11 @@ export async function POST(request: Request) {
 
     if (isDemoMode()) {
       const resultMap: Record<string, PingStatus> = {};
+      // The demo proxy's broken name does not answer either: the card falls back to its local address.
+      const names = await servedNames(config);
+      const downHosts = new Set(names.filter(name => name.down).map(name => name.host));
       urls.forEach(url => {
-        const isOffline = url.includes('offline');
+        const isOffline = url.includes('offline') || downHosts.has(hostOf(url));
         const hash = Array.from(url).reduce((value, char) => ((value * 31) + char.charCodeAt(0)) >>> 0, 7);
         const latency = isOffline ? 0 : 4 + (hash % 12);
         resultMap[url] = {
@@ -46,7 +62,7 @@ export async function POST(request: Request) {
           latency
         };
       });
-      return NextResponse.json(resultMap);
+      return NextResponse.json(withProxy(resultMap, names));
     }
 
     if (urls.length === 0) {
@@ -58,7 +74,8 @@ export async function POST(request: Request) {
 
     // Ping all hosts concurrently on the server
     const pingPromises = urls.map(url => pingOne(url, allowedTargets));
-    const results = await Promise.all(pingPromises);
+    // The proxies' names are read meanwhile (kept two minutes; a proxy that does not answer adds none).
+    const [results, names] = await Promise.all([Promise.all(pingPromises), servedNames(config)]);
 
     // Format as a map: { [url]: { status, statusText, latency } }
     const resultMap = results.reduce((acc, r) => {
@@ -69,7 +86,7 @@ export async function POST(request: Request) {
     const online = results.filter(result => result.status === 'online').length;
     recordTaskRun('service-pings', { ok: true, partial: online < results.length, note: `${online}/${results.length}`, durationMs: Date.now() - started });
 
-    return NextResponse.json(resultMap);
+    return NextResponse.json(withProxy(resultMap, names));
   } catch (err: unknown) {
     if (err instanceof RequestValidationError) {
       return NextResponse.json({ error: err.message }, { status: err.status });

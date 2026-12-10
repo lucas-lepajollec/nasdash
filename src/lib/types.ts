@@ -8,6 +8,10 @@ export interface Service {
   secondaryUrl?: string;
   secondaryLogo?: string;
   tailscaleUrl?: string; // Kept for backwards compatibility
+  /** The name a reverse proxy serves it under: `https://media.home.arpa`. */
+  proxyUrl?: string;
+  /** Open it through the proxy address, falling back to the local address (with a warning) while the proxy does not answer. */
+  proxyFirst?: boolean;
 }
 
 export interface Category {

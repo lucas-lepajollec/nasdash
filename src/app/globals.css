@@ -751,6 +751,9 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The proxy address does not answer: the local one is used. */
+.nd-service-fallback { display: inline-block; flex-shrink: 0; margin-right: 5px; color: var(--nd-yellow); vertical-align: -1px; }
+.nd-service-name > .nd-service-fallback { margin: 0 0 0 5px; }
 
 /* ==================== EDIT BUTTONS ==================== */
 

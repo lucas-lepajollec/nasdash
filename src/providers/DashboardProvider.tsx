@@ -51,7 +51,7 @@ export interface DashboardContextType {
   addLocalEvent: (event: Omit<LocalCalendarEvent, 'id'>) => Promise<void>;
   updateLocalEvent: (id: string, updates: Partial<LocalCalendarEvent>) => Promise<void>;
   deleteLocalEvent: (id: string) => Promise<void>;
-  pingResults: Record<string, { status: string; statusText: string; latency: number; selfSigned?: boolean }>;
+  pingResults: Record<string, { status: string; statusText: string; latency: number; selfSigned?: boolean; proxy?: string }>;
 }
 
 export type DashboardConfigUpdate = { type?: string } & Record<string, unknown>;
@@ -76,7 +76,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<DashboardConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [configError, setConfigError] = useState<string | null>(null);
-  const [pingResults, setPingResults] = useState<Record<string, { status: string; statusText: string; latency: number; selfSigned?: boolean }>>({});
+  const [pingResults, setPingResults] = useState<Record<string, { status: string; statusText: string; latency: number; selfSigned?: boolean; proxy?: string }>>({});
   const [showSecretSections, setShowSecretSections] = useState(false);
   const [activeBgUrl, setActiveBgUrl] = useState('');
   const [isMobile, setIsMobile] = useState(false);
@@ -300,6 +300,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       if (svc.localUrl) urls.add(svc.localUrl);
       if (svc.secondaryUrl) urls.add(svc.secondaryUrl);
       else if (svc.tailscaleUrl) urls.add(svc.tailscaleUrl);
+      if (svc.proxyUrl) urls.add(svc.proxyUrl);
     }));
     return Array.from(urls).join('\n');
   }, [config?.categories]);

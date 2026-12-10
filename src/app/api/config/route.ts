@@ -144,6 +144,8 @@ async function handlePOST(req: NextRequest) {
       localUrl: body.localUrl || '',
       secondaryUrl: body.secondaryUrl || '',
       secondaryLogo: body.secondaryLogo || '',
+      ...(body.proxyUrl ? { proxyUrl: body.proxyUrl } : {}),
+      ...(body.proxyFirst === true ? { proxyFirst: true } : {}),
     };
     config.categories[catIndex].services.push(newService);
     
@@ -314,6 +316,8 @@ async function handlePUT(req: NextRequest) {
         if (body.localUrl !== undefined) svc.localUrl = body.localUrl;
         if (body.secondaryUrl !== undefined) svc.secondaryUrl = body.secondaryUrl;
         if (body.secondaryLogo !== undefined) svc.secondaryLogo = body.secondaryLogo;
+        if (body.proxyUrl !== undefined) { if (body.proxyUrl) svc.proxyUrl = body.proxyUrl; else delete svc.proxyUrl; }
+        if (body.proxyFirst !== undefined) { if (body.proxyFirst === true) svc.proxyFirst = true; else delete svc.proxyFirst; }
         // Keep tailscaleUrl setter for backwards compatibility if clients still send it
         if (body.tailscaleUrl !== undefined) svc.tailscaleUrl = body.tailscaleUrl;
         if (!writeServices(config.categories)) return persistenceError();

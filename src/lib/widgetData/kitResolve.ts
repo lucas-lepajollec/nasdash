@@ -10,7 +10,8 @@ const headers = { 'Cache-Control': 'private, no-store' };
 export function resolveKitWidget(request: Request, widget: unknown, widgetId: unknown, draft: unknown) {
   const family = typeof widget === 'string' ? kitFamilyOfWidget(widget) : undefined;
   if (!family) throw new ServiceError('widgets.error.invalidWidget', 400);
-  const lookup = resolveWidgetSettings(request, widgetId, family.widget, draft);
+  // The widget asked for, one of the family's (checked above): its saved settings and its access rules.
+  const lookup = resolveWidgetSettings(request, widgetId, widget as string, draft);
   if (!lookup.ok) return { response: NextResponse.json({ error: lookup.error }, { status: lookup.status, headers }) };
   const chosen = lookup.settings.integrationId;
   if (chosen != null && (typeof chosen !== 'string' || !chosen)) throw new ServiceError('widgets.error.invalidSettings', 400);

@@ -63,6 +63,8 @@ import audiobookshelfView from './reading/view';
 import craftyView from './game-servers/view';
 import rommView from './retro-library/view';
 import forgejoView from './repositories/view';
+import proxyDomainsView from './proxy-domains/view';
+import proxyCertificatesView from './proxy-certificates/view';
 // new:integration views
 import pageSearch from './page-search/view';
 import pageMenu from './page-menu/view';
@@ -114,6 +116,8 @@ export const WIDGET_VIEWS: Readonly<Record<string, ComponentType<WidgetViewProps
   'game-servers': craftyView,
   'retro-library': rommView,
   'repositories': forgejoView,
+  'proxy-domains': proxyDomainsView,
+  'proxy-certificates': proxyCertificatesView,
   // new:integration view entries
   'rss': rss,
   'markets': markets,

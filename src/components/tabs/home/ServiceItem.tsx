@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { ArrowUpRight, Globe, GripVertical, CheckCircle2, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Globe, GripVertical, CheckCircle2, XCircle } from 'lucide-react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { Service } from '@/lib/types';
 import { useConfig } from '@/hooks/useConfig';
@@ -36,10 +36,19 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
   const [secondaryIconFailed, setSecondaryIconFailed] = useState(false);
   const [secondaryOpen, setSecondaryOpen] = useState(false);
   const tooltipRef = useRef<HTMLAnchorElement>(null);
-  // The second way in (another address or a Tailscale link), offered on hover.
-  const secondaryUrl = service.secondaryUrl || service.tailscaleUrl;
-  const secondaryIcon = service.secondaryLogo || (service.tailscaleUrl && !service.secondaryUrl ? '/api/logos/logo-tailscale.png' : service.logo);
   const { config, pingResults } = useConfig();
+  // Through the reverse proxy first, when asked: while its address does not
+  // answer, the local address is used instead, with a warning.
+  const proxyUrl = service.proxyUrl || undefined;
+  const proxyDown = Boolean(service.proxyFirst && proxyUrl && service.localUrl && pingResults[proxyUrl]?.status === 'offline');
+  const viaProxy = Boolean(proxyUrl && ((service.proxyFirst && !proxyDown) || !service.localUrl));
+  const mainUrl = viaProxy ? proxyUrl : service.localUrl;
+  // The second way in (another address or a Tailscale link), offered on hover;
+  // else the address the main link does not use (the proxy's or the local one).
+  const otherUrl = proxyUrl ? (viaProxy ? service.localUrl : proxyUrl) : undefined;
+  const secondaryUrl = service.secondaryUrl || service.tailscaleUrl || otherUrl || undefined;
+  const secondaryKind = service.secondaryUrl || service.tailscaleUrl ? 'secondary' : viaProxy ? 'local' : 'proxy';
+  const secondaryIcon = service.secondaryLogo || (service.tailscaleUrl && !service.secondaryUrl ? '/api/logos/logo-tailscale.png' : service.logo);
   const demoMode = config?.demoMode === true;
   const canOpenSecondary = Boolean(secondaryUrl) && !editMode && !demoMode;
 
@@ -82,14 +91,17 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
     return () => window.removeEventListener('resize', align);
   }, [secondaryOpen]);
 
+  // An address served by a connected proxy names it ("OK · Caddy") rather than its certificate.
   const pingText = (status: typeof secondaryStatus) => status
-    ? `${status.status === 'online' ? (status.selfSigned ? t('ping.selfSigned') : 'OK') : t(status.statusText)} - ${status.latency}ms`
+    ? `${status.status === 'online' ? (status.proxy ? t('ping.proxy', { name: status.proxy }) : status.selfSigned ? t('ping.selfSigned') : 'OK') : t(status.statusText)} - ${status.latency}ms`
     : t('Chargement…');
+  const fallbackText = proxyDown ? t('services.proxy.fallback') : undefined;
+  const fallbackMark = proxyDown && <AlertTriangle size={11} className="nd-service-fallback" role="img" aria-label={fallbackText} />;
 
-  const [delayedStatus, setDelayedStatus] = useState<{ status: string; statusText: string; latency: number; selfSigned?: boolean } | null>(null);
+  const [delayedStatus, setDelayedStatus] = useState<{ status: string; statusText: string; latency: number; selfSigned?: boolean; proxy?: string } | null>(null);
 
   useEffect(() => {
-    const rawStatus = service.localUrl ? pingResults[service.localUrl] : null;
+    const rawStatus = mainUrl ? pingResults[mainUrl] : null;
     if (!rawStatus) {
       setDelayedStatus(null);
       return;
@@ -108,7 +120,7 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [pingResults, service.id, service.localUrl]);
+  }, [pingResults, service.id, mainUrl]);
 
   const { attributes, listeners, setNodeRef: setDraggable, isDragging } = useDraggable({
     id: `drag-srv-${dndScope ? `${dndScope}-` : ''}${service.id}`,
@@ -140,14 +152,15 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
   const activeLayout = layout === 'grid' ? 'bento' : layout;
   const isLogoOnly = activeLayout?.startsWith('bento-logo');
   const statusIconSize = activeLayout === 'compact' ? 16 : 20;
-  const statusColor = delayedStatus?.status === 'online' ? 'var(--nd-green)' : (delayedStatus?.status === 'offline' ? 'var(--nd-red)' : 'var(--nd-text-dimmed)');
+  // Reached only by its local address while the proxy does not answer: a warning colour.
+  const statusColor = delayedStatus?.status === 'online' && proxyDown ? 'var(--nd-yellow)' : delayedStatus?.status === 'online' ? 'var(--nd-green)' : (delayedStatus?.status === 'offline' ? 'var(--nd-red)' : 'var(--nd-text-dimmed)');
 
   // Opaque: with background blur the card colour is translucent, and a
   // translucent mark would show the blurred wallpaper through it.
   const markColor = 'rgb(var(--nd-card-bg-rgb, 22, 27, 34))';
 
   const renderStatusIndicator = () => {
-    if (!service.localUrl || editMode) return null;
+    if (!mainUrl || editMode) return null;
     if (pingIndicatorMode === 'none') return null;
     
     // Pour bento/logo, une pastille simple en haut à droite
@@ -207,7 +220,7 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
       outline: isOver ? '2px solid var(--nd-accent)' : undefined,
     }}>
       <a
-        href={service.localUrl || service.secondaryUrl || service.tailscaleUrl || '#'}
+        href={mainUrl || service.secondaryUrl || service.tailscaleUrl || '#'}
         target="_blank"
         rel="noopener noreferrer"
         className="nd-service-link"
@@ -218,28 +231,28 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
             e.preventDefault();
           }
         }}
-        title={demoMode ? t("Lien simulé dans la démonstration publique") : undefined}
+        title={demoMode ? t("Lien simulé dans la démonstration publique") : fallbackText}
       >
         <div className="nd-service-icon">
           {logoContent}
         </div>
         
         {!isLogoOnly && (
-          showUrl && service.localUrl ? (
+          showUrl && mainUrl ? (
             <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, gap: 1 }}>
               <span className="nd-service-name">{service.name}</span>
               {showPingText ? (
                 <span className="nd-service-url">
-                  {pingText(delayedStatus ?? undefined)}
+                  {fallbackMark}{pingText(delayedStatus ?? undefined)}
                 </span>
               ) : (
                 <span className="nd-service-url">
-                  {showSensitive ? hostOf(service.localUrl) : '•••'}
+                  {fallbackMark}{showSensitive ? hostOf(mainUrl) : '•••'}
                 </span>
               )}
             </div>
           ) : (
-            <span className="nd-service-name">{service.name}</span>
+            <span className="nd-service-name">{service.name}{fallbackMark}</span>
           )
         )}
       </a>
@@ -255,7 +268,7 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
                 : <Globe size={13} />}
             </span>
             <span className="nd-service-tooltip-text">
-              <span className="nd-service-tooltip-label">{t('services.secondary.open')}</span>
+              <span className="nd-service-tooltip-label">{secondaryKind === 'secondary' ? t('services.secondary.open') : secondaryKind === 'proxy' ? t('services.proxy.open') : t('services.proxy.openLocal')}</span>
               <span className="nd-service-tooltip-host">{config?.settings?.showPingDetails ? pingText(secondaryStatus) : (showSensitive ? hostOf(secondaryUrl) : '•••')}</span>
             </span>
             <ArrowUpRight size={12} className="nd-service-tooltip-arrow" aria-hidden="true" />

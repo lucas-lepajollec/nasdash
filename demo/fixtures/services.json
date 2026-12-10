@@ -11,25 +11,30 @@
         "id": "service-jellyfin",
         "name": "Jellyfin",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg",
-        "localUrl": "https://jellyfin.demo.invalid"
+        "localUrl": "https://jellyfin.demo.invalid",
+        "proxyUrl": "https://media.home.arpa",
+        "proxyFirst": true
       },
       {
         "id": "service-immich",
         "name": "Immich",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg",
-        "localUrl": "https://immich.demo.invalid"
+        "localUrl": "https://immich.demo.invalid",
+        "proxyUrl": "https://photos.home.arpa"
       },
       {
         "id": "service-navidrome",
         "name": "Navidrome",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/navidrome.svg",
-        "localUrl": "https://navidrome.demo.invalid"
+        "localUrl": "https://navidrome.demo.invalid",
+        "proxyUrl": "https://music.home.arpa"
       },
       {
         "id": "service-kavita",
         "name": "Kavita",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/kavita.svg",
-        "localUrl": "https://kavita.demo.invalid"
+        "localUrl": "https://kavita.demo.invalid",
+        "proxyUrl": "https://books.home.arpa"
       },
       {
         "id": "service-metube",
@@ -93,7 +98,9 @@
         "id": "service-grafana",
         "name": "Grafana",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg",
-        "localUrl": "https://grafana.demo.invalid"
+        "localUrl": "https://grafana.demo.invalid",
+        "proxyUrl": "https://grafana.home.arpa",
+        "proxyFirst": true
       }
     ]
   },
@@ -109,7 +116,8 @@
         "id": "service-home-assistant",
         "name": "Home Assistant",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg",
-        "localUrl": "https://home-assistant.demo.invalid"
+        "localUrl": "https://home-assistant.demo.invalid",
+        "proxyUrl": "https://home.home.arpa"
       },
       {
         "id": "service-n8n",
@@ -139,13 +147,15 @@
         "id": "service-paperless",
         "name": "Paperless-ngx",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg",
-        "localUrl": "https://paperless.demo.invalid"
+        "localUrl": "https://paperless.demo.invalid",
+        "proxyUrl": "https://docs.home.arpa"
       },
       {
         "id": "service-nextcloud",
         "name": "Nextcloud",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nextcloud.svg",
-        "localUrl": "https://cloud.demo.invalid"
+        "localUrl": "https://cloud.demo.invalid",
+        "proxyUrl": "https://cloud.home.arpa"
       }
     ]
   },
@@ -238,7 +248,9 @@
         "id": "service-vaultwarden",
         "name": "Vaultwarden",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg",
-        "localUrl": "https://vault.demo.invalid"
+        "localUrl": "https://vault.demo.invalid",
+        "proxyUrl": "https://vault.home.arpa",
+        "proxyFirst": true
       },
       {
         "id": "service-authentik",

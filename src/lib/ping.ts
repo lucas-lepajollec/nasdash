@@ -16,6 +16,8 @@ export interface PingResult {
   latency: number;
   /** Online, but its certificate is not trusted by the server. */
   selfSigned?: boolean;
+  /** Served by a connected reverse proxy: its name ("Caddy"), shown instead of "self-signed". */
+  proxy?: string;
 }
 
 const HEADERS = {

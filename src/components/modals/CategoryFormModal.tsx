@@ -176,6 +176,13 @@ export default function CategoryFormModal({ category, onClose, onSave, onDelete,
                             <input className="nd-input" type={!showSensitive ? 'password' : 'text'} value={svc.secondaryUrl || ''} onChange={(e) => updateServiceField(svc.id, 'secondaryUrl', e.target.value)} />
                           </CalmeField>
                         </div>
+                        <CalmeField label={t('service.proxy.url')} info={t('service.proxy.urlInfo')}>
+                          <input className="nd-input" type={!showSensitive ? 'password' : 'text'} value={svc.proxyUrl || ''} onChange={(e) => updateServiceField(svc.id, 'proxyUrl', e.target.value)} placeholder="https://media.home.arpa" />
+                        </CalmeField>
+                        <CalmeRow label={t('service.proxy.first')} info={t('service.proxy.firstInfo')}>
+                          <CalmeSwitch label={t('service.proxy.first')} checked={svc.proxyFirst === true && !!svc.proxyUrl?.trim()} disabled={!svc.proxyUrl?.trim()}
+                            onChange={on => setServices(prev => prev.map(item => item.id === svc.id ? { ...item, proxyFirst: on } : item))} />
+                        </CalmeRow>
                         <CalmeField label={t("Logo")}>
                           <div className="ndc-logo-field">
                             <input className="nd-input" value={svc.logo} onChange={(e) => updateServiceField(svc.id, 'logo', e.target.value)} placeholder={t("https://... ou emoji")} />

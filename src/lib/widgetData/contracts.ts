@@ -1092,3 +1092,38 @@ export interface ForgeRepository {
   /** Latest commit on the default branch: first line of its message, its author. */
   lastCommit?: { message: string; author?: string; at?: number };
 }
+
+/** A name a reverse proxy serves: where it sends the requests, and how it answered NasDash's check. */
+export interface ProxyRoute {
+  /** The name asked for (`jellyfin.home.arpa`), lower case. */
+  host: string;
+  /** Where the proxy sends the requests (`192.0.2.20:8096`, `http://jellyfin:8096`), as the proxy writes them. */
+  targets: string[];
+  /** `files` and `redirect` serve no application. */
+  kind: 'proxy' | 'files' | 'redirect' | 'other';
+  /**
+   * NasDash's own request to the name: `up` (it answers), `down` (no answer, or the proxy reports its
+   * application unreachable: 502/503/504), `unresolved` (the name does not resolve from NasDash), `unknown` (not checked).
+   */
+  state: 'up' | 'down' | 'unresolved' | 'unknown';
+  /** The certificate the name presented, when it answered over HTTPS. */
+  certificate?: ProxyCertificate;
+  /** The proxy itself turned the name off (Nginx Proxy Manager, Traefik). */
+  disabled?: boolean;
+}
+export interface ProxyCertificate {
+  /** Who signed it: `Caddy Local Authority`, `Let's Encrypt`… */
+  issuer?: string;
+  /** End of validity (ms). */
+  notAfter?: number;
+  notBefore?: number;
+  /** Trusted by the NasDash server itself (a local authority usually is not, without being wrong). */
+  trusted: boolean;
+}
+/** Caddy, Nginx Proxy Manager or Traefik: the names it serves. */
+export interface ProxyDomainsSummary extends KitSummaryBase {
+  provider: 'caddy' | 'npm' | 'traefik';
+  routes: ProxyRoute[];
+  /** Names the proxy serves, beyond the `routes` listed (bounded). */
+  total: number;
+}
