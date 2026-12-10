@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - An address served by a connected proxy shows its name in the ping details ("OK · Caddy") instead of "self-signed certificate".
 - The settings search finds single options (a row, a field or a heading with its hint and choices), opens their section and marks them, instead of matching section names only.
 
+### Fixed
+
+- macOS: rows of the widget library (Add a widget) and of other dialogs that scroll an inner area could vanish and come back while scrolling. Those areas get their own layer like the settings, the library's cards no longer lift on hover, and the page behind the library is no longer re-blurred.
+
 ## [0.4.3] - 2026-12-09
 
 ### Upgrading from 0.4.2
