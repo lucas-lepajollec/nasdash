@@ -43,11 +43,9 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
   const proxyDown = Boolean(service.proxyFirst && proxyUrl && service.localUrl && pingResults[proxyUrl]?.status === 'offline');
   const viaProxy = Boolean(proxyUrl && ((service.proxyFirst && !proxyDown) || !service.localUrl));
   const mainUrl = viaProxy ? proxyUrl : service.localUrl;
-  // The second way in (another address or a Tailscale link), offered on hover;
-  // else the address the main link does not use (the proxy's or the local one).
-  const otherUrl = proxyUrl ? (viaProxy ? service.localUrl : proxyUrl) : undefined;
-  const secondaryUrl = service.secondaryUrl || service.tailscaleUrl || otherUrl || undefined;
-  const secondaryKind = service.secondaryUrl || service.tailscaleUrl ? 'secondary' : viaProxy ? 'local' : 'proxy';
+  // The second way in (another address or a linked service, or a Tailscale link), offered on hover.
+  // The proxy address is another road to the same service: it never gets a bubble.
+  const secondaryUrl = service.secondaryUrl || service.tailscaleUrl || undefined;
   const secondaryIcon = service.secondaryLogo || (service.tailscaleUrl && !service.secondaryUrl ? '/api/logos/logo-tailscale.png' : service.logo);
   const demoMode = config?.demoMode === true;
   const canOpenSecondary = Boolean(secondaryUrl) && !editMode && !demoMode;
@@ -268,7 +266,7 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
                 : <Globe size={13} />}
             </span>
             <span className="nd-service-tooltip-text">
-              <span className="nd-service-tooltip-label">{secondaryKind === 'secondary' ? t('services.secondary.open') : secondaryKind === 'proxy' ? t('services.proxy.open') : t('services.proxy.openLocal')}</span>
+              <span className="nd-service-tooltip-label">{t('services.secondary.open')}</span>
               <span className="nd-service-tooltip-host">{config?.settings?.showPingDetails ? pingText(secondaryStatus) : (showSensitive ? hostOf(secondaryUrl) : '•••')}</span>
             </span>
             <ArrowUpRight size={12} className="nd-service-tooltip-arrow" aria-hidden="true" />

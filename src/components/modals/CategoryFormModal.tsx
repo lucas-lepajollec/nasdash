@@ -9,6 +9,7 @@ import { Emoji } from '../shared/Emoji';
 import EmojiPickerModal from './EmojiPickerModal';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useConfig } from '@/hooks/useConfig';
+import { hasProxy } from '@/lib/proxyNames';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow, CalmeSwitch } from './settings/shared/CalmeControls';
@@ -38,6 +39,9 @@ export default function CategoryFormModal({ category, onClose, onSave, onDelete,
       tailscaleUrl: undefined // Force removal of legacy field so it doesn't persist
     })) || []
   );
+  // A service offers a proxy address once a reverse proxy is connected, or when it already has one.
+  const proxyConnected = hasProxy(config?.integrations);
+  const [withProxy] = useState(() => new Set((category?.services ?? []).filter(service => service.proxyUrl).map(service => service.id)));
   const [layout, setLayout] = useState<Category['layout']>(
     category?.layout === 'grid' ? 'bento' : (category?.layout || 'standard')
   );
@@ -176,6 +180,7 @@ export default function CategoryFormModal({ category, onClose, onSave, onDelete,
                             <input className="nd-input" type={!showSensitive ? 'password' : 'text'} value={svc.secondaryUrl || ''} onChange={(e) => updateServiceField(svc.id, 'secondaryUrl', e.target.value)} />
                           </CalmeField>
                         </div>
+                        {(proxyConnected || withProxy.has(svc.id)) && (<>
                         <CalmeField label={t('service.proxy.url')} info={t('service.proxy.urlInfo')}>
                           <input className="nd-input" type={!showSensitive ? 'password' : 'text'} value={svc.proxyUrl || ''} onChange={(e) => updateServiceField(svc.id, 'proxyUrl', e.target.value)} placeholder="https://media.home.arpa" />
                         </CalmeField>
@@ -183,6 +188,7 @@ export default function CategoryFormModal({ category, onClose, onSave, onDelete,
                           <CalmeSwitch label={t('service.proxy.first')} checked={svc.proxyFirst === true && !!svc.proxyUrl?.trim()} disabled={!svc.proxyUrl?.trim()}
                             onChange={on => setServices(prev => prev.map(item => item.id === svc.id ? { ...item, proxyFirst: on } : item))} />
                         </CalmeRow>
+                        </>)}
                         <CalmeField label={t("Logo")}>
                           <div className="ndc-logo-field">
                             <input className="nd-input" value={svc.logo} onChange={(e) => updateServiceField(svc.id, 'logo', e.target.value)} placeholder={t("https://... ou emoji")} />

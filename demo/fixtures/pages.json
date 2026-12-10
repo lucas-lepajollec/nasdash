@@ -857,7 +857,8 @@
           "id": "docker-updates",
           "type": "container-updates",
           "settings": {
-            "integrationId": "wud-demo"
+            "integrationId": "wud-demo",
+            "itemsPerPage": 3
           },
           "x": 6,
           "y": 234,
@@ -1029,7 +1030,10 @@
         {
           "id": "network-tailscale",
           "type": "tailscale",
-          "settings": {},
+          "settings": {
+            "autoScroll": true,
+            "itemsPerPage": 4
+          },
           "x": 16,
           "y": 110,
           "w": 4,

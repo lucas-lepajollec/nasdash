@@ -25,6 +25,10 @@ export async function GET(request: Request) {
           { id: 'demo-ts-1', hostname: 'atlas-nas', os: 'linux', ip: '100.64.0.10', online: true, isSelf: true },
           { id: 'demo-ts-2', hostname: 'orion-compute', os: 'linux', ip: '100.64.0.20', online: true, isSelf: false },
           { id: 'demo-ts-3', hostname: 'travel-laptop', os: 'windows', ip: '100.64.0.30', online: false, lastSeen: '2026-08-10T18:20:00.000Z', isSelf: false },
+          { id: 'demo-ts-4', hostname: 'pocket-phone', os: 'iOS', ip: '100.64.0.40', online: true, isSelf: false },
+          { id: 'demo-ts-5', hostname: 'studio-mac', os: 'macOS', ip: '100.64.0.50', online: true, isSelf: false },
+          { id: 'demo-ts-6', hostname: 'edge-pi', os: 'linux', ip: '100.64.0.60', online: true, isSelf: false },
+          { id: 'demo-ts-7', hostname: 'family-tablet', os: 'android', ip: '100.64.0.70', online: false, lastSeen: '2026-08-12T09:05:00.000Z', isSelf: false },
         ],
       });
     }

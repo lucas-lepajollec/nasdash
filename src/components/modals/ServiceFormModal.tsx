@@ -9,9 +9,8 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
 import { demoFetch } from '@/lib/demoTransport';
-import { nameFor, type ServedName } from '@/lib/proxyNames';
+import { hasProxy, nameFor, type ServedName } from '@/lib/proxyNames';
 
-const PROXY_TYPES = ['caddy', 'npm', 'traefik'];
 
 interface ServiceFormModalProps {
   service?: Service;
@@ -35,7 +34,10 @@ export default function ServiceFormModal({ service, categoryId, onClose, onSave,
   const [secondaryLogo, setSecondaryLogo] = useState(service?.secondaryLogo || '');
   const [proxyUrl, setProxyUrl] = useState(service?.proxyUrl || '');
   const [proxyFirst, setProxyFirst] = useState(service?.proxyFirst === true);
-  const proxied = useProxyAddress(localUrl, (config?.integrations ?? []).some(instance => PROXY_TYPES.includes(instance.type)));
+  const proxyConnected = hasProxy(config?.integrations);
+  // The proxy address only once a reverse proxy is connected, or when the service already has one.
+  const showProxy = proxyConnected || !!service?.proxyUrl;
+  const proxied = useProxyAddress(localUrl, proxyConnected);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
@@ -113,15 +115,17 @@ export default function ServiceFormModal({ service, categoryId, onClose, onSave,
         <CalmeField label={t('service.calme.secondaryUrl')} info={t('service.calme.secondaryUrlInfo')} htmlFor="service-url2">
           <input id="service-url2" type={!showSensitive ? "password" : "text"} className="nd-input" value={secondaryUrl} onChange={(e) => setSecondaryUrl(e.target.value)} placeholder="https://vpn.example.com" />
         </CalmeField>
-        <CalmeField label={t('service.proxy.url')} info={t('service.proxy.urlInfo')} htmlFor="service-url3">
-          <input id="service-url3" type={!showSensitive ? "password" : "text"} className="nd-input" value={proxyUrl} onChange={(e) => setProxyUrl(e.target.value)} placeholder="https://media.home.arpa" />
-          {proxied.found && sameAddress(proxied.found.url, proxyUrl) === false && (
-            <button type="button" className="nd-btn nd-btn-compact ndc-proxy-suggestion" onClick={() => setProxyUrl(proxied.found!.url)}>{t('service.proxy.use', { url: showSensitive ? proxied.found.host : '•••', name: proxied.found.proxy })}</button>
-          )}
-        </CalmeField>
-        <CalmeRow label={t('service.proxy.first')} info={t('service.proxy.firstInfo')}>
-          <CalmeSwitch label={t('service.proxy.first')} checked={proxyFirst && !!proxyUrl.trim()} disabled={!proxyUrl.trim()} onChange={setProxyFirst} />
-        </CalmeRow>
+        {showProxy && (<>
+          <CalmeField label={t('service.proxy.url')} info={t('service.proxy.urlInfo')} htmlFor="service-url3">
+            <input id="service-url3" type={!showSensitive ? "password" : "text"} className="nd-input" value={proxyUrl} onChange={(e) => setProxyUrl(e.target.value)} placeholder="https://media.home.arpa" />
+            {proxied.found && sameAddress(proxied.found.url, proxyUrl) === false && (
+              <button type="button" className="nd-btn nd-btn-compact ndc-proxy-suggestion" onClick={() => setProxyUrl(proxied.found!.url)}>{t('service.proxy.use', { url: showSensitive ? proxied.found.host : '•••', name: proxied.found.proxy })}</button>
+            )}
+          </CalmeField>
+          <CalmeRow label={t('service.proxy.first')} info={t('service.proxy.firstInfo')}>
+            <CalmeSwitch label={t('service.proxy.first')} checked={proxyFirst && !!proxyUrl.trim()} disabled={!proxyUrl.trim()} onChange={setProxyFirst} />
+          </CalmeRow>
+        </>)}
         {logoField(t("Logo"), logo, setLogo, async file => setLogo(await onUploadLogo(file)), t("Détacher le logo du service"))}
         {logoField(t('service.calme.secondaryLogo'), secondaryLogo, setSecondaryLogo, async file => setSecondaryLogo(await onUploadLogo(file)), t("Détacher le logo secondaire"))}
         {saveError && <p className="ndc-dialog-hint" style={{ color: 'var(--nd-red)' }}>{saveError}</p>}

@@ -7,14 +7,15 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
-import { bounded, pick } from '@/components/widgets/content/kit';
+import { listPagingOf, ListPagingSettings, PagedList, pick } from '@/components/widgets/content/kit';
 import { AddNamesDialog, ConfigDialog } from './dialogs';
 import { cleanDomain, DEFAULT_DOMAIN, pendingNames, targetMachine, targetUrl, usualDomain, type PendingName } from './names';
 
-export const ROWS = { min: 3, max: 40, default: 8 } as const;
+/** Names per page unless the widget chooses (an older "names shown" setting still counts). */
+export const PER_PAGE = 8;
 const STYLES = ['list', 'machines', 'compact'] as const;
 
 /** The category service an address belongs to (same host and port), for its logo and name. */
@@ -53,10 +54,7 @@ export default function CalmeProxyDomains(props: { widgetId: string; settings: W
           <CalmeRow label={t('widgets.display')}>
             <CalmeSegmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'list')} options={STYLES.map(value => ({ value, label: t(`widgets.proxy.style.${value}`) }))} onChange={value => change({ style: value === 'list' ? null : value })} />
           </CalmeRow>
-          <CalmeRow label={t('widgets.proxy.rows')} stacked>
-            <CalmeSlider label={t('widgets.proxy.rows')} min={ROWS.min} max={ROWS.max} step={1} value={bounded(draft.rows, ROWS.min, ROWS.max, ROWS.default)}
-              onChange={value => change({ rows: value })} onCommit={value => change({ rows: value === ROWS.default ? null : value })} format={String} />
-          </CalmeRow>
+          {pick(draft.style, STYLES, 'list') === 'list' && <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} legacy="rows" />}
           <CalmeField label={t('widgets.proxy.domain')} info={t('widgets.proxy.domainHint')}>
             <input className="nd-input" value={typeof draft.domain === 'string' ? draft.domain : ''} maxLength={200} placeholder={(data && usualDomain(data.routes)) ?? DEFAULT_DOMAIN} onChange={event => change({ domain: event.target.value || null })} />
           </CalmeField>
@@ -115,7 +113,7 @@ function Domains({ data, settings, onUpdateSettings }: { data: ProxyDomainsSumma
       </div>
       {style === 'compact' ? <Compact routes={routes} pending={pending} />
         : style === 'machines' ? <Machines routes={routes} pending={pending} devices={config?.devices} />
-          : <List routes={routes} pending={pending} rows={bounded(settings.rows, ROWS.min, ROWS.max, ROWS.default)} categories={config?.categories} admin={admin} onRemove={id => savePending(saved.filter(name => name.id !== id))} />}
+          : <List routes={routes} pending={pending} paging={listPagingOf(settings, PER_PAGE, 'rows')} categories={config?.categories} admin={admin} onRemove={id => savePending(saved.filter(name => name.id !== id))} />}
       {dialog === 'add' && <AddNamesDialog domain={domain} routes={data.routes} pending={pending} categories={config?.categories} onChange={savePending} onShowConfig={() => setDialog('config')} onClose={() => setDialog(null)} />}
       {dialog === 'config' && <ConfigDialog provider={data.provider} names={pending} onClose={() => setDialog(null)} />}
     </div>
@@ -137,60 +135,59 @@ function Logo({ src, name }: { src?: string; name?: string }) {
   );
 }
 
-function List({ routes, pending, rows, categories, admin, onRemove }: { routes: ProxyRoute[]; pending: PendingName[]; rows: number; categories?: Category[]; admin: boolean; onRemove: (id: string) => void }) {
+type Entry = { pending: PendingName } | { route: ProxyRoute };
+
+function List({ routes, pending, paging, categories, admin, onRemove }: { routes: ProxyRoute[]; pending: PendingName[]; paging: { perPage: number; autoScroll: boolean }; categories?: Category[]; admin: boolean; onRemove: (id: string) => void }) {
   const { t } = useI18n();
-  const [expanded, setExpanded] = useState(false);
-  // Problems first, then the names in order: what needs a look is never past "show more".
-  const ordered = useMemo(() => [...routes].sort((a, b) => Number(b.state === 'down') - Number(a.state === 'down')), [routes]);
-  const hidden = Math.max(0, ordered.length - rows);
+  // Waiting names, then problems, then the names in order: what needs a look comes first.
+  const entries = useMemo<Entry[]>(() => [
+    ...pending.map(name => ({ pending: name })),
+    ...[...routes].sort((a, b) => Number(b.state === 'down') - Number(a.state === 'down')).map(route => ({ route })),
+  ], [pending, routes]);
+  const row = (entry: Entry, key: string) => {
+    if ('pending' in entry) {
+      const name = entry.pending;
+      // The service it was chosen from, else the one at its address.
+      const service = (name.service ? categories?.flatMap(category => category.services ?? []).find(item => item.name === name.service) : undefined) ?? serviceFor([name.target], categories);
+      return (
+        <li key={key} className="ndw-upd-row is-pending">
+          <Logo src={service?.logo} name={service?.name} />
+          <span className="ndw-upd-main">
+            <span className="ndw-upd-name"><span>{name.host}</span></span>
+            <span className="ndw-upd-versions"><span>{[name.target.replace(/^http:\/\//, ''), service?.name].filter(Boolean).join(' · ')}</span></span>
+          </span>
+          <span className="ndw-upd-side">
+            <span className="ndw-pxy-wait"><Clock3 size={12} aria-hidden="true" />{t('widgets.proxy.pending')}</span>
+            <span className="ndw-pxy-slot">{admin && <button type="button" className="ndc-icon-button" onClick={() => onRemove(name.id)} aria-label={t('widgets.proxy.remove', { name: name.host })} title={t('widgets.proxy.remove', { name: name.host })}><X size={13} /></button>}</span>
+          </span>
+        </li>
+      );
+    }
+    const route = entry.route;
+    const service = serviceFor([...route.targets, `https://${route.host}`], categories);
+    const detail = route.state === 'down' ? t('widgets.proxy.state.down')
+      : route.kind === 'files' ? t('widgets.proxy.kind.files')
+        : route.kind === 'redirect' ? t('widgets.proxy.kind.redirect')
+          : [route.targets.map(target => target.replace(/^http:\/\//, '')).join(', '), service?.name].filter(Boolean).join(' · ');
+    return (
+      <li key={key} className={`ndw-upd-row ${route.disabled ? 'is-done' : ''}`}>
+        <Logo src={service?.logo} name={service?.name} />
+        <span className="ndw-upd-main">
+          <span className="ndw-upd-name">
+            {route.host.startsWith('*.') ? <span>{route.host}</span>
+              : <a className="ndw-pxy-link" href={`https://${route.host}`} target="_blank" rel="noreferrer noopener" title={route.host}>{route.host}</a>}
+          </span>
+          <span className="ndw-upd-versions"><span>{route.disabled ? t('widgets.proxy.disabled') : detail}</span></span>
+        </span>
+        <span className="ndw-upd-side"><span className="ndw-pxy-slot"><StateDot route={route} /></span></span>
+      </li>
+    );
+  };
+  if (!entries.length) return <span className="ndw-media-sub is-quiet">{t('widgets.proxy.none')}</span>;
   return (
-    <>
-      <ul className="ndw-upd-list">
-        {pending.map(name => {
-          // The service it was chosen from, else the one at its address.
-          const service = (name.service ? categories?.flatMap(category => category.services ?? []).find(item => item.name === name.service) : undefined) ?? serviceFor([name.target], categories);
-          return (
-            <li key={name.id} className="ndw-upd-row is-pending">
-              <Logo src={service?.logo} name={service?.name} />
-              <span className="ndw-upd-main">
-                <span className="ndw-upd-name"><span>{name.host}</span></span>
-                <span className="ndw-upd-versions"><span>{[name.target.replace(/^http:\/\//, ''), service?.name].filter(Boolean).join(' · ')}</span></span>
-              </span>
-              <span className="ndw-upd-side">
-                <span className="ndw-pxy-wait"><Clock3 size={12} aria-hidden="true" />{t('widgets.proxy.pending')}</span>
-                <span className="ndw-pxy-slot">{admin && <button type="button" className="ndc-icon-button" onClick={() => onRemove(name.id)} aria-label={t('widgets.proxy.remove', { name: name.host })} title={t('widgets.proxy.remove', { name: name.host })}><X size={13} /></button>}</span>
-              </span>
-            </li>
-          );
-        })}
-        {(expanded ? ordered : ordered.slice(0, rows)).map(route => {
-          const service = serviceFor([...route.targets, `https://${route.host}`], categories);
-          const detail = route.state === 'down' ? t('widgets.proxy.state.down')
-            : route.kind === 'files' ? t('widgets.proxy.kind.files')
-              : route.kind === 'redirect' ? t('widgets.proxy.kind.redirect')
-                : [route.targets.map(target => target.replace(/^http:\/\//, '')).join(', '), service?.name].filter(Boolean).join(' · ');
-          return (
-            <li key={route.host} className={`ndw-upd-row ${route.disabled ? 'is-done' : ''}`}>
-              <Logo src={service?.logo} name={service?.name} />
-              <span className="ndw-upd-main">
-                <span className="ndw-upd-name">
-                  {route.host.startsWith('*.') ? <span>{route.host}</span>
-                    : <a className="ndw-pxy-link" href={`https://${route.host}`} target="_blank" rel="noreferrer noopener" title={route.host}>{route.host}</a>}
-                </span>
-                <span className="ndw-upd-versions"><span>{route.disabled ? t('widgets.proxy.disabled') : detail}</span></span>
-              </span>
-              <span className="ndw-upd-side"><span className="ndw-pxy-slot"><StateDot route={route} /></span></span>
-            </li>
-          );
-        })}
-      </ul>
-      {routes.length === 0 && pending.length === 0 && <span className="ndw-media-sub is-quiet">{t('widgets.proxy.none')}</span>}
-      {hidden > 0 && (
-        <button type="button" className="ndw-upd-more" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
-          {expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}
-        </button>
-      )}
-    </>
+    <PagedList items={entries} perPage={paging.perPage} autoScroll={paging.autoScroll}
+      keyOf={entry => 'pending' in entry ? `p:${entry.pending.id}` : entry.route.host}
+      render={rows => <ul className="ndw-upd-list">{rows.map(({ item, key }) => row(item, key))}</ul>} />
   );
 }
 
