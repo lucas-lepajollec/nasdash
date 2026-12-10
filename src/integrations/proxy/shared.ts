@@ -65,6 +65,8 @@ function request(host: string, secure: boolean): Promise<Answer> {
     let settled = false;
     const done = (probe: Answer) => { if (!settled) { settled = true; resolve(probe); } };
     const client = secure ? https : http;
+    // The check reads untrusted certificates on purpose (self-signed, internal CA) to show who signed them;
+    // `trusted` reports the real verdict, and the request carries no credentials and reads no content.
     const req = client.request({ host, port: secure ? 443 : 80, path: '/', method: 'GET', headers: { 'User-Agent': 'NasDash', Connection: 'close' }, ...(secure ? { servername: host, rejectUnauthorized: false } : {}) }, response => {
       let certificate: ProxyCertificate | undefined;
       if (secure) {
