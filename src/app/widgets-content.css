@@ -447,9 +447,10 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-upd-label-main { white-space: nowrap; }
 .ndw-upd-label > .ndw-media-sub { white-space: nowrap; }
 .ndw-upd-head > .nd-btn { flex-shrink: 0; }
-.ndw-upd-list { display: flex; flex-direction: column; margin: 0 -6px; padding: 0; list-style: none; }
-.ndw-upd-row { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 8px 6px; border-radius: 9px; transition: background 0.15s ease; }
-.ndw-upd-row:hover { background: color-mix(in srgb, var(--nd-text) 4%, transparent); }
+/* Rows hover like the Docker containers': inside the block, with room around them. */
+.ndw-upd-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ndw-upd-row { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 8px 10px; border-radius: 8px; transition: background 0.15s ease; }
+.ndw-upd-row:hover { background: var(--nd-subcard-bg); }
 .ndw-upd-row.is-done { opacity: 0.6; }
 .ndw-upd-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, var(--nd-text) 6%, transparent); color: var(--nd-text-dimmed); }
 .ndw-upd-main { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
@@ -951,6 +952,17 @@ a.ndw-pxy-chip:hover, a.ndw-pxy-chip:focus-visible { background: color-mix(in sr
 .ndw-pager { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .ndw-pager .ndc-icon-button:disabled { opacity: 0.3; cursor: default; }
 .ndw-pager-count { color: var(--nd-text-dimmed); font-size: 0.66rem; font-variant-numeric: tabular-nums; }
+/* A paged list: its arrows under the rows, right where "show more" was. */
+.ndw-list-pager { margin-top: 8px; }
+/* Automatic scrolling of a list: an endless slow loop one page tall, paused under the pointer. */
+.ndw-loop { overflow: hidden; mask-image: linear-gradient(to bottom, transparent, #000 10px, #000 calc(100% - 10px), transparent); }
+.ndw-loop-track.is-running { animation: ndw-loop var(--ndw-loop-time, 20s) linear infinite; }
+.ndw-loop:hover .ndw-loop-track, .ndw-loop:focus-within .ndw-loop-track { animation-play-state: paused; }
+@keyframes ndw-loop { from { transform: translateY(0); } to { transform: translateY(calc(-1 * var(--ndw-loop-shift, 0px))); } }
+@media (prefers-reduced-motion: reduce) {
+  .ndw-loop { overflow-y: auto; mask-image: none; }
+  .ndw-loop-track.is-running { animation: none; }
+}
 /* Scrolling row: cards side by side, the next page brought in by the last button. */
 .ndw-scroll-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; scrollbar-width: thin; }
 .ndw-scroll-cell { flex: 0 0 max(var(--ndw-col, 160px), 30%); scroll-snap-align: start; }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pencil, Settings2 } from 'lucide-react';
 import type { WidgetSettings } from '@/lib/pages/types';
@@ -8,7 +8,8 @@ import { demoFetch } from '@/lib/demoTransport';
 import { useAuth } from '@/providers/AuthProvider';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeCheckRow, CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import CustomSelect from '@/components/shared/CustomSelect';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
@@ -440,6 +441,137 @@ export function usePage<T>(items: T[], perPage: number): { visible: T[]; page: n
   const pages = Math.max(1, Math.ceil(items.length / perPage));
   const current = Math.min(page, pages - 1);
   return { visible: items.slice(current * perPage, current * perPage + perPage), page: current, pages, setPage };
+}
+
+/** Page sizes offered by a paged list, as on the Docker containers widget. */
+export const PAGE_SIZES = [4, 6, 8, 12, 16] as const;
+
+/**
+ * How a list widget shows a long list: so many rows per page (`itemsPerPage`:
+ * a number, `'all'`, or none for the widget's default, which an older "rows
+ * shown" setting still gives) and, where offered, a slow automatic scroll.
+ */
+export function listPagingOf(settings: WidgetSettings, fallback: number, legacy?: string): { perPage: number; autoScroll: boolean } {
+  const chosen = settings.itemsPerPage;
+  const old = legacy ? Number(settings[legacy]) : NaN;
+  const perPage = chosen === 'all' ? Number.MAX_SAFE_INTEGER
+    : typeof chosen === 'number' && chosen > 0 ? Math.round(chosen)
+      : Number.isFinite(old) && old > 0 ? Math.round(old) : fallback;
+  return { perPage, autoScroll: settings.autoScroll === true };
+}
+
+/** Copies of a list, enough for their count to be a multiple of 12 (whole rows in 1 to 4 columns). */
+export function loopedList<T>(list: readonly T[]): T[] {
+  if (!list.length) return [];
+  let copies = 1;
+  while ((list.length * copies) % 12 !== 0 && copies < 12) copies++;
+  return Array.from({ length: copies }, () => list).flat();
+}
+
+/** The element holding the rows: the first one under `root` with more than one child. */
+function rowsOf(root: HTMLElement | null): HTMLElement | null {
+  let element = root?.firstElementChild as HTMLElement | null;
+  while (element && element.children.length === 1) element = element.firstElementChild as HTMLElement | null;
+  return element;
+}
+
+/**
+ * A long list of a widget, the Docker containers way: a page of rows with
+ * "‹ 1 / 3 ›" under it, or, with automatic scrolling, every row going by in a
+ * slow endless loop as tall as one page, paused under the pointer (and still
+ * when the system asks for less motion). `render` lays the rows out (one
+ * column, a grid…), each with the key it is given.
+ */
+export function PagedList<T>({ items, perPage, autoScroll = false, keyOf, render }: {
+  items: readonly T[];
+  perPage: number;
+  autoScroll?: boolean;
+  keyOf: (item: T) => string;
+  render: (rows: { item: T; key: string }[]) => React.ReactNode;
+}) {
+  const { t } = useI18n();
+  const [page, setPage] = useState(0);
+  const loop = autoScroll && items.length > perPage;
+  const track = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ height: number; shift: number } | null>(null);
+  const pages = Math.max(1, Math.ceil(items.length / perPage));
+  const current = Math.min(page, pages - 1);
+  const looped = useMemo(() => loop ? loopedList(items) : [], [loop, items]);
+
+  // One page tall, and the loop moves by exactly one copy of the list (gaps and lines included).
+  useLayoutEffect(() => {
+    if (!loop) return undefined;
+    const measure = () => {
+      const rows = rowsOf(track.current);
+      const children = rows ? Array.from(rows.children) as HTMLElement[] : [];
+      if (children.length <= looped.length) return;
+      const top = children[0].offsetTop;
+      const height = (children[Math.min(perPage, children.length - 1)]?.offsetTop ?? top) - top;
+      const shift = children[looped.length].offsetTop - top;
+      setSize(previous => previous && previous.height === height && previous.shift === shift ? previous : { height, shift });
+    };
+    measure();
+    const rows = rowsOf(track.current);
+    if (!rows) return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(rows);
+    return () => observer.disconnect();
+  }, [loop, looped.length, perPage]);
+
+  if (loop) {
+    const rows = [...looped, ...looped].map((item, index) => ({ item, key: `${index}:${keyOf(item)}` }));
+    return (
+      <div className="ndw-loop" style={{ height: size?.height || undefined, '--ndw-loop-shift': `${size?.shift ?? 0}px`, '--ndw-loop-time': `${Math.max(8, (size?.shift ?? 0) / 26)}s` } as React.CSSProperties}>
+        <div ref={track} className={`ndw-loop-track ${size ? 'is-running' : ''}`}>{render(rows)}</div>
+      </div>
+    );
+  }
+  const visible = items.slice(current * perPage, current * perPage + perPage);
+  return (
+    <>
+      {render(visible.map(item => ({ item, key: keyOf(item) })))}
+      {pages > 1 && (
+        <div className="ndw-pager ndw-list-pager">
+          <button type="button" className="ndc-icon-button" disabled={current === 0} onClick={() => setPage(current - 1)} aria-label={t('widgets.grid.previous')} title={t('widgets.grid.previous')}><ChevronLeft size={14} /></button>
+          <span className="ndw-pager-count">{t('widgets.grid.page', { current: current + 1, total: pages })}</span>
+          <button type="button" className="ndc-icon-button" disabled={current === pages - 1} onClick={() => setPage(current + 1)} aria-label={t('widgets.grid.next')} title={t('widgets.grid.next')}><ChevronRight size={14} /></button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Rows per page and, when offered, automatic scrolling, for a list widget's dialog. */
+export function ListPagingSettings({ draft, change, fallback, legacy, autoScroll = true }: {
+  draft: WidgetSettings;
+  change: (patch: WidgetSettings) => void;
+  fallback: number;
+  /** An older "rows shown" setting, cleared once a page size is chosen. */
+  legacy?: string;
+  autoScroll?: boolean;
+}) {
+  const { t } = useI18n();
+  const chosen = draft.itemsPerPage;
+  const value = chosen === 'all' ? 'all' : typeof chosen === 'number' ? String(chosen) : 'default';
+  const sizes = [...new Set([...PAGE_SIZES, ...(typeof chosen === 'number' ? [chosen] : [])])].sort((a, b) => a - b);
+  const options = [
+    { value: 'default', label: t('widgets.paging.default', { count: listPagingOf({ [legacy ?? '']: draft[legacy ?? ''] }, fallback, legacy).perPage }) },
+    { value: 'all', label: t('widgets.paging.all') },
+    ...sizes.map(count => ({ value: String(count), label: t('widgets.paging.count', { count }) })),
+  ];
+  return (
+    <>
+      <CalmeField label={t('widgets.paging.perPage')}>
+        <CustomSelect ariaLabel={t('widgets.paging.perPage')} value={value} options={options}
+          onChange={next => change({ itemsPerPage: next === 'default' ? null : next === 'all' ? 'all' : Number(next), ...(legacy && next !== 'default' ? { [legacy]: null } : {}) })} />
+      </CalmeField>
+      {autoScroll && (
+        <CalmeRow label={t('widgets.paging.autoScroll')} info={t('widgets.paging.autoScrollHint')}>
+          <CalmeSwitch label={t('widgets.paging.autoScroll')} checked={draft.autoScroll === true} onChange={on => change({ autoScroll: on || null })} />
+        </CalmeRow>
+      )}
+    </>
+  );
 }
 
 /** Layout and page size of a paged grid, for a widget's dialog. */

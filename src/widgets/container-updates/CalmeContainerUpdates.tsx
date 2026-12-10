@@ -5,12 +5,13 @@ import { ArrowRight, ArrowUpCircle, Box, Check, CircleAlert, CircleCheck, Extern
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ContainerUpdate, ContainerUpdatesSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
-import { bounded } from '@/components/widgets/content/kit';
+import { listPagingOf, ListPagingSettings, PagedList } from '@/components/widgets/content/kit';
 
-export const ROWS = { min: 3, max: 40, default: 5 } as const;
+/** Rows per page unless the widget chooses (an older "containers shown" setting still counts). */
+export const PER_PAGE = 5;
 const ICONS = 'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons';
 
 /** The app's icon name from its image: `immich-app/immich-server` → `immich`, `library/postgres` → `postgres`. */
@@ -38,16 +39,13 @@ export function shownUpdates(updates: ContainerUpdate[], settings: WidgetSetting
  */
 export default function CalmeContainerUpdates(props: { widgetId: string; settings: WidgetSettings; editMode: boolean; isVisible: boolean; onUpdateSettings: (settings: WidgetSettings) => void }) {
   const { t } = useI18n();
-  const rows = bounded(props.settings.rows, ROWS.min, ROWS.max, ROWS.default);
+  const { perPage } = listPagingOf(props.settings, PER_PAGE, 'rows');
   return (
     <KitWidget<ContainerUpdatesSummary> widget="container-updates" skeleton={[40, 44, 44]} {...props}
       refreshMs={refreshPace}
       extraSettings={(draft, change) => (
         <>
-          <CalmeRow label={t('widgets.updates.rows')} stacked>
-            <CalmeSlider label={t('widgets.updates.rows')} min={ROWS.min} max={ROWS.max} step={1} value={bounded(draft.rows, ROWS.min, ROWS.max, ROWS.default)}
-              onChange={value => change({ rows: value })} onCommit={value => change({ rows: value === ROWS.default ? null : value })} format={String} />
-          </CalmeRow>
+          <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} legacy="rows" autoScroll={false} />
           <CalmeRow label={t('widgets.updates.showDigests')} info={t('widgets.updates.showDigestsHint')}>
             <CalmeSwitch label={t('widgets.updates.showDigests')} checked={draft.digests !== false} onChange={on => change({ digests: on ? null : false })} />
           </CalmeRow>
@@ -59,20 +57,17 @@ export default function CalmeContainerUpdates(props: { widgetId: string; setting
           </CalmeRow>
         </>
       )}>
-      {(data, tools) => <Updates data={data} tools={tools} rows={rows} settings={props.settings} />}
+      {(data, tools) => <Updates data={data} tools={tools} perPage={perPage} settings={props.settings} />}
     </KitWidget>
   );
 }
 
-function Updates({ data, tools, rows, settings }: { data: ContainerUpdatesSummary; tools: KitTools; rows: number; settings: WidgetSettings }) {
+function Updates({ data, tools, perPage, settings }: { data: ContainerUpdatesSummary; tools: KitTools; perPage: number; settings: WidgetSettings }) {
   const { t } = useI18n();
   const [asking, setAsking] = useState<ContainerUpdate | 'all' | null>(null);
-  // The rows past the chosen number are one click away, and back.
-  const [expanded, setExpanded] = useState(false);
   const updates = shownUpdates(data.updates, settings);
   const pending = updates.filter(update => update.status !== 'updated');
   const count = pending.length;
-  const hidden = Math.max(0, updates.length - rows);
   const control = data.canControl === true;
   const ready = updates.filter(update => update.updatable && update.id && !update.status);
   const start = (target: ContainerUpdate | 'all') => {
@@ -101,14 +96,8 @@ function Updates({ data, tools, rows, settings }: { data: ContainerUpdatesSummar
         )}
       </div>
       {updates.length > 0 && (
-        <ul className="ndw-upd-list">
-          {(expanded ? updates : updates.slice(0, rows)).map(update => <Row key={`${update.id ?? update.name}:${update.image}`} update={update} icons={settings.icons !== false} control={control} busy={tools.busy === `update:${update.id}`} onUpdate={() => start(update)} />)}
-        </ul>
-      )}
-      {hidden > 0 && (
-        <button type="button" className="ndw-upd-more" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
-          {expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}
-        </button>
+        <PagedList items={updates} perPage={perPage} keyOf={update => `${update.id ?? update.name}:${update.image}`}
+          render={rows => <ul className="ndw-upd-list">{rows.map(({ item: update, key }) => <Row key={key} update={update} icons={settings.icons !== false} control={control} busy={tools.busy === `update:${update.id}`} onUpdate={() => start(update)} />)}</ul>} />
       )}
       <ConfirmModal
         isOpen={asking !== null}

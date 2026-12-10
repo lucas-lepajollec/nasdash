@@ -42,3 +42,11 @@ export function nameFor(localUrl: string, names: readonly ServedName[]): ServedN
   if (!key) return undefined;
   return names.find(name => name.targets.some(target => addressKey(target) === key));
 }
+
+/** Integration types that are reverse proxies (their names give services a proxy address). */
+export const PROXY_TYPES: readonly string[] = ['caddy', 'npm', 'traefik'];
+
+/** Whether a reverse proxy is connected: services only offer a proxy address then (or when they already have one). */
+export function hasProxy(integrations: readonly { type: string }[] | undefined): boolean {
+  return (integrations ?? []).some(instance => PROXY_TYPES.includes(instance.type));
+}
