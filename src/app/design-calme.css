@@ -3580,6 +3580,12 @@ body[data-design="calme"] .nd-service[data-secondary-open="true"] .nd-service-to
   transform: translateX(-50%) translateY(0);
   transition: opacity 0.14s ease 0.12s, transform 0.14s ease 0.12s, visibility 0s, border-color 0.14s ease;
 }
+/* A long press opens the bubble on touch screens: no system link menu, no text selection. */
+body[data-design="calme"] .nd-service[data-secondary] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 body[data-design="calme"] .nd-service-tooltip::after {
   background: rgb(var(--nd-card-bg-rgb, 22, 27, 34));
 }
