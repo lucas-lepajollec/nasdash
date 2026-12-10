@@ -1,0 +1,41 @@
+{
+  "srv0": {
+    "listen": [":443"],
+    "routes": [
+      {
+        "match": [{ "host": ["dashboard.home.example"] }],
+        "handle": [{ "handler": "subroute", "routes": [{ "handle": [{ "handler": "reverse_proxy", "upstreams": [{ "dial": "192.0.2.10:3000" }] }] }] }],
+        "terminal": true
+      },
+      {
+        "match": [{ "host": ["photos.home.example", "pictures.home.example"] }],
+        "handle": [{ "handler": "subroute", "routes": [{ "handle": [{ "handler": "reverse_proxy", "upstreams": [{ "dial": "192.0.2.10:2283" }, { "dial": "192.0.2.11:2283" }] }] }] }],
+        "terminal": true
+      },
+      {
+        "match": [{ "host": ["nas.home.example"] }],
+        "handle": [{ "handler": "subroute", "routes": [{ "handle": [{ "handler": "reverse_proxy", "transport": { "protocol": "http", "tls": { "insecure_skip_verify": true } }, "upstreams": [{ "dial": "192.0.2.5:5001" }] }] }] }],
+        "terminal": true
+      },
+      {
+        "match": [{ "host": ["old.home.example"] }],
+        "handle": [{ "handler": "subroute", "routes": [{ "handle": [{ "handler": "static_response", "headers": { "Location": ["https://dashboard.home.example{http.request.uri}"] }, "status_code": 302 }] }] }],
+        "terminal": true
+      }
+    ]
+  },
+  "srv1": {
+    "listen": [":80"],
+    "routes": [
+      {
+        "match": [{ "host": ["ca.home.example"] }],
+        "handle": [{ "handler": "subroute", "routes": [
+          { "handle": [{ "handler": "vars", "root": "/srv/ca" }] },
+          { "match": [{ "path": ["/*.crt"] }], "handle": [{ "handler": "headers", "response": { "set": { "Content-Type": ["application/x-x509-ca-cert"] } } }] },
+          { "handle": [{ "handler": "file_server", "hide": ["/etc/caddy/Caddyfile"] }] }
+        ] }],
+        "terminal": true
+      }
+    ]
+  }
+}

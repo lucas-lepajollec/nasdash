@@ -1,0 +1,13 @@
+{
+  "routers": [
+    { "entryPoints": ["websecure"], "service": "dashboard", "rule": "Host(`dashboard.home.example`)", "priority": 31, "tls": { "certResolver": "letsencrypt" }, "status": "enabled", "using": ["websecure"], "name": "dashboard@docker", "provider": "docker" },
+    { "entryPoints": ["websecure"], "service": "photos@file", "rule": "Host(`photos.home.example`) || Host(`pictures.home.example`)", "priority": 50, "tls": {}, "status": "enabled", "using": ["websecure"], "name": "photos@file", "provider": "file" },
+    { "entryPoints": ["websecure"], "service": "nas", "rule": "Host(`nas.home.example`) && PathPrefix(`/`)", "priority": 40, "tls": {}, "status": "disabled", "error": ["the service \"nas@file\" does not exist"], "using": ["websecure"], "name": "nas@file", "provider": "file" },
+    { "entryPoints": ["traefik"], "service": "api@internal", "rule": "PathPrefix(`/api`)", "priority": 2147483646, "status": "enabled", "using": ["traefik"], "name": "api@internal", "provider": "internal" }
+  ],
+  "services": [
+    { "loadBalancer": { "servers": [{ "url": "http://192.0.2.10:3000" }], "passHostHeader": true }, "status": "enabled", "usedBy": ["dashboard@docker"], "serverStatus": { "http://192.0.2.10:3000": "UP" }, "name": "dashboard@docker", "provider": "docker", "type": "loadbalancer" },
+    { "loadBalancer": { "servers": [{ "url": "http://192.0.2.10:2283" }, { "url": "http://192.0.2.11:2283" }], "passHostHeader": true }, "status": "enabled", "usedBy": ["photos@file"], "name": "photos@file", "provider": "file", "type": "loadbalancer" },
+    { "status": "enabled", "usedBy": ["api@internal"], "name": "api@internal", "provider": "internal" }
+  ]
+}

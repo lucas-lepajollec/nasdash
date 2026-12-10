@@ -65,6 +65,8 @@ import audiobookshelfWidget from './reading/definition';
 import craftyWidget from './game-servers/definition';
 import rommWidget from './retro-library/definition';
 import forgejoWidget from './repositories/definition';
+import proxyDomainsWidget from './proxy-domains/definition';
+import proxyCertificatesWidget from './proxy-certificates/definition';
 // new:integration definitions
 import type { WidgetDefinition } from './define';
 
@@ -98,6 +100,8 @@ export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = [
   craftyWidget,
   rommWidget,
   forgejoWidget,
+  proxyDomainsWidget,
+  proxyCertificatesWidget,
   // new:integration widgets
   // Layout: the page header (search, menu, buttons), then the historical spacer
   pageSearch, pageMenu, pageActions,

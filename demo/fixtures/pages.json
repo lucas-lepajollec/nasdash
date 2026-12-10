@@ -1054,6 +1054,42 @@
           "y": 19,
           "w": 8,
           "h": 76
+        },
+        {
+          "id": "network-proxy-domains",
+          "type": "proxy-domains",
+          "settings": {
+            "integrationId": "caddy-demo",
+            "pending": [
+              {
+                "id": "demo-jellyseerr",
+                "host": "requests.home.arpa",
+                "target": "http://192.0.2.20:5055",
+                "service": "Jellyseerr"
+              },
+              {
+                "id": "demo-n8n",
+                "host": "n8n.home.arpa",
+                "target": "http://192.0.2.30:5678",
+                "service": "n8n"
+              }
+            ]
+          },
+          "x": 0,
+          "y": 695,
+          "w": 12,
+          "h": 300
+        },
+        {
+          "id": "network-proxy-certificates",
+          "type": "proxy-certificates",
+          "settings": {
+            "integrationId": "caddy-demo"
+          },
+          "x": 12,
+          "y": 695,
+          "w": 12,
+          "h": 240
         }
       ]
     },

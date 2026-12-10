@@ -31,6 +31,7 @@ export function collectConfiguredPingTargets(config: DashboardConfig): Set<strin
       add(service.localUrl);
       add(service.secondaryUrl);
       add(service.tailscaleUrl);
+      add(service.proxyUrl);
     });
   });
 

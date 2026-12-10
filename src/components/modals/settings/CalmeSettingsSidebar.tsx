@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WIDGET_CATALOG } from '@/lib/widgets/catalog';
+import { SETTINGS_INDEX } from './searchIndex';
 
 export interface CalmeSettingsSection {
   id: string;
@@ -56,6 +57,60 @@ export function useCalmeSettingsSections(): CalmeSettingsSection[] {
 
 const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+const tokens = (value: string) => normalize(value).split(/[^a-z0-9]+/).filter(Boolean);
+
+export interface OptionMatch { tab: string; label: string; section: string; score: number }
+
+/**
+ * The options a search finds (Settings → a row, a field or a heading): the
+ * ones holding the most words of the query, in their label first. Short words
+ * ("du", "of") count only when nothing else is typed.
+ */
+export function findOptions(query: string, sections: readonly CalmeSettingsSection[], t: (key: string) => string, limit = 12): OptionMatch[] {
+  const all = normalize(query).split(/\s+/).filter(Boolean);
+  const words = all.filter(word => word.length > 2).length ? all.filter(word => word.length > 2) : all;
+  if (!words.length) return [];
+  const sectionLabel = new Map(sections.map(section => [section.id, section.label]));
+  const found: OptionMatch[] = [];
+  for (const entry of SETTINGS_INDEX) {
+    const section = sectionLabel.get(entry.tab);
+    if (!section) continue;
+    const label = t(entry.label);
+    // Words are matched at their start: "ping" finds "Pings", not "mapping".
+    const title = tokens(label);
+    const text = tokens([label, ...entry.words.map(word => t(word)), section].join(' '));
+    const inText = words.filter(word => text.some(token => token.startsWith(word))).length;
+    if (!inText) continue;
+    const inTitle = words.filter(word => title.some(token => token.startsWith(word))).length;
+    found.push({ tab: entry.tab, label, section, score: inText * 2 + inTitle });
+  }
+  const best = Math.max(0, ...found.map(item => item.score));
+  // Every word found somewhere beats a partial match: partial ones show only when nothing has them all.
+  const complete = found.filter(item => item.score >= words.length * 2);
+  return (complete.length ? complete : found.filter(item => item.score === best || item.score >= words.length))
+    .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label))
+    .slice(0, limit);
+}
+
+/** Opens on an option: once its section is shown, scrolls to it and marks it a moment. */
+function revealOption(label: string) {
+  const wanted = normalize(label.trim());
+  let frames = 0;
+  const look = () => {
+    const root = document.querySelector('.nd-settings-content');
+    const element = root && Array.from(root.querySelectorAll<HTMLElement>('.ndc-set-row-label, .ndc-field-label, .ndc-set-heading > h3'))
+      .find(item => normalize(item.textContent ?? '').trim().startsWith(wanted));
+    if (!element) { if (++frames < 60) requestAnimationFrame(look); return; }
+    const target = element.closest<HTMLElement>('.ndc-set-row, .ndc-field-block, .ndc-set-heading') ?? element;
+    target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    target.classList.remove('ndc-found');
+    void target.offsetWidth;
+    target.classList.add('ndc-found');
+    window.setTimeout(() => target.classList.remove('ndc-found'), 2200);
+  };
+  requestAnimationFrame(look);
+}
+
 export function CalmeSettingsSidebar({ sections, currentTab, setActiveTab, onClose }: {
   sections: CalmeSettingsSection[];
   currentTab: string;
@@ -68,6 +123,8 @@ export function CalmeSettingsSidebar({ sections, currentTab, setActiveTab, onClo
   const shown = needle
     ? sections.filter(section => normalize(`${section.label} ${section.description ?? ''} ${section.group}`).includes(needle))
     : sections.filter(section => !section.parent);
+  const options = needle ? findOptions(query, sections, t) : [];
+  const openOption = (option: OptionMatch) => { setActiveTab(option.tab); revealOption(option.label); };
   const activeId = sections.find(section => section.id === currentTab)?.parent ?? currentTab;
   const groups = shown.reduce<Array<{ name: string; items: CalmeSettingsSection[] }>>((all, section) => {
     const group = all.find(item => item.name === section.group);
@@ -85,7 +142,11 @@ export function CalmeSettingsSidebar({ sections, currentTab, setActiveTab, onClo
             type="search"
             value={query}
             onChange={event => setQuery(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Enter' && shown[0]) setActiveTab(shown[0].id); }}
+            onKeyDown={event => {
+              if (event.key !== 'Enter') return;
+              if (shown[0]) setActiveTab(shown[0].id);
+              else if (options[0]) openOption(options[0]);
+            }}
             placeholder={t('settings.calme.search')}
             aria-label={t('settings.calme.search')}
           />
@@ -111,7 +172,18 @@ export function CalmeSettingsSidebar({ sections, currentTab, setActiveTab, onClo
             ))}
           </div>
         ))}
-        {groups.length === 0 && <div className="ndc-settings-nav-empty">{t('settings.calme.noResult')}</div>}
+        {options.length > 0 && (
+          <div className="ndc-settings-nav-group">
+            <div className="ndc-settings-nav-label">{t('settings.calme.searchOptions')}</div>
+            {options.map(option => (
+              <button key={`${option.tab}:${option.label}`} type="button" className="ndc-settings-nav-item ndc-settings-nav-option" onClick={() => openOption(option)}>
+                <span className="ndc-settings-nav-option-label">{option.label}</span>
+                <span className="ndc-settings-nav-option-section">{option.section}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {groups.length === 0 && options.length === 0 && <div className="ndc-settings-nav-empty">{t('settings.calme.noResult')}</div>}
       </div>
     </nav>
   );

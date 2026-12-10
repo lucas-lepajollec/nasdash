@@ -517,6 +517,8 @@ function validateService(value: unknown, requireId: boolean): void {
   readString(value, 'secondaryUrl', { maxLength: 4_096, trim: false });
   readString(value, 'secondaryLogo', { maxLength: 4_096, trim: false });
   readString(value, 'tailscaleUrl', { maxLength: 4_096, trim: false });
+  readString(value, 'proxyUrl', { maxLength: 4_096, trim: false });
+  readBoolean(value, 'proxyFirst');
 }
 
 function validateServices(object: JsonObject, required = false): void {
@@ -687,6 +689,8 @@ export function validateConfigMutationBody(
     readString(body, 'secondaryUrl', { maxLength: 4_096, trim: false });
     readString(body, 'secondaryLogo', { maxLength: 4_096, trim: false });
     readString(body, 'tailscaleUrl', { maxLength: 4_096, trim: false });
+    readString(body, 'proxyUrl', { maxLength: 4_096, trim: false });
+    readBoolean(body, 'proxyFirst');
     return;
   }
 

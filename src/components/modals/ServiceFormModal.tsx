@@ -1,18 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Service } from '@/lib/types';
 import { X, Upload, Trash2 } from 'lucide-react';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { demoFetch } from '@/lib/demoTransport';
+import { nameFor, type ServedName } from '@/lib/proxyNames';
+
+const PROXY_TYPES = ['caddy', 'npm', 'traefik'];
 
 interface ServiceFormModalProps {
   service?: Service;
   categoryId?: string;
   onClose: () => void;
-  onSave: (data: { name: string; localUrl: string; secondaryUrl: string; logo: string; secondaryLogo: string; categoryId?: string }) => Promise<void> | void;
+  onSave: (data: { name: string; localUrl: string; secondaryUrl: string; proxyUrl: string; proxyFirst: boolean; logo: string; secondaryLogo: string; categoryId?: string }) => Promise<void> | void;
   onDelete?: (id: string) => Promise<void> | void;
   onUploadLogo: (file: File) => Promise<string>;
   showSensitive?: boolean;
@@ -28,6 +33,9 @@ export default function ServiceFormModal({ service, categoryId, onClose, onSave,
   const [secondaryUrl, setSecondaryUrl] = useState(service?.secondaryUrl || service?.tailscaleUrl || '');
   const [logo, setLogo] = useState(service?.logo || '');
   const [secondaryLogo, setSecondaryLogo] = useState(service?.secondaryLogo || '');
+  const [proxyUrl, setProxyUrl] = useState(service?.proxyUrl || '');
+  const [proxyFirst, setProxyFirst] = useState(service?.proxyFirst === true);
+  const proxied = useProxyAddress(localUrl, (config?.integrations ?? []).some(instance => PROXY_TYPES.includes(instance.type)));
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
@@ -36,7 +44,7 @@ export default function ServiceFormModal({ service, categoryId, onClose, onSave,
     setIsSaving(true);
     setSaveError('');
     try {
-      await onSave({ name, localUrl, secondaryUrl, logo, secondaryLogo, categoryId });
+      await onSave({ name, localUrl, secondaryUrl, proxyUrl: proxyUrl.trim(), proxyFirst: proxyFirst && !!proxyUrl.trim(), logo, secondaryLogo, categoryId });
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'Impossible d’enregistrer ce service.');
     } finally {
@@ -105,10 +113,43 @@ export default function ServiceFormModal({ service, categoryId, onClose, onSave,
         <CalmeField label={t('service.calme.secondaryUrl')} info={t('service.calme.secondaryUrlInfo')} htmlFor="service-url2">
           <input id="service-url2" type={!showSensitive ? "password" : "text"} className="nd-input" value={secondaryUrl} onChange={(e) => setSecondaryUrl(e.target.value)} placeholder="https://vpn.example.com" />
         </CalmeField>
+        <CalmeField label={t('service.proxy.url')} info={t('service.proxy.urlInfo')} htmlFor="service-url3">
+          <input id="service-url3" type={!showSensitive ? "password" : "text"} className="nd-input" value={proxyUrl} onChange={(e) => setProxyUrl(e.target.value)} placeholder="https://media.home.arpa" />
+          {proxied.found && sameAddress(proxied.found.url, proxyUrl) === false && (
+            <button type="button" className="nd-btn nd-btn-compact ndc-proxy-suggestion" onClick={() => setProxyUrl(proxied.found!.url)}>{t('service.proxy.use', { url: showSensitive ? proxied.found.host : '•••', name: proxied.found.proxy })}</button>
+          )}
+        </CalmeField>
+        <CalmeRow label={t('service.proxy.first')} info={t('service.proxy.firstInfo')}>
+          <CalmeSwitch label={t('service.proxy.first')} checked={proxyFirst && !!proxyUrl.trim()} disabled={!proxyUrl.trim()} onChange={setProxyFirst} />
+        </CalmeRow>
         {logoField(t("Logo"), logo, setLogo, async file => setLogo(await onUploadLogo(file)), t("Détacher le logo du service"))}
         {logoField(t('service.calme.secondaryLogo'), secondaryLogo, setSecondaryLogo, async file => setSecondaryLogo(await onUploadLogo(file)), t("Détacher le logo secondaire"))}
         {saveError && <p className="ndc-dialog-hint" style={{ color: 'var(--nd-red)' }}>{saveError}</p>}
       </CalmeDialog>
     </div>
   );
+}
+
+/** Whether two addresses are the same, letter case and a final slash aside. */
+function sameAddress(a: string, b: string): boolean {
+  const clean = (value: string) => value.trim().toLowerCase().replace(/\/+$/, '');
+  return clean(a) === clean(b);
+}
+
+/**
+ * The proxy address of a local address, from the connected reverse proxies'
+ * names: offered under the field (never filled in by itself).
+ */
+function useProxyAddress(localUrl: string, enabled: boolean) {
+  const [names, setNames] = useState<ServedName[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    demoFetch('/api/proxy/names').then(response => response.ok ? response.json() : { names: [] }).then((body: { names?: ServedName[] }) => {
+      if (!cancelled && Array.isArray(body.names)) setNames(body.names);
+    }).catch(() => { /* no proxy names: nothing is offered */ });
+    return () => { cancelled = true; };
+  }, [enabled]);
+  const match = localUrl ? nameFor(localUrl, names) : undefined;
+  return { found: match ? { host: match.host, proxy: match.proxy, url: `https://${match.host}` } : undefined };
 }

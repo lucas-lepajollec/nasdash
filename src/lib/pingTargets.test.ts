@@ -21,6 +21,7 @@ const config = {
       name: 'Service',
       logo: '',
       localUrl: 'http://nas.local:8080/status',
+      proxyUrl: 'https://nas.home.arpa',
     }],
   }],
 } satisfies DashboardConfig;
@@ -29,6 +30,10 @@ describe('configured ping targets', () => {
   it('normalizes an omitted scheme and ignores fragments', () => {
     expect(normalizePingTarget('nas.local:8080/status#section'))
       .toBe('http://nas.local:8080/status');
+  });
+
+  it('also allows the proxy address of a service', () => {
+    expect(isConfiguredPingTarget('https://nas.home.arpa', collectConfiguredPingTargets(config))).toBe(true);
   });
 
   it('allows the exact configured endpoint', () => {
