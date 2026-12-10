@@ -2318,12 +2318,16 @@ body[data-design="calme"] .nd-modal-overlay { --nd-overlay-blur: blur(2px); }
 /* macOS (Retina, WebKit): rows of a long dialog still vanished and came back
    while it scrolled. The dialog is a rounded box clipping its content, which
    WebKit composites badly unless it is its own stacking context; its
-   scrolling area gets its own layer up front; and the settings, which cover
-   the page anyway, no longer make the browser re-blur the whole page behind
+   scrolling area gets its own layer up front; and the settings and the widget library,
+   which cover most of the page, no longer make the browser re-blur the whole page behind
    them (on a Retina screen that blur is four times the work). */
 .nd-modal, .nd-settings-modal { isolation: isolate; }
-.nd-modal, .nd-settings-content, .ndc-settings-nav-groups { will-change: scroll-position; }
-.nd-modal-overlay:has(> .nd-settings-modal)::before {
+.nd-modal, .nd-settings-content, .ndc-settings-nav-groups, .nd-page-library-body, .ndc-dialog-body { will-change: scroll-position; }
+/* Dialogs scrolling an inner area (widget library, Calme dialogs) need the same layer, and the library's cards
+   no longer lift on hover: while it scrolls, the card under a still pointer changes every frame and WebKit
+   re-layers each one, so rows vanished and came back. */
+body[data-design="calme"] .nd-page-library-card:hover:not(:disabled) { transform: none; }
+.nd-modal-overlay:is(:has(> .nd-settings-modal), :has(> .nd-page-library))::before {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
