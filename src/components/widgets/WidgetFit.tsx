@@ -13,9 +13,10 @@ export const WidgetFitContext = createContext<((px: number) => void) | null>(nul
 /**
  * Reports the width `row` needs. Only `shrinking` may give way (a name cut
  * with an ellipsis): its full width is counted, so a narrow widget can grow
- * back to show it whole.
+ * back to show it whole. `content` lists what changes what the row holds:
+ * measuring forces a layout of the page, so it is not done on every render.
  */
-export function useFitWidth<Row extends HTMLElement, Shrinking extends HTMLElement>() {
+export function useFitWidth<Row extends HTMLElement, Shrinking extends HTMLElement>(content: readonly unknown[]) {
   const report = useContext(WidgetFitContext);
   const row = useRef<Row>(null);
   const shrinking = useRef<Shrinking>(null);
@@ -40,6 +41,6 @@ export function useFitWidth<Row extends HTMLElement, Shrinking extends HTMLEleme
     observer.observe(node);
     if (shrinking.current) observer.observe(shrinking.current);
     return () => observer.disconnect();
-  });
+  }, [report, ...content]); // eslint-disable-line react-hooks/exhaustive-deps
   return { row, shrinking };
 }

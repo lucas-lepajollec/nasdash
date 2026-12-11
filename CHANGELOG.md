@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Smoother page editing: dragging a widget no longer redraws every other widget on each pointer move, the landing slot is drawn once per frame, and the dragged widget moves on its own layer. Resizing no longer forces a style recalculation on every step.
+- The calendar and the clock create their date formats once instead of on every render (the clock ticks every second), and the page buttons are measured only when their content changes.
+- The public demo's welcome shows the scene wallpaper in the chosen theme's colours and offers themes as round swatches on one line.
+
 ## [0.4.4] - 2026-12-11
 
 ### Upgrading from 0.4.3

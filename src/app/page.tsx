@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { ShellControlsContext, type ShellControls } from '@/components/layout/ShellControls';
 import DemoExperience from '@/components/demo/DemoExperience';
@@ -41,6 +41,7 @@ export default function Shell() {
 
   const { pages, editing, startEditing, finishEditing, cancelEditing, getPage, applyToPage, applyToPages, loadError: pagesError } = usePages();
   const editMode = user?.role === 'admin' && editing;
+  const toggleSecretSections = useCallback(() => setShowSecretSections(prev => !prev), [setShowSecretSections]);
 
   // A new installation's administrator goes through the first-run guide first (it can be skipped there).
   const setupPending = config?.settings?.setupPending === true && user?.role === 'admin' && !user.isAnonymous;
@@ -250,14 +251,14 @@ export default function Shell() {
                 searchQuery={searchQuery}
                 showSensitive={showSensitive}
                 showSecretSections={showSecretSections}
-                onToggleSecretSections={() => setShowSecretSections(prev => !prev)}
+                onToggleSecretSections={toggleSecretSections}
                 onOpenLibrary={setLibraryTarget}
               />
             </div>
           ))}
         </div>
         {!editMode && <PageDots tabs={pagerTabs} activeTab={activeTab} onSwitch={switchTab} />}
-        <PageFooter showSecretSections={showSecretSections} onToggleSecretSections={() => setShowSecretSections(prev => !prev)} />
+        <PageFooter showSecretSections={showSecretSections} onToggleSecretSections={toggleSecretSections} />
       </div>
 
       {touring && <ProductTour onEnterEdit={startEditing} onLeaveEdit={cancelEditing} onClose={() => setTouring(false)} />}

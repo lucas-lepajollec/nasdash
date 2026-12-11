@@ -23,7 +23,7 @@ export default function PageActionsView({ instance, editMode }: WidgetViewProps)
   const align = readAlign(instance.settings, 'end');
   const title = t('widget.page-actions.name');
   const isAdmin = user?.role === 'admin';
-  const { row, shrinking } = useFitWidth<HTMLDivElement, HTMLSpanElement>();
+  const { row, shrinking } = useFitWidth<HTMLDivElement, HTMLSpanElement>([isAdmin, user?.isAnonymous, user?.username, shell.showSensitive, t]);
   const short = useShortName(shrinking);
   return (
     <CalmeWidget title={title} editMode={editMode} bare hideTitle>
