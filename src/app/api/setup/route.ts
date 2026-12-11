@@ -23,6 +23,7 @@ export async function GET() {
     theme: typeof settings.theme === 'string' && /^[a-z0-9-]{1,40}$/.test(settings.theme) ? settings.theme : 'nasdash',
     mode: settings.mode === 'light' ? 'light' : 'dark',
     language: settings.uiLanguage ?? null,
+    font: settings.interfaceFont === 'sans' ? 'sans' : 'mono',
     // The look of the dashboard's surfaces, so signing in looks like what follows.
     glass: {
       opacity: typeof settings.cardOpacity === 'number' && settings.cardOpacity < 1 ? settings.cardOpacity : 0.6,

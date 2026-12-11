@@ -426,6 +426,8 @@ export interface DashboardConfig {
     dockerContainersOrder?: number;
     // Premium Design options
     globalFont?: string;
+    /** The interface's own font when no other one is chosen: Outfit (`sans`, new installations) or Geist Mono (`mono`, installations from before 0.4.5). */
+    interfaceFont?: 'sans' | 'mono';
     borderRadius?: number;
     cardOpacity?: number;
     /** Calme: hide the outline of widgets, cards and dialogs. */

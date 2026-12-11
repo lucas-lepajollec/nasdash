@@ -8,7 +8,7 @@ import { resolveWallpaper } from '@/lib/wallpapers';
 /** How the dashboard's surfaces look (Appearance), so the screens before it look the same. */
 export interface SetupGlass { opacity: number; blur: number; dim: number }
 /** `wallpaper`: the dashboard's own, or null when it has none (the theme's background shows). */
-export interface SetupStatus { pending: boolean; wallpaper: string | null; mobileWallpaper?: string; theme?: string; mode: 'light' | 'dark'; language: string | null; glass?: SetupGlass }
+export interface SetupStatus { pending: boolean; wallpaper: string | null; mobileWallpaper?: string; theme?: string; mode: 'light' | 'dark'; language: string | null; glass?: SetupGlass; font?: 'sans' | 'mono' }
 export const DEFAULT_GLASS: SetupGlass = { opacity: 0.6, blur: 24, dim: 0.15 };
 
 /** Whether this installation is new, and its sign-in wallpaper (`/api/setup`, readable before signing in). */
@@ -55,8 +55,8 @@ function Clock() {
  * The wallpaper with its veil, the name and the time, around NasDash's own surfaces. The glass (opacity, blur,
  * veil) is the dashboard's, from Appearance, so arriving on the dashboard changes nothing but the content.
  */
-export function WelcomeShell({ wallpaper, mobileWallpaper, theme, mode, glass = DEFAULT_GLASS, children }: {
-  wallpaper: string | null; mobileWallpaper?: string; theme?: string; mode: 'light' | 'dark'; glass?: SetupGlass; children: React.ReactNode;
+export function WelcomeShell({ wallpaper, mobileWallpaper, theme, mode, glass = DEFAULT_GLASS, font, children }: {
+  wallpaper: string | null; mobileWallpaper?: string; theme?: string; mode: 'light' | 'dark'; glass?: SetupGlass; font?: 'sans' | 'mono'; children: React.ReactNode;
 }) {
   const [phone, setPhone] = useState(false);
   useEffect(() => {
@@ -76,11 +76,14 @@ export function WelcomeShell({ wallpaper, mobileWallpaper, theme, mode, glass = 
       if (theme !== 'nasdash') body.classList.add(`theme-${theme}`);
     }
     body.classList.toggle('light', theme && theme !== 'nasdash' ? LIGHT_THEMES.includes(theme) : mode === 'light');
+    if (font === 'sans') body.setAttribute('data-font', 'sans');
+    else if (font) body.removeAttribute('data-font');
     try {
+      if (font) localStorage.setItem('nd-font', font);
       if (theme) localStorage.setItem('nd-theme-preset', theme);
       if (image) localStorage.setItem('nd-bg-preset', image); else localStorage.removeItem('nd-bg-preset');
     } catch { /* Restricted browser storage. */ }
-  }, [theme, mode, image]);
+  }, [theme, mode, image, font]);
   const style = {
     '--ndw-opacity': String(glass.opacity),
     '--ndw-blur': `${glass.blur}px`,

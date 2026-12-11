@@ -110,7 +110,14 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
     fetchUploadedBgs();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Outfit and Geist Mono ship with NasDash: they are the interface's own font
+  // (`interfaceFont`); any other one is loaded by name (`globalFont`).
   const handleFontChange = async (font: string) => {
+    if (font === 'Outfit' || font === 'Geist Mono') {
+      setGlobalFont('Outfit');
+      await updateConfig({ globalFont: 'Outfit', interfaceFont: font === 'Outfit' ? 'sans' : 'mono' });
+      return;
+    }
     setGlobalFont(font);
     await updateConfig({ globalFont: font });
   };

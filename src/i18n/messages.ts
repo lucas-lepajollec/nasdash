@@ -141,7 +141,6 @@ const en: Dictionary = {
   "Tools": "Tools",
   "Calendar": "Calendar",
   "Custom tab": "Custom tab",
-  "demo.themes": "Try a theme",
   "pages.library.secret": "secret",
   "pages.mobile.editNote": "“Order” sets the order and visibility on phones and tablets; the desktop layout stays.",
   "pages.mobile.widgets": "Widgets",
@@ -2737,6 +2736,8 @@ const en: Dictionary = {
   'widgets.paging.count': "{count} per page",
   'widgets.paging.autoScroll': "Auto-scroll",
   'widgets.paging.autoScrollHint': "The list goes by slowly in a loop instead of showing pages, and stops under the pointer.",
+  'demo.looks': "Ambiance examples",
+  'demo.looksNote': "Just examples: theme, wallpaper and corners are each set in Appearance.",
 };
 
 const fr: Dictionary = {
@@ -2864,7 +2865,6 @@ const fr: Dictionary = {
   "Tools": "Outils",
   "Calendar": "Calendrier",
   "Custom tab": "Onglet personnalisé",
-  "demo.themes": "Essayez un thème",
   "pages.library.secret": "secrète",
   "pages.mobile.editNote": "« Ordre » règle l’ordre et la visibilité sur téléphone et tablette ; la disposition desktop ne bouge pas.",
   "pages.mobile.widgets": "Widgets",
@@ -5460,6 +5460,8 @@ const fr: Dictionary = {
   'widgets.paging.count': "{count} par page",
   'widgets.paging.autoScroll': "Défilement automatique",
   'widgets.paging.autoScrollHint': "La liste défile lentement en boucle au lieu d'afficher des pages, et s'arrête sous la souris.",
+  'demo.looks': "Exemples d’ambiance",
+  'demo.looksNote': "Ce ne sont que des exemples : thème, fond et arrondis se règlent chacun dans Apparence.",
 };
 
 const es: Dictionary = {
@@ -5587,7 +5589,6 @@ const es: Dictionary = {
   "Tools": "Herramientas",
   "Calendar": "Calendario",
   "Custom tab": "Pestaña personalizada",
-  "demo.themes": "Prueba un tema",
   "pages.library.secret": "secreta",
   "pages.mobile.editNote": "«Orden» ajusta el orden y la visibilidad en móvil y tableta; el diseño de escritorio no cambia.",
   "pages.mobile.widgets": "Widgets",
@@ -8183,6 +8184,8 @@ const es: Dictionary = {
   'widgets.paging.count': "{count} por página",
   'widgets.paging.autoScroll': "Desplazamiento automático",
   'widgets.paging.autoScrollHint': "La lista pasa lentamente en bucle en lugar de mostrar páginas y se detiene bajo el puntero.",
+  'demo.looks': "Ejemplos de ambiente",
+  'demo.looksNote': "Solo son ejemplos: tema, fondo y esquinas se ajustan por separado en Apariencia.",
 };
 
 const de: Dictionary = {
@@ -8310,7 +8313,6 @@ const de: Dictionary = {
   "Tools": "Werkzeuge",
   "Calendar": "Kalender",
   "Custom tab": "Benutzerdefinierter Tab",
-  "demo.themes": "Probiere ein Thema",
   "pages.library.secret": "geheim",
   "pages.mobile.editNote": "„Reihenfolge“ legt Reihenfolge und Sichtbarkeit auf Handy und Tablet fest; das Desktop-Layout bleibt.",
   "pages.mobile.widgets": "Widgets",
@@ -10906,6 +10908,8 @@ const de: Dictionary = {
   'widgets.paging.count': "{count} pro Seite",
   'widgets.paging.autoScroll': "Automatisch scrollen",
   'widgets.paging.autoScrollHint': "Die Liste läuft langsam in einer Schleife statt seitenweise und hält unter dem Mauszeiger an.",
+  'demo.looks': "Beispiele für Stimmungen",
+  'demo.looksNote': "Nur Beispiele: Theme, Hintergrund und Ecken lassen sich einzeln unter Darstellung einstellen.",
 };
 
 const it: Dictionary = {
@@ -11033,7 +11037,6 @@ const it: Dictionary = {
   "Tools": "Strumenti",
   "Calendar": "Calendario",
   "Custom tab": "Scheda personalizzata",
-  "demo.themes": "Prova un tema",
   "pages.library.secret": "segreto",
   "pages.mobile.editNote": "“Ordine” imposta l'ordine e la visibilità su telefoni e tablet; il layout desktop non cambia.",
   "pages.mobile.widgets": "Widget",
@@ -13628,6 +13631,8 @@ const it: Dictionary = {
   'widgets.paging.count': "{count} per pagina",
   'widgets.paging.autoScroll': "Scorrimento automatico",
   'widgets.paging.autoScrollHint': "L'elenco scorre lentamente in ciclo invece di mostrare pagine e si ferma sotto il puntatore.",
+  'demo.looks': "Esempi di atmosfera",
+  'demo.looksNote': "Sono solo esempi: tema, sfondo e angoli si regolano ciascuno in Aspetto.",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

@@ -47,6 +47,7 @@
     "borderRadius": 12,
     "cardOpacity": 0.6,
     "globalFont": "Outfit",
+    "interfaceFont": "sans",
     "titleMobile": "",
     "titleLogo": "",
     "titleFont": "outfit",

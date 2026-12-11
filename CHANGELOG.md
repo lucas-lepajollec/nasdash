@@ -10,7 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Smoother page editing: dragging a widget no longer redraws every other widget on each pointer move, the landing slot is drawn once per frame, and the dragged widget moves on its own layer. Resizing no longer forces a style recalculation on every step.
 - The calendar and the clock create their date formats once instead of on every render (the clock ticks every second), and the page buttons are measured only when their content changes.
-- The public demo's welcome shows the scene wallpaper in the chosen theme's colours and offers themes as round swatches on one line.
+- New installations and the public demo use Outfit, the site's font, as the interface font. Existing installations keep Geist Mono; Appearance → Font now offers both.
+- The public demo's welcome is a plain sheet with five ambiance examples (theme, wallpaper and corners together), as on the site.
 
 ## [0.4.4] - 2026-12-11
 

@@ -69,6 +69,11 @@ body[data-design="calme"] {
   font-family: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
   letter-spacing: -0.005em;
 }
+/* New installations: Outfit, the site's font (Appearance → Font). */
+body[data-design="calme"][data-font="sans"] {
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  letter-spacing: 0;
+}
 
 /* Text inputs and search use the interface font, not a hard-coded one. */
 body[data-design="calme"] .nd-search input,
