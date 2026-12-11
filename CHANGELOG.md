@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-11
+
+### Upgrading from 0.4.3
+
+- Pull and recreate NasDash with the same data mount; nothing to migrate. The number of containers or articles chosen before in the Container updates and News feeds widgets becomes their page size. Roll back by recreating the recorded `0.4.3` image.
+
 ### Added
 
 - Reverse proxy integrations: Caddy (admin API), Nginx Proxy Manager and Traefik (API), read only. NasDash opens each name once to check that it answers and to read its certificate.
@@ -807,7 +813,8 @@ The first release of the new NasDash: every page is a free grid of widgets, the 
 
 Earlier development remains available in Git history; this changelog does not invent releases that were never deliberately published.
 
-[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.3...HEAD
+[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.4...HEAD
+[0.4.4]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.0...v0.4.1
