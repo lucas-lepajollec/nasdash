@@ -18,10 +18,10 @@ const INTRO_KEY = 'lh-demo-intro-seen';
  */
 const DEMO_LOOKS = [
   { id: 'nasdash', name: 'NasDash', theme: 'nasdash', scene: 'pond', radius: 12 },
-  { id: 'dracula', name: 'Dracula', theme: 'dracula', scene: 'grotto', radius: 18 },
-  { id: 'everforest', name: 'Everforest', theme: 'everforest-light', scene: 'valley', radius: 10 },
-  { id: 'tokyo', name: 'Tokyo Night', theme: 'tokyo-night', scene: 'bridge', radius: 4 },
-  { id: 'latte', name: 'Latte', theme: 'catppuccin-latte', scene: 'pond', radius: 22 },
+  { id: 'rose-pine', name: 'Rosé Pine', theme: 'rose-pine-dark', scene: 'valley', radius: 18 },
+  { id: 'ocean', name: 'Ocean', theme: 'ocean', scene: 'bridge', radius: 14 },
+  { id: 'matrix', name: 'Matrix', theme: 'matrix-cyber', scene: 'grotto', radius: 4 },
+  { id: 'github-light', name: 'GitHub Light', theme: 'github-light', scene: 'pond', radius: 8 },
 ] as const;
 type DemoLook = (typeof DEMO_LOOKS)[number];
 const sceneOf = (look: DemoLook) => `/wallpapers/scenes/${look.scene}/`;
