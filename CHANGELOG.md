@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-12
+
+### Upgrading from 0.4.4
+
+- Pull and recreate NasDash with the same data mount; nothing to migrate. Existing installations keep their interface font (Geist Mono); Outfit can be chosen in Appearance → Font. Roll back by recreating the recorded `0.4.4` image.
+
 ### Changed
 
 - Smoother page editing: dragging a widget no longer redraws every other widget on each pointer move, the landing slot is drawn once per frame, and the dragged widget moves on its own layer. Resizing no longer forces a style recalculation on every step.
@@ -820,7 +826,8 @@ The first release of the new NasDash: every page is a free grid of widgets, the 
 
 Earlier development remains available in Git history; this changelog does not invent releases that were never deliberately published.
 
-[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.4...HEAD
+[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.5...HEAD
+[0.4.5]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.1...v0.4.2
