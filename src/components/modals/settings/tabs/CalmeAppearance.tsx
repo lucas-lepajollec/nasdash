@@ -147,11 +147,10 @@ function Appearance(props: CalmeAppearanceProps) {
           <div style={{ width: 200 }}>
             <CustomSelect
               ariaLabel={t('settings.calme.font')}
-              value={props.globalFont || 'Outfit'}
+              value={props.globalFont && props.globalFont !== 'Outfit' ? props.globalFont : settings?.interfaceFont === 'sans' ? 'Outfit' : 'Geist Mono'}
               onChange={props.onFontChange}
               options={[
-                { value: 'Outfit', label: t('settings.calme.fontDefault') },
-                ...['Inter', 'Poppins', 'Rubik', 'Ubuntu', 'Lexend', 'JetBrains Mono', 'Fira Code', 'Source Code Pro', 'Montserrat', 'Roboto'].map(font => ({ value: font, label: font })),
+                ...['Outfit', 'Geist Mono', 'Inter', 'Poppins', 'Rubik', 'Ubuntu', 'Lexend', 'JetBrains Mono', 'Fira Code', 'Source Code Pro', 'Montserrat', 'Roboto'].map(font => ({ value: font, label: font })),
               ]}
             />
           </div>

@@ -264,6 +264,12 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       document.body.style.removeProperty('--nd-card-bg');
     }
 
+    // The interface's own font (Outfit or Geist Mono), kept for the next visit's first paint.
+    const sans = config.settings?.interfaceFont === 'sans';
+    if (sans) document.body.setAttribute('data-font', 'sans');
+    else document.body.removeAttribute('data-font');
+    try { localStorage.setItem('nd-font', sans ? 'sans' : 'mono'); } catch { /* private mode */ }
+
     const fontId = 'dynamic-google-font';
     let linkEl = document.getElementById(fontId) as HTMLLinkElement | null;
     if (activeFont) {

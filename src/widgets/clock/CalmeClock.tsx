@@ -18,11 +18,29 @@ type Design = Exclude<typeof DESIGNS[number], 'inherit'>;
  * Settings still apply: "minimal" keeps the time alone, "split" stacks the
  * hours over the minutes, "glow" puts the time in the accent colour.
  */
+let LOCAL_ZONE: string | undefined;
+/** The clock ticks every second: its formatters are made once, not on every tick. */
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(locale: string, timeZone: string, options: Intl.DateTimeFormatOptions) {
+  const key = `${locale}|${timeZone}|${JSON.stringify(options)}`;
+  let made = formatters.get(key);
+  if (!made) {
+    try {
+      made = new Intl.DateTimeFormat(locale, { ...options, timeZone });
+    } catch {
+      // An unknown time zone falls back to the local one.
+      made = new Intl.DateTimeFormat(locale, options);
+    }
+    formatters.set(key, made);
+  }
+  return made;
+}
+
 export default function CalmeClock({ editMode, isVisible = true, settings = {}, onUpdateSettings }: { editMode?: boolean; isVisible?: boolean; settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
   const { t, locale } = useI18n();
   const { config } = useConfig();
   const [now, setNow] = useState<Date | null>(null);
-  const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const localZone = LOCAL_ZONE ??= Intl.DateTimeFormat().resolvedOptions().timeZone;
   const timeZone = config?.settings?.clockTimezone || localZone;
   // Each clock may have its own style; otherwise the one of Settings → Widgets → Clock.
   const own = pick(settings.design, DESIGNS, 'inherit');
@@ -37,13 +55,7 @@ export default function CalmeClock({ editMode, isVisible = true, settings = {}, 
   }, [isVisible]);
   if (!now) return null;
 
-  const format = (options: Intl.DateTimeFormatOptions) => {
-    try {
-      return new Intl.DateTimeFormat(locale, { ...options, timeZone }).formatToParts(now);
-    } catch {
-      return new Intl.DateTimeFormat(locale, options).formatToParts(now);
-    }
-  };
+  const format = (options: Intl.DateTimeFormatOptions) => formatter(locale, timeZone, options).formatToParts(now);
   const part = (parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes) => parts.find(item => item.type === type)?.value ?? '';
   const timeParts = format({ hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const hour = part(timeParts, 'hour');

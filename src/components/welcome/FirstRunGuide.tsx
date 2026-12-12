@@ -94,7 +94,7 @@ export function FirstRunGuide({ wallpaper: initialWallpaper }: { wallpaper: stri
     dim: config?.settings?.wallpaperDim ?? DEFAULT_GLASS.dim,
   };
   return (
-    <WelcomeShell wallpaper={wallpaper} mode={mode} glass={glass}>
+    <WelcomeShell wallpaper={wallpaper} mode={mode} glass={glass} font={config ? (config.settings?.interfaceFont === 'sans' ? 'sans' : 'mono') : undefined}>
       <div className="ndw-surface ndw-guide">
         <nav className="ndc-settings-nav" aria-label={t('welcome.guide.steps')}>
           <div className="ndc-settings-nav-label">{t('welcome.guide.title')}</div>

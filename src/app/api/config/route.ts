@@ -433,6 +433,7 @@ async function handlePUT(req: NextRequest) {
     }
     
     if (body.globalFont !== undefined) config.settings.globalFont = body.globalFont;
+    if (body.interfaceFont !== undefined) config.settings.interfaceFont = body.interfaceFont;
     if (body.borderRadius !== undefined) config.settings.borderRadius = body.borderRadius;
     if (body.cardOpacity !== undefined) config.settings.cardOpacity = body.cardOpacity;
     if (body.surfaceBlur !== undefined) config.settings.surfaceBlur = body.surfaceBlur;

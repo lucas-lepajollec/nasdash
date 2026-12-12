@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -23,6 +23,13 @@ export default function CalmeCalendar({ editMode, isVisible = true }: { editMode
   const [current, setCurrent] = useState(() => new Date());
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // Built once per language: creating a formatter costs far more than using it.
+  const formats = useMemo(() => ({
+    weekday: new Intl.DateTimeFormat(locale, { weekday: 'narrow' }),
+    month: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
+    time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false }),
+    day: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
+  }), [locale]);
 
   const title = t('Calendrier');
   if (!mounted) return <CalmeWidget title={title} editMode={editMode}><div className="ndc-calendar" style={{ minHeight: 240 }} /></CalmeWidget>;
@@ -34,19 +41,20 @@ export default function CalmeCalendar({ editMode, isVisible = true }: { editMode
   const offset = (new Date(year, month, 1).getDay() + 6) % 7; // weeks start on Monday
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-  const weekdays = Array.from({ length: 7 }, (_, index) =>
-    new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(new Date(2024, 0, index + 1)),
-  );
-  const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(year, month, 1));
-  const time = (event: CalendarDisplayEvent) => event.start && !event.isAllDay
-    ? eventStartDate(event)!.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })
-    : '';
+  const weekdays = Array.from({ length: 7 }, (_, index) => formats.weekday.format(new Date(2024, 0, index + 1)));
+  const monthLabel = formats.month.format(new Date(year, month, 1));
+  const time = (event: CalendarDisplayEvent) => event.start && !event.isAllDay ? formats.time.format(eventStartDate(event)!) : '';
 
-  const eventsOn = (day: number) => {
-    const from = new Date(year, month, day, 0, 0, 0);
-    const to = new Date(year, month, day, 23, 59, 59);
-    return events.filter(event => event.start && eventStartDate(event)! >= from && eventStartDate(event)! <= to);
-  };
+  // The shown month's events by day, in one pass.
+  const byDay = new Map<number, CalendarDisplayEvent[]>();
+  for (const event of events) {
+    const start = eventStartDate(event);
+    if (!start || start.getFullYear() !== year || start.getMonth() !== month) continue;
+    const list = byDay.get(start.getDate());
+    if (list) list.push(event);
+    else byDay.set(start.getDate(), [event]);
+  }
+  const eventsOn = (day: number) => byDay.get(day) ?? [];
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const upcoming = events
     .filter(event => event.start && eventStartDate(event)! >= startOfToday)
@@ -130,7 +138,7 @@ export default function CalmeCalendar({ editMode, isVisible = true }: { editMode
                   <li key={event.id}>
                     <button type="button" className="ndc-cal-event" onClick={() => setViewEventModal({ open: true, event })}>
                       <span className={`ndc-cal-date ${isToday ? 'is-today' : ''}`}>
-                        {isToday ? t('calendar.calme.today') : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(start).replace('.', '')}
+                        {isToday ? t('calendar.calme.today') : formats.day.format(start).replace('.', '')}
                       </span>
                       <span className="ndc-cal-event-title">{t(event.title)}</span>
                       {time(event) && <span className="ndc-cal-time">{time(event)}</span>}

@@ -77,6 +77,7 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
+                  if (localStorage.getItem('nd-font') === 'sans') document.body.setAttribute('data-font', 'sans');
                   var theme = localStorage.getItem('nd-theme-preset');
                   if (theme && theme !== 'nasdash') {
                     document.body.classList.add('theme-' + theme);

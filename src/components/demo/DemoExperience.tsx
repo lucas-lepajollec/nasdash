@@ -4,7 +4,7 @@ import { resetDemoTransport } from '@/lib/demoTransport';
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CircleHelp, MousePointerClick, RotateCcw, ShieldCheck, Timer } from 'lucide-react';
+import { CircleHelp, RotateCcw } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { LIGHT_THEMES } from '@/lib/themes';
@@ -12,14 +12,19 @@ import { requestProductTour } from '@/components/welcome/ProductTour';
 import '../../app/demo.css';
 
 const INTRO_KEY = 'lh-demo-intro-seen';
-/** Themes offered in the demo introduction, each with its preview colours. */
-const DEMO_THEMES = [
-  { key: 'nasdash', name: 'NasDash', swatch: 'linear-gradient(135deg, #15171c, #5fd3e6)' },
-  { key: 'nord', name: 'Nord', swatch: 'linear-gradient(135deg, #2e3440, #88c0d0)' },
-  { key: 'tokyo-night', name: 'Tokyo Night', swatch: 'linear-gradient(135deg, #1a1b26, #7aa2f7)' },
-  { key: 'rose-pine-dark', name: 'Rosé Pine', swatch: 'linear-gradient(135deg, #191724, #eb6f92)' },
-  { key: 'apple-light', name: 'Apple Light', swatch: 'linear-gradient(135deg, #f5f5f7, #0071e3)' },
-];
+/**
+ * Ambiance examples, as on the site: a theme, one of the bundled scenes and a
+ * corner radius each. Applying one sets those three Appearance settings.
+ */
+const DEMO_LOOKS = [
+  { id: 'nasdash', name: 'NasDash', theme: 'nasdash', scene: 'pond', radius: 12 },
+  { id: 'rose-pine', name: 'Rosé Pine', theme: 'rose-pine-dark', scene: 'valley', radius: 18 },
+  { id: 'ocean', name: 'Ocean', theme: 'ocean', scene: 'bridge', radius: 14 },
+  { id: 'matrix', name: 'Matrix', theme: 'matrix-cyber', scene: 'grotto', radius: 4 },
+  { id: 'github-light', name: 'GitHub Light', theme: 'github-light', scene: 'pond', radius: 8 },
+] as const;
+type DemoLook = (typeof DEMO_LOOKS)[number];
+const sceneOf = (look: DemoLook) => `/wallpapers/scenes/${look.scene}/`;
 const LINKS = {
   site: 'https://nasdash.lucas-homelab.fr',
   docs: 'https://docs.nasdash.lucas-homelab.fr',
@@ -41,8 +46,11 @@ function readIntroSeen() {
 export default function DemoExperience() {
   const { t, language } = useI18n();
   const { config, updateConfig } = useConfig();
-  const currentTheme = config?.settings?.theme || 'nasdash';
-  const tryTheme = (theme: string) => { void updateConfig({ theme, mode: LIGHT_THEMES.includes(theme) ? 'light' : 'dark' }); };
+  const settings = config?.settings;
+  const currentLook = DEMO_LOOKS.find(look => (settings?.theme || 'nasdash') === look.theme && (settings?.backgroundImage || sceneOf(DEMO_LOOKS[0])) === sceneOf(look));
+  const tryLook = (look: DemoLook) => {
+    void updateConfig({ theme: look.theme, mode: LIGHT_THEMES.includes(look.theme) ? 'light' : 'dark', backgroundImage: sceneOf(look), borderRadius: look.radius });
+  };
   const [mounted, setMounted] = useState(false);
   const [isGuideOpen, setGuideOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
@@ -104,11 +112,7 @@ export default function DemoExperience() {
     return () => window.removeEventListener('nasdash:demo', listen);
   }, []);
 
-  const points = [
-    { icon: MousePointerClick, text: t('demo.point.edit') },
-    { icon: ShieldCheck, text: t('demo.point.safe') },
-    { icon: Timer, text: t('demo.point.reset') },
-  ];
+  const points = [t('demo.point.edit'), t('demo.point.safe'), t('demo.point.reset')];
 
   if (!mounted) return null;
 
@@ -144,7 +148,7 @@ export default function DemoExperience() {
         <div className="nd-demo-inner">
           <div className="nd-demo-brand">
             {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
-            <img src="/logo.svg" alt="" width={18} height={18} />
+            <img src="/logo.svg" alt="" width={16} height={16} />
             NasDash
             <span className="nd-demo-badge">{t('demo.public')}</span>
           </div>
@@ -153,22 +157,22 @@ export default function DemoExperience() {
           <p id="nd-demo-body" className="nd-demo-lead">{t('demo.welcome.lead')}</p>
 
           <ul className="nd-demo-points">
-            {points.map(({ icon: Icon, text }) => (
-              <li key={text}><Icon size={15} aria-hidden="true" />{text}</li>
-            ))}
+            {points.map(text => <li key={text}>{text}</li>)}
           </ul>
 
-          <div className="nd-demo-themes">
-            <span className="nd-demo-label">{t('demo.themes')}</span>
-            <div className="nd-demo-theme-list" role="radiogroup" aria-label={t('demo.themes')}>
-              {DEMO_THEMES.map(theme => (
-                <button key={theme.key} type="button" role="radio" aria-checked={currentTheme === theme.key} className="nd-demo-theme" onClick={() => tryTheme(theme.key)}>
-                  <span className="nd-demo-theme-swatch" style={{ background: theme.swatch }} aria-hidden="true" />
-                  {theme.name}
+          <section className="nd-demo-looks" aria-labelledby="nd-demo-looks-title">
+            <h3 id="nd-demo-looks-title" className="nd-demo-label">{t('demo.looks')}</h3>
+            <div className="nd-demo-look-list" role="radiogroup" aria-labelledby="nd-demo-looks-title" aria-describedby="nd-demo-looks-note">
+              {DEMO_LOOKS.map(look => (
+                <button key={look.id} type="button" role="radio" aria-checked={currentLook?.id === look.id} className="nd-demo-look" onClick={() => tryLook(look)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a small static thumbnail */}
+                  <img src={`/demo/looks/${look.id}.webp`} alt="" width={120} height={75} style={{ borderRadius: Math.min(look.radius, 14) }} />
+                  <span>{look.name}</span>
                 </button>
               ))}
             </div>
-          </div>
+            <p id="nd-demo-looks-note" className="nd-demo-note">{t('demo.looksNote')}</p>
+          </section>
 
           <div className="nd-demo-footer">
             <nav className="nd-demo-links" aria-label={t('demo.public')}>

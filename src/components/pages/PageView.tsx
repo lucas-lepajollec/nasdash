@@ -206,6 +206,8 @@ interface PageGridProps extends PageViewProps {
 
 function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageGridProps) {
   const { t } = useI18n();
+  const { updateWidgetSettings } = usePages();
+  const { setSettingsModal } = useConfig();
   const root = useRef<HTMLDivElement>(null);
   const grid = useRef<GridStack | null>(null);
   const [ready, setReady] = useState(false);
@@ -231,7 +233,8 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
   const [heights, setHeights] = useState<Record<string, number>>({});
   // Where the dragged widget will land, drawn instead of GridStack's own
   // placeholder (which refuses big jumps across widgets and lags behind).
-  const [dropPreview, setDropPreview] = useState<GridPlacement | null>(null);
+  // Moved directly, not through React: a drag then re-renders no widget.
+  const dropPreview = useRef<HTMLDivElement>(null);
   const heightsRef = useRef(heights);
   useEffect(() => { heightsRef.current = heights; }, [heights]);
   const editRef = useRef(edit);
@@ -262,6 +265,9 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
         cellHeight: GRID_ROW_PX,
         margin: GRID_MARGIN,
         float: true,
+        // Any minimum row skips GridStack's own check of the CSS min-height,
+        // a forced style recalculation on every height update (each drag move).
+        minRow: 1,
         animate: false,
         auto: false,
         staticGrid: true,
@@ -293,9 +299,10 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       // The landing cell of the dragged widget, exactly as the drop decides it:
       // the other widgets where they were at the start, the dragged one at the
       // pointer, settled below a widget it mostly sits under.
+      // The grid's width, read once per drag: it does not change meanwhile.
+      let gridWidth = 0;
       const landing = (release: { id: string; left: number; top: number }) => {
-        const gridBox = root.current?.getBoundingClientRect();
-        if (!gridBox?.width) return null;
+        if (!gridWidth) return null;
         const placements = instance.engine.nodes.map((node: GridStackNode) => {
           const id = String(node.id);
           const start = id !== release.id ? before.get(id) : undefined;
@@ -303,36 +310,61 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
         });
         const moved = placements.find(placement => placement.id === release.id);
         if (!moved) return null;
-        const column = gridBox.width / GRID_COLUMNS;
+        const column = gridWidth / GRID_COLUMNS;
         const x = Math.min(GRID_COLUMNS - moved.w, Math.max(0, Math.round(release.left / column)));
         const y = Math.max(0, Math.round(release.top / GRID_ROW_PX));
         return settleBelow(placements.map(placement => placement.id === moved.id ? { ...placement, x, y } : placement), moved.id);
       };
       let previewFrame = 0;
+      // Reads the last pointer position into `dropped` (once per frame at most).
+      let locate: (() => void) | null = null;
       // GridStack pushes the other widgets around while dragging, but the drop
       // keeps them where they were (pushed down only when overlapped): they are
       // held at those final places meanwhile, so what is shown is what you get.
+      // Places written during this drag, so unchanged ones are not written again.
+      let held = new Map<HTMLElement, string>();
       const unhold = () => {
-        root.current?.querySelectorAll<HTMLElement>(':scope > .nd-page-item--held').forEach(item => {
+        for (const item of held.keys()) {
           item.classList.remove('nd-page-item--held');
           item.style.removeProperty('--nd-hold-x');
           item.style.removeProperty('--nd-hold-y');
-        });
+        }
+        held = new Map();
       };
       const hold = (layout: ({ id: string } & GridPlacement)[], draggedId: string) => {
+        const items = new Map(instance.engine.nodes.map((node: GridStackNode) => [String(node.id), node.el]));
         for (const placement of layout) {
           if (placement.id === draggedId) continue;
-          const item = root.current?.querySelector<HTMLElement>(`:scope > .grid-stack-item[gs-id="${CSS.escape(placement.id)}"]`);
-          if (!item) continue;
+          const item = items.get(placement.id);
+          const place = `${placement.x},${placement.y}`;
+          if (!item || held.get(item) === place) continue;
           item.style.setProperty('--nd-hold-x', String(placement.x));
           item.style.setProperty('--nd-hold-y', String(placement.y));
           item.classList.add('nd-page-item--held');
+          held.set(item, place);
         }
+      };
+      let previewAt = '';
+      const showPreview = (target: GridPlacement | null) => {
+        const el = dropPreview.current;
+        const at = target ? `${target.x},${target.y},${target.w},${target.h}` : '';
+        if (!el || at === previewAt) return;
+        previewAt = at;
+        el.hidden = !target;
+        if (!target) return;
+        el.style.left = `${(target.x / GRID_COLUMNS) * 100}%`;
+        el.style.width = `${(target.w / GRID_COLUMNS) * 100}%`;
+        el.style.top = `${target.y * GRID_ROW_PX}px`;
+        el.style.height = `${target.h * GRID_ROW_PX}px`;
       };
       const commit = () => {
         stopFollowing();
         cancelAnimationFrame(previewFrame);
-        setDropPreview(null);
+        // A move not drawn yet still decides the drop.
+        if (previewFrame) locate?.();
+        previewFrame = 0;
+        locate = null;
+        showPreview(null);
         unhold();
         const release = dropped;
         dropped = null;
@@ -363,22 +395,32 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       pressCleanup = () => host.removeEventListener('pointerdown', press, true);
       instance.on('dragstart', (_event: Event, el: GridItemHTMLElement) => {
         dropped = null;
+        gridWidth = root.current?.getBoundingClientRect().width ?? 0;
         before = new Map(instance.engine.nodes.map((node: GridStackNode) => [String(node.id), { x: node.x ?? 0, y: node.y ?? 0 }]));
         setGesture(true);
         const id = String(el.gridstackNode?.id ?? el.getAttribute('gs-id'));
         const start = grab;
-        const read = (event: MouseEvent | TouchEvent) => {
+        // Pointer moves only note the position; the layout is read and the
+        // preview drawn once per frame, however many moves came in between.
+        let pointer: { x: number; y: number } | null = null;
+        locate = () => {
           const gridBox = root.current?.getBoundingClientRect();
+          if (!gridBox || !start || !pointer) return;
+          dropped = { id, left: start.left + (pointer.x - start.x) - gridBox.left, top: start.top + (pointer.y - start.y) - gridBox.top };
+        };
+        const read = (event: MouseEvent | TouchEvent) => {
           const point = 'touches' in event ? event.touches[0] : event;
-          if (!gridBox || !start || !point) return;
-          dropped = { id, left: start.left + (point.clientX - start.x) - gridBox.left, top: start.top + (point.clientY - start.y) - gridBox.top };
-          cancelAnimationFrame(previewFrame);
+          if (!start || !point) return;
+          pointer = { x: point.clientX, y: point.clientY };
+          if (previewFrame) return;
           previewFrame = requestAnimationFrame(() => {
+            previewFrame = 0;
+            locate?.();
             const settled = dropped && landing(dropped);
             // As the page will show it: stored gaps kept around the measured heights.
             const layout = settled ? reflowHeights(pushOverlaps(settled, id), heightsRef.current) : null;
             const target = layout?.find(placement => placement.id === id);
-            setDropPreview(target ? { x: target.x, y: target.y, w: target.w, h: target.h } : null);
+            showPreview(target ?? null);
             if (layout) hold(layout, id);
           });
         };
@@ -707,30 +749,22 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
             <div className="grid-stack-item-content">
               <WidgetFrame
                 {...props}
-                page={page}
+                removable={!isLastRequiredWidget(page, widget.id)}
                 widget={widget}
+                name={nameOf(widget)}
+                updateWidgetSettings={updateWidgetSettings}
+                setSettingsModal={setSettingsModal}
                 editMode={editable || compactEdit}
                 edit={edit}
                 onMeasure={measure}
                 onMeasureWidth={measureWidth}
-                onResizeStart={editable ? (edge, event) => startResize(widget, edge, event) : undefined}
+                onResizeStart={editable ? startResize : undefined}
                 canResizeWidth={editable && !getWidgetCatalogEntry(widget.type)?.fixedWidth && formatsOf(widget).length > 1}
               />
             </div>
           </div>
         ))}
-        {dropPreview && (
-          <div
-            className="nd-page-drop-preview"
-            aria-hidden="true"
-            style={{
-              left: `${(dropPreview.x / GRID_COLUMNS) * 100}%`,
-              width: `${(dropPreview.w / GRID_COLUMNS) * 100}%`,
-              top: dropPreview.y * GRID_ROW_PX,
-              height: dropPreview.h * GRID_ROW_PX,
-            }}
-          />
-        )}
+        <div ref={dropPreview} className="nd-page-drop-preview" aria-hidden="true" hidden />
       </div>
       {hits && widgets.every(widget => HEADER_WIDGET_TYPES.has(widget.type) || !hits.has(widget.id)) && widgets.some(widget => !HEADER_WIDGET_TYPES.has(widget.type)) && (
         <p className="nd-page-search-empty" role="status">{t('search.noResult', { query: props.searchQuery.trim() })}</p>
@@ -763,16 +797,24 @@ const UNTITLED_TYPES = new Set([
 /** Widgets that have their own title in the Calme style. */
 const CALME_TITLED_TYPES = new Set(['docker-summary']);
 
+/**
+ * Everything comes from props (no page or settings context of its own), so a
+ * widget is not rendered again while the page around it changes.
+ */
 interface WidgetFrameProps extends PageViewProps {
-  page: Page;
   widget: WidgetInstance;
+  name: string;
+  updateWidgetSettings: ReturnType<typeof usePages>['updateWidgetSettings'];
+  setSettingsModal: ReturnType<typeof useConfig>['setSettingsModal'];
+  /** False for the last menu or buttons of a page. */
+  removable: boolean;
   editMode: boolean;
   edit: (operation: (page: Page) => Page) => void;
   onMeasure: (widgetId: string, px: number) => void;
   /** Widgets that fit their content report the width it needs. */
   onMeasureWidth: (widgetId: string, px: number) => void;
   /** Starts choosing the width from a side (`e`, `w`). */
-  onResizeStart?: (edge: ResizeEdge, event: React.PointerEvent<HTMLElement>) => void;
+  onResizeStart?: (widget: WidgetInstance, edge: ResizeEdge, event: React.PointerEvent<HTMLElement>) => void;
   /** More than one width format at this screen width. */
   canResizeWidth?: boolean;
 }
@@ -782,25 +824,21 @@ interface WidgetFrameProps extends PageViewProps {
  * mode its controls sit in its top-right corner, together with the header
  * buttons of the widget (`WidgetHeaderActions`).
  */
-function WidgetFrame({ page, widget, editMode, edit, onMeasure, onMeasureWidth, onResizeStart, canResizeWidth, ...props }: WidgetFrameProps) {
+const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, removable, updateWidgetSettings, setSettingsModal, editMode, edit, onMeasure, onMeasureWidth, onResizeStart, canResizeWidth, ...props }: WidgetFrameProps) {
   const { t } = useI18n();
-  const { updateWidgetSettings } = usePages();
-  const { setSettingsModal } = useConfig();
-  const widgetName = useWidgetName();
   const ref = useRef<HTMLDivElement>(null);
   const [slot, setSlot] = useState<HTMLSpanElement | null>(null);
   const actions = useRef<HTMLDivElement>(null);
   const [actionsWidth, setActionsWidth] = useState(0);
   const entry = getWidgetCatalogEntry(widget.type);
-  const name = widgetName(widget);
   const customTitle = typeof widget.settings.customTitle === 'string' ? widget.settings.customTitle : undefined;
   const showTitle = typeof widget.settings.showTitle === 'boolean' ? widget.settings.showTitle : undefined;
   const titleContext = useMemo(() => ({
     custom: customTitle,
-    rename: (title: string) => updateWidgetSettings(page.id, widget.id, { customTitle: title }),
+    rename: (title: string) => updateWidgetSettings(pageId, widget.id, { customTitle: title }),
     visible: showTitle,
-    setVisible: (visible: boolean) => updateWidgetSettings(page.id, widget.id, { showTitle: visible }),
-  }), [customTitle, page.id, showTitle, updateWidgetSettings, widget.id]);
+    setVisible: (visible: boolean) => updateWidgetSettings(pageId, widget.id, { showTitle: visible }),
+  }), [customTitle, pageId, showTitle, updateWidgetSettings, widget.id]);
   const reportWidth = useCallback((px: number) => onMeasureWidth(widget.id, px), [onMeasureWidth, widget.id]);
 
   useEffect(() => {
@@ -879,7 +917,7 @@ function WidgetFrame({ page, widget, editMode, edit, onMeasure, onMeasureWidth, 
         )}
         <WidgetFitContext.Provider value={reportWidth}>
         <PageWidgetContent
-          pageId={page.id}
+          pageId={pageId}
           instance={widget}
           editMode={editMode}
           isVisible={props.isVisible}
@@ -887,7 +925,7 @@ function WidgetFrame({ page, widget, editMode, edit, onMeasure, onMeasureWidth, 
           searchQuery={props.searchQuery}
           showSecretSections={props.showSecretSections}
           onToggleSecretSections={props.onToggleSecretSections}
-          onUpdateSettings={settings => updateWidgetSettings(page.id, widget.id, settings)}
+          onUpdateSettings={settings => updateWidgetSettings(pageId, widget.id, settings)}
           onRemoveView={() => edit(current => removeWidget(current, widget.id))}
         />
         </WidgetFitContext.Provider>
@@ -897,14 +935,14 @@ function WidgetFrame({ page, widget, editMode, edit, onMeasure, onMeasureWidth, 
         <>
           {/* Invisible areas all around (sides, top, bottom, corners): each one changes the
               width from its side of the widget; the height always follows the content. */}
-          <span className="nd-page-resize nd-page-resize--e" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart('e', event)} />
-          <span className="nd-page-resize nd-page-resize--w" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart('w', event)} />
-          <span className="nd-page-resize nd-page-resize--n" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(pointerSide(event), event)} />
-          <span className="nd-page-resize nd-page-resize--s" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(pointerSide(event), event)} />
-          <span className="nd-page-resize nd-page-resize--se" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart('e', event)} />
-          <span className="nd-page-resize nd-page-resize--sw" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart('w', event)} />
-          <span className="nd-page-resize nd-page-resize--ne" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart('e', event)} />
-          <span className="nd-page-resize nd-page-resize--nw" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart('w', event)} />
+          <span className="nd-page-resize nd-page-resize--e" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(widget, 'e', event)} />
+          <span className="nd-page-resize nd-page-resize--w" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(widget, 'w', event)} />
+          <span className="nd-page-resize nd-page-resize--n" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(widget, pointerSide(event), event)} />
+          <span className="nd-page-resize nd-page-resize--s" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(widget, pointerSide(event), event)} />
+          <span className="nd-page-resize nd-page-resize--se" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(widget, 'e', event)} />
+          <span className="nd-page-resize nd-page-resize--sw" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(widget, 'w', event)} />
+          <span className="nd-page-resize nd-page-resize--ne" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(widget, 'e', event)} />
+          <span className="nd-page-resize nd-page-resize--nw" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(widget, 'w', event)} />
           <span className="nd-page-resize-mark" aria-hidden="true" />
         </>
       )}
@@ -917,7 +955,7 @@ function WidgetFrame({ page, widget, editMode, edit, onMeasure, onMeasureWidth, 
             </button>
           )}
           {/* The last menu and the last buttons of a page stay: without them the page would be a dead end. */}
-          {!isLastRequiredWidget(page, widget.id) && (
+          {removable && (
             <button type="button" className="nd-action-icon danger" onClick={() => edit(current => removeWidget(current, widget.id))} title={t('pages.widget.removeNamed', { name })} aria-label={t('pages.widget.removeNamed', { name })}>
               <X size={13} />
             </button>
@@ -926,7 +964,7 @@ function WidgetFrame({ page, widget, editMode, edit, onMeasure, onMeasureWidth, 
       )}
     </div>
   );
-}
+});
 
 /**
  * How far a widget that fits its content moves when it is `spare` columns

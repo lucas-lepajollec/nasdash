@@ -32,9 +32,7 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   {
     tab: "apparence",
     label: "settings.calme.font",
-    words: [
-      "settings.calme.fontDefault"
-    ]
+    words: []
   },
   {
     tab: "apparence",

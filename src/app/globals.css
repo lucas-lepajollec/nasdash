@@ -2362,9 +2362,11 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   box-shadow: 0 0 0 6px var(--nd-accent-glow);
 }
 
-/* While dragging: the widget follows the pointer, a slot shows where it lands. */
+/* While dragging: the widget follows the pointer, a slot shows where it lands.
+   On its own layer, it moves without being repainted (content and shadow). */
 .nd-page-grid > .grid-stack-item.ui-draggable-dragging {
   z-index: 100;
+  will-change: transform;
 }
 
 .nd-page-grid > .grid-stack-item.ui-draggable-dragging .nd-page-widget {
