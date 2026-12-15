@@ -165,11 +165,11 @@ function BookmarkDialog({ items, editing, onClose, onSave }: { items: BookmarkIt
     if (kind === 'link') item.url = url.trim();
     if (parentId) item.parentId = parentId;
     if (kind === 'link' && description.trim()) item.description = description.trim().slice(0, 200);
-    if (icon) item.icon = icon;
+    if (kind === 'link' && icon) item.icon = icon;
     if (initial?.color) item.color = initial.color;
     onSave(item);
   };
-  const preview: BookmarkItem = { id: 'preview', kind, title: title || '?', url: URL_PATTERN.test(url.trim()) ? url.trim() : undefined, icon: icon || undefined };
+  const preview: BookmarkItem = { id: initial?.id ?? 'preview', kind, title: title || '?', url: URL_PATTERN.test(url.trim()) ? url.trim() : undefined, icon: icon || undefined };
   return (
     <DialogPortal onClose={onClose}>
       {ref => (
@@ -185,11 +185,14 @@ function BookmarkDialog({ items, editing, onClose, onSave }: { items: BookmarkIt
           </>}
         >
           <form className="ndc-bookmark-dialog" onSubmit={event => { event.preventDefault(); submit(); }}>
-            <CalmeField label={t(kind === 'folder' ? 'settings.bookmarks.folderName' : 'settings.bookmarks.title')} info={t('settings.bookmarks.iconHint')}>
+            <CalmeField label={t(kind === 'folder' ? 'settings.bookmarks.folderName' : 'settings.bookmarks.title')} info={kind === 'link' ? t('settings.bookmarks.iconHint') : undefined}>
               <span className="ndc-bookmark-title-row">
-                <button type="button" className="ndc-bookmark-icon-pick" onClick={() => setPicking(true)} aria-label={t('settings.bookmarks.icon')} title={t(icon ? 'settings.bookmarks.icon' : 'settings.bookmarks.iconAuto')}>
-                  <BookmarkIcon item={preview} size={20} />
-                </button>
+                {/* A folder shows what it holds (or the folder symbol): no icon to choose. */}
+                {kind === 'link' ? (
+                  <button type="button" className="ndc-bookmark-icon-pick" onClick={() => setPicking(true)} aria-label={t('settings.bookmarks.icon')} title={t(icon ? 'settings.bookmarks.icon' : 'settings.bookmarks.iconAuto')}>
+                    <BookmarkIcon item={preview} size={20} />
+                  </button>
+                ) : <span className="ndc-bookmark-icon-pick" aria-hidden="true"><BookmarkIcon item={preview} size={20} /></span>}
                 <input className="nd-input" value={title} maxLength={120} autoFocus onChange={event => setTitle(event.target.value)} aria-label={t(kind === 'folder' ? 'settings.bookmarks.folderName' : 'settings.bookmarks.title')} />
               </span>
             </CalmeField>
@@ -214,7 +217,7 @@ function BookmarkDialog({ items, editing, onClose, onSave }: { items: BookmarkIt
             {/* Enter in a field saves. */}
             <button type="submit" hidden />
           </form>
-          {picking && <EmojiPickerModal initialEmoji={icon} title={t('settings.bookmarks.icon')} onSelect={setIcon} onClose={() => setPicking(false)} />}
+          {picking && <EmojiPickerModal initialEmoji={icon} title={t('settings.bookmarks.icon')} allowLogo onSelect={setIcon} onClose={() => setPicking(false)} />}
         </CalmeDialog>
       )}
     </DialogPortal>

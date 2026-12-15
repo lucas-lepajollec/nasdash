@@ -7,7 +7,15 @@ import { musicWeek } from '@/lib/widgetData/music';
 import type { MediaSelection } from '@/lib/widgetData/media';
 
 export const jellyfinPrefix = (instance: IntegrationInstance) => instance.type === 'emby' ? '/emby' : '';
-export const jellyfinHeaders = (instance: IntegrationInstance) => ({ 'X-Emby-Token': instance.secrets?.apiKey ?? '' });
+/**
+ * The key in the standard header (`Authorization: MediaBrowser Token="…"`),
+ * which Jellyfin accepts even with its legacy authorization turned off, and in
+ * `X-Emby-Token` for Emby and older servers (ignored when the first is there).
+ */
+export const jellyfinHeaders = (instance: IntegrationInstance) => {
+  const key = (instance.secrets?.apiKey ?? '').replace(/["\\\r\n]/g, '');
+  return { Authorization: `MediaBrowser Token="${key}"`, 'X-Emby-Token': key };
+};
 const kinds = new Map<string, MediaKind>([['Movie', 'movie'], ['Episode', 'episode'], ['Audio', 'track'], ['MusicAlbum', 'album'], ['Series', 'series'], ['MusicVideo', 'video'], ['Video', 'video']]);
 const optionalNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 const ticks = (value: unknown) => optionalNumber(value) === undefined ? undefined : number(value) / 10000;

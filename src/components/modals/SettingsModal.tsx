@@ -525,10 +525,12 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
              ========================================== */}
           {currentTab === 'pages' && (
             <PagesSettingsTab
-              onEditPage={pageId => {
+              onEditPage={(pageId, addWidget) => {
                 setActivePageId(pageId);
                 if (!editing) startEditing();
                 onClose();
+                // A new page: straight to the widget library.
+                if (addWidget) window.dispatchEvent(new CustomEvent('nasdash:add-widget', { detail: { pageId } }));
               }}
             />
           )}

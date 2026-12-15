@@ -209,9 +209,11 @@ export function MobileTab() {
           )}
         >{t('settings.calme.mobileWallpaper')}</CalmeHeading>
         <div className="ndc-field">
-          <input type="text" className="nd-input" placeholder="https://…" value={mobileWallpaper} onChange={(e) => setMobileWallpaper(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void handleSaveMobileWallpaper(); }} aria-label={t('settings.calme.mobileWallpaper')} />
+          <span className="ndc-clearable">
+            <input type="text" className="nd-input" placeholder="https://…" value={mobileWallpaper} onChange={(e) => setMobileWallpaper(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void handleSaveMobileWallpaper(); }} aria-label={t('settings.calme.mobileWallpaper')} />
+            {mobileWallpaper && <button type="button" className="ndc-clearable-button" aria-label={t("Effacer")} title={t("Effacer")} onClick={async () => { setMobileWallpaper(''); await updateConfig({ mobileWallpaper: '' }); }}><X size={13} /></button>}
+          </span>
           <button type="button" className="nd-btn" onClick={handleSaveMobileWallpaper}>{t("Enregistrer")}</button>
-          {mobileWallpaper && <button type="button" className="ndc-icon-button" aria-label={t("Effacer")} title={t("Effacer")} onClick={async () => { setMobileWallpaper(''); await updateConfig({ mobileWallpaper: '' }); }}><X size={14} /></button>}
         </div>
         {uploadedBgs.length > 0 && (
           <div className="ndc-wallpapers" style={{ marginTop: 12 }}>

@@ -18,7 +18,7 @@ export interface TaskSettings {
   /** Services are pinged this often by an open dashboard (seconds). */
   pingSeconds: number;
   backupSchedule: BackupSchedule;
-  /** Automatic backups kept; older ones are removed. Manual ones are never removed. */
+  /** Backups kept, made by hand or automatically: a new one removes the oldest past it. */
   backupKeep: number;
 }
 
@@ -26,7 +26,7 @@ export const TASK_LIMITS = {
   monitoringSeconds: { min: 5, max: 300, default: 10 },
   idleMonitoringSeconds: { min: 30, max: 3600, default: 60 },
   pingSeconds: { min: 10, max: 600, default: 30 },
-  backupKeep: { min: 1, max: 60, default: 7 },
+  backupKeep: { min: 1, max: 60, default: 3 },
 } as const;
 
 export const BACKUP_SCHEDULES: readonly BackupSchedule[] = ['off', 'daily', 'weekly'];

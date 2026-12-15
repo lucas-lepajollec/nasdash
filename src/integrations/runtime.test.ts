@@ -5,7 +5,7 @@ import { devicesStatusCache, incrementActiveClients, decrementActiveClients, pol
 
 const config = vi.hoisted(() => ({ settings: { tasks: { monitoringSeconds: 5, idleMonitoringSeconds: 60, backupSchedule: 'off' } }, devices: [] as Device[], integrations: [] }));
 vi.mock('@/lib/config', () => ({ readConfig: () => config }));
-vi.mock('@/lib/backups', () => ({ isBackupDue: () => false, createBackup: vi.fn(), pruneAutomaticBackups: vi.fn() }));
+vi.mock('@/lib/backups', () => ({ isBackupDue: () => false, createBackup: vi.fn(), pruneBackups: vi.fn() }));
 afterEach(() => { config.devices = []; vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 const device: Device = { id: 'fictional-cache', name: 'Test host', host: '', icon: '', api: { type: 'glances', url: 'http://a.example/api/4/all', token: 'test:old' } };

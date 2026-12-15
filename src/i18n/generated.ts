@@ -642,7 +642,7 @@ export const generatedMessages = {
     "Nom de l&apos;hôte": "Hostname",
     "Nom de l&apos;onglet": "Tab Name",
     "Nom de la catégorie": "Category Name",
-    "Nom du bouton": "Button Name",
+    "Nom du bouton": "Button name",
     "Nom du groupe": "Group Name",
     "Nom du Nœud": "Node Name",
     "Nom du Nœud (Datacenter)": "Node Name (Datacenter)",

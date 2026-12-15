@@ -3,13 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { useConfig } from '@/hooks/useConfig';
 import { User, Plus, Trash2, Eye, EyeOff, Pencil, X } from 'lucide-react';
-import { WIDGET_CATALOG } from '@/lib/widgets/catalog';
 import { permissionSelection, savedPermissions } from '@/lib/permissions';
-
-/** Widgets a viewer can be allowed individually: those whose definition names a permission. */
-const PERMISSION_WIDGETS = [...new Map(WIDGET_CATALOG.flatMap(entry => entry.access && 'permission' in entry.access
-  ? [{ id: entry.access.permission, icon: entry.access.permission === 'media' ? '🎬' : entry.icon, nameKey: entry.access.permission === 'devices' ? 'Appareils' : entry.access.permission === 'media' ? 'pages.library.group.media' : entry.nameKey }]
-  : []).map(entry => [entry.id, entry])).values()];
+import { ACCESS_PERMISSIONS } from '@/lib/accessPermissions';
+import { CalmeCheckRow } from '@/components/shared/CalmeDialog';
+import { matches, SettingsSearch } from '../shared/SettingsSearch';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { CalmeHeading, CalmeRow, CalmeSegmented } from '../shared/CalmeControls';
 import { Emoji } from '../../../shared/Emoji';
@@ -23,30 +20,23 @@ interface LocalUser {
   allowedWidgets?: string[];
 }
 
-interface CustomTabOption {
-  id: string;
-  name: string;
-}
-
 function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
-
-const DEFAULT_TABS = [
-  { id: 'dashboard', name: 'Home' },
-  { id: 'docker', name: 'Docker' },
-  { id: 'networks', name: 'Réseaux' },
-  { id: 'widgets', name: 'Widgets' },
-];
 
 export function SecurityTab() {
   const { t } = useI18n();
   const { config, updateConfig, user: currentUser, logout } = useConfig();
   const [users, setUsers] = useState<LocalUser[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
-  // Pages created by admins can be allowed like the official ones (same ids).
+  // Every page of the dashboard, in the menu's order, with its icon.
   const { pages } = usePages();
-  const customTabs: CustomTabOption[] = pages.filter(page => !DEFAULT_TABS.some(tab => tab.id === page.id)).map(page => ({ id: page.id, name: page.name }));
+  const order = config?.settings?.tabOrder ?? [];
+  const pageOptions = [...pages]
+    .sort((a, b) => (order.indexOf(a.id) === -1 ? 999 : order.indexOf(a.id)) - (order.indexOf(b.id) === -1 ? 999 : order.indexOf(b.id)))
+    .map(page => ({ id: page.id, name: page.name, icon: config?.settings?.tabIcons?.[page.id] ?? page.icon }));
+  const pageIds = pageOptions.map(page => page.id);
+  const permissionIds = ACCESS_PERMISSIONS.map(permission => permission.id);
   
   // Formulaire d'ajout / modification
   const [username, setUsername] = useState('');
@@ -141,8 +131,9 @@ export function SecurityTab() {
           username, 
           password: password || undefined, 
           role,
-          allowedTabs: savedPermissions(selectedTabs),
-          allowedWidgets: savedPermissions(selectedWidgets)
+          // Everything ticked is saved as "everything", which then includes the pages and widgets added later.
+          allowedTabs: savedPermissions(selectedTabs, pageIds),
+          allowedWidgets: savedPermissions(selectedWidgets, permissionIds)
         })
       });
 
@@ -198,40 +189,7 @@ export function SecurityTab() {
     }
   };
 
-  const allSelectableTabs = [...DEFAULT_TABS, ...customTabs.map(t => ({ id: t.id, name: t.name }))];
   const isDefaultAccount = username.toLowerCase() === 'admin' || username.toLowerCase() === 'viewer';
-
-  const toggleTabSelect = (tabId: string) => {
-    if (selectedTabs.includes(tabId)) {
-      setSelectedTabs(selectedTabs.filter(id => id !== tabId));
-    } else {
-      setSelectedTabs([...selectedTabs, tabId]);
-    }
-  };
-
-  const toggleWidgetSelect = (widgetId: string) => {
-    if (selectedWidgets.includes(widgetId)) {
-      setSelectedWidgets(selectedWidgets.filter(id => id !== widgetId));
-    } else {
-      setSelectedWidgets([...selectedWidgets, widgetId]);
-    }
-  };
-
-  const selectAllTabs = () => {
-    setSelectedTabs(allSelectableTabs.map(t => t.id));
-  };
-
-  const clearAllTabs = () => {
-    setSelectedTabs([]);
-  };
-
-  const selectAllWidgets = () => {
-    setSelectedWidgets(PERMISSION_WIDGETS.map(w => w.id));
-  };
-
-  const clearAllWidgets = () => {
-    setSelectedWidgets([]);
-  };
 
   const resetForm = () => {
     setUsername(''); setPassword(''); setRole('viewer'); setSelectedTabs([]); setSelectedWidgets([]);
@@ -247,7 +205,6 @@ export function SecurityTab() {
     />
   );
   const editing = users.some(u => u.username.toLowerCase() === username.toLowerCase()) && !!username;
-  const tabIcon = (id: string) => ({ dashboard: '🏠', docker: '🐳', networks: '📶', widgets: '🧩' } as Record<string, string>)[id] ?? (config?.settings?.tabIcons?.[id] || '📄');
   return (
     <div className="ndc-set-page">
       <section className="ndc-set-block">
@@ -292,7 +249,7 @@ export function SecurityTab() {
                   className="ndc-icon-button"
                   title={t('security.editUserPermissions', { name: u.username })}
                   aria-label={t('security.editUserPermissions', { name: u.username })}
-                  onClick={() => { setUsername(u.username); setRole(u.role); setPassword(''); setSelectedTabs(permissionSelection(u.allowedTabs, allSelectableTabs.map(tab => tab.id))); setSelectedWidgets(permissionSelection(u.allowedWidgets, PERMISSION_WIDGETS.map(widget => widget.id))); setActionError(null); setActionSuccess(null); setEditorOpen(true); }}
+                  onClick={() => { setUsername(u.username); setRole(u.role); setPassword(''); setSelectedTabs(permissionSelection(u.allowedTabs, pageIds)); setSelectedWidgets(permissionSelection(u.allowedWidgets, permissionIds)); setActionError(null); setActionSuccess(null); setEditorOpen(true); }}
                 ><Pencil size={13} /></button>
                 <button type="button" className="ndc-icon-button" disabled={isCurrent || isSystemUser} onClick={() => handleDeleteUser(u.username)} title={t("Supprimer l'utilisateur")} aria-label={t("Supprimer l'utilisateur")}><Trash2 size={13} /></button>
               </span>
@@ -325,22 +282,26 @@ export function SecurityTab() {
           </CalmeRow>
           {role === 'viewer' && (
             <>
-              <CalmeHeading action={<span className="ndc-chip-actions"><button type="button" className="ndc-text-button" onClick={selectAllTabs}>{t('settings.calme.all')}</button><button type="button" className="ndc-text-button" onClick={clearAllTabs}>{t('settings.calme.none')}</button></span>}>{t("Onglets autorisés")}</CalmeHeading>
-              <div className="ndc-chips">
-                {allSelectableTabs.map(tab => (
-                  <button key={tab.id} type="button" className="ndc-chip" aria-pressed={selectedTabs.includes(tab.id)} onClick={() => toggleTabSelect(tab.id)}>
-                    <Emoji emoji={tabIcon(tab.id)} /> {t(tab.name)}
-                  </button>
-                ))}
-              </div>
-              <CalmeHeading action={<span className="ndc-chip-actions"><button type="button" className="ndc-text-button" onClick={selectAllWidgets}>{t('settings.calme.all')}</button><button type="button" className="ndc-text-button" onClick={clearAllWidgets}>{t('settings.calme.none')}</button></span>}>{t("Widgets autorisés")}</CalmeHeading>
-              <div className="ndc-chips">
-                {PERMISSION_WIDGETS.map(w => (
-                  <button key={w.id} type="button" className="ndc-chip" aria-pressed={selectedWidgets.includes(w.id)} onClick={() => toggleWidgetSelect(w.id)}>
-                    <Emoji emoji={w.icon} /> {t(w.nameKey)}
-                  </button>
-                ))}
-              </div>
+              <AccessList
+                title={t('access.pages')}
+                selected={selectedTabs}
+                onChange={setSelectedTabs}
+                options={pageOptions.map(page => ({ id: page.id, label: t(page.name), icon: page.icon }))}
+              />
+              <AccessList
+                title={t('access.widgets')}
+                info={t('access.widgetsHint')}
+                selected={selectedWidgets}
+                onChange={setSelectedWidgets}
+                searchable
+                options={ACCESS_PERMISSIONS.map(permission => ({
+                  id: permission.id,
+                  group: t(`pages.library.group.${permission.group}`),
+                  label: permission.widgets.length === 1 ? t(permission.widgets[0].nameKey) : t(`access.permission.${permission.id}`),
+                  detail: permission.widgets.length > 1 ? permission.widgets.map(widget => t(widget.nameKey)).join(', ') : undefined,
+                }))}
+              />
+              <p className="ndc-dialog-hint">{t('access.allHint')}</p>
             </>
           )}
           <div className="ndc-form-actions">
@@ -350,6 +311,58 @@ export function SecurityTab() {
         </form>
       )}
       {deleteDialog}
+    </div>
+  );
+}
+
+/**
+ * A list of things a viewer may see, ticked one by one: a count, All and
+ * None, and for long lists a search and headings by kind (no wall of bubbles).
+ */
+function AccessList({ title, info, options, selected, onChange, searchable = false }: {
+  title: string;
+  info?: string;
+  options: Array<{ id: string; label: string; detail?: string; group?: string; icon?: string }>;
+  selected: string[];
+  onChange: (next: string[]) => void;
+  searchable?: boolean;
+}) {
+  const { t } = useI18n();
+  const [query, setQuery] = useState('');
+  const shown = options.filter(option => matches(query, option.label, option.detail, option.group));
+  const count = options.filter(option => selected.includes(option.id)).length;
+  const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id]);
+  // A heading before the first entry of each kind.
+  const headed = shown.map((option, index) => ({ option, heading: option.group && option.group !== shown[index - 1]?.group ? option.group : null }));
+  return (
+    <div className="ndc-access">
+      <CalmeHeading
+        info={info}
+        action={(
+          <span className="ndc-chip-actions">
+            <button type="button" className="ndc-text-button" onClick={() => onChange(options.map(option => option.id))}>{t('settings.calme.all')}</button>
+            <button type="button" className="ndc-text-button" onClick={() => onChange([])}>{t('settings.calme.none')}</button>
+          </span>
+        )}
+      >{title} <span className="ndc-access-count">{t('access.count', { count, total: options.length })}</span></CalmeHeading>
+      {searchable && <SettingsSearch sticky={false} value={query} onChange={setQuery} label={t('access.search')} placeholder={t('access.search')} />}
+      <div className="ndc-access-list" role="group" aria-label={title}>
+        {shown.length === 0 && <p className="ndc-set-empty">{t('access.noMatch')}</p>}
+        {headed.map(({ option, heading }) => {
+          return (
+            <React.Fragment key={option.id}>
+              {heading && <p className="ndc-access-group">{heading}</p>}
+              <CalmeCheckRow checked={selected.includes(option.id)} onChange={() => toggle(option.id)}>
+                {option.icon && <span className="ndc-access-icon"><Emoji emoji={option.icon} /></span>}
+                <span className="ndc-access-text">
+                  <span>{option.label}</span>
+                  {option.detail && <span className="ndc-access-detail">{option.detail}</span>}
+                </span>
+              </CalmeCheckRow>
+            </React.Fragment>
+          );
+        })}
+      </div>
     </div>
   );
 }

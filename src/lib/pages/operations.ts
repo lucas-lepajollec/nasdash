@@ -269,6 +269,42 @@ export function snapWidth(formats: readonly number[], requested: number): number
  * widget settles just below (instead of pushing the upper one down); in its
  * upper half, it takes that widget's place (see `pushOverlaps`).
  */
+/**
+ * The magnet: a moved widget dropped within `reach` rows of a neighbour's
+ * edge lines up with it (top with top, bottom with bottom, or top just under
+ * it); the nearest edge wins, and nothing farther moves it. `guide` is the
+ * row of an aligned edge and the columns it runs across, to draw a line.
+ */
+export function snapToEdges<T extends GridPlacement & { id: string }>(widgets: T[], movedId: string, reach: number): { widgets: T[]; guide: { row: number; bottom: boolean; from: number; to: number } | null } {
+  const index = widgets.findIndex(widget => widget.id === movedId);
+  if (index < 0 || reach <= 0) return { widgets, guide: null };
+  const moved = widgets[index];
+  let best: { y: number; distance: number; guide: { row: number; bottom: boolean; from: number; to: number } | null } | null = null;
+  for (const other of widgets) {
+    if (other.id === movedId) continue;
+    const from = Math.min(other.x, moved.x), to = Math.max(other.x + other.w, moved.x + moved.w);
+    // Side by side, the edges line up; in the same columns, it closes up under the one above.
+    const sideBySide = other.x >= moved.x + moved.w || moved.x >= other.x + other.w;
+    const options = sideBySide
+      ? [
+        { y: other.y, guide: { row: other.y, bottom: false, from, to } },
+        { y: other.y + other.h - moved.h, guide: { row: other.y + other.h, bottom: true, from, to } },
+      ]
+      : other.y < moved.y ? [{ y: other.y + other.h, guide: null }] : [];
+    for (const option of options) {
+      const gap = Math.abs(option.y - moved.y);
+      if (option.y < 0 || gap > reach) continue;
+      // Tops first: a bottom edge wins only when clearly closer.
+      const distance = gap + (option.guide?.bottom ? 1.5 : 0);
+      if (!best || distance < best.distance) best = { ...option, distance };
+    }
+  }
+  if (!best) return { widgets, guide: null };
+  const result = [...widgets];
+  result[index] = { ...moved, y: best.y };
+  return { widgets: result, guide: best.guide };
+}
+
 export function settleBelow<T extends GridPlacement & { id: string }>(widgets: T[], movedId: string): T[] {
   const index = widgets.findIndex(widget => widget.id === movedId);
   if (index < 0) return widgets;

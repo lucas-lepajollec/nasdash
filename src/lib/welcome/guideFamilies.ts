@@ -40,6 +40,23 @@ export const SUGGESTIONS: { family: string; widgets: string[] }[] = [
   ...KIT_FAMILIES.map(family => ({ family: family.guide, widgets: [family.widget, ...(family.also ?? [])] })),
 ];
 export const ALWAYS = ['clock', 'weather', 'calendar', 'bookmarks'];
+/**
+ * Widgets the guide leaves to the library: pieces of a page, widgets that need
+ * a choice first (a feed, symbols, an address, a machine), and further views of
+ * a family the guide already offers. Every widget is in SUGGESTIONS, ALWAYS or
+ * here (`guideFamilies.test.ts`), so a new one cannot be forgotten.
+ */
+export const NOT_SUGGESTED: ReadonlySet<string> = new Set([
+  // Pieces of a page.
+  'page-search', 'page-menu', 'page-actions', 'spacer', 'service-category', 'service-ports', 'quickstats',
+  // A choice to make first.
+  'rss', 'markets', 'quotes', 'customapi', 'webpage', 'notes', 'todo', 'countdown', 'device', 'device-chart', 'storage',
+  // Further views of a family already offered.
+  'metric-gpu', 'metric-temperature', 'metric-load', 'metric-network', 'networkgraph',
+  'dockeractions', 'docker-hosts', 'docker-summary', 'docker-container-list', 'docker-explorer',
+  'network-tools', 'network-topology',
+  'media-library', 'media-indexers', 'media-arr', 'music-library', 'music-top', 'music-playlists',
+]);
 export const PRESELECTED = new Set(['devices', 'dockercontainers', 'media-nowplaying', 'music-nowplaying', 'media-downloads', 'dns', 'vpn', 'ups', 'clock', 'weather']);
 
 /** Which widgets of a family make sense for what is connected (a VPN widget only with Gluetun, music with a music server…). */

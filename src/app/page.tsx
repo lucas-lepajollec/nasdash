@@ -67,6 +67,15 @@ export default function Shell() {
     return () => { window.clearTimeout(timer); window.removeEventListener('nasdash:tour', start); };
   }, [isAdmin, pagesReady, setupPending]);
   const [libraryTarget, setLibraryTarget] = useState<LibraryTarget | null>(null);
+  // A page just created from the settings opens on the widget library.
+  useEffect(() => {
+    const open = (event: Event) => {
+      const pageId = (event as CustomEvent<{ pageId?: string }>).detail?.pageId;
+      if (pageId) setLibraryTarget({ pageId });
+    };
+    window.addEventListener('nasdash:add-widget', open);
+    return () => window.removeEventListener('nasdash:add-widget', open);
+  }, []);
   // Pages are mounted on first visit, then kept mounted to preserve their state.
   const [visitedPages, setVisitedPages] = useState<string[]>([]);
   const settingsTriggerRef = useRef<HTMLButtonElement | null>(null);

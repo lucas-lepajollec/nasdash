@@ -595,7 +595,8 @@ function validateDockerAction(value: unknown, requireId: boolean): void {
   if (!isJsonObject(value)) throw new RequestValidationError('Chaque action Docker doit être un objet.');
   readIdentifier(value, 'id', requireId);
   readString(value, 'name', { maxLength: 200 });
-  readString(value, 'icon', { maxLength: 64, trim: false });
+  // A symbol name, an emoji or an imported logo's address.
+  readString(value, 'icon', { maxLength: 200, trim: false });
   readEnum(value, 'actionType', DOCKER_ACTION_TYPES);
   const targets = readArray(value, 'targets', 1_000);
   targets?.forEach(validateDockerTarget);

@@ -134,7 +134,7 @@ describe('media image proxy', () => {
     const response = await imageGet(image(poster + '&url=https://attacker.example.com/secret'));
     expect(response.status).toBe(200); expect(response.headers.get('cache-control')).toBe('private, max-age=86400');
     expect(response.headers.get('x-content-type-options')).toBe('nosniff'); expect(response.headers.get('content-type')).toBe('image/webp');
-    expect(serviceBytes).toHaveBeenCalledWith(state.instances[0], '/Items/movie-1/Images/Primary?fillHeight=480&quality=90', { headers: { 'X-Emby-Token': 'fictional-secret' } }, 8 * 1024 * 1024);
+    expect(serviceBytes).toHaveBeenCalledWith(state.instances[0], '/Items/movie-1/Images/Primary?fillHeight=480&quality=90', { headers: { Authorization: 'MediaBrowser Token="fictional-secret"', 'X-Emby-Token': 'fictional-secret' } }, 8 * 1024 * 1024);
     state.instances[0].secrets!.apiKey = 'rotated-fictional-key'; expect((await imageGet(image(poster))).status).toBe(404);
     state.instances[0].secrets!.apiKey = 'fictional-secret'; state.instances[0].id = 'another-connection'; saved().integrationId = 'another-connection';
     expect((await imageGet(image(poster))).status).toBe(404);

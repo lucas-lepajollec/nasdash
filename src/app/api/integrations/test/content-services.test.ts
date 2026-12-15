@@ -85,7 +85,7 @@ it.each(['jellyfin', 'emby', 'plex'])('authenticates the %s media connection wit
   expect(vi.mocked(serviceJson).mock.calls.map(([, path]) => path)).toEqual(type === 'plex' ? ['/identity', '/library/sections'] : [type === 'emby' ? '/emby/System/Info' : '/System/Info']);
   for (const [, path, options] of vi.mocked(serviceJson).mock.calls) {
     expect(path).not.toMatch(/fake-key|fake-token/);
-    expect(options?.headers).toEqual(type === 'plex' ? { 'X-Plex-Token': 'fake-token', Accept: 'application/json' } : { 'X-Emby-Token': 'fake-key' });
+    expect(options?.headers).toEqual(type === 'plex' ? { 'X-Plex-Token': 'fake-token', Accept: 'application/json' } : { Authorization: 'MediaBrowser Token="fake-key"', 'X-Emby-Token': 'fake-key' });
   }
 });
 

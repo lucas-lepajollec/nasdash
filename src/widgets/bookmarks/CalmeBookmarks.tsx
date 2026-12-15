@@ -2,6 +2,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { ChevronRight, Folder, Search } from 'lucide-react';
+import { IconGlyph, isPictureIcon } from '@/components/shared/IconGlyph';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { BookmarkItem } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
@@ -85,10 +86,14 @@ export default function CalmeBookmarks({ widgetId, settings, editMode, onUpdateS
 
 type LinkOptions = { widget: { id: string; type: 'bookmarks' }; newTab: boolean; descriptions: boolean };
 
-/** A bookmark's own icon (emoji or symbol), else a folder or its site's icon. */
+/**
+ * A link's own icon (emoji, symbol or imported logo), else its site's icon.
+ * A folder shows what it holds: its first sites' icons in a small square.
+ */
 export function BookmarkIcon({ item, widget, size }: { item: BookmarkItem; widget?: LinkOptions['widget']; size: number }) {
+  if (item.kind === 'folder') return <FolderPreview folderId={item.id} widget={widget} size={Math.max(20, size)} />;
+  if (item.icon && isPictureIcon(item.icon)) return <IconGlyph icon={item.icon} size={size} />;
   if (item.icon) return <span className="ndw-bookmark-emoji" style={{ width: size, height: size, fontSize: size * 0.85, ...(item.color ? { color: item.color } : {}) }} aria-hidden="true"><Emoji emoji={item.icon} /></span>;
-  if (item.kind === 'folder') return <Folder size={size - 2} className="ndw-bookmark-folder-icon" style={item.color ? { color: item.color } : undefined} aria-hidden="true" />;
   return <SiteIcon url={item.url} name={item.title} widget={widget} size={size} />;
 }
 
@@ -148,7 +153,7 @@ const FolderTile = React.memo(function FolderTile({ item, count, icons, onOpen, 
   const { t } = useI18n();
   return (
     <button ref={attach} {...handle} type="button" className={`ndw-bookmark is-folder ${icons ? 'is-icon' : ''} ${dropClass}`} onClick={() => onOpen(item.id)} title={item.title}>
-      <BookmarkIcon item={item} widget={widget} size={icons ? 28 : 20} />
+      <BookmarkIcon item={item} widget={widget} size={icons ? 40 : 36} />
       {icons ? <span className="ndw-bookmark-label">{item.title}</span> : <span className="ndw-bookmark-text"><span className="ndw-bookmark-title">{item.title}</span><span className="ndw-bookmark-detail">{t('widgets.bookmarks.itemCount', { count })}</span></span>}
     </button>
   );
@@ -173,6 +178,24 @@ function useOpenFolders(widgetId: string): [Set<string>, (id: string) => void] {
     return next;
   }), [key]);
   return [open, toggle];
+}
+
+/**
+ * A folder showing what it holds: the icons of its first four sites in a
+ * small square, as on a phone's home screen.
+ */
+function FolderPreview({ folderId, widget, size }: { folderId: string; widget?: LinkOptions['widget']; size: number }) {
+  const { config } = useConfig();
+  const sites = (config?.settings?.bookmarks ?? []).filter(item => item.parentId === folderId && item.kind === 'link').slice(0, 4);
+  const pad = size < 28 ? 2 : 3, gap = size < 28 ? 1 : 3;
+  const cell = Math.floor((size - pad * 2 - gap) / 2);
+  return (
+    <span className="ndw-bookmark-folder-preview" style={{ width: size, height: size, padding: pad, gap, gridTemplate: `repeat(2, ${cell}px) / repeat(2, ${cell}px)` }} aria-hidden="true">
+      {sites.length === 0
+        ? <Folder size={Math.round(size * 0.5)} fill="currentColor" className="ndw-bookmark-folder-empty" />
+        : sites.map(site => <BookmarkIcon key={site.id} item={site} widget={widget} size={cell} />)}
+    </span>
+  );
 }
 
 /** Tiles or icons of one folder at a time, with the path back to the widget's folder. */

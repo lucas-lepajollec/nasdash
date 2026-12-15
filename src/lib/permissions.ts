@@ -4,6 +4,13 @@ export function permissionSelection(values: string[] | undefined, options: strin
   if (!values?.length) return [...options];
   return values.filter(value => value !== NO_ACCESS && options.includes(value));
 }
-export function savedPermissions(values: string[]): string[] {
-  return values.length ? [...new Set(values)] : [NO_ACCESS];
+/**
+ * What is stored for a selection: nothing ticked denies all; everything
+ * ticked (when the options are given) is saved as no restriction, so the
+ * pages and widgets added later are open too.
+ */
+export function savedPermissions(values: string[], options?: readonly string[]): string[] {
+  if (!values.length) return [NO_ACCESS];
+  if (options?.length && options.every(option => values.includes(option))) return [];
+  return [...new Set(values)];
 }

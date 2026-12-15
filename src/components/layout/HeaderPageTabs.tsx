@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Folder, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { TabDef, TabId } from '@/hooks/useTabs';
@@ -30,6 +30,8 @@ type TabsProps = {
   /** How many pages (or sub-menus) show in the row; the others unfold from the last button. */
   limit?: number;
   groups?: MenuGroup[];
+  /** The page this menu widget sits on: only the menu in view shows the name being edited. */
+  ownPage?: string;
 };
 
 type Entry = MenuItem<TabDef>;
@@ -43,7 +45,36 @@ function splitItems({ tabs, start = 0, end = tabs.length, limit, groups = [] }: 
 
 const OTHERS = 'others';
 
+/**
+ * The page last switched to by a click in edit mode, and when. Every page has
+ * its own menu widget, so the first click of a double click on another page
+ * shows that page and its menu: the second click lands there, on a page that
+ * is now the active one, and still renames it.
+ */
+let lastSwitch: { id: string; at: number } | null = null;
+const DOUBLE_CLICK_MS = 500;
+
+/** The page being renamed, shared by every page's menu (the one in view shows the field). */
+let renamingId: string | null = null;
+const renamingListeners = new Set<() => void>();
+function setRenamingId(id: string | null) {
+  if (renamingId === id) return;
+  renamingId = id;
+  renamingListeners.forEach(listener => listener());
+}
+function useRenamingId() {
+  return useSyncExternalStore(
+    listener => { renamingListeners.add(listener); return () => { renamingListeners.delete(listener); }; },
+    () => renamingId,
+    () => null,
+  );
+}
+/** The pencil and bin start no drag (of the page or of the widget). */
+const keep = (event: React.SyntheticEvent) => event.stopPropagation();
+
 export function HeaderPageTabs(props: TabsProps) {
+  // Leaving edit mode drops a name left half edited.
+  useEffect(() => { if (!props.editing) setRenamingId(null); }, [props.editing]);
   // Out of edit mode the menu reads nothing more than its props: no page or settings subscription.
   return props.editing ? <EditableTabs {...props} /> : <PlainTabs {...props} />;
 }
@@ -108,7 +139,9 @@ function EditableTabs(props: TabsProps) {
   const { t } = useI18n();
   const { config, updateConfig } = useConfig();
   const { pages, createPage, updatePageDetails, deletePage } = usePages();
-  const [renaming, setRenaming] = useState<string | null>(null);
+  const shared = useRenamingId();
+  const renaming = props.ownPage === undefined || props.ownPage === activeTab ? shared : null;
+  const setRenaming = setRenamingId;
   const [pendingDelete, setPendingDelete] = useState<TabDef | null>(null);
   const [busy, setBusy] = useState(false);
   const [row, more] = splitItems(props);
@@ -117,7 +150,9 @@ function EditableTabs(props: TabsProps) {
   const holder = renaming === null ? null
     : row.find(entry => entry.kind === 'group' && entry.tabs.some(tab => tab.id === renaming))?.id
       ?? (more.some(entry => itemPages(entry).some(tab => tab.id === renaming)) ? OTHERS : null);
-  const open = holder ?? chosen;
+  // Only the menu in view unfolds a list: a page's menu left behind closes its own.
+  const inView = props.ownPage === undefined || props.ownPage === activeTab;
+  const open = inView ? holder ?? chosen : null;
 
   const move = (id: string, over: string) => {
     void updateConfig({ tabOrder: moveById(tabs, tab => tab.id, id, over).map(tab => tab.id) });
@@ -149,20 +184,28 @@ function EditableTabs(props: TabsProps) {
           ? <RenameField initial={label} onDone={value => rename(tab.id, value, label)} onCancel={() => setRenaming(null)} />
           : (
             <>
-              <button type="button" aria-current={isActive ? 'page' : undefined} onClick={() => onSwitch?.(tab.id)}
-                onDoubleClick={canRename ? () => setRenaming(tab.id) : undefined}
+              <button type="button" aria-current={isActive ? 'page' : undefined}
+                onClick={() => {
+                  const now = Date.now();
+                  const second = lastSwitch?.id === tab.id && now - lastSwitch.at < DOUBLE_CLICK_MS;
+                  lastSwitch = isActive ? null : { id: tab.id, at: now };
+                  if (second && canRename) { lastSwitch = null; setRenaming(tab.id); return; }
+                  if (inPanel && !isActive) setChosen(null);
+                  onSwitch?.(tab.id);
+                }}
+                onDoubleClick={canRename ? () => { lastSwitch = null; setRenaming(tab.id); } : undefined}
                 className={`nd-btn-menu-link nd-header-tab-link ${isActive ? 'is-active' : ''} ${!inPanel && row[0]?.id === tab.id && flushFirst ? 'is-flush' : ''}`}>
                 {icon && <span className="nd-header-tab-icon"><Emoji emoji={icon} /></span>}
                 <span className="nd-header-tab-name">{label}</span>
               </button>
               {canDelete && (
-                <button type="button" className="nd-header-tab-delete" onClick={() => setPendingDelete(tab)}
+                <button type="button" className="nd-header-tab-delete" onClick={() => setPendingDelete(tab)} onPointerDown={keep} onMouseDown={keep}
                   aria-label={t('pages.settings.deleteNamed', { name: label })} title={t('pages.settings.delete')}>
                   <Trash2 size={11} />
                 </button>
               )}
               {canRename && (
-                <button type="button" className="nd-header-tab-rename" onClick={() => setRenaming(tab.id)}
+                <button type="button" className="nd-header-tab-rename" onClick={() => setRenaming(tab.id)} onPointerDown={keep} onMouseDown={keep}
                   aria-label={t('pages.settings.renameNamed', { name: label })} title={t('pages.settings.rename')}>
                   <Pencil size={11} />
                 </button>
@@ -279,13 +322,25 @@ function RenameField({ initial, onDone, onCancel }: { initial: string; onDone: (
   const [value, setValue] = useState(initial);
   const input = useRef<HTMLInputElement>(null);
   const cancelled = useRef(false);
-  useEffect(() => { input.current?.focus(); input.current?.select(); }, []);
+  // A page just switched to may still be laid out out of sight: focus once it can be.
+  useEffect(() => {
+    let frame = 0, tries = 0;
+    const grab = () => {
+      const field = input.current;
+      if (!field) return;
+      field.focus();
+      field.select();
+      if (document.activeElement !== field && tries++ < 60) frame = requestAnimationFrame(grab);
+    };
+    grab();
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return (
     <input ref={input} className="nd-header-tab-input" value={value} maxLength={100} aria-label={t('pages.settings.name')}
       size={Math.max(6, value.length + 1)}
       onChange={event => setValue(event.target.value)}
       // The drag handle must not swallow keys and clicks typed in the field.
-      onPointerDown={event => event.stopPropagation()} onKeyDown={event => {
+      onPointerDown={keep} onMouseDown={keep} onKeyDown={event => {
         event.stopPropagation();
         if (event.key === 'Enter') input.current?.blur();
         if (event.key === 'Escape') { cancelled.current = true; onCancel(); }

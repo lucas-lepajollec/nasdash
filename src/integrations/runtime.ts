@@ -12,7 +12,7 @@ import { getDataPath } from '@/lib/dataDirectory';
 import { pruneHistory, recordSamples, samplesOf, saveHistory, setHistoryFile } from './history';
 import { type CollectContext, type DeviceVitals, type Metric } from './types';
 import { recordTaskRun, taskSettings } from '@/lib/tasks';
-import { createBackup, isBackupDue, pruneAutomaticBackups } from '@/lib/backups';
+import { createBackup, isBackupDue, pruneBackups } from '@/lib/backups';
 
 /**
  * Background polling of device integrations: every 10 s while at least one
@@ -175,7 +175,7 @@ async function pollAll() {
   }
 }
 
-/** Runs the scheduled backup when due, then drops the oldest automatic ones. */
+/** Runs the scheduled backup when due, then drops the oldest past the number kept. */
 function backupIfDue(config: DashboardConfig) {
   const { backupSchedule, backupKeep } = taskSettings(config);
   if (runtime.__backupRunning || !isBackupDue(backupSchedule)) return;
@@ -183,7 +183,7 @@ function backupIfDue(config: DashboardConfig) {
   const started = Date.now();
   try {
     const backup = createBackup({ automatic: true, appVersion: process.env.npm_package_version });
-    pruneAutomaticBackups(backupKeep);
+    pruneBackups(backupKeep);
     recordTaskRun('backups', { ok: true, note: backup.name, durationMs: Date.now() - started });
   } catch (error) {
     recordTaskRun('backups', { ok: false, note: error instanceof Error ? error.message : String(error), durationMs: Date.now() - started });

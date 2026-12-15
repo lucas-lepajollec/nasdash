@@ -11,7 +11,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetHeaderActions } from '../../widgets/WidgetHeaderActions';
 import { stableColumns } from '../../widgets/content/kit';
 import { useMobileLayout } from '../../layout/MobilePager';
-import { WidgetTitleContext, WidgetTitleVisibility } from '@/widgets/calme';
+import { WidgetTitleContext, WidgetTitlePlacement, WidgetTitleVisibility } from '@/widgets/calme';
 import { prepareSearchText, searchTerms, textMatches } from '@/lib/search/match';
 
 /**
@@ -50,8 +50,9 @@ export default function CategoryCard({
   const { config } = useConfig();
   const hideCategoryTitles = config?.settings?.hideCategoryTitles ?? false;
   const titleChoice = useContext(WidgetTitleContext)?.visible;
-  // The title sits above the card unless the user chose a position.
-  const categoryTitlePosition = config?.settings?.categoryTitlePosition || 'above';
+  // The title sits above the card unless this widget (or, before, every category) put it inside.
+  const titleInside = useContext(WidgetTitleContext)?.inside;
+  const categoryTitlePosition = titleInside === undefined ? config?.settings?.categoryTitlePosition || 'above' : titleInside ? 'inside' : 'above';
 
   const { attributes, listeners, setNodeRef: setDraggable, isDragging } = useDraggable({
     id: `drag-cat-${dndScope ?? category.id}`, disabled: !editMode || embedded, data: { type: 'category', category }
@@ -130,6 +131,7 @@ export default function CategoryCard({
       <span className="nd-category-emoji"><Emoji emoji={category.emoji} /></span>
       <span style={{ flex: '0 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t(category.title)}</span>
       {editMode && <WidgetTitleVisibility shown={titleShown} />}
+      {editMode && <WidgetTitlePlacement inside={categoryTitlePosition === 'inside'} />}
       {editActions && <div className="nd-category-edit-actions">{editActions}</div>}
     </div>
   );
@@ -137,7 +139,7 @@ export default function CategoryCard({
   return (
     <div ref={setNodeRef} style={{ ...style, position: 'relative' }} className="nd-animate-in">
       {categoryTitlePosition === 'above' && titleElement}
-      <div className="nd-card" style={{ position: 'relative' }}>
+      <div className={`nd-card ${categoryTitlePosition === 'inside' ? 'nd-titled-box' : ''}`} style={{ position: 'relative' }}>
         {categoryTitlePosition === 'inside' && titleElement}
       <div 
         ref={node => { setDroppable(node); gridNode.current = node; }} 
