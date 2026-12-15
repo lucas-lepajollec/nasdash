@@ -4315,3 +4315,26 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .ndc-box--flush.nd-titled-box:has(> .is-hidden-title) { padding-top: 34px; }
 /* A title shown or hidden under the pointer: slide and real place swap without animation. */
 .nd-page-grid.nd-page-grid--no-slide > .grid-stack-item { transition: none !important; }
+
+/* The magnet: a small switch and its name, in the editing bar. */
+.nd-page-editor-magnet {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; margin-left: 4px; padding: 0 10px;
+  border: none; border-radius: var(--nd-field-radius); background: transparent; color: var(--nd-text-muted);
+  font: inherit; font-size: 0.8rem; white-space: nowrap; cursor: pointer;
+}
+.nd-page-editor-magnet:hover { background: var(--nd-subcard-bg); color: var(--nd-text); }
+.nd-page-editor-magnet:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 1px; }
+.nd-page-editor-magnet-switch {
+  position: relative; flex: none; width: 24px; height: 14px; border-radius: 7px;
+  background: color-mix(in srgb, var(--nd-text) 22%, transparent); transition: background 0.15s ease;
+}
+.nd-page-editor-magnet-switch::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--nd-text); transition: transform 0.15s ease;
+}
+.nd-page-editor-magnet[aria-checked="true"] .nd-page-editor-magnet-switch { background: var(--nd-accent); }
+.nd-page-editor-magnet[aria-checked="true"] .nd-page-editor-magnet-switch::after { transform: translateX(10px); background: var(--ndc-on-accent); }
+/* Phones and tablets reorder widgets in a list: no magnet there. */
+@media (max-width: 1064px) { .nd-page-editor-magnet { display: none !important; } }
+/* The title and the controls take precedence over the resize edges and corners under them. */
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing :is(.nd-page-widget-actions, .is-hidden-title) { z-index: 310; }

@@ -695,11 +695,14 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
     const host = root.current;
     const instance = grid.current;
     const state = peekState.current;
+    // The next changes show at once, without the slide's animation.
+    const instantly = () => {
+      if (!host) return;
+      host.classList.add('nd-page-grid--no-slide');
+      requestAnimationFrame(() => requestAnimationFrame(() => host.classList.remove('nd-page-grid--no-slide')));
+    };
     const clear = (instant = false) => {
-      if (instant && host) {
-        host.classList.add('nd-page-grid--no-slide');
-        requestAnimationFrame(() => requestAnimationFrame(() => host.classList.remove('nd-page-grid--no-slide')));
-      }
+      if (instant) instantly();
       for (const item of state.moved) {
         item.style.removeProperty('--nd-peek-shift');
         item.classList.remove('nd-page-item--peek');
@@ -717,8 +720,13 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       const layout = displayed;
       const current = layout.find(widget => widget.id === id);
       if (!item.querySelector('.is-hidden-title')) {
-        // Its title was just shown: the slide stays until the widget has grown.
+        // Its title was just shown: it now takes its row inside the widget, so
+        // the widget itself stops sliding (its content stays put); the widgets
+        // below keep their slide until the grid has grown the widget.
         if (state.id === id && current && current.h <= state.h) {
+          instantly();
+          item.style.removeProperty('--nd-peek-shift');
+          item.classList.remove('nd-page-item--peek');
           window.clearTimeout(fallback);
           fallback = window.setTimeout(() => clear(true), 400);
           return;
@@ -730,9 +738,15 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       // then takes the freed row in one frame.
       if (instant && state.id !== id && current) {
         if (!state.hiding || state.hiding.id !== id) {
+          // Meanwhile the widget alone slides by its title row, so its content
+          // stays where it was and the title shows above it.
+          instantly();
+          item.style.setProperty('--nd-peek-shift', `${PEEK_ROWS * GRID_ROW_PX}px`);
+          item.classList.add('nd-page-item--peek');
+          state.moved.add(item);
           state.hiding = { id, h: current.h };
           window.clearTimeout(fallback);
-          fallback = window.setTimeout(() => { state.hiding = null; if (hoveredItem.current === item) peek(item, true); }, 400);
+          fallback = window.setTimeout(() => { state.hiding = { id, h: Infinity }; if (hoveredItem.current === item) peek(item, true); }, 400);
           return;
         }
         if (current.h >= state.hiding.h) return;
