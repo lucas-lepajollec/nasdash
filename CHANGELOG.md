@@ -34,6 +34,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Starting a width change or a drag in edit mode no longer scrolls the page back to the top: a button left focused (often "Edit mode") made the browser scroll to it.
+- A hidden title shown on hover keeps its name on one line: category titles kept room for the controls inside the title row, which left no room for the name, and the eye and arrow could wrap.
+
 - Jellyfin widgets no longer fail with an authentication error when Jellyfin's legacy authorization is turned off: the key is sent in the standard `Authorization: MediaBrowser Token="…"` header, with `X-Emby-Token` kept for Emby and older servers (#203).
 - Showing or hiding a title with its eye while the widget is hovered in edit mode swaps the hover slide for the real place in one frame, without a bounce.
 
