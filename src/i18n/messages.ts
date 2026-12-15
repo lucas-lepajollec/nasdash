@@ -2734,6 +2734,19 @@ const en: Dictionary = {
   'pages.editor.magnetShort': "Magnet",
   'pages.widget.titleInside': "Put the title inside the widget",
   'pages.widget.titleAbove': "Put the title above the widget",
+  'access.pages': "Pages",
+  'access.widgets': "Widgets",
+  'access.widgetsHint': "Some widgets go together (all media and music widgets, every machine reading). Widgets not listed, such as bookmarks, quotes or the page menu, need no permission; Docker and network tools follow their page.",
+  'access.count': "{count} of {total}",
+  'access.search': "Search widgets",
+  'access.noMatch': "No widget matches.",
+  'access.allHint': "Everything ticked also opens the pages and widgets added later.",
+  'access.permission.devices': "Machines and their readings",
+  'access.permission.dockercontainers': "Docker containers and updates",
+  'access.permission.proxy-domains': "Reverse proxy (domains and certificates)",
+  'access.permission.media': "Media, music, downloads and reading",
+  'access.permission.photos': "Photos",
+  'access.permission.clock': "Clock and countdown",
 };
 
 const fr: Dictionary = {
@@ -5454,6 +5467,19 @@ const fr: Dictionary = {
   'pages.editor.magnetShort': "Aimant",
   'pages.widget.titleInside': "Mettre le titre dans le widget",
   'pages.widget.titleAbove': "Mettre le titre au-dessus du widget",
+  'access.pages': "Pages",
+  'access.widgets': "Widgets",
+  'access.widgetsHint': "Certains widgets vont ensemble (tous les widgets média et musique, toutes les mesures des machines). Les widgets absents de la liste, comme les favoris, les citations ou le menu des pages, ne demandent aucune autorisation ; les outils Docker et réseau suivent leur page.",
+  'access.count': "{count} sur {total}",
+  'access.search': "Rechercher un widget",
+  'access.noMatch': "Aucun widget ne correspond.",
+  'access.allHint': "Tout cocher ouvre aussi les pages et widgets ajoutés plus tard.",
+  'access.permission.devices': "Machines et leurs mesures",
+  'access.permission.dockercontainers': "Conteneurs Docker et mises à jour",
+  'access.permission.proxy-domains': "Proxy inverse (domaines et certificats)",
+  'access.permission.media': "Médias, musique, téléchargements et lecture",
+  'access.permission.photos': "Photos",
+  'access.permission.clock': "Horloge et compte à rebours",
 };
 
 const es: Dictionary = {
@@ -8174,6 +8200,19 @@ const es: Dictionary = {
   'pages.editor.magnetShort': "Imán",
   'pages.widget.titleInside': "Poner el título dentro del widget",
   'pages.widget.titleAbove': "Poner el título encima del widget",
+  'access.pages': "Páginas",
+  'access.widgets': "Widgets",
+  'access.widgetsHint': "Algunos widgets van juntos (todos los de medios y música, todas las lecturas de las máquinas). Los widgets que no aparecen, como los marcadores, las citas o el menú de páginas, no necesitan permiso; las herramientas de Docker y de red siguen a su página.",
+  'access.count': "{count} de {total}",
+  'access.search': "Buscar un widget",
+  'access.noMatch': "Ningún widget coincide.",
+  'access.allHint': "Marcarlo todo abre también las páginas y widgets añadidos más tarde.",
+  'access.permission.devices': "Máquinas y sus lecturas",
+  'access.permission.dockercontainers': "Contenedores Docker y actualizaciones",
+  'access.permission.proxy-domains': "Proxy inverso (dominios y certificados)",
+  'access.permission.media': "Medios, música, descargas y lectura",
+  'access.permission.photos': "Fotos",
+  'access.permission.clock': "Reloj y cuenta atrás",
 };
 
 const de: Dictionary = {
@@ -10894,6 +10933,19 @@ const de: Dictionary = {
   'pages.editor.magnetShort': "Magnet",
   'pages.widget.titleInside': "Titel in das Widget setzen",
   'pages.widget.titleAbove': "Titel über das Widget setzen",
+  'access.pages': "Seiten",
+  'access.widgets': "Widgets",
+  'access.widgetsHint': "Manche Widgets gehören zusammen (alle Medien- und Musik-Widgets, alle Messwerte der Maschinen). Nicht aufgeführte Widgets wie Lesezeichen, Zitate oder das Seitenmenü brauchen keine Berechtigung; Docker- und Netzwerkwerkzeuge folgen ihrer Seite.",
+  'access.count': "{count} von {total}",
+  'access.search': "Widget suchen",
+  'access.noMatch': "Kein Widget passt.",
+  'access.allHint': "Alles angehakt öffnet auch später hinzugefügte Seiten und Widgets.",
+  'access.permission.devices': "Maschinen und ihre Messwerte",
+  'access.permission.dockercontainers': "Docker-Container und Updates",
+  'access.permission.proxy-domains': "Reverse Proxy (Domains und Zertifikate)",
+  'access.permission.media': "Medien, Musik, Downloads und Lesen",
+  'access.permission.photos': "Fotos",
+  'access.permission.clock': "Uhr und Countdown",
 };
 
 const it: Dictionary = {
@@ -13613,6 +13665,19 @@ const it: Dictionary = {
   'pages.editor.magnetShort': "Magnete",
   'pages.widget.titleInside': "Metti il titolo dentro il widget",
   'pages.widget.titleAbove': "Metti il titolo sopra il widget",
+  'access.pages': "Pagine",
+  'access.widgets': "Widget",
+  'access.widgetsHint': "Alcuni widget vanno insieme (tutti i widget multimediali e musicali, tutte le letture delle macchine). I widget non elencati, come segnalibri, citazioni o menu delle pagine, non richiedono permessi; gli strumenti Docker e di rete seguono la loro pagina.",
+  'access.count': "{count} su {total}",
+  'access.search': "Cerca un widget",
+  'access.noMatch': "Nessun widget corrisponde.",
+  'access.allHint': "Selezionare tutto apre anche le pagine e i widget aggiunti in seguito.",
+  'access.permission.devices': "Macchine e le loro letture",
+  'access.permission.dockercontainers': "Container Docker e aggiornamenti",
+  'access.permission.proxy-domains': "Reverse proxy (domini e certificati)",
+  'access.permission.media': "Media, musica, download e lettura",
+  'access.permission.photos': "Foto",
+  'access.permission.clock': "Orologio e conto alla rovescia",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

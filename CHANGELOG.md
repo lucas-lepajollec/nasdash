@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Settings → Users and access: what a viewer may see is ticked in two lists instead of bubbles. Pages are the dashboard's real pages, in menu order with their icons; widgets are grouped by kind, searchable, with a count, and shared permissions say which widgets they open. Everything ticked is saved as no restriction, so pages and widgets added later are open too.
+
 - Each widget chooses where its title sits: an arrow beside the title's eye in edit mode puts it inside the widget's block or back above it (categories included). Inside, the edit controls show in the block on the title's line, and a hidden title shows there on hover with the block reaching up behind it. The two appearance settings for titles (widget titles, category titles and their position) are gone; widgets without their own choice keep what those settings said.
 
 - Bookmark folders show the icons of the first four sites they hold, in every display, instead of a folder symbol or their own icon.

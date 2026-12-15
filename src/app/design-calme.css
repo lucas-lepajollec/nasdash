@@ -4363,3 +4363,16 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing.is-actions-above .nd-titled-box > .is-hidden-title { right: 17px; }
 .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing.is-actions-above .nd-card.nd-titled-box > .is-hidden-title { right: 10px; }
 .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing.is-actions-above :is(.ndc-title, .nd-category-title-above, .nd-category-title, .nd-page-widget-edit-title) { padding-right: 2px !important; }
+
+/* Settings → Users and access: what a viewer may see, as lists to tick. */
+.ndc-access { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.ndc-access-count { margin-left: 6px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--nd-text-dimmed); }
+.ndc-access-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); column-gap: 24px; }
+.ndc-access-group { grid-column: 1 / -1; margin: 14px 0 2px; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--nd-text-dimmed); }
+.ndc-access-group:first-child { margin-top: 0; }
+.ndc-access-list .ndc-check-row { min-width: 0; text-align: left; }
+.ndc-access-icon { display: inline-flex; flex: none; width: 18px; justify-content: center; }
+.ndc-access-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ndc-access-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ndc-access-detail { font-size: 0.7rem; color: var(--nd-text-dimmed); }
+.ndc-access .ndc-page-search-bar, .ndc-access .ndc-page-search { margin: 0; }

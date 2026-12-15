@@ -269,22 +269,6 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     ]
   },
   {
-    tab: "security",
-    label: "Onglets autorisés",
-    words: [
-      "settings.calme.all",
-      "settings.calme.none"
-    ]
-  },
-  {
-    tab: "security",
-    label: "Widgets autorisés",
-    words: [
-      "settings.calme.all",
-      "settings.calme.none"
-    ]
-  },
-  {
     tab: "tabs-general",
     label: "settings.calme.dock",
     words: []
