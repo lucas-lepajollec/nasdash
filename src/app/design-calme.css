@@ -1358,8 +1358,9 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--nd-accent) 10%, transparent);
-  color: var(--nd-accent);
+  /* Solid, like every main button: the accent behind, the button text colour on it. */
+  background: var(--nd-accent);
+  color: var(--ndc-on-accent);
 }
 
 .ndc-action-grip { background: transparent; color: var(--nd-text-dimmed); cursor: grab; }
@@ -1375,6 +1376,29 @@ body[data-design="calme"] .nd-service--bento .nd-service-name {
 }
 
 .ndc-action-sub { font-size: 0.68rem; color: var(--nd-text-dimmed); }
+.ndc-action-icon .nd-icon-glyph { color: inherit; }
+
+/* Buttons: each action a solid button, its icon and name in the button text colour. */
+.ndc-actions--buttons { --fit-min: 170px; --fit-max: 260px; gap: 8px; margin: 0; }
+.ndc-action--buttons { justify-content: center; gap: 8px; min-height: 38px; padding: 8px 12px; border-radius: var(--nd-field-radius, 6px); background: var(--nd-accent); color: var(--ndc-on-accent); }
+.ndc-action--buttons:hover, .ndc-action--buttons:focus-visible { background: var(--nd-accent); filter: brightness(1.08); }
+.ndc-action--buttons .ndc-action-icon { width: auto; height: auto; background: none; color: inherit; }
+.ndc-action--buttons .ndc-action-text { flex: 0 1 auto; }
+.ndc-action--buttons .ndc-action-name { color: inherit; font-weight: 500; }
+.ndc-action--buttons.ndc-action--editing { filter: none; }
+.ndc-action--buttons .ndc-icon-button { color: inherit; opacity: 0.8; }
+.ndc-action--buttons .ndc-icon-button:hover { background: color-mix(in srgb, var(--ndc-on-accent) 14%, transparent); }
+
+/* Icons: a solid square over the action's name, like a dock. */
+.ndc-actions--icons { --fit-min: 76px; --fit-max: 104px; gap: 4px; margin: 0 -4px; }
+.ndc-action--icons { position: relative; flex-direction: column; gap: 7px; padding: 10px 4px 8px; text-align: center; }
+.ndc-action--icons .ndc-action-icon { width: 42px; height: 42px; border-radius: min(var(--nd-card-radius), 12px); }
+.ndc-action--icons .ndc-action-text { align-items: center; width: 100%; }
+.ndc-action--icons .ndc-action-name { max-width: 100%; font-size: 0.7rem; color: var(--nd-text-muted); }
+.ndc-action--icons:hover .ndc-action-name { color: var(--nd-text); }
+.ndc-action--icons.ndc-action--editing .ndc-icon-button { position: absolute; top: 2px; right: 2px; }
+.ndc-action--editing:is(.ndc-action--buttons, .ndc-action--icons) { cursor: grab; touch-action: none; }
+.ndc-action-icon-pick { color: var(--nd-text); }
 
 /* ---------- Small shared bits ---------- */
 .ndc-link {
@@ -1589,6 +1613,9 @@ body[data-design="calme"] .nd-settings-modal.ndc-settings {
   color: var(--nd-text);
   font: inherit;
   font-size: 0.78rem;
+  /* The line box holds the descenders too: one pixel down puts the letters
+     themselves in the middle of the field. */
+  padding: 2px 0 0;
 }
 
 .ndc-settings-search input::-webkit-search-cancel-button { display: none; }
@@ -1942,6 +1969,16 @@ body[data-design="calme"] .ndc-settings .nd-settings-content h4 { font-weight: 5
 
 .ndc-field { display: flex; gap: 8px; width: 100%; }
 .ndc-field .nd-input { flex: 1; min-width: 0; }
+.ndc-clearable { position: relative; display: flex; flex: 1; min-width: 0; }
+.ndc-clearable .nd-input { padding-right: 34px; }
+.ndc-clearable-button {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  display: grid; place-items: center; width: 22px; height: 22px; padding: 0;
+  border: none; border-radius: 50%; background: transparent; color: var(--nd-text-dimmed); cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.ndc-clearable-button:hover { color: var(--nd-text); background: color-mix(in srgb, var(--nd-text) 10%, transparent); }
+.ndc-clearable-button:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 1px; }
 
 @media (max-width: 700px) {
   .ndc-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2155,8 +2192,6 @@ body[data-design="calme"] .ndc-settings .nd-page-settings-card { background: tra
 body[data-design="calme"] .ndc-settings .nd-page-settings-card + .nd-page-settings-card { margin-top: 30px; }
 body[data-design="calme"] .ndc-settings .nd-page-settings-item { border: none; border-top: 1px solid var(--nd-card-border); border-radius: 0; background: transparent; padding-left: 0; padding-right: 0; }
 body[data-design="calme"] .ndc-settings .nd-page-settings-item strong { font-weight: 500; }
-body[data-design="calme"] .ndc-settings .nd-page-settings-template { background: transparent; box-shadow: none; }
-body[data-design="calme"] .ndc-settings .nd-page-settings-template strong { font-weight: 500; }
 
 /* Text buttons with an icon: the icon sits beside the label. */
 .ndc-text-button { display: inline-flex; align-items: center; gap: 4px; }
@@ -2316,7 +2351,14 @@ body[data-design="calme"] .nd-modal-overlay {
   pointer-events: none;
   -webkit-backdrop-filter: var(--nd-overlay-blur, blur(6px));
   backdrop-filter: var(--nd-overlay-blur, blur(6px));
+  animation: nd-fade-in 0.15s ease-out;
 }
+/* The overlay fades in by its colour, not its opacity: while an element fades
+   by opacity it is where a blur inside it stops looking, so the page behind
+   showed sharp, then blurred at once when the fade ended (a flash of the
+   wallpaper on every dialog opened). The blur layer fades by itself. */
+.nd-modal-overlay { animation: nd-overlay-in 0.15s ease-out !important; }
+@keyframes nd-overlay-in { from { background-color: transparent; } }
 body[data-design="calme"] .nd-modal-overlay { --nd-overlay-blur: blur(2px); }
 .light .nd-modal-overlay { --nd-overlay-blur: blur(12px) !important; }
 
@@ -3622,52 +3664,39 @@ body[data-design="calme"] .nd-service-tooltip-arrow { color: var(--nd-text-dimme
 .ndc-media-actions { display: inline-flex; gap: 2px; flex-shrink: 0; }
 .ndc-icon-button.ndc-danger:hover { color: var(--nd-red); }
 
-/* Settings → Tasks and backups. */
-.ndc-tasks, .ndc-backups { list-style: none; margin: 0; padding: 0; border: 1px solid var(--nd-card-border); border-radius: 6px; }
-.ndc-task {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  grid-template-areas: "icon name state" "icon meta rhythm";
-  align-items: center;
-  gap: 6px 12px;
-  padding: 12px 14px;
-}
-.ndc-task + .ndc-task, .ndc-backup + .ndc-backup { border-top: 1px solid var(--nd-card-border); }
-.ndc-task-icon { grid-area: icon; align-self: start; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 5px; background: var(--nd-icon-bg); color: var(--nd-text-muted); flex-shrink: 0; }
-.ndc-task-name { grid-area: name; display: inline-flex; align-items: center; gap: 2px; font-size: 0.82rem; color: var(--nd-text); min-width: 0; }
-.ndc-task-state { grid-area: state; justify-self: end; }
-.ndc-task-meta { grid-area: meta; display: flex; flex-direction: column; gap: 2px; font-size: 0.7rem; color: var(--nd-text-muted); min-width: 0; }
-.ndc-task-note { color: var(--nd-text-dimmed); }
-.ndc-int-state.is-partial { color: var(--nd-text-muted); }
-.ndc-task-rhythm { grid-area: rhythm; justify-self: end; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 14px; }
-.ndc-task-select { display: inline-flex; align-items: center; gap: 8px; font-size: 0.7rem; color: var(--nd-text-muted); }
+/* Settings → Tasks and backups: setting rows like the rest of the settings, no icons. */
+.ndc-task-line > span { white-space: nowrap; }
+/* A task's rhythms go under its name as soon as the line cannot hold both. */
+.ndc-set-row.ndc-task-row { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; row-gap: 10px; }
+.ndc-task-row > .ndc-set-row-text { flex: 1 1 220px; min-width: 0; }
+.ndc-task-row > .ndc-set-row-control { flex: 0 1 auto; max-width: 100%; }
+.ndc-backups-more { margin-top: 8px; padding: 4px 0; border: none; background: none; font: inherit; font-size: 0.76rem; cursor: pointer; }
+.ndc-task-problem { color: var(--nd-red); }
+.ndc-task-rhythm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; }
+.ndc-task-select { display: inline-flex; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--nd-text-muted); }
 .ndc-task-select > span { white-space: nowrap; }
-.ndc-task-select > :last-child { width: 112px; }
-.ndc-task-fixed { font-size: 0.7rem; color: var(--nd-text-dimmed); }
-@container (max-width: 560px) {
-  .ndc-task { grid-template-areas: "icon name state" "icon meta meta" "icon rhythm rhythm"; }
-  .ndc-task-rhythm { justify-self: start; justify-content: flex-start; }
-}
-
+.ndc-task-select-box { display: block; flex: none; width: 104px; }
+.ndc-task-fixed { font-size: 0.78rem; color: var(--nd-text-muted); }
 .ndc-backup-now { height: 30px; gap: 6px; }
-.ndc-backup-plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px 20px; padding: 14px; border: 1px solid var(--nd-card-border); border-radius: 6px; }
-.ndc-backup-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.ndc-backup-field.is-off { opacity: 0.45; pointer-events: none; }
-.ndc-backup-label { display: inline-flex; align-items: center; gap: 2px; font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--nd-text-dimmed); }
-.ndc-backup-keep { max-width: 170px; }
-.ndc-backup-value { font-size: 0.8rem; color: var(--nd-text); line-height: 32px; }
-.ndc-backup-list-head { margin: 20px 0 8px; font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--nd-text-dimmed); }
-.ndc-backup { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; }
-.ndc-backup .ndc-task-icon { align-self: center; }
-.ndc-backup-text { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 3px; }
-.ndc-backup-date { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.8rem; color: var(--nd-text); }
-.ndc-backup-sub { font-size: 0.68rem; color: var(--nd-text-dimmed); }
-.ndc-restore { margin-top: 20px; padding: 14px 16px; border-radius: 6px; background: var(--ndc-well); }
+.ndc-backup-keep { display: block; width: 210px; max-width: 100%; }
+.ndc-backups { list-style: none; margin: 0; padding: 0; }
+.ndc-backup { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--nd-card-border); }
+.ndc-backup-text { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
+.ndc-backup-date { font-size: 0.84rem; color: var(--nd-text); }
+.ndc-backup-sub { font-size: 0.74rem; color: var(--nd-text-dimmed); }
+.ndc-backup-actions { display: inline-flex; gap: 2px; flex-shrink: 0; }
+.ndc-restore { padding: 14px 16px; border-radius: 6px; background: var(--ndc-well); }
 .ndc-restore-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-.ndc-restore-title { font-size: 0.8rem; color: var(--nd-text); }
-.ndc-restore-head .ndc-link { font-size: 0.72rem; }
-.ndc-restore-steps { margin: 0; padding-left: 18px; list-style: decimal; display: flex; flex-direction: column; gap: 6px; font-size: 0.72rem; line-height: 1.5; color: var(--nd-text-muted); }
-.ndc-restore-steps code { display: inline-block; margin-top: 4px; padding: 3px 7px; border-radius: 5px; background: color-mix(in srgb, var(--nd-text) 7%, transparent); color: var(--nd-text); font-size: 0.68rem; word-break: break-all; }
+.ndc-restore-title { font-size: 0.84rem; color: var(--nd-text); }
+.ndc-restore-head .ndc-link { font-size: 0.74rem; }
+.ndc-restore-steps { margin: 0; padding-left: 18px; list-style: decimal; display: flex; flex-direction: column; gap: 6px; font-size: 0.74rem; line-height: 1.5; color: var(--nd-text-muted); }
+.ndc-restore-steps code { display: block; width: fit-content; max-width: 100%; margin-top: 6px; padding: 4px 8px; border-radius: 5px; background: color-mix(in srgb, var(--nd-text) 7%, transparent); color: var(--nd-text); font-size: 0.7rem; overflow-wrap: anywhere; }
+/* Phones: the rhythms go under the task, from the left. */
+@media (max-width: 700px) {
+  .ndc-task-rhythm { flex: 1; flex-direction: column; align-items: stretch; gap: 8px; }
+  .ndc-task-select { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .ndc-task-select-box { width: auto; min-width: 0; }
+}
 
 /* Settings → Help. */
 .ndc-help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px; }
@@ -3681,9 +3710,6 @@ body[data-design="calme"] .nd-service-tooltip-arrow { color: var(--nd-text-dimme
 .ndc-help-desc { font-size: 0.66rem; color: var(--nd-text-muted); line-height: 1.4; }
 .ndc-help-arrow { color: var(--nd-text-dimmed); flex-shrink: 0; }
 .ndc-media-logos { margin-top: 26px; }
-.ndc-task-rhythm > span:first-child { white-space: nowrap; }
-.ndc-tasks { container-type: inline-size; }
-@media (max-width: 520px) { .ndc-int-state.ndc-task-state { display: inline-flex; } }
 
 /* Phone and tablet order (edit mode below the grid width). */
 .nd-mobile-order { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; padding-bottom: 120px; }
@@ -4227,3 +4253,65 @@ body[data-design="calme"] .nd-hw-menu--segmented.nd-menu-style-sample .nd-header
 .ndc-title { flex-wrap: wrap; row-gap: 2px; }
 .ndc-title > :first-child { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-title-aside { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Edit mode on the grid: a hidden title takes no room, so the page is laid out
+   exactly as outside edit mode. While its widget is hovered (`--peek`, set by
+   PageView) the widget and the ones it would overlap slide down by a title
+   row, for display only, and the title shows in that row like a shown one
+   (dimmed, with its crossed eye), the controls on its line. */
+/* Only items that slide get a translation (it would make every widget a
+   containing block for fixed menus inside it); the slide back is animated by
+   the transition left on the item. */
+.nd-page-grid--editing:not(.nd-page-grid--compact-editing) > .grid-stack-item { transition: translate 0.16s ease; }
+.nd-page-grid--editing.grid-stack-animate:not(.nd-page-grid--compact-editing) > .grid-stack-item { transition: left 0.3s, right 0.3s, top 0.3s, height 0.3s, width 0.3s, translate 0.16s ease; }
+.nd-page-grid--editing.grid-stack-animate > .grid-stack-item:is(.ui-draggable-dragging, .grid-stack-placeholder) { transition: none; }
+.nd-page-grid--editing:not(.nd-page-grid--compact-editing) > .grid-stack-item[style*="--nd-peek-shift"] { translate: 0 var(--nd-peek-shift); }
+.nd-page-grid--editing > .grid-stack-item.ui-draggable-dragging { translate: none; transition: none; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing :is(.ndc-title, .nd-page-widget-edit-title, .nd-category-title-above, .nd-category-title).is-hidden-title {
+  position: absolute;
+  top: -26px;
+  left: 0;
+  right: calc(var(--nd-page-actions-width, 0px) + 12px);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .is-hidden-title {
+  opacity: 1;
+  pointer-events: auto;
+}
+.nd-page-grid .nd-page-widget--editing .is-hidden-title > .ndc-title-aside { display: none; }
+/* The row it slid into belongs to the widget: the pointer stays on it there. */
+.nd-page-grid > .grid-stack-item.nd-page-item--peek::before { content: ''; position: absolute; left: 0; right: 0; top: -28px; height: 28px; }
+/* Its controls sit on that title row, as for a shown title. */
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.is-hidden-title):not(:has(.nd-titled-box)) > .nd-page-widget-actions { top: -32px; }
+/* The hovered widget comes forward, above its neighbours' resize edges. */
+.nd-page-grid--editing:not(.nd-page-grid--compact-editing) > .grid-stack-item:hover { z-index: 400; }
+
+/* ---------- A title inside its widget's block (`settings.titleInside`) ---------- */
+.ndc-title.ndc-title--inside { margin: 0 0 12px; padding-left: 0; }
+.nd-titled-box { position: relative; }
+/* Edit mode: the controls sit inside the block, on the title's line. */
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.ndc-title--inside) > .nd-page-widget-actions { top: 9px; right: 10px; }
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.nd-titled-box > .nd-category-title) > .nd-page-widget-actions { top: 4px; right: 6px; }
+/* A hidden title inside: out of the way until its widget is hovered; then the
+   block reaches up into the row the widget slid away from (moved up and
+   padded by the same amount: same height overall, nothing re-measured, no
+   margin collapsing into the widget) and the title sits at its top, the controls on its line. */
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .nd-titled-box > .is-hidden-title:is(.ndc-title, .nd-category-title) {
+  top: 15px; left: 17px; right: calc(var(--nd-page-actions-width, 0px) + 22px);
+}
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .nd-card.nd-titled-box > .is-hidden-title { top: 10px; left: 10px; right: calc(var(--nd-page-actions-width, 0px) + 16px); }
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .ndc-box.nd-titled-box:has(> .is-hidden-title) { top: -28px; margin-bottom: -28px; padding-top: 43px; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .nd-card.nd-titled-box:has(> .is-hidden-title) { top: -28px; margin-bottom: -28px; padding-top: 38px; }
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.nd-titled-box > .ndc-title.is-hidden-title) > .nd-page-widget-actions { top: -19px; }
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.nd-titled-box > .nd-category-title.is-hidden-title) > .nd-page-widget-actions { top: -22px; }
+/* Flush blocks (lists drawing their own rows) keep the title clear of their edge. */
+.ndc-box--flush > .ndc-title.ndc-title--inside { margin: 6px 8px 8px; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .ndc-box--flush.nd-titled-box > .is-hidden-title { top: 6px; left: 8px; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .ndc-box--flush.nd-titled-box:has(> .is-hidden-title) { padding-top: 34px; }
+/* A title shown or hidden under the pointer: slide and real place swap without animation. */
+.nd-page-grid.nd-page-grid--no-slide > .grid-stack-item { transition: none !important; }

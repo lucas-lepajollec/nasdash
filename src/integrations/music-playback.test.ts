@@ -23,7 +23,7 @@ it.each(['jellyfin', 'emby'])('resolves ordered %s queue IDs, including repeated
   expect(session).toMatchObject({ canControl: true, track: { albumId: 'album', playedAt: Date.parse('2026-01-15T12:00:00Z') } });
   expect(session.next?.map(item => item.id)).toEqual(['next2', 'next1']);
   expect(json.mock.calls.some(([, path]) => path.includes('/Items?Ids=next2%2Cnext1'))).toBe(true);
-  for (const [, path, options] of json.mock.calls) { expect(path.startsWith(type === 'emby' ? '/emby/' : '/')).toBe(true); expect(options?.headers).toEqual({ 'X-Emby-Token': 'fictional-key' }); }
+  for (const [, path, options] of json.mock.calls) { expect(path.startsWith(type === 'emby' ? '/emby/' : '/')).toBe(true); expect(options?.headers).toEqual({ Authorization: 'MediaBrowser Token="fictional-key"', 'X-Emby-Token': 'fictional-key' }); }
 });
 it('merges per-user Jellyfin track history by last-play date and omits never-played tracks', async () => {
   json.mockImplementation(async (_instance, path) => path === '/Users' ? [{ Id: 'a' }, { Id: 'b' }] : { Items: [
@@ -54,7 +54,7 @@ it.each(['jellyfin', 'emby'])('maps %s playlists, album and playlist tracks, sea
   expect(path).toContain(type === 'emby' ? '/emby/Audio/song/universal.mp3?DeviceId=NasDash' : '/Audio/song/universal?UserId=alex'); expect(path).not.toMatch(/api_key|fictional-key/);
   for (const [action, command] of [['playpause', 'PlayPause'], ['next', 'NextTrack'], ['previous', 'PreviousTrack']] as const) {
     await controlJellyfinMusic(instance, 'session', action);
-    expect(json).toHaveBeenCalledWith(instance, `${prefix}/Sessions/session/Playing/${command}`, { method: 'POST', headers: { 'X-Emby-Token': 'fictional-key' }, json: { Command: command } });
+    expect(json).toHaveBeenCalledWith(instance, `${prefix}/Sessions/session/Playing/${command}`, { method: 'POST', headers: { Authorization: 'MediaBrowser Token="fictional-key"', 'X-Emby-Token': 'fictional-key' }, json: { Command: command } });
   }
   await expect(controlJellyfinMusic(instance, 'unknown', 'next')).rejects.toMatchObject({ status: 403 });
 });

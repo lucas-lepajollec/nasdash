@@ -22,7 +22,8 @@ import { List, Plus, Settings2, SquareStack, X } from 'lucide-react';
 import { WidgetTitleContext, WidgetTitleText, WidgetTitleVisibility } from '@/widgets/calme';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { applyPlacements, isHiddenOnMobile, mobileOrder, pushOverlaps, reflowHeights, removeWidget, settleBelow, snapWidth, widthFormats } from '@/lib/pages/operations';
+import { applyPlacements, isHiddenOnMobile, mobileOrder, pushOverlaps, reflowHeights, removeWidget, settleBelow, snapToEdges, snapWidth, widthFormats } from '@/lib/pages/operations';
+import { magnetEnabled } from '@/lib/pages/magnet';
 import { MobileOrderEditor } from './MobileOrderEditor';
 import { CalmeInfo } from '../modals/settings/shared/CalmeControls';
 import { growMenusIntoFreedColumns, HEADER_WIDGET_TYPES, isLastRequiredWidget } from '@/lib/pages/header';
@@ -79,6 +80,10 @@ const TABLET_MAX_WIDTH = 1000;
 const COMPACT_GAP = 16;
 /** Grid gutter: half on each side of every widget, 16 px between widgets. */
 const GRID_MARGIN = 8;
+/** How close (in 4 px rows, so 16 px) a dropped widget must be to an edge for the magnet to line it up: gentle. */
+const MAGNET_ROWS = 4;
+/** The room a hidden title takes while its widget is hovered in edit mode (7 rows, 28 px: a shown title's row). */
+const PEEK_ROWS = 7;
 
 /** Controls inside widgets keep working: a widget drag never starts from them. */
 const NO_WIDGET_DRAG = [
@@ -235,6 +240,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
   // placeholder (which refuses big jumps across widgets and lags behind).
   // Moved directly, not through React: a drag then re-renders no widget.
   const dropPreview = useRef<HTMLDivElement>(null);
+  const snapGuide = useRef<HTMLDivElement>(null);
   const heightsRef = useRef(heights);
   useEffect(() => { heightsRef.current = heights; }, [heights]);
   const editRef = useRef(edit);
@@ -313,7 +319,32 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
         const column = gridWidth / GRID_COLUMNS;
         const x = Math.min(GRID_COLUMNS - moved.w, Math.max(0, Math.round(release.left / column)));
         const y = Math.max(0, Math.round(release.top / GRID_ROW_PX));
-        return settleBelow(placements.map(placement => placement.id === moved.id ? { ...placement, x, y } : placement), moved.id);
+        let placed = placements.map(placement => placement.id === moved.id ? { ...placement, x, y } : placement);
+        // The magnet: close to a neighbour's edge, the widget lines up with it.
+        guide = null;
+        if (magnetEnabled()) {
+          const snapped = snapToEdges(placed, moved.id, MAGNET_ROWS);
+          placed = snapped.widgets;
+          guide = snapped.guide;
+        }
+        const settled = settleBelow(placed, moved.id);
+        const landed = settled.find(placement => placement.id === moved.id);
+        if (guide && landed?.y !== placed.find(placement => placement.id === moved.id)?.y) guide = null;
+        return settled;
+      };
+      // The edge the dragged widget lines up with, drawn as a thin line.
+      let guide: { row: number; bottom: boolean; from: number; to: number } | null = null;
+      let guideAt = '';
+      const showGuide = (line: typeof guide) => {
+        const el = snapGuide.current;
+        const at = line ? `${line.row},${line.bottom},${line.from},${line.to}` : '';
+        if (!el || at === guideAt) return;
+        guideAt = at;
+        el.hidden = !line;
+        if (!line) return;
+        el.style.top = `${line.row * GRID_ROW_PX + (line.bottom ? -GRID_MARGIN : GRID_MARGIN)}px`;
+        el.style.left = `calc(${(line.from / GRID_COLUMNS) * 100}% + ${GRID_MARGIN}px)`;
+        el.style.width = `calc(${((line.to - line.from) / GRID_COLUMNS) * 100}% - ${GRID_MARGIN * 2}px)`;
       };
       let previewFrame = 0;
       // Reads the last pointer position into `dropped` (once per frame at most).
@@ -365,6 +396,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
         previewFrame = 0;
         locate = null;
         showPreview(null);
+        showGuide(null);
         unhold();
         const release = dropped;
         dropped = null;
@@ -421,6 +453,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
             const layout = settled ? reflowHeights(pushOverlaps(settled, id), heightsRef.current) : null;
             const target = layout?.find(placement => placement.id === id);
             showPreview(target ?? null);
+            showGuide(target ? guide : null);
             if (layout) hold(layout, id);
           });
         };
@@ -648,6 +681,109 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
     grid.current?.setStatic(!editable);
   }, [editable, ready]);
 
+  // Edit mode, on the grid: a widget whose title is hidden shows it on hover,
+  // with its controls, in a title row of its own. Nothing moves on the grid:
+  // the widget and the ones it would then overlap slide down for display only
+  // (as if it grew by a title row) and slide back when the pointer leaves.
+  // Never during a drag or a width change.
+  const hoveredItem = useRef<HTMLElement | null>(null);
+  // What slid, kept across layout changes: a title shown under a still pointer
+  // keeps its slide until the widget really holds the title row, then the two
+  // swap in one frame, without animation (no bounce).
+  const peekState = useRef<{ id: string | null; h: number; moved: Set<HTMLElement>; hiding: { id: string; h: number } | null }>({ id: null, h: 0, moved: new Set(), hiding: null });
+  useLayoutEffect(() => {
+    const host = root.current;
+    const instance = grid.current;
+    const state = peekState.current;
+    const clear = (instant = false) => {
+      if (instant && host) {
+        host.classList.add('nd-page-grid--no-slide');
+        requestAnimationFrame(() => requestAnimationFrame(() => host.classList.remove('nd-page-grid--no-slide')));
+      }
+      for (const item of state.moved) {
+        item.style.removeProperty('--nd-peek-shift');
+        item.classList.remove('nd-page-item--peek');
+      }
+      state.moved.clear();
+      state.id = null;
+    };
+    if (!editable || !ready || !host || !instance || gesture || resize) { clear(true); return; }
+    let leaving = 0;
+    let fallback = 0;
+    const peek = (item: HTMLElement, instant = false) => {
+      const id = item.getAttribute('gs-id');
+      if (!id) return;
+      // This render's layout (the ref is only updated after layout effects).
+      const layout = displayed;
+      const current = layout.find(widget => widget.id === id);
+      if (!item.querySelector('.is-hidden-title')) {
+        // Its title was just shown: the slide stays until the widget has grown.
+        if (state.id === id && current && current.h <= state.h) {
+          window.clearTimeout(fallback);
+          fallback = window.setTimeout(() => clear(true), 400);
+          return;
+        }
+        clear(state.id === id || instant);
+        return;
+      }
+      // Its title was just hidden: the slide waits until the widget has shrunk,
+      // then takes the freed row in one frame.
+      if (instant && state.id !== id && current) {
+        if (!state.hiding || state.hiding.id !== id) {
+          state.hiding = { id, h: current.h };
+          window.clearTimeout(fallback);
+          fallback = window.setTimeout(() => { state.hiding = null; if (hoveredItem.current === item) peek(item, true); }, 400);
+          return;
+        }
+        if (current.h >= state.hiding.h) return;
+      }
+      state.hiding = null;
+      window.clearTimeout(fallback);
+      clear(true);
+      state.id = id;
+      state.h = current?.h ?? 0;
+      const pushed = pushOverlaps(layout.map(widget => widget.id === id ? { ...widget, h: widget.h + PEEK_ROWS } : widget), id);
+      const items = new Map(instance.engine.nodes.map((node: GridStackNode) => [String(node.id), node.el as HTMLElement | undefined]));
+      layout.forEach((widget, index) => {
+        const shift = widget.id === id ? PEEK_ROWS : pushed[index].y - widget.y;
+        const el = items.get(widget.id);
+        if (!el || shift <= 0) return;
+        el.style.setProperty('--nd-peek-shift', `${shift * GRID_ROW_PX}px`);
+        state.moved.add(el);
+      });
+      item.classList.add('nd-page-item--peek');
+      state.moved.add(item);
+    };
+    const over = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      const item = (event.target as HTMLElement | null)?.closest<HTMLElement>('.grid-stack-item');
+      window.clearTimeout(leaving);
+      hoveredItem.current = item && item.parentElement === host ? item : null;
+      if (hoveredItem.current) {
+        const id = hoveredItem.current.getAttribute('gs-id');
+        // A title just hidden is waiting for its widget to shrink (see peek).
+        if (state.hiding?.id !== id && (id !== state.id || !state.moved.size)) peek(hoveredItem.current);
+        return;
+      }
+      // Between widgets: a short grace, the pointer is often on its way to one.
+      leaving = window.setTimeout(() => clear(), 120);
+    };
+    const leave = () => { hoveredItem.current = null; window.clearTimeout(leaving); leaving = window.setTimeout(() => clear(), 120); };
+    // The layout changed under a still pointer (a title shown or hidden with
+    // its eye, a widget's height): the widget under it is looked at afresh.
+    if (hoveredItem.current?.isConnected && hoveredItem.current.parentElement === host) peek(hoveredItem.current, true);
+    else clear(true);
+    host.addEventListener('pointerover', over);
+    host.addEventListener('pointerleave', leave);
+    return () => {
+      window.clearTimeout(leaving);
+      window.clearTimeout(fallback);
+      host.removeEventListener('pointerover', over);
+      host.removeEventListener('pointerleave', leave);
+    };
+  }, [displayed, editable, gesture, ready, resize]);
+
+
   // Switching modes shows or hides titles: measure every widget right after
   // that render and before the browser paints, so the grid is re-placed in the
   // same frame (otherwise one frame shows widgets overlapping, then the fix).
@@ -765,6 +901,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
           </div>
         ))}
         <div ref={dropPreview} className="nd-page-drop-preview" aria-hidden="true" hidden />
+        <div ref={snapGuide} className="nd-page-snap-guide" aria-hidden="true" hidden />
       </div>
       {hits && widgets.every(widget => HEADER_WIDGET_TYPES.has(widget.type) || !hits.has(widget.id)) && widgets.some(widget => !HEADER_WIDGET_TYPES.has(widget.type)) && (
         <p className="nd-page-search-empty" role="status">{t('search.noResult', { query: props.searchQuery.trim() })}</p>
@@ -833,12 +970,15 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
   const entry = getWidgetCatalogEntry(widget.type);
   const customTitle = typeof widget.settings.customTitle === 'string' ? widget.settings.customTitle : undefined;
   const showTitle = typeof widget.settings.showTitle === 'boolean' ? widget.settings.showTitle : undefined;
+  const titleInside = typeof widget.settings.titleInside === 'boolean' ? widget.settings.titleInside : undefined;
   const titleContext = useMemo(() => ({
+    inside: titleInside,
+    setInside: (inside: boolean) => updateWidgetSettings(pageId, widget.id, { titleInside: inside }),
     custom: customTitle,
     rename: (title: string) => updateWidgetSettings(pageId, widget.id, { customTitle: title }),
     visible: showTitle,
     setVisible: (visible: boolean) => updateWidgetSettings(pageId, widget.id, { showTitle: visible }),
-  }), [customTitle, pageId, showTitle, updateWidgetSettings, widget.id]);
+  }), [customTitle, pageId, showTitle, titleInside, updateWidgetSettings, widget.id]);
   const reportWidth = useCallback((px: number) => onMeasureWidth(widget.id, px), [onMeasureWidth, widget.id]);
 
   useEffect(() => {

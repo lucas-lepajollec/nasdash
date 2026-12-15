@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { Copy, Loader2, Pencil, Plus, RotateCcw, Trash2, Type } from 'lucide-react';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { PAGE_TEMPLATES, type PageTemplateId } from '@/lib/pages/presets';
 import { isOfficialPageId, type Page } from '@/lib/pages/types';
 import { usePages } from '@/providers/PagesProvider';
 import ConfirmModal from '../../ConfirmModal';
@@ -12,31 +11,12 @@ import EmojiPickerModal from '../../EmojiPickerModal';
 import { Emoji } from '../../../shared/Emoji';
 import { CalmeHeading } from '../shared/CalmeControls';
 
-/** Miniature of a template, so the choice is visual rather than technical. */
-function TemplatePreview({ template }: { template: PageTemplateId }) {
-  const block = (flex: number | string, key: string, tall = false) => (
-    <span key={key} style={{ flex, minWidth: 0, height: tall ? 38 : 16, borderRadius: 3, background: 'color-mix(in srgb, var(--nd-text) 14%, transparent)' }} />
-  );
-  const row = (children: React.ReactNode, key: string) => (
-    <span key={key} style={{ display: 'flex', gap: 3, alignItems: 'flex-start' }}>{children}</span>
-  );
-  const shapes: Record<PageTemplateId, React.ReactNode[]> = {
-    blank: [row([block(1, 'a', true)], 'r1')],
-    dashboard: [row([block('0 0 14px', 'a', true), block(1, 'b'), block(1, 'c'), block('0 0 14px', 'd', true)], 'r1'), row([block(1, 'e')], 'r2')],
-    docker: [row([block('0 0 22px', 'a', true), block(1, 'b', true)], 'r1')],
-    networks: [row([block('0 0 22px', 'a', true), block(1, 'b', true)], 'r1')],
-    widgets: [row([block(1, 'a'), block(1, 'b'), block(1, 'c'), block(1, 'd'), block(1, 'e')], 'r1'), row([block(1, 'f'), block(1, 'g'), block(1, 'h'), block(1, 'i'), block(1, 'j')], 'r2')],
-  };
-  return <span aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 3, width: '100%' }}>{shapes[template]}</span>;
-}
-
-export function PagesSettingsTab({ onEditPage }: { onEditPage: (pageId: string) => void }) {
+export function PagesSettingsTab({ onEditPage }: { onEditPage: (pageId: string, addWidget?: boolean) => void }) {
   const { t } = useI18n();
   const { config, updateConfig } = useConfig();
   const { pages, createPage, duplicatePage, restorePage, deletePage, updatePageDetails, editing } = usePages();
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('📄');
-  const [template, setTemplate] = useState<PageTemplateId>('blank');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [iconTarget, setIconTarget] = useState<'new' | string | null>(null);
@@ -75,10 +55,10 @@ export function PagesSettingsTab({ onEditPage }: { onEditPage: (pageId: string) 
   });
 
   const create = () => run('create', async () => {
-    const page = await createPage({ name: name.trim() || t('pages.settings.untitled'), icon, template });
+    const page = await createPage({ name: name.trim() || t('pages.settings.untitled'), icon, template: 'blank' });
     setName('');
     setIcon('📄');
-    onEditPage(page.id);
+    onEditPage(page.id, true);
   });
 
   return (
@@ -92,20 +72,11 @@ export function PagesSettingsTab({ onEditPage }: { onEditPage: (pageId: string) 
           <button type="button" className="nd-page-settings-icon" onClick={() => setIconTarget('new')} aria-label={t('pages.settings.chooseIcon')} title={t('pages.settings.chooseIcon')}>
             <Emoji emoji={icon} />
           </button>
-          <input className="nd-input" value={name} maxLength={100} onChange={event => setName(event.target.value)} placeholder={t('pages.settings.namePlaceholder')} aria-label={t('pages.settings.name')} />
+          <input className="nd-input" value={name} maxLength={100} onChange={event => setName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') void create(); }} placeholder={t('pages.settings.namePlaceholder')} aria-label={t('pages.settings.name')} />
+          <button type="button" className="nd-btn nd-btn-accent nd-page-settings-create" onClick={() => void create()} disabled={busy === 'create'}>
+            {busy === 'create' ? <Loader2 size={14} className="nd-spin" /> : <Plus size={14} />} {t('pages.settings.create')}
+          </button>
         </div>
-        <div className="nd-page-settings-templates" role="radiogroup" aria-label={t('pages.settings.template')}>
-          {PAGE_TEMPLATES.map(candidate => (
-            <button key={candidate} type="button" role="radio" aria-checked={template === candidate} className={`nd-page-settings-template ${template === candidate ? 'is-active' : ''}`} onClick={() => setTemplate(candidate)}>
-              <TemplatePreview template={candidate} />
-              <strong>{t(`pages.template.${candidate}`)}</strong>
-              <span>{t(`pages.template.${candidate}.description`)}</span>
-            </button>
-          ))}
-        </div>
-        <button type="button" className="nd-btn nd-btn-accent" onClick={() => void create()} disabled={busy === 'create'} style={{ alignSelf: 'flex-start', height: 34 }}>
-          {busy === 'create' ? <Loader2 size={14} className="nd-spin" /> : <Plus size={14} />} {t('pages.settings.create')}
-        </button>
       </section>
 
       <section className="nd-settings-card nd-page-settings-card">

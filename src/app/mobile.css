@@ -234,10 +234,11 @@
   cursor: pointer;
 }
 
+/* The page shown: solid accent, as in the desktop menu. */
 .nd-sheet-page[aria-current="page"] {
-  background: color-mix(in srgb, var(--nd-accent) 16%, transparent);
-  border-color: color-mix(in srgb, var(--nd-accent) 40%, transparent);
-  color: var(--nd-accent);
+  background: var(--nd-accent);
+  border-color: var(--nd-accent);
+  color: var(--ndc-on-accent);
 }
 
 .nd-sheet-page-icon {

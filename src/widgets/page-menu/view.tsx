@@ -21,7 +21,7 @@ import { MenuWidgetSettings, readMenuPart } from './HeaderWidgetDialog';
  * its own (src/lib/pages/menu.ts). A header split around its title by an
  * upgrade keeps one half of the pages in each menu.
  */
-export default function PageMenuView({ instance, editMode, onUpdateSettings }: WidgetViewProps) {
+export default function PageMenuView({ pageId, instance, editMode, onUpdateSettings }: WidgetViewProps) {
   const { t } = useI18n();
   const { config } = useConfig();
   const { tabs, activeTab, switchTab } = useShellControls();
@@ -52,6 +52,7 @@ export default function PageMenuView({ instance, editMode, onUpdateSettings }: W
           last={end >= tabs.length}
           limit={menu.maxPages}
           groups={menu.groups}
+          ownPage={pageId}
         />
       </div>
       {/* After the menu: its "+" comes first among the controls, then this ✎. */}

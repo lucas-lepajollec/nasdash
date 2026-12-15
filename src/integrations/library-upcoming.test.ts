@@ -17,7 +17,7 @@ describe('media libraries for follow-ups', () => {
     const result = await collectLibraryUpcoming(instance(type));
     expect(result[0]).toMatchObject({ title: 'Private library title', ownedSeason: 2, status: 'upcoming', poster: `${type === 'emby' ? '/emby' : ''}/Items/series-1/Images/Primary?fillHeight=480&quality=90` });
     expect(maze).toHaveBeenCalledWith({ tvdb: '12345', imdb: 'tt98765' });
-    for (const [, path, options] of json.mock.calls) { expect(path.startsWith(type === 'emby' ? '/emby/' : '/')).toBe(true); expect(options?.headers).toEqual({ 'X-Emby-Token': 'fictional-key' }); expect(path).not.toContain('fictional-key'); }
+    for (const [, path, options] of json.mock.calls) { expect(path.startsWith(type === 'emby' ? '/emby/' : '/')).toBe(true); expect(options?.headers).toEqual({ Authorization: 'MediaBrowser Token="fictional-key"', 'X-Emby-Token': 'fictional-key' }); expect(path).not.toContain('fictional-key'); }
     expect(json.mock.calls[0][1]).toContain('Limit=500');
   });
   it('reads only Plex show sections and uses Guid entries and actual season indices', async () => {

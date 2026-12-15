@@ -212,6 +212,6 @@ it.each(['jellyfin', 'emby', 'plex'])('dispatches all music routes and cover req
   }
   for (const [,path,options] of vi.mocked(serviceBytes).mock.calls) {
     expect(path).not.toMatch(/fictional-key|fictional-token|[?&](u|t|s)=/);
-    expect(options?.headers).toEqual(type === 'plex' ? { 'X-Plex-Token':'fictional-token', Accept:'application/json' } : { 'X-Emby-Token':'fictional-key' });
+    expect(options?.headers).toEqual(type === 'plex' ? { 'X-Plex-Token':'fictional-token', Accept:'application/json' } : { Authorization: 'MediaBrowser Token="fictional-key"', 'X-Emby-Token': 'fictional-key' });
   }
 });

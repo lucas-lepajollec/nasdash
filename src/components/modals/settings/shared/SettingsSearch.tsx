@@ -19,10 +19,11 @@ export function matches(query: string, ...texts: (string | undefined)[]): boolea
  * The search field of a settings page: the dashboard's own search field (icon,
  * clear button, Escape to clear), kept at the top of the page while it scrolls.
  */
-export function SettingsSearch({ value, onChange, label, placeholder }: { value: string; onChange: (value: string) => void; label: string; placeholder: string }) {
+export function SettingsSearch({ value, onChange, label, placeholder, sticky = true }: { value: string; onChange: (value: string) => void; label: string; placeholder: string; sticky?: boolean }) {
   const { t } = useI18n();
+  // In a dialog the field stays in its place, among the other fields.
   return (
-    <div className="ndc-page-search-bar">
+    <div className={sticky ? 'ndc-page-search-bar' : undefined}>
       <div className="nd-search ndc-page-search" role="search">
         <Search size={13} className="nd-search-icon" aria-hidden="true" />
         <input

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useRef, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, Eye, EyeOff } from 'lucide-react';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 
@@ -18,6 +18,9 @@ export const WidgetTitleContext = createContext<{
   rename: (title: string) => void;
   visible?: boolean;
   setVisible?: (visible: boolean) => void;
+  /** The title drawn inside the widget's block rather than above it (`settings.titleInside`). */
+  inside?: boolean;
+  setInside?: (inside: boolean) => void;
 } | null>(null);
 
 /**
@@ -47,6 +50,27 @@ export function WidgetTitleVisibility({ shown }: { shown: boolean }) {
       onClick={event => { event.stopPropagation(); context.setVisible?.(!shown); }}
     >
       {shown ? <Eye size={12} aria-hidden="true" /> : <EyeOff size={12} aria-hidden="true" />}
+    </button>
+  );
+}
+
+/** Edit mode: the arrow next to the eye puts the title inside the widget's block, or back above it. */
+export function WidgetTitlePlacement({ inside }: { inside: boolean }) {
+  const { t } = useI18n();
+  const context = useContext(WidgetTitleContext);
+  if (!context?.setInside) return null;
+  const label = inside ? t('pages.widget.titleAbove') : t('pages.widget.titleInside');
+  return (
+    <button
+      type="button"
+      className="ndc-title-eye ndc-title-place"
+      aria-pressed={inside}
+      aria-label={label}
+      title={label}
+      data-no-widget-drag
+      onClick={event => { event.stopPropagation(); context.setInside?.(!inside); }}
+    >
+      {inside ? <ArrowUpToLine size={12} aria-hidden="true" /> : <ArrowDownToLine size={12} aria-hidden="true" />}
     </button>
   );
 }
@@ -124,17 +148,22 @@ export function CalmeWidget({ title, aside, editMode, children, flush, hideTitle
   bare?: boolean;
 }) {
   const shown = useTitleShown(hideTitle);
+  // Header widgets have no block to hold their title.
+  const placement = useContext(WidgetTitleContext)?.inside;
+  const inside = !bare && (placement ?? false);
   // Like every title, a hidden one shows in edit mode (dimmed), with its eye.
+  const heading = (shown || editMode) && (
+    <h3 className={`ndc-title ${inside ? 'ndc-title--inside' : ''} ${shown ? '' : 'is-hidden-title'}`}>
+      <WidgetTitleText title={title} editMode={editMode} />
+      {editMode && <WidgetTitleVisibility shown={shown} />}
+      {editMode && !bare && <WidgetTitlePlacement inside={inside} />}
+      {aside && <span className="ndc-title-aside">{aside}</span>}
+    </h3>
+  );
   return (
     <section className={`ndc-widget ${bare ? 'ndc-widget--bare' : ''}`}>
-      {(shown || editMode) && (
-        <h3 className={`ndc-title ${shown ? '' : 'is-hidden-title'}`}>
-          <WidgetTitleText title={title} editMode={editMode} />
-          {editMode && <WidgetTitleVisibility shown={shown} />}
-          {aside && <span className="ndc-title-aside">{aside}</span>}
-        </h3>
-      )}
-      {bare ? children : <div className={`ndc-box ${flush ? 'ndc-box--flush' : ''}`}>{children}</div>}
+      {!inside && heading}
+      {bare ? children : <div className={`ndc-box ${flush ? 'ndc-box--flush' : ''} ${inside ? 'nd-titled-box' : ''}`}>{inside && heading}{children}</div>}
     </section>
   );
 }

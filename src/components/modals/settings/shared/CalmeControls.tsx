@@ -97,9 +97,9 @@ export function CalmeInfo({ text }: { text: string }) {
  * One setting: its name (with an optional ⓘ explaining it) on the left, the
  * control on the right. `value` is a short current state shown under the name.
  */
-export function CalmeRow({ label, info, value, children, stacked }: { label: React.ReactNode; info?: string; value?: React.ReactNode; children?: React.ReactNode; stacked?: boolean }) {
+export function CalmeRow({ label, info, value, children, stacked, className = '' }: { label: React.ReactNode; info?: string; value?: React.ReactNode; children?: React.ReactNode; stacked?: boolean; className?: string }) {
   return (
-    <div className={`ndc-set-row ${stacked ? 'ndc-set-row--stacked' : ''}`}>
+    <div className={`ndc-set-row ${stacked ? 'ndc-set-row--stacked' : ''} ${className}`}>
       <div className="ndc-set-row-text">
         <div className="ndc-set-row-label">{label}{info && <CalmeInfo text={info} />}</div>
         {value && <div className="ndc-set-row-hint">{value}</div>}

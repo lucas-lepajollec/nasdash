@@ -5,49 +5,60 @@ import { demoFetch } from '@/lib/demoTransport';
 import React, { useState } from 'react';
 import { useConfig } from '@/hooks/useConfig';
 import { DockerActionConfig, DockerContainer } from '@/lib/types';
-import { Plus, Pencil, GripVertical, Power, Play, RefreshCw, Layers, Loader2 } from 'lucide-react';
+import { Plus, Pencil, GripVertical, Power, Play, RefreshCw, Layers, Loader2, type LucideIcon } from 'lucide-react';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useI18n } from '@/i18n/I18nProvider';
-import { useFitGrid } from '@/components/widgets/content/kit';
+import { pick, useFitGrid, WidgetSettingsButton } from '@/components/widgets/content/kit';
+import { IconGlyph } from '@/components/shared/IconGlyph';
+import { CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import type { WidgetSettings } from '@/lib/pages/types';
 import { WidgetHeaderActions } from './WidgetHeaderActions';
 import { dockerJsonFetcher, readDockerResponse, dockerActionError } from '@/lib/dockerErrorContract';
 import { resolveDockerTarget } from '@/lib/dockerTargets';
 import { CalmeWidget } from '@/widgets/calme';
 
-const ICONS: Record<string, React.ReactNode> = {
-  Power: <Power size={14} />,
-  Play: <Play size={14} />,
-  RefreshCw: <RefreshCw size={14} />,
-  Layers: <Layers size={14} />,
-};
+/** The four symbols offered before the icon window existed, still drawn as they were. */
+const LEGACY_ICONS: Record<string, LucideIcon> = { Power, Play, RefreshCw, Layers };
 
-function SortableActionItem({ action, editMode, onEdit, onExecute, isLoading }: { action: DockerActionConfig, editMode: boolean, onEdit: () => void, onExecute: () => void, isLoading: boolean }) {
+/** An action's icon: a former symbol name, or what the icon window gives (emoji, symbol, logo). */
+export function DockerActionIcon({ icon, size = 14 }: { icon?: string; size?: number }) {
+  const Legacy = icon ? LEGACY_ICONS[icon] : Play;
+  if (Legacy) return <Legacy size={size} />;
+  return <IconGlyph icon={icon!} size={size + 2} />;
+}
+
+export type DockerActionsDisplay = 'list' | 'buttons' | 'icons';
+export const DOCKER_ACTION_DISPLAYS: readonly DockerActionsDisplay[] = ['list', 'buttons', 'icons'];
+
+function SortableActionItem({ action, display, editMode, onEdit, onExecute, isLoading }: { action: DockerActionConfig, display: DockerActionsDisplay, editMode: boolean, onEdit: () => void, onExecute: () => void, isLoading: boolean }) {
   const { t } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: action.id });
   const style = { transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 10 : 1 };
 
-  // Calme: a quiet row (icon, name, number of containers), styled in design-calme.css.
+  // A row (icon, name, number of containers), a solid button, or an icon over its name.
   return (
     <div
       ref={setNodeRef}
       style={{ ...style, opacity: isDragging ? 0.5 : 1 }}
-      className={`ndc-action ${editMode ? 'ndc-action--editing' : ''}`}
-      role={editMode ? undefined : 'button'}
-      tabIndex={editMode ? undefined : 0}
+      className={`ndc-action ndc-action--${display} ${editMode ? 'ndc-action--editing' : ''}`}
+      title={display === 'icons' ? t(action.name) : undefined}
       aria-busy={isLoading || undefined}
       onClick={() => { if (!editMode && !isLoading) onExecute(); }}
       onKeyDown={(e) => { if (!editMode && !isLoading && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onExecute(); } }}
+      // Buttons and icons keep their look while editing: the whole action is the handle.
+      {...(editMode ? (display !== 'list' ? { ...attributes, ...listeners } : {}) : { role: 'button', tabIndex: 0 })}
     >
-      {editMode ? (
+      {editMode && display === 'list' ? (
         <span {...attributes} {...listeners} className="ndc-action-icon ndc-action-grip"><GripVertical size={14} /></span>
       ) : (
-        <span className="ndc-action-icon">{isLoading ? <Loader2 size={14} className="nd-spin" /> : ICONS[action.icon] || <Play size={14} />}</span>
+        <span className="ndc-action-icon">{isLoading ? <Loader2 size={display === 'icons' ? 18 : 14} className="nd-spin" /> : <DockerActionIcon icon={action.icon} size={display === 'icons' ? 18 : 14} />}</span>
       )}
       <span className="ndc-action-text">
         <span className="ndc-action-name" title={t(action.name)}>{t(action.name)}</span>
-        <span className="ndc-action-sub">{action.targets.length === 1 ? t('docker.calme.target') : t('docker.calme.targets', { count: action.targets.length })}</span>
+        {display === 'list' && <span className="ndc-action-sub">{action.targets.length === 1 ? t('docker.calme.target') : t('docker.calme.targets', { count: action.targets.length })}</span>}
       </span>
       {editMode && (
         <button type="button" className="ndc-icon-button" onClick={(e) => { e.stopPropagation(); onEdit(); }} aria-label={t('Modifier')}>
@@ -58,7 +69,7 @@ function SortableActionItem({ action, editMode, onEdit, onExecute, isLoading }: 
   );
 }
 
-export default function DockerWidget({ editMode }: { editMode?: boolean }) {
+export default function DockerWidget({ editMode, settings = {}, onUpdateSettings }: { editMode?: boolean; settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
   const { t } = useI18n();
   const fit = useFitGrid<HTMLDivElement>();
   const { config, setDockerActionModal, reorderDockerActions } = useConfig();
@@ -72,6 +83,7 @@ export default function DockerWidget({ editMode }: { editMode?: boolean }) {
 
   if (!config) return null;
 
+  const display = pick(settings.display, DOCKER_ACTION_DISPLAYS, 'list');
   const actions = config.dockerActions || [];
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -160,6 +172,7 @@ export default function DockerWidget({ editMode }: { editMode?: boolean }) {
             <React.Fragment key={action.id}>
             <SortableActionItem
               action={action}
+              display={display}
               editMode={!!editMode}
               onEdit={() => setDockerActionModal({ open: true, action })}
               onExecute={() => executeAction(action)}
@@ -176,7 +189,16 @@ export default function DockerWidget({ editMode }: { editMode?: boolean }) {
   return (
     <CalmeWidget title={t("Actions Docker")} editMode={editMode}>
       {addButton}
-      <div ref={fit} className="ndc-actions">{list}</div>
+      {editMode && onUpdateSettings && (
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.dockeractions.name') })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-dockeractions', label: t('widgets.dockeractions.manage') }}>
+          {(draft, change) => (
+            <CalmeField label={t('widgets.display')}>
+              <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, DOCKER_ACTION_DISPLAYS, 'list')} options={DOCKER_ACTION_DISPLAYS.map(value => ({ value, label: t(`widgets.dockeractions.display.${value}`) }))} onChange={value => change({ display: value })} />
+            </CalmeField>
+          )}
+        </WidgetSettingsButton>
+      )}
+      <div ref={fit} className={`ndc-actions ndc-actions--${display}`}>{list}</div>
     </CalmeWidget>
   );
 }

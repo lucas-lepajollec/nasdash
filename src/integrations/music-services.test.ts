@@ -33,7 +33,7 @@ describe('Jellyfin/Emby music', () => {
     const library = await collectJellyfinMusicLibrary(source);
     expect(library).toMatchObject({ artists: 2, albums: 2, tracks: 18, weekCount: 1, week: [{ id: 'album-1' }], genres: [{ name: 'Electronic', count: 10 }, { name: 'Ambient', count: 2 }] });
     expect(library.durationMs).toBeUndefined();
-    for (const [,path,options] of json.mock.calls) { expect(path.startsWith(prefix+'/')).toBe(true); expect(options?.headers).toEqual({ 'X-Emby-Token': 'fictional-key' }); expect(path).not.toContain('fictional-key'); }
+    for (const [,path,options] of json.mock.calls) { expect(path.startsWith(prefix+'/')).toBe(true); expect(options?.headers).toEqual({ Authorization: 'MediaBrowser Token="fictional-key"', 'X-Emby-Token': 'fictional-key' }); expect(path).not.toContain('fictional-key'); }
     expect(json.mock.calls.some(([,path]) => path.includes('SortBy=PlayCount') && path.includes('/Users/robin/Items'))).toBe(true);
     expect(json.mock.calls.some(([,path]) => path.includes('SortBy=DatePlayed'))).toBe(true);
     expect(toJellyfinMusicTrack(source, { Id: 'no-album', Type: 'Audio', Name: 'Bare' })?.cover).toBeUndefined();

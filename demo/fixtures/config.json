@@ -18,9 +18,7 @@
       {
         "id": "bookmark-knowledge",
         "kind": "folder",
-        "title": "Knowledge",
-        "icon": "lucide:BookOpen",
-        "color": "#38bdf8"
+        "title": "Knowledge"
       },
       {
         "id": "bookmark-archive",
@@ -41,9 +39,7 @@
       {
         "id": "bookmark-open-source",
         "kind": "folder",
-        "title": "Open source",
-        "icon": "lucide:Code",
-        "color": "#a78bfa"
+        "title": "Open source"
       },
       {
         "id": "bookmark-debian",
@@ -72,9 +68,7 @@
         "id": "bookmark-open-web",
         "kind": "folder",
         "title": "Open web",
-        "parentId": "bookmark-open-source",
-        "icon": "lucide:Globe",
-        "color": "#34d399"
+        "parentId": "bookmark-open-source"
       },
       {
         "id": "bookmark-mozilla",

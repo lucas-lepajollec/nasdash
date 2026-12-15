@@ -53,7 +53,7 @@ describe('Jellyfin and Emby', () => {
     for (const [, path, options] of json.mock.calls) {
       expect(path.startsWith(`${prefix}/`)).toBe(true);
       expect(path).not.toMatch(/fake-key|api_key|apiKey/i);
-      expect(options?.headers).toEqual({ 'X-Emby-Token': 'fake-key' });
+      expect(options?.headers).toEqual({ Authorization: 'MediaBrowser Token="fake-key"', 'X-Emby-Token': 'fake-key' });
     }
   });
 });

@@ -136,9 +136,10 @@ export function deleteBackup(name: string, dataDirectory = getDataDirectory()): 
   return true;
 }
 
-/** Keeps the `keep` newest automatic backups; manual ones are never removed. */
-export function pruneAutomaticBackups(keep: number, dataDirectory = getDataDirectory()): string[] {
-  const removed = listBackups(dataDirectory).filter(backup => backup.automatic).slice(keep).map(backup => backup.name);
+/** Keeps the `keep` newest backups, made by hand or automatically. */
+export function pruneBackups(keep: number, dataDirectory = getDataDirectory()): string[] {
+  // The newest first: each new backup takes the place of the oldest one past the limit.
+  const removed = listBackups(dataDirectory).slice(Math.max(1, keep)).map(backup => backup.name);
   for (const name of removed) deleteBackup(name, dataDirectory);
   return removed;
 }

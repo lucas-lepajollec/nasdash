@@ -71,7 +71,6 @@ function Appearance(props: CalmeAppearanceProps) {
   const opacity = props.cardOpacity === 0.8 ? 1 : props.cardOpacity;
   const emojiTheme = settings?.emojiTheme || 'native';
   const emojiLabel = ({ twemoji: 'Twemoji', blobmoji: 'Blobmoji', openmoji: 'OpenMoji', lucide: 'Lucide' } as Record<string, string>)[emojiTheme] ?? 'Native';
-  const showCategoryTitles = !(settings?.hideCategoryTitles ?? false);
   const selectLanguage = async (next: typeof language) => {
     const previous = language;
     setLanguage(next);
@@ -172,20 +171,6 @@ function Appearance(props: CalmeAppearanceProps) {
         </CalmeRow>
         <CalmeRow label={t('settings.calme.outlines')} info={t('settings.calme.outlinesHint')}>
           <CalmeSwitch label={t('settings.calme.outlines')} checked={!settings?.hideOutlines} onChange={value => updateConfig({ hideOutlines: !value })} />
-        </CalmeRow>
-        <CalmeRow label={t('settings.calme.widgetTitles')} info={t('settings.calme.widgetTitlesHint')}>
-          <CalmeSwitch label={t('settings.calme.widgetTitles')} checked={!(settings?.hideWidgetTitles ?? false)} onChange={value => updateConfig({ hideWidgetTitles: !value })} />
-        </CalmeRow>
-        <CalmeRow label={t('settings.calme.categoryTitles')} info={t('settings.calme.categoryTitlesHint')}>
-          {showCategoryTitles && (
-            <CalmeSegmented
-              label={t('settings.calme.categoryTitlePosition')}
-              value={settings?.categoryTitlePosition || 'above'}
-              options={[{ value: 'above', label: t('settings.calme.above') }, { value: 'inside', label: t('settings.calme.inside') }]}
-              onChange={value => updateConfig({ categoryTitlePosition: value })}
-            />
-          )}
-          <CalmeSwitch label={t('settings.calme.categoryTitles')} checked={showCategoryTitles} onChange={value => updateConfig({ hideCategoryTitles: !value })} />
         </CalmeRow>
         <CalmeRow label={t('settings.calme.emojiStyle')}>
           {props.onOpenThemeGallery && (
@@ -318,17 +303,20 @@ function Wallpaper(props: CalmeAppearanceProps) {
           {t('settings.calme.wallpaperImage')}
         </CalmeHeading>
         <div className="ndc-field">
-          <input
-            type="text"
-            className="nd-input"
-            placeholder="https://…"
-            value={props.backgroundImage}
-            onChange={event => props.setBackgroundImage(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Enter') props.onSaveBackground(); }}
-            aria-label={t('settings.calme.wallpaperImage')}
-          />
+          {/* The clear button sits inside the field, at its end, like a search box's. */}
+          <span className="ndc-clearable">
+            <input
+              type="text"
+              className="nd-input"
+              placeholder="https://…"
+              value={props.backgroundImage}
+              onChange={event => props.setBackgroundImage(event.target.value)}
+              onKeyDown={event => { if (event.key === 'Enter') props.onSaveBackground(); }}
+              aria-label={t('settings.calme.wallpaperImage')}
+            />
+            {props.backgroundImage && <button type="button" className="ndc-clearable-button" aria-label={t('Effacer')} title={t('Effacer')} onClick={props.onClearBackground}><X size={13} /></button>}
+          </span>
           <button type="button" className="nd-btn" onClick={props.onSaveBackground}>{t('Enregistrer')}</button>
-          {props.backgroundImage && <button type="button" className="ndc-icon-button" aria-label={t('Effacer')} title={t('Effacer')} onClick={props.onClearBackground}><X size={14} /></button>}
         </div>
       </section>
 

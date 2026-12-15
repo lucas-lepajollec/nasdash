@@ -3,7 +3,7 @@ import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { afterEach, describe, expect, it } from 'vitest';
-import { backupPath, createBackup, deleteBackup, isBackupDue, isBackupName, listBackups, pruneAutomaticBackups } from './backups';
+import { backupPath, createBackup, deleteBackup, isBackupDue, isBackupName, listBackups, pruneBackups } from './backups';
 
 const directories: string[] = [];
 function dataDirectory() {
@@ -32,17 +32,18 @@ describe('backups', () => {
     expect(JSON.parse(fs.readFileSync(path.join(out, 'nasdash-backup.json'), 'utf8')).formatVersion).toBe(1);
   });
 
-  it('keeps the newest automatic backups only, never the manual ones', () => {
+  it('keeps the newest backups only, made by hand or automatically', () => {
     const dir = dataDirectory();
-    createBackup({ dataDirectory: dir, now: new Date('2026-09-20T00:00:00.000Z') });
+    const manual = createBackup({ dataDirectory: dir, now: new Date('2026-09-20T00:00:00.000Z') });
+    fs.utimesSync(backupPath(manual.name, dir)!, new Date('2026-09-20'), new Date('2026-09-20'));
     for (let day = 21; day <= 25; day++) {
       const info = createBackup({ dataDirectory: dir, automatic: true, now: new Date(`2026-09-${day}T00:00:00.000Z`) });
       fs.utimesSync(backupPath(info.name, dir)!, new Date(`2026-09-${day}`), new Date(`2026-09-${day}`));
     }
-    expect(pruneAutomaticBackups(2, dir)).toHaveLength(3);
+    expect(pruneBackups(2, dir)).toHaveLength(4);
     const left = listBackups(dir);
-    expect(left.filter(backup => backup.automatic).map(backup => backup.name.slice(15, 25))).toEqual(['2026-09-25', '2026-09-24']);
-    expect(left.some(backup => !backup.automatic)).toBe(true);
+    expect(left.map(backup => backup.name.slice(15, 25))).toEqual(['2026-09-25', '2026-09-24']);
+    expect(left.some(backup => !backup.automatic)).toBe(false);
   });
 
   it('only accepts its own file names and knows when one is due', () => {

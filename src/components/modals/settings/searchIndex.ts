@@ -78,23 +78,6 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   },
   {
     tab: "apparence",
-    label: "settings.calme.widgetTitles",
-    words: [
-      "settings.calme.widgetTitlesHint"
-    ]
-  },
-  {
-    tab: "apparence",
-    label: "settings.calme.categoryTitles",
-    words: [
-      "settings.calme.categoryTitlesHint",
-      "settings.calme.categoryTitlePosition",
-      "settings.calme.above",
-      "settings.calme.inside"
-    ]
-  },
-  {
-    tab: "apparence",
     label: "settings.calme.emojiStyle",
     words: []
   },
@@ -344,6 +327,31 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
       "backups.hint",
       "backups.now"
     ]
+  },
+  {
+    tab: "tasks",
+    label: "backups.automatic",
+    words: [
+      "backups.automaticHint",
+      "backups.next",
+      "backups.off",
+      "backups.daily",
+      "backups.weekly"
+    ]
+  },
+  {
+    tab: "tasks",
+    label: "backups.keep",
+    words: [
+      "backups.keepHint",
+      "backups.keepCount",
+      "backups.recommended"
+    ]
+  },
+  {
+    tab: "tasks",
+    label: "backups.savedTitle",
+    words: []
   },
   {
     tab: "tasks",

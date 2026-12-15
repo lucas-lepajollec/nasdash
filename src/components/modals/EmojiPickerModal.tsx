@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Ban, Search, Palette } from 'lucide-react';
+import { X, Ban, ImagePlus, Search, Palette } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { EMOJI_CATEGORIES } from '@/lib/constants';
 import { Emoji, EMOJI_TO_LUCIDE, normalizeEmoji } from '../shared/Emoji';
@@ -17,6 +17,8 @@ interface EmojiPickerModalProps {
   onClose: () => void;
   title?: string;
   allowNone?: boolean;
+  /** Offers to import a logo (an image file), chosen as the icon. */
+  allowLogo?: boolean;
 }
 
 const ALL_EMOJIS = Object.keys(EMOJI_TO_LUCIDE);
@@ -27,7 +29,8 @@ export default function EmojiPickerModal({
   onSelect, 
   onClose, 
   title,
-  allowNone = true
+  allowNone = true,
+  allowLogo = false,
 }: EmojiPickerModalProps) {
   const { t } = useI18n();
   const { config } = useConfig();
@@ -68,6 +71,26 @@ export default function EmojiPickerModal({
     
     return ALL_LUCIDE_ICONS.filter(name => name.toLowerCase().includes(q));
   }, [searchQuery]);
+
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const importLogo = async (file: File) => {
+    setUploading(true);
+    setUploadError('');
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const response = await fetch('/api/upload', { method: 'POST', body: form });
+      if (!response.ok) throw new Error();
+      const { url } = await response.json() as { url?: string };
+      if (!url) throw new Error();
+      handleSelect(url);
+    } catch {
+      setUploadError(t('icons.importFailed'));
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleSelect = (e: string) => {
     setEmoji(e);
@@ -116,6 +139,14 @@ export default function EmojiPickerModal({
 
         {/* Scrollable grid area */}
         <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16, paddingLeft: 4, paddingRight: 8 }}>
+          {allowLogo && !searchQuery && config?.demoMode !== true && (
+            <label className="nd-btn nd-icon-import" aria-busy={uploading || undefined}>
+              {uploading ? <span className="nd-spinner" aria-hidden="true" /> : <ImagePlus size={14} aria-hidden="true" />}
+              {t('icons.importLogo')}
+              <input type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.ico" hidden disabled={uploading} onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void importLogo(file); }} />
+            </label>
+          )}
+          {uploadError && <p role="alert" className="ndc-dialog-hint" style={{ color: 'var(--nd-red)', margin: 0 }}>{uploadError}</p>}
           {allowNone && !searchQuery && (
             <button 
               onClick={() => handleSelect('')}

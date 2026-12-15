@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAdmin } from '@/lib/auth';
 import { isDemoMode } from '@/lib/demoMode';
-import { createBackup, listBackups } from '@/lib/backups';
-import { recordTaskRun } from '@/lib/tasks';
+import { createBackup, listBackups, pruneBackups } from '@/lib/backups';
+import { readConfig } from '@/lib/config';
+import { recordTaskRun, taskSettings } from '@/lib/tasks';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,8 @@ export async function POST(request: NextRequest) {
   const started = Date.now();
   try {
     const backup = createBackup({ appVersion: process.env.npm_package_version });
+    // The new backup takes the place of the oldest one past the number kept.
+    pruneBackups(taskSettings(readConfig()).backupKeep);
     recordTaskRun('backups', { ok: true, note: backup.name, durationMs: Date.now() - started });
     return NextResponse.json(backup, { status: 201 });
   } catch (error) {

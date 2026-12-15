@@ -6,6 +6,40 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Upgrading
+
+- The number of backups kept now counts backups made by hand too, and is 3 unless you chose another number: the next backup (by hand or automatic) removes the oldest ones past it. Download any backup you want to keep before upgrading.
+
+### Added
+
+- Docker actions have three styles (list, solid buttons, icons) in the widget's settings, and their icon is chosen in the icon window like everywhere else.
+- The icon window can import a logo (bookmark links and Docker actions).
+- A magnet in edit mode: a widget dropped within 16 px of a side neighbour's edge lines up with it (tops first, then bottoms) or closes up under the widget above, with a thin line while dragging. A "Magnet" switch in the editing bar turns it off (remembered by the browser; not shown on phones and tablets, which reorder in a list).
+
+### Changed
+
+- Each widget chooses where its title sits: an arrow beside the title's eye in edit mode puts it inside the widget's block or back above it (categories included). Inside, the edit controls show in the block on the title's line, and a hidden title shows there on hover with the block reaching up behind it. The two appearance settings for titles (widget titles, category titles and their position) are gone; widgets without their own choice keep what those settings said.
+
+- Bookmark folders show the icons of the first four sites they hold, in every display, instead of a folder symbol or their own icon.
+
+- Settings → Tasks and backups uses plain setting rows like the rest of the settings: no icon per task or backup, a status word only when a task needs attention (red for a problem), rhythms placed under the task when the line is too short. The number of backups kept (1 to 10, 3 recommended) is always shown, and the list shows the last 3 with "Show all".
+- Creating a page from Settings → Pages takes a name and an icon only, then opens the page in edit mode on the widget library. The layout choices are gone (the API still accepts them).
+- The Docker action window uses the dashboard's search field and puts the icon beside the name.
+- Docker actions in the list style show their icon on a solid accent square, and the page shown in the phone page sheet is solid accent too.
+- The clear button of the wallpaper addresses (computer and phone) sits inside the field, and the settings search text is centred in its field.
+
+- Edit mode no longer moves the page: a hidden title takes no room. While its widget is hovered, the widget (and the widgets it would then overlap) slides down by a title row for display only, and the title shows there dimmed with its crossed eye, the controls on its line, as for a shown title; it slides back when the pointer leaves and never moves during a drag or a resize. The grid itself is the same in both modes.
+
+### Fixed
+
+- Jellyfin widgets no longer fail with an authentication error when Jellyfin's legacy authorization is turned off: the key is sent in the standard `Authorization: MediaBrowser Token="…"` header, with `X-Emby-Token` kept for Emby and older servers (#203).
+- Showing or hiding a title with its eye while the widget is hovered in edit mode swaps the hover slide for the real place in one frame, without a bounce.
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
+
+- Renaming a page in edit mode: a double click on a page other than the one shown now opens its name instead of only showing the page, and the name field of a page just created or switched to gets the keyboard focus. The pencil and bin above a page no longer catch clicks while hidden, so a neighbour's bin cannot take the pencil's click.
+
 ## [0.4.5] - 2026-12-12
 
 ### Upgrading from 0.4.4
@@ -42,7 +76,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - On touch screens, a long press on a service opens its secondary-address bubble (a tap elsewhere closes it); a normal tap still opens the service.
 - The service forms show the proxy address and "Open through the proxy first" only once a reverse proxy is connected in Integrations, or for a service that already has a proxy address.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - macOS: rows of the widget library (Add a widget) and of other dialogs that scroll an inner area could vanish and come back while scrolling. Those areas get their own layer like the settings, the library's cards no longer lift on hover, and the page behind the library is no longer re-blurred.
 
@@ -61,7 +100,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The device widget no longer shows the machine's icon beside its name.
 - The upcoming releases tab for running series is called "Airing" in English.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - The wallpaper is shown at its real framing instead of 20 % enlarged, and on phones it reaches the bottom of the screen when the browser's toolbar slides away.
 - Retro library: the shelves slider goes up to every platform, not only those whose newest games have covers; covers are looked for among each platform's last twelve games instead of three, and a platform without any shows its name and count.
@@ -93,7 +137,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Search on the Integrations and Widgets settings pages**, the dashboard's own search field held at the top of the page: integrations by service, connection or category, widgets by name, purpose, group or page.
 - The public demo uses the new wallpaper and a calmer arrangement of its Home, Services and Machines pages.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Crafty Controller: memory sent in bytes showed as terabytes, and a version or message Crafty could not read showed as “False”.
 - The GitHub connection accepts github.com or a profile link in its address field, and reaches an Enterprise server from its web address.
@@ -111,7 +160,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Pull and recreate NasDash with the same data mount; nothing to migrate. Roll back by recreating the recorded `0.4.0` image.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Adding NasDash to a home screen or dock shows the NasDash logo with every browser: besides the manifest icons and the linked Apple icon, the conventional `/apple-touch-icon.png`, `/apple-touch-icon-precomposed.png` and `/favicon.ico` now exist (they answered 404). A web app added before 0.4.0 keeps its old picture until it is removed and added again.
 - Testing a qBittorrent connection in the settings always failed with "invalid request" while the widget worked: the test required the fields of both sign-in modes (user and password, and an API key); it now requires only those of the chosen mode.
@@ -156,7 +210,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Phones: the header's search and menu buttons and its search field take the widgets' surface and follow Appearance (opacity, blur, outlines, soft edges), and the field's search icon is sharp again (the blurred field covered it). The settings fill the screen, with the sections as grouped rows, a back button and controls at finger size (fields at 16 px, so iOS does not zoom in); swiping scrolls the settings only, never the page behind (the page is held still while any dialog is open on a phone). In edit mode, a widget's tools are separate buttons on the widgets' surface instead of a dark box; in Order, each row is the widget's icon and name, its eye, then a handle to drag it (or Space and the arrow keys): the move arrows are gone.
 - Public demo: the bookmarks are real sites (Wikipedia, Internet Archive, OpenStreetMap, Debian, KDE, F-Droid, Mozilla, EFF) with their own icons, shipped with the demo.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Network map on phones: it opens as a map, as on a computer, instead of switching to the list by itself, and is laid out for the phone's width (narrower cards, two per row in each group, thinner margins) so it no longer overflows or needs sideways scrolling; its list and zoom buttons sit above it instead of over its first heading. Computers keep the same map.
 - Network map: links no longer run along the map's very edge, where the last few pixels of their path (bottom or right) were cut.
@@ -181,7 +240,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The ports widget can take every width, from 3 columns to the whole page.
 - Recently added: the posters of the grid (and under the featured title) keep their size as the widget widens; a wider widget adds a poster per line instead of resizing them all.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Bookmarks, the *arr status, Docker containers and actions, Tailscale, DNS, photos, machines, custom API figures, notification bubbles and large library shelves: their tiles again sit side by side as soon as two fit, instead of staying in one column with empty space beside it (regression in 0.3.9).
 
@@ -212,7 +276,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Items keep their size as a widget widens.** Once every cover, tile, card or figure fits on one line, a wider widget leaves room on the right instead of making them shrink and grow again with every column (reading, service categories, music covers, news, markets, bookmarks, photos, Docker, machines, rails and shelves).
 - A list cut by a "how many" setting always says how many are hidden and shows them on demand (+N more): requests, notifications, downloads, recently played and what is being watched.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - To-do: the **+** next to the field adds the task, like Enter.
 - Timer: a large round button starts, pauses and resumes, and starts the last duration again once it is over (no need to pick one); the durations are filled chips with white text, kept on one row with the field for another duration and wrapped only when the widget is too narrow.
@@ -275,7 +344,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - The **Getting started** checklist on Home, replaced by the first-run guide and the tour.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - The container list shows exactly the number of rows chosen in its settings; the next container no longer peeks out at the bottom.
 - In edit mode, Network tools no longer shows a second title above its own; its refresh button joins the widget's controls.
@@ -289,7 +363,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Pull and recreate NasDash with the same data mount; nothing to migrate. Roll back by recreating the recorded `0.3.4` image.
 - A Proxmox node that **Test and list the machines** added a second time can be removed from the device list; it is no longer offered again.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Proxmox: **Test and list the machines** no longer offers, and adds a second time, a node already added from the device editor (#142). A denied metrics request now also says where Proxmox grants the API token its own permission.
 
@@ -311,7 +390,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - The weather widget's rain falls as separate drops on two depths instead of a sliding stripe pattern, and follows how hard it rains: drizzle and light showers, steady rain, downpours and storms.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Downloads: a paused download no longer drops out of the widget behind seeding torrents, so it can be resumed from the Downloads widget and the queue keeps showing its real state.
 - Downloads: after **Pause all**, the button offers **Resume all** for every torrent client. qBittorrent 5.2+ pauses its session (each torrent keeps its state); Transmission and Deluge stop each torrent; torrents already stopped are started again by **Resume all**. Per-item buttons are hidden while a whole SABnzbd or NZBGet queue is paused, since they could not resume it.
@@ -334,7 +418,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Update Next.js to 16.4.3 to address the image optimization, Server Actions and cache advisories (GHSA-2464-fhr4-w9xw, GHSA-p3m5-59mp-jv5r, GHSA-673q-mjm6-r5xr). Update the vulnerable transitive Zod dependency to 4.6.7; production and development dependency audits pass.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Proxmox devices can test the selected node or VM/LXC metrics directly, independently of machine discovery. A denied metrics request now explains the required `Sys.Audit` or `VM.Audit` permission and the API token's separate permissions (#142). Storage access remains optional; granting remote permissions is still an operator action.
 
@@ -344,7 +433,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Pull and recreate NasDash with the same data mount; nothing to migrate. Roll back by recreating the recorded `0.3.1` image.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Much less CPU in the browser on pages with media widgets: poster loading sweeps no longer run forever on posters out of view (a page of media widgets went from about 14 % of a CPU core to under 1 % at rest, measured). Loading sweeps, rain, snow and the status pulse now animate with `transform`/opacity only, which the GPU handles without repainting.
 
@@ -365,7 +459,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Coming soon** is marked **experimental** in the widget library: its sources and matching are still being refined.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - **Recently added**: the featured display showed only the titles that fit (the row could not be scrolled with a mouse); the featured title counts as one of the chosen number.
 - **Playlists** (Jellyfin, Emby): opening a playlist now reads it as an account allowed to (its owner or one it is shared with) instead of the first account, which the server could refuse; a refused read says so instead of looking empty.
@@ -402,7 +501,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Deleting a bookmarks folder keeps what it holds by default (moved up one level).
 - Settings dialogs: segmented choices drawn inside one frame; a connection named after its service no longer reads "Jellyfin · Jellyfin". Numbers follow the interface language.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Loading indicators (action buttons, searches, play buttons) were invisible: they spin again.
 - Media and *arr widgets read a cleared setting as unset: turning **Show who is watching** off works.
@@ -454,7 +558,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Visitors no longer receive the addresses of saved feeds or of Pi-hole, AdGuard Home, Immich and PhotoPrism connections. The DNS widget has its own visitor permission, like Tailscale. Content widgets only fetch sources saved by an administrator.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Network ports seen both as a NasDash service and as a Docker container port appear once, under the service name; stopped containers are listed last under their own heading (#115). Thanks to @emile-bodin for the report and the proposed fix (#116).
 - The weather widget no longer replaces the forecast with an error after a brief network failure: it keeps the last forecast, retries within minutes and asks the weather service less often.
@@ -477,7 +586,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Refresh compatible React, service telemetry, UUID and browser-test dependencies; retain the Node 22 baseline.
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Require explicit trusted-proxy configuration for forwarded rate-limit identities and limit failed login attempts per account independently.
 - Tighten explicit reader allowlists and private configuration recovery; keep private assets and calendar connection details protected while preserving existing access-list compatibility.
@@ -510,7 +624,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Storage defaults to host grouping; choose **By usage** to restore the previous fullest-first order, or **Manual** to arrange volumes with handles. Metric and display-group orders are saved per widget with the page.
 - To roll back, stop NasDash and recreate the previous `0.2.2` image or recorded digest with the same data. That version ignores manual reading/group order and uses its previous Storage presentation. Restore your pre-update backup if you need the exact earlier configuration; upgrades from 0.1.x still follow the [0.2.0 migration guidance](#020---2026-09-30).
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Close secondary service-link bubbles after opening a destination or leaving the dashboard tab, while preserving hover and keyboard access. Match the pointer's hover border to the bubble and respect the ping-details setting for each secondary address, including legacy Tailscale links; show a loading state until its own result arrives.
 
@@ -544,7 +663,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Generated initial passwords are logged once after their hashes are saved. Restarting or rebuilding never resets an existing account. If its password is lost, stop NasDash and use the offline recovery helper from 0.2.2 or later; recovery revokes that account's existing sessions and preserves the rest of the data.
 - To roll back, stop NasDash and recreate the previous `0.2.1` image or recorded digest with the same data. That image retains the old first-login password initialization and has no offline recovery helper. Keep your backup for an exact pre-update restoration; upgrades from 0.1.x still follow the [0.2.0 migration guidance](#020---2026-09-30).
 
+- Edit mode no longer moves the page: a hidden title takes no room and appears, with its eye, in a small bar of its own at the widget's top-left corner while the widget is hovered (not during a drag), level with the controls' bar on the right, both as far above the widget as a shown title and its controls (under the widget along the top of the page). Shown titles keep their place and their controls in both modes. The hovered widget comes forward, so its bars take precedence over resize edges.
+
 ### Fixed
+
+- Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
+- A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
 
 - Initialize local accounts and persist their password hashes at server startup, so generated initial passwords appear before readiness or the first browser connection. Never announce a generated password after a failed account write; preserve existing passwords across restart.
 - Abort Docker startup with an actionable runtime UID/GID diagnostic when the data directory, logos directory or existing files are inaccessible. Respect `NASDASH_DATA_DIR`, initialize files atomically, and retain non-root operation with supported Compose `user` overrides.

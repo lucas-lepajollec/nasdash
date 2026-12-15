@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Check, Loader2, Plus, Redo2, Undo2, X } from 'lucide-react';
+import { magnetEnabled, setMagnetEnabled, subscribeMagnet } from '@/lib/pages/magnet';
 import { useI18n } from '@/i18n/I18nProvider';
 import { usePages } from '@/providers/PagesProvider';
 import ConfirmModal from '../modals/ConfirmModal';
@@ -17,6 +18,7 @@ export function PageEditorBar({ onAddWidget }: { onAddWidget: () => void }) {
     finishEditing, cancelEditing,
   } = usePages();
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const magnet = useSyncExternalStore(subscribeMagnet, magnetEnabled, () => true);
 
   useEffect(() => {
     if (!editing) return;
@@ -52,6 +54,12 @@ export function PageEditorBar({ onAddWidget }: { onAddWidget: () => void }) {
           </button>
           <button type="button" className="nd-page-icon-button" onClick={redo} disabled={!canRedo || saving} title={t('pages.editor.redo')} aria-label={t('pages.editor.redo')}>
             <Redo2 size={15} />
+          </button>
+          {/* Only where widgets are dragged on the grid (hidden on phones and tablets by CSS). */}
+          <button type="button" role="switch" className="nd-page-editor-magnet" aria-checked={magnet} onClick={() => setMagnetEnabled(!magnet)}
+            title={t(magnet ? 'pages.editor.magnetOn' : 'pages.editor.magnetOff')}>
+            <span className="nd-page-editor-magnet-switch" aria-hidden="true" />
+            <span>{t('pages.editor.magnetShort')}</span>
           </button>
         </div>
         <button type="button" data-tour="add-widget" className="nd-btn nd-page-editor-add" onClick={onAddWidget} disabled={saving}>

@@ -15,6 +15,7 @@ import {
   removeWidget,
   resolveOverlaps,
   setWidgetHidden,
+  snapToEdges,
   snapWidth,
   widgetsInReadingOrder,
   widthFormats,
@@ -164,6 +165,19 @@ describe('page validation', () => {
 });
 
 describe('grid operations', () => {
+  it('lines a dropped widget up with a close edge only (the magnet)', () => {
+    const left = { id: 'left', x: 0, y: 10, w: 6, h: 40 };
+    const near = snapToEdges([left, { id: 'm', x: 8, y: 12, w: 6, h: 20 }], 'm', 3);
+    expect(near.widgets[1].y).toBe(10);
+    expect(near.guide).toMatchObject({ row: 10, bottom: false, from: 0, to: 14 });
+    const bottoms = snapToEdges([left, { id: 'm', x: 8, y: 29, w: 6, h: 20 }], 'm', 3);
+    expect(bottoms.widgets[1].y).toBe(30);
+    expect(bottoms.guide).toMatchObject({ row: 50, bottom: true });
+    const far = snapToEdges([left, { id: 'm', x: 8, y: 20, w: 6, h: 20 }], 'm', 3);
+    expect(far.widgets[1].y).toBe(20);
+    expect(far.guide).toBeNull();
+  });
+
   it('moves widgets below a growing widget and brings them back when it shrinks', () => {
     const stored = [
       { id: 'a', x: 0, y: 0, w: 6, h: 20 },
