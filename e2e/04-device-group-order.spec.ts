@@ -45,6 +45,9 @@ test('single-machine display groups move independently without converting readin
     const bar = widget.getByRole('button', { name: 'Move group · Bar', exact: true });
     const ring = widget.getByRole('button', { name: 'Move group · Ring', exact: true });
     await bar.scrollIntoViewIfNeeded();
+    // In edit mode a hovered widget with a hidden title slides down to show it: measure once it has.
+    await widget.hover();
+    await page.waitForTimeout(300);
     const from = await bar.boundingBox();
     const to = await ring.boundingBox();
     expect(from && to).toBeTruthy();
