@@ -690,7 +690,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
   // What slid, kept across layout changes: a title shown under a still pointer
   // keeps its slide until the widget really holds the title row, then the two
   // swap in one frame, without animation (no bounce).
-  const peekState = useRef<{ id: string | null; h: number; moved: Set<HTMLElement>; hiding: { id: string; h: number } | null }>({ id: null, h: 0, moved: new Set(), hiding: null });
+  const peekState = useRef<{ id: string | null; h: number; hidden: boolean; moved: Set<HTMLElement>; hiding: { id: string; h: number } | null }>({ id: null, h: 0, hidden: false, moved: new Set(), hiding: null });
   useLayoutEffect(() => {
     const host = root.current;
     const instance = grid.current;
@@ -709,41 +709,51 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       }
       state.moved.clear();
       state.id = null;
+      state.hidden = false;
     };
     if (!editable || !ready || !host || !instance || gesture || resize) { clear(true); return; }
     let leaving = 0;
     let fallback = 0;
+    // The widget alone slides by `rows` (its title row, its controls' row).
+    const slideItem = (item: HTMLElement, rows: number) => {
+      if (rows > 0) {
+        item.style.setProperty('--nd-peek-shift', `${rows * GRID_ROW_PX}px`);
+        item.classList.add('nd-page-item--peek');
+        state.moved.add(item);
+      } else {
+        item.style.removeProperty('--nd-peek-shift');
+        item.classList.remove('nd-page-item--peek');
+      }
+    };
     const peek = (item: HTMLElement, instant = false) => {
       const id = item.getAttribute('gs-id');
       if (!id) return;
       // This render's layout (the ref is only updated after layout effects).
       const layout = displayed;
       const current = layout.find(widget => widget.id === id);
-      if (!item.querySelector('.is-hidden-title')) {
-        // Its title was just shown: it now takes its row inside the widget, so
-        // the widget itself stops sliding (its content stays put); the widgets
-        // below keep their slide until the grid has grown the widget.
-        if (state.id === id && current && current.h <= state.h) {
-          instantly();
-          item.style.removeProperty('--nd-peek-shift');
-          item.classList.remove('nd-page-item--peek');
-          window.clearTimeout(fallback);
-          fallback = window.setTimeout(() => clear(true), 400);
-          return;
-        }
-        clear(state.id === id || instant);
+      // Room to make on hover: a hidden title's row, and a row for the
+      // controls when they do not fit beside the title.
+      const hidden = !!item.querySelector('.is-hidden-title');
+      const above = !!item.querySelector('.nd-page-widget.is-actions-above');
+      const rows = (hidden ? PEEK_ROWS : 0) + (above ? PEEK_ROWS : 0);
+      const wasHidden = state.id === id && state.hidden;
+      // Its title was just shown: it now takes its row inside the widget, so
+      // the widget itself slides that much less (its content stays put); the
+      // widgets below keep their slide until the grid has grown the widget.
+      if (wasHidden && !hidden && current && current.h <= state.h) {
+        instantly();
+        slideItem(item, rows);
+        window.clearTimeout(fallback);
+        fallback = window.setTimeout(() => { state.hidden = false; state.h = -1; if (hoveredItem.current === item) peek(item, true); else clear(true); }, 400);
         return;
       }
-      // Its title was just hidden: the slide waits until the widget has shrunk,
-      // then takes the freed row in one frame.
-      if (instant && state.id !== id && current) {
+      // Its title was just hidden: meanwhile the widget alone slides one row
+      // more (its content stays where it was, the title shows above it), and
+      // the others follow once the grid has shrunk the widget.
+      if (instant && hidden && !wasHidden && current) {
         if (!state.hiding || state.hiding.id !== id) {
-          // Meanwhile the widget alone slides by its title row, so its content
-          // stays where it was and the title shows above it.
           instantly();
-          item.style.setProperty('--nd-peek-shift', `${PEEK_ROWS * GRID_ROW_PX}px`);
-          item.classList.add('nd-page-item--peek');
-          state.moved.add(item);
+          slideItem(item, rows);
           state.hiding = { id, h: current.h };
           window.clearTimeout(fallback);
           fallback = window.setTimeout(() => { state.hiding = { id, h: Infinity }; if (hoveredItem.current === item) peek(item, true); }, 400);
@@ -756,12 +766,14 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       // Moving from one widget to another slides; a layout change shows at once.
       clear(instant);
       if (instant) instantly();
+      if (!rows) return;
       state.id = id;
       state.h = current?.h ?? 0;
-      const pushed = pushOverlaps(layout.map(widget => widget.id === id ? { ...widget, h: widget.h + PEEK_ROWS } : widget), id);
+      state.hidden = hidden;
+      const pushed = pushOverlaps(layout.map(widget => widget.id === id ? { ...widget, h: widget.h + rows } : widget), id);
       const items = new Map(instance.engine.nodes.map((node: GridStackNode) => [String(node.id), node.el as HTMLElement | undefined]));
       layout.forEach((widget, index) => {
-        const shift = widget.id === id ? PEEK_ROWS : pushed[index].y - widget.y;
+        const shift = widget.id === id ? rows : pushed[index].y - widget.y;
         const el = items.get(widget.id);
         if (!el || shift <= 0) return;
         el.style.setProperty('--nd-peek-shift', `${shift * GRID_ROW_PX}px`);
@@ -1024,8 +1036,10 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
     const node = ref.current;
     if (!editMode || !node) return;
     const check = () => {
-      if (!node.closest('.nd-page-grid--compact-editing')) { setActionsAbove(false); return; }
-      const title = node.querySelector<HTMLElement>('.ndc-title, .nd-category-title-above, .nd-page-widget-edit-title');
+      // Phones and tablets, and computers too: on the grid the controls then
+      // show a line above the title while hovered (see the peek effect).
+      const compact = !!node.closest('.nd-page-grid--compact-editing');
+      const title = node.querySelector<HTMLElement>(compact ? '.ndc-title, .nd-category-title-above, .nd-page-widget-edit-title' : '.ndc-title, .nd-category-title-above, .nd-category-title, .nd-page-widget-edit-title');
       if (!title) { setActionsAbove(false); return; }
       // The title's own width: each part at the size of what it holds (a
       // name stretched over the line, or cut short, counts at its text's width).
@@ -1040,7 +1054,9 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
       };
       const needed = parts.reduce((sum, part) => sum + natural(part), 0) + gap * Math.max(0, parts.length - 1) + 4;
       const controls = actions.current?.getBoundingClientRect().width ?? 0;
-      setActionsAbove(needed > node.getBoundingClientRect().width - controls - 12);
+      // A title inside the block also leaves the block's padding.
+      const inside = !compact && !!title.closest('.nd-titled-box');
+      setActionsAbove(needed > node.getBoundingClientRect().width - controls - (inside ? 40 : 12));
     };
     check();
     const observer = new ResizeObserver(check);

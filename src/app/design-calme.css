@@ -4285,7 +4285,7 @@ body[data-design="calme"] .nd-hw-menu--segmented.nd-menu-style-sample .nd-header
 }
 .nd-page-grid .nd-page-widget--editing .is-hidden-title > .ndc-title-aside { display: none; }
 /* The row it slid into belongs to the widget: the pointer stays on it there. */
-.nd-page-grid > .grid-stack-item.nd-page-item--peek::before { content: ''; position: absolute; left: 0; right: 0; top: -28px; height: 28px; }
+.nd-page-grid > .grid-stack-item.nd-page-item--peek::before { content: ''; position: absolute; left: 0; right: 0; top: calc(-1 * var(--nd-peek-shift)); height: var(--nd-peek-shift); }
 /* Its controls sit on that title row, as for a shown title. */
 body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.is-hidden-title):not(:has(.nd-titled-box)) > .nd-page-widget-actions { top: -32px; }
 /* The hovered widget comes forward, above its neighbours' resize edges. */
@@ -4305,10 +4305,19 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
   top: 15px; left: 17px; right: calc(var(--nd-page-actions-width, 0px) + 22px);
 }
 .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .nd-card.nd-titled-box > .is-hidden-title { top: 10px; left: 10px; right: calc(var(--nd-page-actions-width, 0px) + 16px); }
-.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .ndc-box.nd-titled-box:has(> .is-hidden-title) { top: -28px; margin-bottom: -28px; padding-top: 43px; }
-.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .nd-card.nd-titled-box:has(> .is-hidden-title) { top: -28px; margin-bottom: -28px; padding-top: 38px; }
-body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.nd-titled-box > .ndc-title.is-hidden-title) > .nd-page-widget-actions { top: -19px; }
-body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.nd-titled-box > .nd-category-title.is-hidden-title) > .nd-page-widget-actions { top: -22px; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek :is(.nd-page-widget--editing.is-actions-above, .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title)) .nd-titled-box { top: calc(-1 * var(--nd-peek-shift)); margin-bottom: calc(-1 * var(--nd-peek-shift)); }
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek :is(.nd-page-widget--editing.is-actions-above, .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title)) .ndc-box.nd-titled-box { padding-top: calc(15px + var(--nd-peek-shift)); }
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek :is(.nd-page-widget--editing.is-actions-above, .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title)) .nd-card.nd-titled-box { padding-top: calc(10px + var(--nd-peek-shift)); }
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek :is(.nd-page-widget--editing.is-actions-above, .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title)) .ndc-box--flush.nd-titled-box { padding-top: calc(6px + var(--nd-peek-shift)); }
+/* A hidden title inside: in the row just above the content (under the controls' row when they need one). */
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .ndc-box.nd-titled-box > .is-hidden-title { top: calc(var(--nd-peek-shift) - 13px); }
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .nd-card.nd-titled-box > .is-hidden-title { top: calc(var(--nd-peek-shift) - 18px); }
+.nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing .ndc-box--flush.nd-titled-box > .is-hidden-title { top: calc(var(--nd-peek-shift) - 22px); }
+/* The controls at the top of the block reaching up (one row above the title when they need one). */
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek :is(.nd-page-widget--editing.is-actions-above, .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title)):has(.ndc-box.nd-titled-box) > .nd-page-widget-actions { top: calc(9px - var(--nd-peek-shift)); }
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) > .grid-stack-item.nd-page-item--peek :is(.nd-page-widget--editing.is-actions-above, .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title)):has(.nd-card.nd-titled-box) > .nd-page-widget-actions { top: calc(4px - var(--nd-peek-shift)); }
+/* Above the block: the controls a row above the title when they do not fit beside it. */
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing.is-actions-above:not(:has(.nd-titled-box)) > .nd-page-widget-actions { top: calc(-6px - var(--nd-peek-shift, 0px)); }
 /* Flush blocks (lists drawing their own rows) keep the title clear of their edge. */
 .ndc-box--flush > .ndc-title.ndc-title--inside { margin: 6px 8px 8px; }
 .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .ndc-box--flush.nd-titled-box > .is-hidden-title { top: 6px; left: 8px; }
@@ -4349,3 +4358,8 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.nd-titled-box) > :is(.nd-page-resize--e, .nd-page-resize--w) { top: 36px; }
 .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title) > :is(.nd-page-resize--e, .nd-page-resize--w) { top: 0; }
 .nd-page-grid > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title) > :is(.nd-page-resize--e, .nd-page-resize--w) { top: 8px; }
+/* Controls on their own row: the title keeps its whole line. */
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing.is-actions-above .is-hidden-title { right: 0; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing.is-actions-above .nd-titled-box > .is-hidden-title { right: 17px; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing.is-actions-above .nd-card.nd-titled-box > .is-hidden-title { right: 10px; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing.is-actions-above :is(.ndc-title, .nd-category-title-above, .nd-category-title, .nd-page-widget-edit-title) { padding-right: 2px !important; }
