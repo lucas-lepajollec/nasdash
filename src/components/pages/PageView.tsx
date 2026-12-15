@@ -753,7 +753,9 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       }
       state.hiding = null;
       window.clearTimeout(fallback);
-      clear(true);
+      // Moving from one widget to another slides; a layout change shows at once.
+      clear(instant);
+      if (instant) instantly();
       state.id = id;
       state.h = current?.h ?? 0;
       const pushed = pushOverlaps(layout.map(widget => widget.id === id ? { ...widget, h: widget.h + PEEK_ROWS } : widget), id);
