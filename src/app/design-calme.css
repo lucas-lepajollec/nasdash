@@ -4376,3 +4376,8 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .ndc-access-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-access-detail { font-size: 0.7rem; color: var(--nd-text-dimmed); }
 .ndc-access .ndc-page-search-bar, .ndc-access .ndc-page-search { margin: 0; }
+/* A hidden title in its own row: no room kept for the controls inside it (a
+   category title keeps one when shown), or its name had none left. */
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .is-hidden-title { padding-right: 0 !important; flex-wrap: nowrap !important; }
+/* Its name gives way first; the eye and the arrow always stay on the line. */
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .is-hidden-title > :is(.ndc-title-eye, .ndc-title-place, .nd-category-emoji, button) { flex: none; }

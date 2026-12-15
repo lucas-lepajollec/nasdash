@@ -426,6 +426,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       host.addEventListener('pointerdown', press, true);
       pressCleanup = () => host.removeEventListener('pointerdown', press, true);
       instance.on('dragstart', (_event: Event, el: GridItemHTMLElement) => {
+        releaseFocus();
         dropped = null;
         gridWidth = root.current?.getBoundingClientRect().width ?? 0;
         before = new Map(instance.engine.nodes.map((node: GridStackNode) => [String(node.id), { x: node.x ?? 0, y: node.y ?? 0 }]));
@@ -555,6 +556,9 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
     if (!el || event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
+    // A button still focused elsewhere (often "Edit mode", at the top of the
+    // page) made the browser scroll back up to it when the resize began.
+    releaseFocus();
     const column = el.getBoundingClientRect().width / GRID_COLUMNS;
     if (!column) return;
     const formats = formatsOf(widget);
@@ -942,6 +946,12 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
 const MIN_ROWS = 2;
 type ResizeEdge = 'e' | 'w';
 interface ResizeState { id: string; x: number; w: number }
+
+/** Drops the keyboard focus left on a control, so the browser does not scroll back to it during a gesture. */
+function releaseFocus() {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active !== document.body) active.blur();
+}
 
 /** Top and bottom edges resize from the side of the widget the pointer is closest to. */
 function pointerSide(event: React.PointerEvent<HTMLElement>): ResizeEdge {
