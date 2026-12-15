@@ -96,6 +96,9 @@ test('metric dragging stays in its widget and persists through displays and Stor
     // A mouse gesture moves a metric, leaving the outer widget's grid placement intact.
     const cpu = page.locator('[data-widget-id="order-metric-cpu"]');
     await cpu.locator('.ndc-m-drag').first().scrollIntoViewIfNeeded();
+    // In edit mode a hovered widget with a hidden title slides down to show it: measure once it has.
+    await cpu.hover();
+    await page.waitForTimeout(300);
     const start = await cpu.locator('.ndc-m-drag').first().boundingBox();
     const end = await cpu.locator('.ndc-m-drag').last().boundingBox();
     expect(start && end).toBeTruthy();
