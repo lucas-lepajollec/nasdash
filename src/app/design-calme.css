@@ -4338,11 +4338,14 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 @media (max-width: 1064px) { .nd-page-editor-magnet { display: none !important; } }
 /* The title and the controls take precedence over the resize edges and corners under them. */
 body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing :is(.nd-page-widget-actions, .is-hidden-title) { z-index: 310; }
-/* While a hidden title shows on hover, the resize edges follow the widget's
-   visible top: the title row above its block, or the block reaching up
-   behind a title inside it. */
-.nd-page-grid > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing { --nd-peek-rise: 26px; }
-.nd-page-grid > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title) { --nd-peek-rise: 28px; }
-.nd-page-grid > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing > .nd-page-resize--n { top: calc(-6px - var(--nd-peek-rise)); }
-.nd-page-grid > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing > :is(.nd-page-resize--ne, .nd-page-resize--nw) { top: calc(-7px - var(--nd-peek-rise)); }
-.nd-page-grid > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing > :is(.nd-page-resize--e, .nd-page-resize--w) { top: calc(-1 * var(--nd-peek-rise)); }
+/* Desktop edit mode: the width is changed from the sides and the bottom
+   corners only, below the title and controls (nothing to grab in their zone):
+   no top edge, and the sides start under the title row. */
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing > :is(.nd-page-resize--n, .nd-page-resize--ne, .nd-page-resize--nw) { display: none; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing > :is(.nd-page-resize--e, .nd-page-resize--w) { top: 26px; }
+/* A hidden title above takes no room: the sides start at the block. */
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.is-hidden-title):not(:has(.nd-titled-box)) > :is(.nd-page-resize--e, .nd-page-resize--w) { top: 0; }
+/* A title inside the block: the sides start under its line (or at the top when it is hidden, under the row it shows in on hover). */
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.nd-titled-box) > :is(.nd-page-resize--e, .nd-page-resize--w) { top: 36px; }
+.nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title) > :is(.nd-page-resize--e, .nd-page-resize--w) { top: 0; }
+.nd-page-grid > .grid-stack-item.nd-page-item--peek .nd-page-widget--editing:has(.nd-titled-box > .is-hidden-title) > :is(.nd-page-resize--e, .nd-page-resize--w) { top: 8px; }

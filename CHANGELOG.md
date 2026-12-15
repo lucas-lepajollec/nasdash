@@ -28,7 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Docker actions in the list style show their icon on a solid accent square, and the page shown in the phone page sheet is solid accent too.
 - The clear button of the wallpaper addresses (computer and phone) sits inside the field, and the settings search text is centred in its field.
 
-- Edit mode no longer moves the page: a hidden title takes no room. While its widget is hovered, the widget (and the widgets it would then overlap) slides down by a title row for display only, and the title shows there dimmed with its crossed eye, the controls on its line, as for a shown title; it slides back when the pointer leaves and never moves during a drag or a resize. The grid itself is the same in both modes.
+- Edit mode no longer moves the page: a hidden title takes no room. While its widget is hovered, the widget (and the widgets it would then overlap) slides down by a title row for display only, and the title shows there dimmed with its crossed eye, the controls on its line, as for a shown title; it slides back when the pointer leaves and never moves during a drag or a resize. The grid itself is the same in both modes. In desktop edit mode a widget's width is changed from its sides and bottom corners only, below its title and controls.
 
 ### Fixed
 
