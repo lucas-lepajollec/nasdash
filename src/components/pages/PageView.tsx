@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { GridItemHTMLElement, GridStack, GridStackNode } from 'gridstack';
 import 'gridstack/dist/gridstack.min.css';
 import {
@@ -127,7 +127,9 @@ export function PageView(props: PageViewProps) {
   const { getPage, editing, applyToPage, startEditing } = usePages();
   const { user, config, saveCategories, reorderDevices } = useConfig();
   const page = getPage(pageId);
-  const editMode = editing && user?.role === 'admin';
+  // Every widget is drawn again for edit mode: that is done in the background,
+  // so the button and the edit bar answer the click at once.
+  const editMode = useDeferredValue(editing && user?.role === 'admin');
   const [innerDrag, setInnerDrag] = useState<InnerDrag | null>(null);
 
   const sensors = useSensors(
@@ -597,6 +599,13 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
     const instance = grid.current;
     const el = root.current;
     if (!ready || !instance || !el || gesture) return;
+    // GridStack keeps the items in reading order in the page, moving them each
+    // time that order changes. A resize pushing its neighbours changed it at
+    // every step, and moving them made the browser lay the whole grid out
+    // again: the order is put right once, when the handle is released.
+    const sorted = instance as unknown as { _sortDom: () => GridStack };
+    if (resize) sorted._sortDom = () => instance;
+    else delete (sorted as Partial<typeof sorted>)._sortDom;
     instance.batchUpdate();
     for (const node of [...instance.engine.nodes]) {
       if (node.el && !node.el.isConnected) instance.removeWidget(node.el, false, false);
@@ -633,7 +642,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       instance.update(item, { x: widget.x, y: widget.y, w: widget.w, h: widget.h, noResize: true, minH: widget.h, maxH: widget.h });
     }
     instance.batchUpdate(false);
-  }, [displayed, gesture, ready]);
+  }, [displayed, gesture, ready, resize]);
 
   // First display: wait until the page is visible and every widget has been
   // measured and stopped growing (content loading), then show the placed grid
