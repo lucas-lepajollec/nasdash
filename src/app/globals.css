@@ -2424,8 +2424,9 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   display: none !important;
 }
 
-.nd-page-grid--resizing,
-.nd-page-grid--resizing * {
+/* On the grid only: its content inherits it, and a rule on every descendant
+   restyled the whole page when a resize began and ended. */
+.nd-page-grid--resizing {
   user-select: none;
   -webkit-user-select: none;
 }

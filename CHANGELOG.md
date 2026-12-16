@@ -34,6 +34,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Entering edit mode answers the click at once: the button and the edit bar show first, and the widgets are drawn again for edit mode in the background.
+- Changing a widget's width is smoother: the widgets pushed around are no longer moved inside the page at every step (which made the browser lay the whole grid out again), only once when the handle is released, and starting or ending the change no longer restyles every element of the page.
 - Starting a width change or a drag in edit mode no longer scrolls the page back to the top: a button left focused (often "Edit mode") made the browser scroll to it.
 - A hidden title shown on hover keeps its name on one line: category titles kept room for the controls inside the title row, which left no room for the name, and the eye and arrow could wrap.
 
