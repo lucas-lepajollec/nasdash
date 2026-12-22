@@ -12,11 +12,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Terminal widget (administrators only): a shell on your machines over SSH, with a list to switch between them. Each machine keeps its shell while another is shown and after a page reload; a session ends with its shell, with its button, or after 15 minutes with nobody watching it. Terminal access is turned on in a machine's settings (address, port, user): NasDash signs in with its own Ed25519 key, created on first use and stored encrypted in the data directory (backups carry it), and shows the command that adds it to the account's `authorized_keys`; no password is stored or tried. The machine's fingerprint is trusted on the first connection (or by the dialog's test) and a different one is refused until it is forgotten in the machine's settings. Viewers never receive a machine's SSH address or account. The public demo's terminal is simulated in the browser and reaches no machine. A dot after each machine's name in the list shows the state of its session; its height is set with a slider, and an auto-scroll switch keeps the newest lines in view (scrolling up stops it).
+- Problem reports (administrators): `Ctrl + Alt + B`, or Settings → Help, prepares a file about a bug that comes and goes: the last three minutes of technical events (errors, failed or slow requests, layout shifts, clicks on which kind of element), the elements under the pointer, the ones the browser draws on their own surface, the browser and its graphics card, with a note and a screenshot if you add them. It is saved on your computer and sent nowhere; it holds no text from the page, and addresses are removed from error messages.
+- Terminals (the Terminal widget, a container's logs in the Docker explorer) have a background setting: the theme's surface (default) or a darker well.
 - Docker actions have three styles (list, solid buttons, icons) in the widget's settings, and their icon is chosen in the icon window like everywhere else.
 - The icon window can import a logo (bookmark links and Docker actions).
 - A magnet in edit mode: a widget dropped within 16 px of a side neighbour's edge lines up with it (tops first, then bottoms) or closes up under the widget above, with a thin line while dragging. A "Magnet" switch in the editing bar turns it off (remembered by the browser; not shown on phones and tablets, which reorder in a list).
 
 ### Changed
+
+- The Docker hosts widget picks its host from a list (edit mode keeps the chips to reorder, edit or remove hosts). A container's logs show an auto-scroll switch instead of a checkbox, in the monospace font of the terminal.
+- Lists no longer light up their border when clicked; the keyboard still shows where focus is. Every switch has the same size (the edit bar's magnet was smaller).
 
 - Settings → Users and access: what a viewer may see is ticked in two lists instead of bubbles. Pages are the dashboard's real pages, in menu order with their icons; widgets are grouped by kind, searchable, with a count, and shared permissions say which widgets they open. Everything ticked is saved as no restriction, so pages and widgets added later are open too.
 
@@ -34,6 +40,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- While a widget is moved or resized, the controls shown on hover stay hidden, on that widget and on the ones the pointer passes over.
 - Entering edit mode answers the click at once: the button and the edit bar show first, and the widgets are drawn again for edit mode in the background.
 - Changing a widget's width is smoother: the widgets pushed around are no longer moved inside the page at every step (which made the browser lay the whole grid out again), only once when the handle is released, and starting or ending the change no longer restyles every element of the page.
 - Starting a width change or a drag in edit mode no longer scrolls the page back to the top: a button left focused (often "Edit mode") made the browser scroll to it.

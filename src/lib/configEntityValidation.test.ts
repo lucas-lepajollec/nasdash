@@ -250,3 +250,26 @@ describe('configuration entity payloads', () => {
     }, 'settings', 'PUT')).toThrow('limites');
   });
 });
+
+describe('terminal access of a machine', () => {
+  const device = (ssh: unknown) => ({ type: 'device', id: 'nas', name: 'NAS', ssh });
+
+  it('accepts an address, a port, an account and a fingerprint', () => {
+    expect(() => validateConfigMutationBody(device({ address: '192.168.1.20', port: 2222, username: 'admin', hostKey: `SHA256:${'a'.repeat(42)}0` }), 'device', 'PUT')).not.toThrow();
+    expect(() => validateConfigMutationBody(device({ address: 'nas.home.arpa', username: 'DOMAIN\\admin' }), 'device', 'PUT')).not.toThrow();
+    expect(() => validateConfigMutationBody(device({ address: 'fe80::1%eth0', username: 'pi', hostKey: '' }), 'device', 'PUT')).not.toThrow();
+    expect(() => validateConfigMutationBody(device(null), 'device', 'PUT')).not.toThrow();
+  });
+
+  it.each([
+    ['an option-like address', { address: '-oProxyCommand=touch', username: 'admin' }],
+    ['an address with spaces', { address: 'nas home', username: 'admin' }],
+    ['an empty account', { address: 'nas', username: ' ' }],
+    ['an account with spaces', { address: 'nas', username: 'a b' }],
+    ['a port out of range', { address: 'nas', port: 70000, username: 'admin' }],
+    ['a malformed fingerprint', { address: 'nas', username: 'admin', hostKey: 'MD5:aa:bb' }],
+    ['a password', { address: 'nas', username: 'admin', password: 'secret' }],
+  ])('refuses %s', (_label, ssh) => {
+    expect(() => validateConfigMutationBody(device(ssh), 'device', 'PUT')).toThrow();
+  });
+});

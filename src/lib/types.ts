@@ -82,6 +82,22 @@ export interface Device {
   colsDesktop?: number;
   colsMobile?: number;
   enableAlerts?: boolean;
+  /** Terminal access over SSH, with NasDash's own key (see `src/lib/terminal/`). */
+  ssh?: DeviceSsh;
+}
+
+/**
+ * How the terminal widget reaches a machine over SSH. NasDash signs in with
+ * its own key (shown in the machine's dialog, added once to the account's
+ * `authorized_keys`); no password is stored.
+ */
+export interface DeviceSsh {
+  /** Hostname or IP address. */
+  address: string;
+  port?: number;
+  username: string;
+  /** The machine's host key fingerprint (`SHA256:…`), trusted on the first connection. */
+  hostKey?: string;
 }
 
 // ==================== DOCKER ====================

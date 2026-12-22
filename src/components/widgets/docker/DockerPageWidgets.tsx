@@ -12,7 +12,10 @@ import { Emoji } from '../../shared/Emoji';
 import { ContainerDetailView, DockerErrorNotice, ImagesTab, VolumesTab } from './DockerViews';
 import { useDockerWorkspace } from './DockerWorkspace';
 import { WidgetHeaderActions } from '../WidgetHeaderActions';
+import CustomSelect from '@/components/shared/CustomSelect';
 import { CalmeWidget } from '@/widgets/calme';
+import { WidgetSettingsButton } from '../content/kit';
+import { TerminalBackgroundField, terminalBackgroundOf } from '@/components/terminal/TerminalControls';
 
 /**
  * The historical Docker page, split into linked widgets. Their markup and
@@ -61,10 +64,30 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
   if (hosts.length === 0) return <NoHostCallToAction />;
   const showCounters = settings.counters !== false && !summaryOnPage;
   const loading = containersLoading && !containersError;
+  const stateOf = (host: typeof hosts[number]) => {
+    const active = activeHostId === host.id;
+    const removing = removingHostIds.includes(host.id);
+    return removing ? t('docker.hosts.removing') : active && loading ? t('docker.hosts.loading') : active && containersError ? t('docker.hosts.unreachable') : '';
+  };
+  /** A host's icon and name, then a spinner or a warning for the chosen one. */
+  const hostLabel = (host: typeof hosts[number]) => {
+    const active = activeHostId === host.id;
+    const removing = removingHostIds.includes(host.id);
+    const state = stateOf(host);
+    return (
+      <span className="ndc-host-label" title={state || undefined}>
+        <Emoji emoji={host.icon} />
+        <span className="ndc-host-name">{host.name}</span>
+        {(removing || (active && loading)) && <Loader2 size={12} className="nd-spin" aria-hidden="true" />}
+        {!removing && active && containersError && <AlertCircle size={12} className="ndc-host-error" aria-hidden="true" />}
+        {state && <span className="nd-sr-only">{state}</span>}
+      </span>
+    );
+  };
+  const choose = (id: string) => { setActiveHostId(id); setSelectedContainerId(null); };
   const chip = (host: typeof hosts[number]) => {
     const active = activeHostId === host.id;
     const removing = removingHostIds.includes(host.id);
-    const state = removing ? t('docker.hosts.removing') : active && loading ? t('docker.hosts.loading') : active && containersError ? t('docker.hosts.unreachable') : '';
     return (
       <span className={`ndc-host ${removing ? 'is-busy' : ''}`}>
         <button
@@ -72,14 +95,9 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
           className="ndc-chip"
           aria-pressed={active}
           disabled={removing}
-          title={state || undefined}
-          onClick={() => { setActiveHostId(host.id); setSelectedContainerId(null); }}
+          onClick={() => choose(host.id)}
         >
-          <Emoji emoji={host.icon} />
-          <span className="ndc-host-name">{host.name}</span>
-          {(removing || (active && loading)) && <Loader2 size={12} className="nd-spin" aria-hidden="true" />}
-          {!removing && active && containersError && <AlertCircle size={12} className="ndc-host-error" aria-hidden="true" />}
-          {state && <span className="nd-sr-only">{state}</span>}
+          {hostLabel(host)}
         </button>
         {editMode && (
           <>
@@ -94,8 +112,8 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
       </span>
     );
   };
-  // Calme shell: the title follows "hide titles" and can be renamed; hosts are
-  // neutral chips, only the chosen one takes the accent.
+  // Calme shell: the title follows "hide titles" and can be renamed. The host is
+  // chosen from a list; in edit mode hosts become chips to reorder, edit or remove.
   return (
     <CalmeWidget title={t('Hôtes Docker')} editMode={editMode}>
       {editMode && (
@@ -114,12 +132,23 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
           </button>
         </WidgetHeaderActions>
       )}
-      <SortableMetrics
-        className={`ndc-hosts ${editMode ? 'is-editing' : ''}`}
-        enabled={editMode}
-        items={hosts.map(host => ({ id: host.id, label: host.name, content: chip(host) }))}
-        onMove={moveHost}
-      />
+      {editMode ? (
+        <SortableMetrics
+          className="ndc-hosts is-editing"
+          enabled
+          items={hosts.map(host => ({ id: host.id, label: host.name, content: chip(host) }))}
+          onMove={moveHost}
+        />
+      ) : (
+        <div className="ndc-hosts ndc-hosts--select">
+          <CustomSelect
+            value={activeHostId ?? hosts[0].id}
+            onChange={choose}
+            ariaLabel={t('Hôtes Docker')}
+            options={hosts.map(host => ({ value: host.id, label: hostLabel(host) }))}
+          />
+        </div>
+      )}
       {showCounters && <DockerCounters loading={loading} />}
     </CalmeWidget>
   );
@@ -268,7 +297,7 @@ export function DockerContainerListWidget({ editMode, searchQuery = '', settings
 
 type ExplorerTab = 'containers' | 'images' | 'volumes';
 
-export function DockerExplorerWidget({ showSensitive = false, isVisible = true }: DockerWidgetProps) {
+export function DockerExplorerWidget({ editMode, showSensitive = false, isVisible = true, settings = {}, onUpdateSettings }: DockerWidgetProps & { settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
   const { t } = useI18n();
   const {
     hosts, activeHostId, visibleContainers, selectedContainerId, setSelectedContainerId,
@@ -290,6 +319,11 @@ export function DockerExplorerWidget({ showSensitive = false, isVisible = true }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      {editMode && onUpdateSettings && (
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.dockerExplorer.name') })} settings={settings} onSave={onUpdateSettings} width={420}>
+          {(draft, change) => <TerminalBackgroundField draft={draft} change={change} />}
+        </WidgetSettingsButton>
+      )}
       <div className="nd-docker-tabs" role="tablist" style={{ display: 'flex', alignItems: 'center', gap: 0, marginBottom: 12 }}>
         <button role="tab" aria-selected={tab === 'containers'} className={`nd-docker-tab ${tab === 'containers' ? 'nd-docker-tab--active' : ''}`} onClick={() => setTab('containers')} style={{ flexShrink: 0 }}>
           <Container size={12} /> {t('Conteneurs (')}{visibleContainers.length})
@@ -320,6 +354,7 @@ export function DockerExplorerWidget({ showSensitive = false, isVisible = true }
             actionLoading={actionLoading}
             showSensitive={showSensitive}
             isVisible={isVisible}
+            logBackground={terminalBackgroundOf(settings)}
           />
         ) : (
           <div className="nd-docker-detail" style={{ minHeight: 300 }}>

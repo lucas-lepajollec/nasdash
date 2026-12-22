@@ -28,6 +28,11 @@ const CATEGORY_LAYOUTS = [
 ] as const;
 /** Every registered integration, including legacy ones still stored by older versions. */
 const DEVICE_API_TYPES = DEVICE_INTEGRATION_IDS;
+// A hostname or an IP address (IPv6 without brackets): no spaces, no option-like leading dash.
+const SSH_ADDRESS = /^[A-Za-z0-9_.:%][A-Za-z0-9_.:%-]*$/;
+// What OpenSSH accepts in practice, Windows domain accounts included (`DOMAIN\\user`, `user@domain`).
+const SSH_USERNAME = /^[A-Za-z0-9_.][A-Za-z0-9_.@\\$-]*$/;
+const SSH_FINGERPRINT = /^SHA256:[A-Za-z0-9+/]{43}$/;
 const DEVICE_STAT_STYLES = ['horizontal', 'vertical', 'graph', 'circle'] as const;
 const DOCKER_ACTION_TYPES = ['start', 'stop', 'switch'] as const;
 const NETWORK_NODE_TYPES = ['infra', 'device', 'netsvc', 'stdsvc'] as const;
@@ -568,6 +573,21 @@ function validateDeviceSource(value: unknown): void {
   }
 }
 
+/** Terminal access: an address, a port and an account; the key is NasDash's own. */
+export function validateDeviceSsh(value: unknown): void {
+  if (!isJsonObject(value)) throw new RequestValidationError('Le champ « ssh » doit être un objet.');
+  for (const key of Object.keys(value)) {
+    if (!['address', 'port', 'username', 'hostKey'].includes(key)) throw new RequestValidationError(`Champ « ${key} » inconnu pour l'accès SSH.`);
+  }
+  const address = readString(value, 'address', { required: true, maxLength: 253 });
+  if (!address || !SSH_ADDRESS.test(address)) throw new RequestValidationError("L'adresse SSH est invalide.");
+  readNumber(value, 'port', { min: 1, max: 65_535, integer: true });
+  const username = readString(value, 'username', { required: true, maxLength: 64 });
+  if (!username || !SSH_USERNAME.test(username)) throw new RequestValidationError("Le nom d'utilisateur SSH est invalide.");
+  const hostKey = readString(value, 'hostKey', { maxLength: 64 });
+  if (hostKey && !SSH_FINGERPRINT.test(hostKey)) throw new RequestValidationError("L'empreinte SSH est invalide.");
+}
+
 function validateDevice(value: unknown, requireId: boolean): void {
   if (!isJsonObject(value)) throw new RequestValidationError('Chaque appareil doit être un objet.');
   readIdentifier(value, 'id', requireId);
@@ -582,6 +602,7 @@ function validateDevice(value: unknown, requireId: boolean): void {
   readNumber(value, 'colsMobile', { min: 1, max: 6, integer: true });
   if (value.api !== undefined && value.api !== null) validateDeviceApi(value.api);
   if (value.source !== undefined && value.source !== null) validateDeviceSource(value.source);
+  if (value.ssh !== undefined && value.ssh !== null) validateDeviceSsh(value.ssh);
   if (value.stats !== undefined) assertBoundedJson(value.stats, 'stats');
 }
 

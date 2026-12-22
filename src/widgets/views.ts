@@ -53,6 +53,7 @@ import syncthing from './syncthing/view';
 import speedtest from './speedtest/view';
 import containerUpdates from './container-updates/view';
 import notes from './notes/view';
+import terminal from './terminal/view';
 import todo from './todo/view';
 import countdown from './countdown/view';
 import webpage from './webpage/view';
@@ -106,6 +107,7 @@ export const WIDGET_VIEWS: Readonly<Record<string, ComponentType<WidgetViewProps
   'speedtest': speedtest,
   'container-updates': containerUpdates,
   'notes': notes,
+  'terminal': terminal,
   'todo': todo,
   'countdown': countdown,
   'webpage': webpage,

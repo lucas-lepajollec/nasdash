@@ -223,7 +223,6 @@ export default function CustomSelect({ value, options, onChange, className, styl
           alignItems: 'center', 
           justifyContent: 'space-between', 
           cursor: disabled ? 'not-allowed' : 'pointer',
-          borderColor: isOpen ? 'var(--nd-accent)' : undefined,
           appearance: 'none',
           textAlign: 'left'
         }}

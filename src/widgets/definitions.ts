@@ -55,6 +55,7 @@ import syncthing from './syncthing/definition';
 import speedtest from './speedtest/definition';
 import containerUpdates from './container-updates/definition';
 import notes from './notes/definition';
+import terminal from './terminal/definition';
 import todo from './todo/definition';
 import countdown from './countdown/definition';
 import webpage from './webpage/definition';
@@ -79,7 +80,7 @@ export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = [
   // Services
   serviceCategory, servicePorts, quickstats,
   // System
-  devices, device, deviceChart, storage, metricCpu, metricMemory, metricGpu, metricTemperature, metricLoad, metricNetwork,
+  devices, device, deviceChart, storage, metricCpu, metricMemory, metricGpu, metricTemperature, metricLoad, metricNetwork, terminal,
   // Docker
   dockercontainers, dockeractions, dockerHosts, dockerSummary, dockerContainerList, dockerExplorer, containerUpdates,
   // Network

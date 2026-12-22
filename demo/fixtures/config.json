@@ -769,6 +769,11 @@
       "hideValues": false,
       "source": {
         "integrationId": "glances-1"
+      },
+      "ssh": {
+        "address": "192.0.2.20",
+        "username": "admin",
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineNasDash0"
       }
     },
     {
@@ -784,6 +789,11 @@
         "values": {
           "nodeName": "orion"
         }
+      },
+      "ssh": {
+        "address": "192.0.2.30",
+        "username": "admin",
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineNasDash0"
       }
     },
     {
@@ -796,6 +806,11 @@
       "hideValues": false,
       "source": {
         "integrationId": "glances-2"
+      },
+      "ssh": {
+        "address": "192.0.2.40",
+        "username": "pi",
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineNasDash0"
       }
     },
     {
@@ -808,6 +823,11 @@
       "hideValues": false,
       "source": {
         "integrationId": "lhm-1"
+      },
+      "ssh": {
+        "address": "192.0.2.50",
+        "username": "nova",
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineNasDash0"
       }
     },
     {

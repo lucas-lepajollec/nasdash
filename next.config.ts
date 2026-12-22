@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   },
   distDir: process.env.NASDASH_NEXT_DIST_DIR || '.next',
   agentRules: false,
-  serverExternalPackages: ['systeminformation'],
+  serverExternalPackages: ['systeminformation', 'ssh2'],
   allowedDevOrigins,
   async headers() {
     const securityHeaders = [

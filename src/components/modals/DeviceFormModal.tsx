@@ -13,11 +13,12 @@ import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { ConnectionFields, fieldDefaults, type FieldValues } from '@/components/integrations/ConnectionFields';
 import { testConnection, type TestResult } from '@/components/integrations/MonitoringConnectionDialog';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
+import { MachineSshFields, sshDraftOf, sshOf, type SshDraft } from '@/components/terminal/MachineSshFields';
 
 interface DeviceFormModalProps {
   device?: Device;
   onClose: () => void;
-  onSave: (data: Omit<Partial<Device>, 'source'> & { source?: Device['source'] | null }) => Promise<void>;
+  onSave: (data: Omit<Partial<Device>, 'source' | 'ssh'> & { source?: Device['source'] | null; ssh?: Device['ssh'] | null }) => Promise<void>;
   onDelete?: (id: string) => Promise<void>;
   showSensitive?: boolean;
 }
@@ -54,6 +55,7 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [ssh, setSsh] = useState<SshDraft | null>(() => sshDraftOf(device?.ssh));
   const server = !!source && SERVER_SOURCES.includes(source.type);
 
   // A server lists its machines: offered as a picker.
@@ -97,6 +99,8 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    const sshAccess = ssh ? sshOf(ssh) : null;
+    if (ssh && !sshAccess) { setSaveError(t('terminal.machine.incomplete')); return; }
     setIsSaving(true);
     setSaveError('');
     try {
@@ -106,6 +110,8 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
         name,
         host,
         icon,
+        // null removes the terminal access; absent, a machine that never had one stays without.
+        ...(sshAccess ? { ssh: sshAccess } : device?.ssh ? { ssh: null } : {}),
         // '' keeps a legacy connection untouched; none removes the source.
         ...(sourceId === '' ? {} : { source: source ? { integrationId: source.id, ...(Object.keys(machineValues).length ? { values: machineValues } : {}) } : null }),
       });
@@ -204,6 +210,7 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
               {currentTest && <p className="ndc-dialog-hint" role="status">{t(currentTest.message, { count: currentTest.count ?? 0, ...currentTest.messageParameters })}</p>}
             </>
           )}
+          <MachineSshFields draft={ssh} onChange={setSsh} demoMode={demoMode} />
           {saveError && <p className="ndc-dialog-hint" style={{ color: 'var(--nd-red)' }}>{saveError}</p>}
         </form>
       </CalmeDialog>

@@ -35,7 +35,8 @@ test('Docker relay resources render safe names, retain errors and reset across h
     await page.addInitScript(id => localStorage.setItem('nasdash-active-tab', id), fixture.id);
     await page.goto('/');
     const explorer = page.locator('[data-widget-id="relay-explorer"]');
-    await expect(page.getByRole('button', { name: /Dockhand fixture/ })).toHaveAttribute('aria-pressed', 'true');
+    const hostList = page.locator('[data-widget-id="relay-hosts"]').getByRole('button', { name: 'Docker Hosts', exact: true });
+    await expect(hostList).toContainText('Dockhand fixture');
     await expect(explorer).toContainText('Docker access denied');
     await expect(explorer).toContainText('Check the credentials');
     await explorer.getByRole('tab', { name: /^Images/ }).click();
@@ -52,7 +53,9 @@ test('Docker relay resources render safe names, retain errors and reset across h
     await expect(confirmation).toBeVisible();
     await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click();
     await unusedRow.getByRole('checkbox').check();
-    await page.locator('.ndc-chip', { hasText: 'Portainer fixture' }).click();
+    await hostList.click();
+    await page.getByRole('option', { name: /Portainer fixture/ }).click();
+    await expect(hostList).toContainText('Portainer fixture');
     await expect(explorer.getByRole('checkbox').filter({ has: page.locator(':checked') })).toHaveCount(0);
     await explorer.getByRole('tab', { name: /^Volumes/ }).click();
     await expect(explorer.getByRole('row').filter({ hasText: /^fixture-data/ }).getByRole('checkbox')).toBeDisabled();

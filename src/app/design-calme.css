@@ -237,7 +237,7 @@ body[data-design="calme"] .nd-page {
 /* Edit mode: notes beside the title ("1 playing") stay at the edge until the
    controls show (hover, keyboard focus), then make room for them. */
 .nd-page-widget--editing .ndc-title { padding-right: 2px; transition: padding-right 0.14s ease; }
-body[data-design="calme"] .grid-stack-item:hover .nd-page-widget--editing .ndc-title,
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--gesture) > .grid-stack-item:hover .nd-page-widget--editing .ndc-title,
 body[data-design="calme"] .nd-page-widget--editing:has(:focus-visible) .ndc-title { padding-right: calc(var(--nd-page-actions-width, 0px) + 12px); }
 @media (hover: none) { .nd-page-widget--editing .ndc-title { padding-right: calc(var(--nd-page-actions-width, 0px) + 12px); } }
 
@@ -247,13 +247,20 @@ body[data-design="calme"] .nd-page-widget--editing .nd-page-widget-actions {
   transition: opacity 0.14s ease;
 }
 
-body[data-design="calme"] .grid-stack-item:hover .nd-page-widget-actions,
+body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--gesture) > .grid-stack-item:hover .nd-page-widget-actions,
 body[data-design="calme"] .nd-page-widget--editing:has(:focus-visible) .nd-page-widget-actions {
   opacity: 1;
 }
 
 @media (hover: none) {
   body[data-design="calme"] .nd-page-widget--editing .nd-page-widget-actions { opacity: 1; }
+}
+
+/* While a widget is moved or resized, no controls: only the grid as it will be. */
+body[data-design="calme"] .nd-page-grid--gesture:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .nd-page-widget-actions {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
 }
 
 /* Edit mode: the title row keeps its height (nothing on the page moves when
@@ -1101,9 +1108,12 @@ body[data-design="calme"] .nd-docker-stat-label {
   color: var(--nd-text-dimmed);
 }
 
+/* Logs: the same monospace as the Terminal widget. */
 body[data-design="calme"] .nd-terminal {
   background: var(--nd-bg);
-  font-family: inherit;
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.55;
 }
 
 body[data-design="calme"] .nd-port-pill {
@@ -2331,6 +2341,27 @@ body[data-blur="on"] :is(.ndc-box, .nd-card, .nd-sidebar-card) {
   -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
   backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
 }
+/* The terminal repaints often (cursor, output): its card's blur sits on a
+   layer behind it, as for the sidebar and dialogs, so Chrome does not leave
+   stray transparent tiles around it while recompositing. */
+body[data-design="calme"][data-blur="on"] .ndc-box:has(> .ndw-terminal) {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body[data-design="calme"][data-blur="on"] .ndc-box:has(> .ndw-terminal)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--ndc-surface);
+  -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%);
+  backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%);
+}
 
 /* Dialogs scroll inside themselves, and Chrome drops parts of a scrolled
    subtree under a backdrop-filter (long settings pages: rows vanished and
@@ -2461,6 +2492,13 @@ body[data-blur="on"] .nd-page-widget .nd-sidebar-card:not(.nd-sidebar-card .nd-s
 .ndc-field-block { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .ndc-field-block > .ndc-proxy-suggestion { align-self: flex-start; }
 .ndc-field-label { display: flex; align-items: center; font-size: 0.76rem; color: var(--nd-text-muted); }
+/* The page stays readable behind the report: the dialog asks whether the problem is still there. */
+body[data-design="calme"] .nd-modal-overlay:has(> .ndc-report) { --nd-overlay-blur: none !important; background: none !important; }
+.ndc-report-drop { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; padding: 8px 12px; border: 1px dashed var(--nd-card-hover-border); border-radius: var(--nd-field-radius); background: none; font: inherit; font-size: 0.78rem; color: var(--nd-text-muted); cursor: pointer; }
+.ndc-report-drop:hover { color: var(--nd-text); }
+.ndc-report-shot { display: flex; align-items: flex-start; gap: 8px; }
+.ndc-report-shot img { min-width: 0; max-height: 180px; border-radius: var(--nd-field-radius); object-fit: contain; }
+.ndc-dialog textarea.nd-input { height: auto; padding: 8px 10px; resize: vertical; }
 .ndc-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ndc-field-inline { display: flex; align-items: flex-end; gap: 10px; }
 .ndc-field-inline > .ndc-field-block { flex: 1; }
@@ -3510,10 +3548,20 @@ body[data-design="calme"] {
 body[data-design="calme"].light {
   --ndc-well: color-mix(in srgb, #000 5%, var(--ndc-surface));
 }
-body[data-design="calme"] .nd-terminal,
-body[data-design="calme"][class*="theme-"] .nd-terminal,
 body[data-design="calme"] :is(.nd-docker-detail, .ndc-box) .nd-docker-stat-card {
   background: var(--ndc-well) !important;
+}
+/* Terminals (container logs, Terminal widget) take the theme's surface by
+   default; "Darker" sets them in a deeper well, clearly apart from the card. */
+body[data-design="calme"] {
+  --ndc-terminal-dark: color-mix(in srgb, #000 50%, var(--ndc-surface));
+}
+body[data-design="calme"].light {
+  --ndc-terminal-dark: color-mix(in srgb, #000 7%, var(--ndc-surface));
+}
+body[data-design="calme"] .nd-terminal.is-dark,
+body[data-design="calme"][class*="theme-"] .nd-terminal.is-dark {
+  background: var(--ndc-terminal-dark) !important;
 }
 body[data-design="calme"] .nd-terminal { color: var(--nd-text); }
 body[data-design="calme"] .nd-docker-stat-label { color: var(--nd-text-muted); }
@@ -3593,6 +3641,8 @@ body[data-outlines="off"][data-design="calme"] .nd-header .nd-header-actions div
 .ndc-hosts .nd-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Counters under the hosts, in the same widget. */
 .ndc-hosts ~ .ndc-counters { margin-top: 18px; }
+.ndc-hosts--select > .nd-custom-select { flex: 0 1 300px; }
+.ndc-host-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 .ndc-counters.is-loading dd { color: var(--nd-text-dimmed); }
 .ndc-merge-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 0; font-size: 0.72rem; color: var(--nd-text-dimmed); line-height: 1.5; }
 
@@ -4008,6 +4058,9 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-custom-select-option:not(.is-selected):hover,
 .nd-custom-select-option:not(.is-selected):focus-visible { background: var(--nd-subcard-bg); }
 .nd-custom-select-option:focus-visible { outline: 1px solid var(--nd-accent); }
+/* Clicked lists keep their resting border; only the keyboard shows where focus is. */
+body[data-design="calme"] .nd-custom-select > .nd-input:focus:not(:focus-visible) { border-color: var(--nd-card-border); outline: none; }
+.nd-custom-select-option:focus:not(:focus-visible) { outline: none; }
 @media (pointer: coarse) {
   .nd-custom-select-option { min-height: 44px; }
 }
@@ -4333,16 +4386,6 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 }
 .nd-page-editor-magnet:hover { background: var(--nd-subcard-bg); color: var(--nd-text); }
 .nd-page-editor-magnet:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 1px; }
-.nd-page-editor-magnet-switch {
-  position: relative; flex: none; width: 24px; height: 14px; border-radius: 7px;
-  background: color-mix(in srgb, var(--nd-text) 22%, transparent); transition: background 0.15s ease;
-}
-.nd-page-editor-magnet-switch::after {
-  content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%;
-  background: var(--nd-text); transition: transform 0.15s ease;
-}
-.nd-page-editor-magnet[aria-checked="true"] .nd-page-editor-magnet-switch { background: var(--nd-accent); }
-.nd-page-editor-magnet[aria-checked="true"] .nd-page-editor-magnet-switch::after { transform: translateX(10px); background: var(--ndc-on-accent); }
 /* Phones and tablets reorder widgets in a list: no magnet there. */
 @media (max-width: 1064px) { .nd-page-editor-magnet { display: none !important; } }
 /* The title and the controls take precedence over the resize edges and corners under them. */
@@ -4381,3 +4424,51 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .is-hidden-title { padding-right: 0 !important; flex-wrap: nowrap !important; }
 /* Its name gives way first; the eye and the arrow always stay on the line. */
 .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-page-widget--editing .is-hidden-title > :is(.ndc-title-eye, .ndc-title-place, .nd-category-emoji, button) { flex: none; }
+
+/* Terminal widget: a bar (machine, state, one action) above the screen. */
+.ndw-terminal { display: flex; flex-direction: column; min-width: 0; }
+.ndw-terminal-bar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 10px 6px 12px; }
+.ndw-terminal-machine { flex: 0 1 240px; min-width: 140px; }
+.ndw-terminal-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* The session's state, a dot after each machine's name. */
+.ndw-terminal-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--nd-accent); }
+.ndw-terminal-dot.is-connecting { animation: ndw-terminal-wait 1.2s ease-in-out infinite; }
+.ndw-terminal-dot.is-ended { background: var(--nd-text-muted); }
+.ndw-terminal-dot.is-error { background: var(--nd-red); }
+.ndw-terminal-dot.is-idle { background: transparent; box-shadow: inset 0 0 0 1.5px var(--nd-text-dimmed); }
+@keyframes ndw-terminal-wait { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .ndw-terminal-dot.is-connecting { animation: none; opacity: 0.5; } }
+.ndw-terminal-spacer { flex: 1; }
+.ndw-terminal-action { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: none; border-radius: var(--nd-field-radius, 6px); background: transparent; color: var(--nd-text-muted); cursor: pointer; }
+.ndw-terminal-action:hover { background: var(--nd-subcard-bg); color: var(--nd-text); }
+.ndw-terminal-action:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 1px; }
+/* The shell sits inset in the card, its corners following the card's. */
+.ndw-terminal-body { position: relative; height: var(--ndw-terminal-height, 380px); margin: 0 6px 6px; padding: 8px 6px 6px 10px; border-radius: max(calc(var(--nd-card-radius) - 4px), 4px); overflow: hidden; }
+.ndw-terminal.is-dark .ndw-terminal-body { background: var(--ndc-terminal-dark); }
+.ndw-terminal-screen { height: 100%; }
+.ndw-terminal-screen[hidden] { display: none; }
+.ndw-terminal-screen .xterm { height: 100%; }
+.ndw-terminal-screen .xterm .xterm-viewport { background: transparent !important; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nd-text) 22%, transparent) transparent; }
+.ndw-terminal-notice { position: absolute; right: 12px; bottom: 12px; left: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--nd-card-border); border-radius: 10px; background: var(--nd-bg-surface); }
+.ndw-terminal-notice-text { flex: 1 1 220px; font-size: 0.8rem; line-height: 1.5; color: var(--nd-text); overflow-wrap: anywhere; }
+.ndw-terminal-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ndw-terminal-empty { align-items: flex-start; }
+
+/* A machine's terminal access, in its dialog. */
+.ndc-ssh { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.ndc-ssh .ndc-set-row { padding: 0; }
+.ndc-ssh-target > .ndc-field-block:has(.ndc-ssh-port) { flex: 0 0 96px; }
+.ndc-ssh-command { display: block; width: 100%; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--nd-text) 6%, transparent); font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.7rem; line-height: 1.5; color: var(--nd-text); overflow-wrap: anywhere; user-select: all; }
+.ndc-ssh-fingerprint { overflow-wrap: anywhere; }
+.ndw-terminal-machine-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ndw-terminal-machine-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ndw-terminal-machine-icon { flex: none; width: 15px; height: 15px; font-size: 14px; line-height: 1; }
+
+/* Terminals: the logs' heading, and the labelled switch shared with the Terminal widget. */
+.nd-terminal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.nd-terminal-title { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; color: var(--nd-text-muted); }
+.ndc-inline-switch { display: inline-flex; align-items: center; gap: 10px; flex: none; min-height: 32px; padding: 4px 6px; border: none; background: transparent; font: inherit; font-size: 0.74rem; color: var(--nd-text-muted); cursor: pointer; white-space: nowrap; }
+.ndc-inline-switch:hover { color: var(--nd-text); }
+.ndc-inline-switch[aria-checked="true"] { color: var(--nd-text); }
+.ndc-inline-switch:focus-visible { outline: none; }
+.ndc-inline-switch:focus-visible .ndc-switch { box-shadow: 0 0 0 3px var(--nd-accent-glow); }
