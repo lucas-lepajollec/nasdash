@@ -269,7 +269,7 @@ export default function CustomSelect({ value, options, onChange, className, styl
                   role="presentation"
                   style={{
                     padding: '8px 10px 4px 10px',
-                    fontSize: '0.62rem',
+                    fontSize: 'var(--nd-fs-micro)',
                     fontWeight: 800,
                     letterSpacing: '0.8px',
                     color: 'var(--nd-text-dimmed)',
@@ -303,7 +303,7 @@ export default function CustomSelect({ value, options, onChange, className, styl
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  fontSize: '0.78rem',
+                  fontSize: 'var(--nd-fs-note)',
                   fontWeight: isSelected ? 600 : 400,
                   color: isSelected ? 'var(--nd-accent)' : 'var(--nd-text)',
                   transition: 'all 0.15s ease'

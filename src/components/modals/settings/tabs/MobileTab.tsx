@@ -259,8 +259,8 @@ export function MobileTab() {
       {confirmDeleteMobileProfile && (
         <div className="nd-modal-overlay" style={{ zIndex: 1000002 }}>
           <div ref={profileDeleteDialogRef} role="dialog" aria-modal="true" aria-label={t("Supprimer le profil mobile")} tabIndex={-1} className="nd-modal" style={{ maxWidth: 400 }}>
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1rem', color: 'var(--nd-red)' }}>{t("Supprimer le profil mobile ?")}</h3>
-            <p style={{ margin: '0 0 24px 0', fontSize: '0.85rem', color: 'var(--nd-text-muted)' }}>{t("Êtes-vous sûr de vouloir supprimer ce profil d&apos;apparence mobile ?")}</p>
+            <h3 style={{ margin: '0 0 16px 0', fontSize: 'var(--nd-fs-title)', color: 'var(--nd-red)' }}>{t("Supprimer le profil mobile ?")}</h3>
+            <p style={{ margin: '0 0 24px 0', fontSize: 'var(--nd-fs-lead)', color: 'var(--nd-text-muted)' }}>{t("Êtes-vous sûr de vouloir supprimer ce profil d&apos;apparence mobile ?")}</p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
               <button className="nd-btn" onClick={() => setConfirmDeleteMobileProfile(null)}>{t("Annuler")}</button>
               <button className="nd-btn nd-btn-danger" onClick={() => handleDeleteMobileProfile(confirmDeleteMobileProfile)}>{t("Oui, supprimer")}</button>
@@ -272,8 +272,8 @@ export function MobileTab() {
       {isConfirmBgDeleteOpen && (
         <div className="nd-modal-overlay" style={{ zIndex: 1000002 }}>
           <div ref={backgroundDeleteDialogRef} role="dialog" aria-modal="true" aria-label={t("Supprimer l’image")} tabIndex={-1} className="nd-modal" style={{ maxWidth: 400 }}>
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1rem', color: 'var(--nd-red)' }}>{t("Supprimer l&apos;image ?")}</h3>
-            <p style={{ margin: '0 0 24px 0', fontSize: '0.85rem', color: 'var(--nd-text-muted)', lineHeight: 1.5 }}>
+            <h3 style={{ margin: '0 0 16px 0', fontSize: 'var(--nd-fs-title)', color: 'var(--nd-red)' }}>{t("Supprimer l&apos;image ?")}</h3>
+            <p style={{ margin: '0 0 24px 0', fontSize: 'var(--nd-fs-lead)', color: 'var(--nd-text-muted)', lineHeight: 1.5 }}>
               {t("Êtes-vous sûr de vouloir supprimer cette image ? Si elle est utilisée, elle disparaîtra.")}
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>

@@ -215,7 +215,7 @@ export default function PerfMonitor() {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Activity size={14} style={{ color: 'var(--nd-accent)' }} />
-          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--nd-text)', letterSpacing: 0.5 }}>
+          <span style={{ fontSize: 'var(--nd-fs-note)', fontWeight: 700, color: 'var(--nd-text)', letterSpacing: 0.5 }}>
             {t("PERF MONITOR")}
           </span>
           <span style={{
@@ -246,11 +246,11 @@ export default function PerfMonitor() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
               <span style={{ color: 'var(--nd-text-muted)', display: 'flex' }}>{item.icon}</span>
-              <span style={{ fontSize: '0.6rem', color: 'var(--nd-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.3 }}>
+              <span style={{ fontSize: 'var(--nd-fs-micro)', color: 'var(--nd-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.3 }}>
                 {item.label}
               </span>
             </div>
-            <div style={{ fontSize: '1.1rem', fontWeight: 700, color: item.color, fontVariantNumeric: 'tabular-nums' }}>
+            <div style={{ fontSize: 'var(--nd-fs-head-s)', fontWeight: 700, color: item.color, fontVariantNumeric: 'tabular-nums' }}>
               {item.value}
             </div>
             <div style={{ fontSize: '0.5rem', color: 'var(--nd-text-muted)', marginTop: 2 }}>
@@ -263,7 +263,7 @@ export default function PerfMonitor() {
       {/* Mini Sparkline */}
       {history.length > 2 && (
         <div style={{ padding: '8px 14px 12px' }}>
-          <div style={{ fontSize: '0.6rem', color: 'var(--nd-text-muted)', marginBottom: 6, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.3 }}>
+          <div style={{ fontSize: 'var(--nd-fs-micro)', color: 'var(--nd-text-muted)', marginBottom: 6, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.3 }}>
             {t("Historique FPS & Mémoire (30s)")}
           </div>
           <svg width="100%" height="50" viewBox={`0 0 ${history.length - 1} 50`} preserveAspectRatio="none" style={{ borderRadius: 6, background: 'rgba(128, 128, 128, 0.05)' }}>
@@ -299,7 +299,7 @@ export default function PerfMonitor() {
       {/* Verdict */}
       <div style={{
         padding: '10px 14px', borderTop: '1px solid var(--nd-card-border)',
-        fontSize: '0.6rem', color: 'var(--nd-text-muted)',
+        fontSize: 'var(--nd-fs-micro)', color: 'var(--nd-text-muted)',
       }}>
         {metrics.fps >= 50 && metrics.reactRenders < 5 && memPercent < 60 ? (
           <span style={{ color: 'var(--nd-green)' }}>{t("✅ Performances excellentes")}</span>

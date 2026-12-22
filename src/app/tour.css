@@ -41,10 +41,10 @@ body.light .nd-tour-spot.is-hidden { box-shadow: 0 0 0 200vmax rgb(15 23 42 / 0.
 .nd-tour-bubble.is-above::before { bottom: -7px; border-left: none; border-top: none; }
 .nd-tour-bubble.is-none::before { display: none; }
 .nd-tour-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.nd-tour-count { font-size: 0.66rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--nd-text-dimmed); }
-.nd-tour-skip { font-size: 0.72rem; }
-.nd-tour-title { margin: 0 0 6px; font-family: var(--font-geist), system-ui, sans-serif; font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; }
-.nd-tour-text { margin: 0; font-size: 0.76rem; line-height: 1.55; color: var(--nd-text-muted); }
+.nd-tour-count { font-size: var(--nd-fs-micro); letter-spacing: 0.07em; text-transform: uppercase; color: var(--nd-text-dimmed); }
+.nd-tour-skip { font-size: var(--nd-fs-small); }
+.nd-tour-title { margin: 0 0 6px; font-family: var(--font-geist), system-ui, sans-serif; font-size: var(--nd-fs-title); font-weight: 500; letter-spacing: -0.01em; }
+.nd-tour-text { margin: 0; font-size: var(--nd-fs-note); line-height: 1.55; color: var(--nd-text-muted); }
 .nd-tour-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .nd-tour-actions .nd-btn { height: 32px; padding: 0 14px; }
 

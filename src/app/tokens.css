@@ -1,0 +1,35 @@
+/*
+ * NasDash design tokens: the values every widget, dialog and page shares.
+ * Colours live with the themes (design-calme.css for NasDash's own,
+ * themes.css for the others); the user's choices (corners, opacity, blur,
+ * accent) are set on <body> and win.
+ *
+ * Text sizes: pick the nearest step, never a value in between.
+ *   micro    axis labels, units, badges
+ *   small    second line of a row, captions
+ *   note     hints, secondary controls
+ *   body     rows, fields, buttons
+ *   lead     emphasised row, tabs
+ *   title    title of a dialog's part, small figures
+ *   head-*   dialog and page titles, figures in a grid
+ *   figure   the one number a widget is about (larger ones follow the
+ *            widget's width with clamp())
+ */
+:root {
+  --nd-fs-micro: 0.64rem;
+  --nd-fs-small: 0.7rem;
+  --nd-fs-note: 0.75rem;
+  --nd-fs-body: 0.8rem;
+  --nd-fs-lead: 0.86rem;
+  --nd-fs-title: 0.94rem;
+  --nd-fs-head-s: 1.1rem;
+  --nd-fs-head-m: 1.3rem;
+  --nd-fs-head-l: 1.5rem;
+  --nd-fs-figure: 1.95rem;
+}
+
+/* On <body>, where the font files are declared (layout.tsx). */
+body {
+  /* Code, addresses, logs and the terminal. */
+  --nd-font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

@@ -203,7 +203,7 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
           }
 
           .nd-port-tag {
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-family: var(--nd-font-code);
             font-size: 0.64rem;
             font-weight: 700;
             color: var(--nd-accent);
@@ -287,7 +287,7 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
                       </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.58rem', color: 'var(--nd-text-muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      <span style={{ fontFamily: 'monospace', opacity: 0.85 }}>{!showSensitive ? '•••' : item.ip}</span>
+                      <span style={{ fontFamily: 'var(--nd-font-code)', opacity: 0.85 }}>{!showSensitive ? '•••' : item.ip}</span>
                       <span style={{ opacity: 0.3 }}>•</span>
                       <span style={{ opacity: 0.65 }}>{sourceLabel(item, t)}</span>
                     </div>

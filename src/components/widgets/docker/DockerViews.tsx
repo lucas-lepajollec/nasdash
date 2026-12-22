@@ -35,7 +35,7 @@ export function DockerErrorNotice({ error, compact = false }: { error: unknown; 
   return (
     <div className="nd-sidebar-card" style={{ textAlign: 'center', padding: compact ? 16 : 24 }}>
       <AlertCircle size={compact ? 16 : 20} style={{ color, marginBottom: 6 }} />
-      <div style={{ fontSize: compact ? '0.7rem' : '0.75rem', color, fontWeight: 600 }}>{t(presentation.title)}</div>
+      <div style={{ fontSize: compact ? 'var(--nd-fs-small)' : 'var(--nd-fs-note)', color, fontWeight: 600 }}>{t(presentation.title)}</div>
       <div style={{ fontSize: compact ? '0.6rem' : '0.64rem', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>{t(presentation.hint)}</div>
     </div>
   );
@@ -379,7 +379,7 @@ export function ContainerLogs({ hostId, containerId, showSensitive, enabled, bac
 
   if (error) {
     const presentation = getDockerErrorPresentation(error);
-    return <div style={{ fontSize: '0.7rem', color: presentation.tone === 'warning' ? 'var(--nd-orange)' : 'var(--nd-red)', padding: 12 }}>{t(presentation.title)} — {t(presentation.hint)}</div>;
+    return <div style={{ fontSize: 'var(--nd-fs-small)', color: presentation.tone === 'warning' ? 'var(--nd-orange)' : 'var(--nd-red)', padding: 12 }}>{t(presentation.title)} — {t(presentation.hint)}</div>;
   }
 
   return (
@@ -485,10 +485,10 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
         {/* Ports */}
         {detail.ports && detail.ports.length > 0 && (
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>{t("Ports")}</div>
+            <div className="nd-docker-detail-label">{t("Ports")}</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {condensePorts(detail.ports).map((p: any, i: number) => (
-                <span key={i} className="nd-port-pill" style={{ fontSize: '0.62rem' }}>
+                <span key={i} className="nd-port-pill" style={{ fontSize: 'var(--nd-fs-micro)' }}>
                   {!showSensitive ? '***' : p.hostDisplay} → {!showSensitive ? '***' : p.containerDisplay}
                 </span>
               ))}
@@ -499,10 +499,10 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
         {/* Mounts */}
         {detail.mounts && detail.mounts.length > 0 && (
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>{t("Volumes")}</div>
+            <div className="nd-docker-detail-label">{t("Volumes")}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               {detail.mounts.map((m: any, i: number) => (
-                <div key={i} style={{ fontSize: '0.62rem', color: 'var(--nd-text-dimmed)', fontFamily: 'monospace', display: 'flex', gap: 6 }}>
+                <div key={i} style={{ fontSize: 'var(--nd-fs-micro)', color: 'var(--nd-text-dimmed)', fontFamily: 'var(--nd-font-code)', display: 'flex', gap: 6 }}>
                   <span style={{ color: 'var(--nd-text-muted)' }}>{!showSensitive ? '***' : m.source?.substring(0, 40)}</span>
                   <span>→</span>
                   <span style={{ color: 'var(--nd-accent)' }}>{!showSensitive ? '***' : m.destination}</span>
@@ -515,7 +515,7 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
 
         {/* Uptime */}
         {isRunning && detail.startedAt && (
-          <div style={{ fontSize: '0.62rem', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>
+          <div style={{ fontSize: 'var(--nd-fs-micro)', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>
             {t("Démarré il y a")} {formatUptime(detail.startedAt, t)}
           </div>
         )}

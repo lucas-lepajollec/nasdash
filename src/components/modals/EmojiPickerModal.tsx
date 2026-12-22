@@ -103,7 +103,7 @@ export default function EmojiPickerModal({
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={modalTitle} tabIndex={-1} className="nd-modal" onClick={(e) => e.stopPropagation()} style={{ width: 440, maxWidth: '95%', maxHeight: '80vh', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-          <h3 style={{ fontSize: '0.88rem', fontWeight: 700, margin: 0, color: 'var(--nd-text)' }}>{modalTitle}</h3>
+          <h3 style={{ fontSize: 'var(--nd-fs-lead)', fontWeight: 700, margin: 0, color: 'var(--nd-text)' }}>{modalTitle}</h3>
           <button aria-label={t("Fermer")} onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--nd-text-muted)', padding: 4 }}>
             <X size={16} />
           </button>
@@ -128,7 +128,7 @@ export default function EmojiPickerModal({
               border: '1px solid var(--nd-card-border)',
               background: 'var(--nd-subcard-bg)',
               color: 'var(--nd-text)',
-              fontSize: '0.8rem',
+              fontSize: 'var(--nd-fs-body)',
               outline: 'none',
               transition: 'border-color 0.2s'
             }}
@@ -151,7 +151,7 @@ export default function EmojiPickerModal({
             <button 
               onClick={() => handleSelect('')}
               className="nd-btn" 
-              style={{ width: '100%', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: emoji === '' ? 'var(--nd-accent-glow)' : 'var(--nd-subcard-bg)', border: '1px solid var(--nd-card-border)', borderRadius: '8px', fontSize: '0.8rem', flexShrink: 0 }}
+              style={{ width: '100%', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: emoji === '' ? 'var(--nd-accent-glow)' : 'var(--nd-subcard-bg)', border: '1px solid var(--nd-card-border)', borderRadius: '8px', fontSize: 'var(--nd-fs-body)', flexShrink: 0 }}
             >
               <Ban size={14} /> {t("Aucun")}
             </button>
@@ -160,7 +160,7 @@ export default function EmojiPickerModal({
           {/* Emojis View */}
           {!isLucideActive && filteredEmojis.length > 0 && (
             <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
+              <div style={{ fontSize: 'var(--nd-fs-small)', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
                 {t("🎨 Emojis disponibles (")}{filteredEmojis.length})
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: 6 }}>
@@ -171,7 +171,7 @@ export default function EmojiPickerModal({
                       key={e}
                       onClick={() => handleSelect(e)}
                       style={{
-                        width: 36, height: 36, borderRadius: '8px', fontSize: '1.2rem',
+                        width: 36, height: 36, borderRadius: '8px', fontSize: 'var(--nd-fs-head-m)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         cursor: 'pointer', border: '1px solid var(--nd-card-border)',
                         background: isSelected ? 'var(--nd-accent-glow)' : 'var(--nd-subcard-bg)',
@@ -190,7 +190,7 @@ export default function EmojiPickerModal({
           {/* Lucide Icons View */}
           {isLucideActive && filteredLucideIcons.length > 0 && (
             <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
+              <div style={{ fontSize: 'var(--nd-fs-small)', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
                 {t("✨ Icônes Vectorielles (Lucide) (")}{filteredLucideIcons.length})
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: 6 }}>
@@ -227,7 +227,7 @@ export default function EmojiPickerModal({
           )}
 
           {((!isLucideActive && filteredEmojis.length === 0) || (isLucideActive && filteredLucideIcons.length === 0)) && (
-            <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--nd-text-muted)', fontSize: '0.78rem' }}>
+            <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--nd-text-muted)', fontSize: 'var(--nd-fs-note)' }}>
               {t("Aucun élément ne correspond à votre recherche \"")}{searchQuery}"
             </div>
           )}
@@ -249,7 +249,7 @@ export default function EmojiPickerModal({
               background: 'none',
               border: 'none',
               color: 'var(--nd-text-muted)',
-              fontSize: '0.72rem',
+              fontSize: 'var(--nd-fs-small)',
               fontWeight: 500,
               cursor: 'pointer',
               display: 'flex',
