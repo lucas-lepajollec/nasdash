@@ -1,6 +1,17 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
+/** Writes a new file and waits for the disk: renamed over the old one, it is never found half written after a power cut. */
+export function writeNewFile(file: string, data: string | Buffer, mode?: number): void {
+  const descriptor = fs.openSync(file, 'wx', mode);
+  try {
+    fs.writeFileSync(descriptor, data);
+    fs.fsyncSync(descriptor);
+  } finally {
+    fs.closeSync(descriptor);
+  }
+}
+
 /** Stage every file before changing any target; restore original bytes if a commit fails. */
 export function writeFileTransaction(entries: ReadonlyArray<readonly [string, string]>): void {
   const suffix = `.${process.pid}.${crypto.randomUUID()}`;
@@ -12,7 +23,7 @@ export function writeFileTransaction(entries: ReadonlyArray<readonly [string, st
       const item = { target, temporary: `${target}${suffix}.tmp`, backup: `${target}${suffix}.rollback`, hadOriginal, backedUp: false, committed: false };
       staged.push(item);
       const mode = hadOriginal ? fs.statSync(target).mode & 0o777 : 0o600;
-      fs.writeFileSync(item.temporary, data, { mode, flag: 'wx' });
+      writeNewFile(item.temporary, data, mode);
     }
     for (const item of staged) {
       if (item.hadOriginal) { fs.renameSync(item.target, item.backup); item.backedUp = true; }

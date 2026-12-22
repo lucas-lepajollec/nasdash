@@ -136,7 +136,7 @@ function readFromDisk(): PagesDocument {
       const text = fs.readFileSync(filePath, 'utf-8');
       const { document, from } = upgradeDocument(JSON.parse(text));
       if (from !== null) {
-        safeWriteFileSync(path.join(getDataDirectory(), `pages.v${from}.json`), text, 'utf-8');
+        safeWriteFileSync(path.join(getDataDirectory(), `pages.v${from}.json`), text);
         writeToDisk(document);
         console.info(`[NASDASH] Pages upgraded; previous version preserved in pages.v${from}.json.`);
         return clone(document);
@@ -162,7 +162,7 @@ function readFromDisk(): PagesDocument {
 
 function writeToDisk(document: PagesDocument): void {
   const filePath = pagesPath();
-  safeWriteFileSync(filePath, JSON.stringify(document, null, 2), 'utf-8');
+  safeWriteFileSync(filePath, JSON.stringify(document, null, 2));
   globalCache.__nasdashPages = clone(document);
   try {
     globalCache.__nasdashPagesMtime = fs.statSync(filePath).mtimeMs;

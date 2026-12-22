@@ -5,7 +5,8 @@ import { encrypt, decrypt } from './crypto';
 import { LegacyConfigData, migrateLegacySplitFiles } from './configMigration';
 import { getDataDirectory } from './dataDirectory';
 import { preserveCorruptFile } from './corruptFileRecovery';
-import { writeFileTransaction } from './fileTransaction';
+import { writeFileTransaction, writeNewFile } from './fileTransaction';
+import { decryptConfigSecrets, encryptConfigSecrets } from './configSecrets';
 import { isDemoMode } from './demoMode';
 import { getDemoSessionConfig, setDemoSessionConfig } from './demoSession';
 import { createRollingDemoCalendar } from './demoCalendar';
@@ -63,11 +64,11 @@ export function ensureDataDir() {
   }
 }
 
-export function safeWriteFileSync(filePath: string, data: string | Buffer, options?: fs.WriteFileOptions) {
+export function safeWriteFileSync(filePath: string, data: string | Buffer, options?: { mode?: number }) {
   ensureDataDir();
   const tempPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`;
   try {
-    fs.writeFileSync(tempPath, data, options);
+    writeNewFile(tempPath, data, options?.mode);
     fs.renameSync(tempPath, filePath);
   } catch (err) {
     try {
@@ -75,6 +76,82 @@ export function safeWriteFileSync(filePath: string, data: string | Buffer, optio
     } catch {}
     throw err;
   }
+}
+
+interface SplitFile<T extends object> {
+  path: string;
+  example: string;
+  value: '__cachedServices' | '__cachedTopology' | '__cachedCalendar';
+  mtime: '__cachedServicesMtime' | '__cachedTopologyMtime' | '__cachedCalendarMtime';
+  empty: () => T;
+  accepts: (value: unknown) => boolean;
+}
+
+const SERVICES: SplitFile<Category[]> = {
+  path: SERVICES_PATH, example: 'services.example.json', value: '__cachedServices', mtime: '__cachedServicesMtime',
+  empty: () => [], accepts: Array.isArray,
+};
+const TOPOLOGY: SplitFile<NetworkTopology> = {
+  path: TOPOLOGY_PATH, example: 'topology.example.json', value: '__cachedTopology', mtime: '__cachedTopologyMtime',
+  empty: () => ({ nodes: [], groups: [], connections: [] }), accepts: value => !!value && typeof value === 'object' && !Array.isArray(value),
+};
+const CALENDAR: SplitFile<LocalCalendarEvent[]> = {
+  path: CALENDAR_PATH, example: 'calendar.example.json', value: '__cachedCalendar', mtime: '__cachedCalendarMtime',
+  empty: () => [], accepts: Array.isArray,
+};
+
+/** Files whose content could be neither read nor copied: nothing may be written over them. */
+const untouchable = new Set<string>();
+
+function assertWritable(...files: string[]) {
+  const blocked = files.filter(file => untouchable.has(file)).map(file => path.basename(file));
+  if (blocked.length) throw new Error(`${blocked.join(', ')} cannot be read: it is left as it is until its permissions are fixed.`);
+}
+
+/**
+ * One data file, from memory while it has not changed on disk. Damaged
+ * content is copied next to it (`<name>.corrupt-<date>`) before an empty
+ * list takes its place; a file that can be neither read nor copied is shown
+ * empty and stays untouched.
+ */
+function readSplitFile<T extends object>(file: SplitFile<T>): T {
+  const name = path.basename(file.path);
+  let mtime: number | undefined;
+  try { mtime = fs.statSync(file.path).mtimeMs; } catch { /* not there yet */ }
+  const cached = globalAny[file.value] as T | null | undefined;
+  if (cached && (mtime === undefined || mtime === globalAny[file.mtime])) return cloneJson(cached);
+
+  if (mtime === undefined) {
+    const example = path.join(DATA_DIR, file.example);
+    try {
+      if (fs.existsSync(example)) fs.copyFileSync(example, file.path);
+    } catch (error) {
+      console.error(`Cannot copy ${file.example}`, error);
+    }
+  }
+
+  let value = file.empty();
+  if (fs.existsSync(file.path)) {
+    try {
+      const stored: unknown = JSON.parse(fs.readFileSync(file.path, 'utf-8'));
+      if (!file.accepts(stored)) throw new SyntaxError(`${name} does not hold the expected data`);
+      value = stored as T;
+      untouchable.delete(file.path);
+    } catch (error) {
+      try {
+        const recovery = preserveCorruptFile(file.path);
+        console.error(`[NASDASH] ${name} is damaged: a copy is kept as ${path.basename(recovery)} and an empty one replaces it.`, error);
+        if (!isDemoMode()) safeWriteFileSync(file.path, JSON.stringify(value, null, 2));
+      } catch (failure) {
+        untouchable.add(file.path);
+        console.error(`[NASDASH] ${name} cannot be read; it will not be replaced.`, failure);
+        return value;
+      }
+    }
+  }
+  try { globalAny[file.mtime] = fs.statSync(file.path).mtimeMs; } catch { globalAny[file.mtime] = undefined; }
+  Object.assign(globalAny, { [file.value]: cloneJson(value) });
+  return value;
 }
 
 export function readConfig(): DashboardConfig {
@@ -150,7 +227,7 @@ export function readConfig(): DashboardConfig {
             configData.settings = { ...kept, securityMode: 'private' } as DashboardConfig['settings'];
           }
           if (canPersistRecoveredConfig) {
-            safeWriteFileSync(CONFIG_PATH, JSON.stringify(configData, null, 2), 'utf-8');
+            safeWriteFileSync(CONFIG_PATH, JSON.stringify(configData, null, 2));
             try {
               globalAny.__cachedConfigMtime = fs.statSync(CONFIG_PATH).mtimeMs;
             } catch {}
@@ -310,128 +387,16 @@ export function readConfig(): DashboardConfig {
     }
 
     // Déchiffrer les paramètres sensibles avant la mise en cache en mémoire
-    mapInstanceSecrets(configData, decrypt);
-    if (configData.devices) {
-      configData.devices.forEach((device) => {
-        if (device.api?.token) {
-          device.api.token = decrypt(device.api.token);
-        }
-      });
-    }
-    for (const host of configData.dockerHosts ?? []) {
-      if (host.token) host.token = decrypt(host.token);
-    }
+    decryptConfigSecrets(configData);
 
     globalAny.__cachedConfig = JSON.parse(JSON.stringify(configData));
   }
 
   configData ??= getDefaultConfig();
 
-  // 2. Charger les Services / Catégories (avec cache + mtime)
-  let shouldReadServices = !globalAny.__cachedServices;
-  try {
-    const mtime = fs.statSync(SERVICES_PATH).mtimeMs;
-    if (!globalAny.__cachedServicesMtime || mtime !== globalAny.__cachedServicesMtime) {
-      shouldReadServices = true;
-      globalAny.__cachedServicesMtime = mtime;
-    }
-  } catch {}
-
-  let categories: Category[] = [];
-  if (globalAny.__cachedServices && !shouldReadServices) {
-    categories = JSON.parse(JSON.stringify(globalAny.__cachedServices));
-  } else {
-    if (!fs.existsSync(SERVICES_PATH)) {
-      const examplePath = path.join(DATA_DIR, 'services.example.json');
-      if (fs.existsSync(examplePath)) {
-        try {
-          fs.copyFileSync(examplePath, SERVICES_PATH);
-        } catch (e) {
-          console.error("Cannot copy services.example.json", e);
-        }
-      }
-    }
-    if (fs.existsSync(SERVICES_PATH)) {
-      try {
-        categories = JSON.parse(fs.readFileSync(SERVICES_PATH, 'utf-8'));
-      } catch (e) {
-        console.error("Cannot read services.json", e);
-      }
-    } else {
-      categories = [];
-    }
-    globalAny.__cachedServices = JSON.parse(JSON.stringify(categories));
-  }
-
-  // 3. Charger la Topologie (avec cache + mtime)
-  let shouldReadTopology = !globalAny.__cachedTopology;
-  try {
-    const mtime = fs.statSync(TOPOLOGY_PATH).mtimeMs;
-    if (!globalAny.__cachedTopologyMtime || mtime !== globalAny.__cachedTopologyMtime) {
-      shouldReadTopology = true;
-      globalAny.__cachedTopologyMtime = mtime;
-    }
-  } catch {}
-
-  let topology: NetworkTopology = { nodes: [], groups: [], connections: [] };
-  if (globalAny.__cachedTopology && !shouldReadTopology) {
-    topology = JSON.parse(JSON.stringify(globalAny.__cachedTopology));
-  } else {
-    if (!fs.existsSync(TOPOLOGY_PATH)) {
-      const examplePath = path.join(DATA_DIR, 'topology.example.json');
-      if (fs.existsSync(examplePath)) {
-        try {
-          fs.copyFileSync(examplePath, TOPOLOGY_PATH);
-        } catch (e) {
-          console.error("Cannot copy topology.example.json", e);
-        }
-      }
-    }
-    if (fs.existsSync(TOPOLOGY_PATH)) {
-      try {
-        topology = JSON.parse(fs.readFileSync(TOPOLOGY_PATH, 'utf-8'));
-      } catch (e) {
-        console.error("Cannot read topology.json", e);
-      }
-    }
-    globalAny.__cachedTopology = JSON.parse(JSON.stringify(topology));
-  }
-
-  // 4. Charger le Calendrier (avec cache + mtime)
-  let shouldReadCalendar = !globalAny.__cachedCalendar;
-  try {
-    const mtime = fs.statSync(CALENDAR_PATH).mtimeMs;
-    if (!globalAny.__cachedCalendarMtime || mtime !== globalAny.__cachedCalendarMtime) {
-      shouldReadCalendar = true;
-      globalAny.__cachedCalendarMtime = mtime;
-    }
-  } catch {}
-
-  let localEvents: LocalCalendarEvent[] = [];
-  if (globalAny.__cachedCalendar && !shouldReadCalendar) {
-    localEvents = JSON.parse(JSON.stringify(globalAny.__cachedCalendar));
-  } else {
-    if (!fs.existsSync(CALENDAR_PATH)) {
-      const examplePath = path.join(DATA_DIR, 'calendar.example.json');
-      if (fs.existsSync(examplePath)) {
-        try {
-          fs.copyFileSync(examplePath, CALENDAR_PATH);
-        } catch (e) {
-          console.error("Cannot copy calendar.example.json", e);
-        }
-      }
-    }
-    if (fs.existsSync(CALENDAR_PATH)) {
-      try {
-        localEvents = JSON.parse(fs.readFileSync(CALENDAR_PATH, 'utf-8'));
-      } catch (e) {
-        console.error("Cannot read calendar.json", e);
-      }
-    } else {
-      localEvents = [];
-    }
-    globalAny.__cachedCalendar = JSON.parse(JSON.stringify(localEvents));
-  }
+  const categories = readSplitFile(SERVICES);
+  const topology = readSplitFile(TOPOLOGY);
+  let localEvents = readSplitFile(CALENDAR);
 
   if (isDemoMode()) {
     localEvents = createRollingDemoCalendar();
@@ -497,19 +462,10 @@ export function writeConfig(config: DashboardConfig): boolean {
   }
 
   // Chiffrer les secrets avant l'écriture sur le disque
-  mapInstanceSecrets(baseConfig, encrypt);
-  if (baseConfig.devices) {
-    baseConfig.devices.forEach((device) => {
-      if (device.api?.token && device.api.token !== '********') {
-        device.api.token = encrypt(device.api.token);
-      }
-    });
-  }
-  for (const host of baseConfig.dockerHosts ?? []) {
-    if (host.token && host.token !== '********') host.token = encrypt(host.token);
-  }
+  encryptConfigSecrets(baseConfig);
 
   try {
+    assertWritable(SERVICES_PATH, TOPOLOGY_PATH, CALENDAR_PATH);
     writeFileTransaction([
       [CONFIG_PATH, JSON.stringify(baseConfig, null, 2)],
       [SERVICES_PATH, JSON.stringify(categories, null, 2)],
@@ -544,6 +500,7 @@ export function writeServices(categories: Category[]): boolean {
   }
   ensureDataDir();
   try {
+    assertWritable(SERVICES_PATH);
     safeWriteFileSync(SERVICES_PATH, JSON.stringify(categories, null, 2));
     globalAny.__cachedServices = JSON.parse(JSON.stringify(categories));
     return true;
@@ -565,6 +522,7 @@ export function writeTopology(topology: NetworkTopology): boolean {
   }
   ensureDataDir();
   try {
+    assertWritable(TOPOLOGY_PATH);
     safeWriteFileSync(TOPOLOGY_PATH, JSON.stringify(topology, null, 2));
     globalAny.__cachedTopology = JSON.parse(JSON.stringify(topology));
     return true;
@@ -586,6 +544,7 @@ export function writeCalendar(calendar: LocalCalendarEvent[]): boolean {
   }
   ensureDataDir();
   try {
+    assertWritable(CALENDAR_PATH);
     safeWriteFileSync(CALENDAR_PATH, JSON.stringify(calendar, null, 2));
     globalAny.__cachedCalendar = JSON.parse(JSON.stringify(calendar));
     return true;

@@ -38,7 +38,7 @@ export function listBackups(dataDirectory = getDataDirectory()): BackupInfo[] {
   return fs.readdirSync(directory)
     .filter(isBackupName)
     .map(name => {
-      const stat = fs.statSync(path.join(directory, name));
+      const stat = fs.statSync(path.join(/* turbopackIgnore: true */ directory, name));
       return { name, size: stat.size, createdAt: stat.mtimeMs, automatic: name.endsWith('-auto.tar.gz') };
     })
     .sort((a, b) => b.createdAt - a.createdAt);
@@ -55,7 +55,7 @@ export function backupPath(name: string, dataDirectory = getDataDirectory()): st
 function collectFiles(dataDirectory: string): string[] {
   const files: string[] = [];
   const walk = (relative: string) => {
-    const absolute = path.join(dataDirectory, relative);
+    const absolute = path.join(/* turbopackIgnore: true */ dataDirectory, relative);
     for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
       const child = relative ? `${relative}/${entry.name}` : entry.name;
       if (!relative && entry.name === BACKUP_DIRECTORY_NAME) continue;
@@ -116,12 +116,12 @@ export function createBackup({ automatic = false, appVersion = productVersion, d
   const stamp = now.toISOString().replace(/[:.]/g, '-');
   const name = `nasdash-backup-${stamp}${automatic ? '-auto' : ''}.tar.gz`;
   const entries = collectFiles(dataDirectory).map(relative => {
-    const absolute = path.join(dataDirectory, relative);
-    return { name: `data/${relative}`, data: fs.readFileSync(absolute), mtime: fs.statSync(absolute).mtimeMs };
+    const absolute = path.join(/* turbopackIgnore: true */ dataDirectory, relative);
+    return { name: `data/${relative}`, data: fs.readFileSync(/* turbopackIgnore: true */ absolute), mtime: fs.statSync(/* turbopackIgnore: true */ absolute).mtimeMs };
   });
   const manifest = Buffer.from(JSON.stringify({ formatVersion: FORMAT_VERSION, appVersion, createdAt: now.toISOString(), automatic }, null, 2));
   const archive = zlib.gzipSync(tarOf([{ name: 'nasdash-backup.json', data: manifest, mtime: now.getTime() }, ...entries]));
-  const file = path.join(directory, name);
+  const file = path.join(/* turbopackIgnore: true */ directory, name);
   const temporary = `${file}.tmp`;
   fs.writeFileSync(temporary, archive, { mode: 0o600 });
   fs.renameSync(temporary, file);

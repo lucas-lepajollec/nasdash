@@ -52,7 +52,12 @@ async function temperatureFixture(page: BrowserPage) {
 }
 
 const widget = (page: BrowserPage, id: string) => page.locator(`[data-widget-id="${id}"]`);
-const settings = (scope: Locator) => scope.locator('button[aria-label$=" settings"]');
+/** Opens a widget's settings in edit mode: a hovered widget slides down to show its controls, so the click waits for it. */
+const openSettings = async (scope: Locator) => {
+  await scope.locator('.ndc-box').first().hover({ position: { x: 20, y: 30 } });
+  await scope.page().waitForTimeout(300);
+  await scope.locator('button[aria-label$=" settings"]').click();
+};
 
 test('CPU and each GPU temperature stay separate, configurable and independently ordered', async ({ page }) => {
   test.skip(process.env.NASDASH_DEMO_MODE === 'true', 'Uses installed-instance fixtures.');
@@ -68,7 +73,7 @@ test('CPU and each GPU temperature stay separate, configurable and independently
     await expect(bars.locator('.ndc-m-label')).toHaveText(['CPU temperature', 'GPU temperature · Graphics A', 'GPU temperature · Graphics B']);
     await expect(bars.locator('.ndc-m-detail')).toHaveCount(0);
     await page.getByTitle('Edit mode', { exact: true }).filter({ visible: true }).click();
-    await settings(bars).click();
+    await openSettings(bars);
     let dialog = page.getByRole('dialog', { name: 'Device settings', exact: true });
     const cpu = dialog.getByRole('checkbox', { name: 'CPU temperature', exact: true });
     const gpu = dialog.getByRole('checkbox', { name: 'GPU temperature', exact: true });
@@ -77,12 +82,12 @@ test('CPU and each GPU temperature stay separate, configurable and independently
     await gpu.click();
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(bars.locator('.ndc-m-value')).toHaveText(['45 °C']);
-    await settings(bars).click();
+    await openSettings(bars);
     await gpu.click();
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(bars.locator('.ndc-m-value')).toHaveText(['45 °C', '85 °C', '70 °C']);
 
-    await settings(metric).click();
+    await openSettings(metric);
     dialog = page.getByRole('dialog', { name: 'CPU temperature settings', exact: true });
     await expect(dialog.getByRole('checkbox', { name: 'GPU model', exact: true })).toHaveCount(0);
     const source = dialog.getByRole('radiogroup', { name: 'Temperature sensor', exact: true });
@@ -116,7 +121,7 @@ test('CPU and each GPU temperature stay separate, configurable and independently
     expect(stored.widgets.find(item => item.id === 'temperature-metric')?.settings.metricOrder).toEqual([identities[1], identities[0]]);
 
     await page.getByTitle('Edit mode', { exact: true }).filter({ visible: true }).click();
-    await settings(widget(page, 'temperature-no-gpu')).click();
+    await openSettings(widget(page, 'temperature-no-gpu'));
     dialog = page.getByRole('dialog', { name: 'CPU temperature settings', exact: true });
     await expect(dialog.getByRole('radiogroup', { name: 'Temperature sensor' }).getByRole('radio', { name: 'GPU temperature', exact: true })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();

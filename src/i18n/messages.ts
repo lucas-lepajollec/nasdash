@@ -2811,6 +2811,11 @@ const en: Dictionary = {
   'report.screenshotRemove': "Remove the image",
   'report.privacy': "The report is saved on this computer and sent nowhere. It leaves out the text of the page and removes addresses from error messages; look through it before sharing it.",
   'report.save': "Save the report",
+  'pages.widget.failed': "This widget ran into a problem.",
+  'pages.widget.failedRetry': "Try again",
+  'errors.app.title': "NasDash ran into a problem",
+  'errors.app.text': "The dashboard could not be displayed. Your data is untouched: reload the page to start again.",
+  'errors.app.reload': "Reload the page",
 };
 
 const fr: Dictionary = {
@@ -5608,6 +5613,11 @@ const fr: Dictionary = {
   'report.screenshotRemove': "Retirer l’image",
   'report.privacy': "Le rapport est enregistré sur cet ordinateur et n’est envoyé nulle part. Il laisse de côté le texte de la page et retire les adresses des messages d’erreur ; relisez-le avant de le partager.",
   'report.save': "Enregistrer le rapport",
+  'pages.widget.failed': "Ce widget a rencontré un problème.",
+  'pages.widget.failedRetry': "Réessayer",
+  'errors.app.title': "NasDash a rencontré un problème",
+  'errors.app.text': "Le tableau de bord n’a pas pu s’afficher. Vos données sont intactes : rechargez la page pour repartir.",
+  'errors.app.reload': "Recharger la page",
 };
 
 const es: Dictionary = {
@@ -8405,6 +8415,11 @@ const es: Dictionary = {
   'report.screenshotRemove': "Quitar la imagen",
   'report.privacy': "El informe se guarda en este ordenador y no se envía a ningún sitio. Omite el texto de la página y quita las direcciones de los mensajes de error; revíselo antes de compartirlo.",
   'report.save': "Guardar el informe",
+  'pages.widget.failed': "Este widget ha tenido un problema.",
+  'pages.widget.failedRetry': "Reintentar",
+  'errors.app.title': "NasDash ha tenido un problema",
+  'errors.app.text': "No se ha podido mostrar el panel. Sus datos están intactos: recargue la página para volver a empezar.",
+  'errors.app.reload': "Recargar la página",
 };
 
 const de: Dictionary = {
@@ -11202,6 +11217,11 @@ const de: Dictionary = {
   'report.screenshotRemove': "Bild entfernen",
   'report.privacy': "Der Bericht wird auf diesem Computer gespeichert und nirgendwohin gesendet. Er lässt den Text der Seite weg und entfernt Adressen aus Fehlermeldungen; sehen Sie ihn vor dem Teilen durch.",
   'report.save': "Bericht speichern",
+  'pages.widget.failed': "Dieses Widget hat ein Problem.",
+  'pages.widget.failedRetry': "Erneut versuchen",
+  'errors.app.title': "NasDash hat ein Problem",
+  'errors.app.text': "Das Dashboard konnte nicht angezeigt werden. Ihre Daten sind unverändert: Laden Sie die Seite neu.",
+  'errors.app.reload': "Seite neu laden",
 };
 
 const it: Dictionary = {
@@ -13998,6 +14018,11 @@ const it: Dictionary = {
   'report.screenshotRemove': "Rimuovi l’immagine",
   'report.privacy': "Il rapporto viene salvato su questo computer e non viene inviato da nessuna parte. Tralascia il testo della pagina e toglie gli indirizzi dai messaggi di errore; lo ricontrolli prima di condividerlo.",
   'report.save': "Salva il rapporto",
+  'pages.widget.failed': "Questo widget ha avuto un problema.",
+  'pages.widget.failedRetry': "Riprova",
+  'errors.app.title': "NasDash ha avuto un problema",
+  'errors.app.text': "Non è stato possibile mostrare la dashboard. I suoi dati sono intatti: ricarichi la pagina per ripartire.",
+  'errors.app.reload': "Ricarica la pagina",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

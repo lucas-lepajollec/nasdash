@@ -5,6 +5,8 @@ import { isDemoMode } from './demoMode';
 
 const KEY_FILE = getDataPath('encryption.key');
 let demoEncryptionSecret: string | undefined;
+/** The key derived last: scrypt is slow on purpose and blocks the server, once per secret is enough. */
+let derived: { secret: string; key: Buffer } | null = null;
 
 /**
  * Obtient ou génère une clé de chiffrement stable persistée sur le disque
@@ -34,16 +36,22 @@ function getEncryptionKey(): Buffer {
   }
 
   // Dérivation d'une clé de 32 octets (256 bits)
-  return crypto.scryptSync(secret, 'nasdash-salt-v1', 32);
+  if (derived?.secret !== secret) derived = { secret, key: crypto.scryptSync(secret, 'nasdash-salt-v1', 32) };
+  return derived.key;
 }
 
 const ALGORITHM = 'aes-256-gcm';
+
+const PREFIX = 'enc:aes256:';
+
+/** True for a value `encrypt` produced. */
+export const isEncrypted = (value: string): boolean => value.startsWith(PREFIX);
 
 /**
  * Chiffre une chaîne de caractères en AES-256-GCM.
  */
 export function encrypt(text: string): string {
-  if (!text || text.startsWith('enc:aes256:')) return text;
+  if (!text || isEncrypted(text)) return text;
   try {
     const key = getEncryptionKey();
     const iv = crypto.randomBytes(12);
@@ -67,7 +75,7 @@ export function encrypt(text: string): string {
  * Déchiffre une chaîne chiffrée en AES-256-GCM.
  */
 export function decrypt(text: string): string {
-  if (!text || !text.startsWith('enc:aes256:')) return text;
+  if (!text || !isEncrypted(text)) return text;
   try {
     const parts = text.split(':');
     if (parts.length !== 5) return text;
@@ -87,8 +95,8 @@ export function decrypt(text: string): string {
     decrypted += decipher.final('utf8');
     
     return decrypted;
-  } catch (e) {
-    console.error("Decryption failed (the encryption key may have changed):", e);
+  } catch {
+    // Another key, or a damaged value: the caller reports it and keeps the encrypted form.
     return ''; // Retourne vide pour masquer ou éviter l'affichage de valeurs corrompues
   }
 }
