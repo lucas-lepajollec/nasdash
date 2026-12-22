@@ -37,23 +37,35 @@ const getTimestamp = () => {
   return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}.${now.getMilliseconds().toString().padStart(3, '0')}`;
 };
 
+/** Addresses keep their host and path: credentials and query values never reach the logs. */
+const withoutCredentials = (text: string) => text
+  .replace(/:\/\/[^\s/@]+@/g, '://…@')
+  .replace(/([?&][^=\s&]+=)[^&\s'")]+/g, '$1…');
+
+/** An error's stack (it starts with its message) and what caused it: `JSON.stringify` prints errors as `{}`. */
+function describeError(error: Error, depth = 0): string {
+  const code = (error as NodeJS.ErrnoException).code;
+  const text = withoutCredentials(error.stack || `${error.name}: ${error.message}`) + (code && !error.message.includes(code) ? ` [${code}]` : '');
+  if (depth >= 3) return text;
+  const causes = [error.cause, ...(error instanceof AggregateError ? error.errors : [])].filter((cause): cause is Error => cause instanceof Error);
+  return [text, ...causes.map(cause => `  caused by ${describeError(cause, depth + 1)}`)].join('\n');
+}
+
+export function formatLogArgument(argument: unknown): string {
+  if (argument instanceof Error) return describeError(argument);
+  if (typeof argument !== 'object' || argument === null) return String(argument);
+  try {
+    return JSON.stringify(argument, (_key, value: unknown) => (value instanceof Error ? describeError(value) : value), 2);
+  } catch {
+    return String(argument);
+  }
+}
+
 const formatMessage = (level: string, color: string, ...args: unknown[]) => {
   const timestamp = `${COLORS.dim}[${getTimestamp()}]${COLORS.reset}`;
   const prefix = `${color}${COLORS.bright}[NASDASH] [${level}]${COLORS.reset}`;
   
-  // Format objects using util.inspect if running in Node
-  const formattedArgs = args.map(arg => {
-    if (typeof arg === 'object' && arg !== null) {
-      try {
-        return JSON.stringify(arg, null, 2);
-      } catch {
-        return String(arg);
-      }
-    }
-    return String(arg);
-  });
-
-  return `${timestamp} ${prefix} ${formattedArgs.join(' ')}`;
+  return `${timestamp} ${prefix} ${args.map(formatLogArgument).join(' ')}`;
 };
 
 class Logger {

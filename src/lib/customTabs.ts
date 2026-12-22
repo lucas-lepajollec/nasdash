@@ -56,7 +56,7 @@ export function readCustomTabs(): CustomTabsData {
     if (!fs.existsSync(CUSTOM_TABS_FILE)) {
       if (fs.existsSync(EXAMPLE_TABS_FILE)) {
         const exampleData = fs.readFileSync(EXAMPLE_TABS_FILE, 'utf-8');
-        safeWriteFileSync(CUSTOM_TABS_FILE, exampleData, 'utf-8');
+        safeWriteFileSync(CUSTOM_TABS_FILE, exampleData);
         try {
           globalCache.__cachedCustomTabsMtime = fs.statSync(CUSTOM_TABS_FILE).mtimeMs;
         } catch {}

@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/*': ['./demo/fixtures/**/*'],
   },
+  // next/image is not used: no image route, and its library (half the size of the server) stays out of the image.
+  images: { unoptimized: true },
   distDir: process.env.NASDASH_NEXT_DIST_DIR || '.next',
   agentRules: false,
   serverExternalPackages: ['systeminformation', 'ssh2'],

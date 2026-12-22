@@ -19,7 +19,7 @@ describe('atomic JSON persistence', () => {
       const target = path.join(directory, 'config.json');
       fs.writeFileSync(target, 'old', 'utf8');
 
-      safeWriteFileSync(target, 'new', 'utf8');
+      safeWriteFileSync(target, 'new');
 
       expect(fs.readFileSync(target, 'utf8')).toBe('new');
       expect(fs.readdirSync(directory)).toEqual(['config.json']);
@@ -31,7 +31,7 @@ describe('atomic JSON persistence', () => {
       const targetDirectory = path.join(directory, 'occupied');
       fs.mkdirSync(targetDirectory);
 
-      expect(() => safeWriteFileSync(targetDirectory, 'data', 'utf8')).toThrow();
+      expect(() => safeWriteFileSync(targetDirectory, 'data')).toThrow();
       expect(fs.readdirSync(directory)).toEqual(['occupied']);
     });
   });

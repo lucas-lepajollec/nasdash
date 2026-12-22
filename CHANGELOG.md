@@ -40,6 +40,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- A widget that fails no longer takes the whole dashboard down: it shows a short message with "Try again" and the others stay. If the dashboard itself fails, a page in the interface language says so and offers to reload.
+- A damaged `services.json`, `topology.json` or `calendar.json` is copied next to the original (`<name>.corrupt-<date>`) before an empty one takes its place; it used to be erased by the next saved setting. A file that can be neither read nor copied is never written over. Saved files are flushed to the disk before they replace the previous ones, so a power cut does not leave a half-written file.
+- Saved passwords, keys and tokens survive a changed encryption key (`NASDASH_JWT_SECRET`, `encryption.key`): they were erased by the next saved setting; they are now kept encrypted and read again once the previous key is back. The log says how many are concerned.
+- Saving a setting no longer freezes the server for longer with each saved connection (about 1.8 s with 30 of them on the test machine): the encryption key is derived once instead of once per secret.
+- Errors in the server log show their message, their cause and where they come from instead of `{}`; credentials and query values in addresses are left out.
+- The Docker image is smaller: it no longer carries the project's sources, documentation and tests, nor an image library it does not use.
 - While a widget is moved or resized, the controls shown on hover stay hidden, on that widget and on the ones the pointer passes over.
 - Entering edit mode answers the click at once: the button and the edit bar show first, and the widgets are drawn again for edit mode in the background.
 - Changing a widget's width is smoother: the widgets pushed around are no longer moved inside the page at every step (which made the browser lay the whole grid out again), only once when the handle is released, and starting or ending the change no longer restyles every element of the page.

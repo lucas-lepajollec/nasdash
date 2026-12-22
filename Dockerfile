@@ -1,9 +1,8 @@
 # ---- Stage 1: Build ----
 # Always runs on the machine's own platform, never emulated: the standalone
-# output is plain JavaScript (the only native module traced into it is sharp,
-# which NasDash never loads since it does not use next/image). Multi-platform
-# images then only assemble the runner stage per platform, instead of
-# building the whole app under QEMU (about 8 minutes for arm64).
+# output is plain JavaScript. Multi-platform images then only assemble the
+# runner stage per platform, instead of building the whole app under QEMU
+# (about 8 minutes for arm64).
 FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
 WORKDIR /app
 COPY package.json package-lock.json* ./
@@ -11,7 +10,8 @@ RUN npm ci
 COPY . .
 # Create data directory for build time
 RUN mkdir -p data/logos
-RUN npm run build
+# next/image is not used (next.config.ts): its library is half the size of the server.
+RUN npm run build && rm -rf .next/standalone/node_modules/sharp .next/standalone/node_modules/@img
 
 # ---- Stage 2: Production runner ----
 FROM node:22-alpine AS runner
