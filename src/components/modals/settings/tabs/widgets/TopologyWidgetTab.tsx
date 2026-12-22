@@ -4,7 +4,8 @@ import { useConfig } from '@/hooks/useConfig';
 import ConfirmModal from '../../../ConfirmModal';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
-import { CalmeHeading, CalmeRow, CalmeSegmented } from '../../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../../shared/CalmeControls';
+import { Segmented } from '@/components/ui/Choices';
 
 /** Shared options of the network topology widget, wherever it is placed. */
 export function TopologyWidgetTab() {
@@ -38,7 +39,7 @@ export function TopologyWidgetTab() {
       <section className="ndc-set-block">
         <CalmeHeading>{t('settings.calme.display')}</CalmeHeading>
         <CalmeRow label={t("Taille des nœuds de la carte")} info={t("Ajustez la taille des cartes de nœuds sur la cartographie (Auto s'adapte selon le nombre de services).")}>
-          <CalmeSegmented
+          <Segmented
             label={t("Taille des nœuds de la carte")}
             value={tabConf.cardSize || 'auto'}
             options={[

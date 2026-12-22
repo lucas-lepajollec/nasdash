@@ -12,8 +12,11 @@ import { UI_LANGUAGES } from '@/i18n/messages';
 import CustomSelect from '../../../shared/CustomSelect';
 import { Emoji } from '../../../shared/Emoji';
 import { THEME_GALLERY } from '../../ThemeGalleryView';
-import { CalmeHeading, CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '../shared/CalmeControls';
+import { CalmeHeading, CalmeRow, CalmeSlider } from '../shared/CalmeControls';
 import { BUNDLED_WALLPAPERS, resolveWallpaper } from '@/lib/wallpapers';
+import { Switch } from '@/components/ui/Checks';
+import { Choices, Segmented, Swatch, moveChoice } from '@/components/ui/Choices';
+import { ThemePreview, WallpaperPreview } from '@/components/modals/ThemePreview';
 
 /** Themes shown as thumbnails; the others are one click away in the gallery. */
 const FEATURED_THEMES = ['nasdash', 'nord', 'everforest-dark', 'rose-pine-dawn'];
@@ -85,27 +88,17 @@ function Appearance(props: CalmeAppearanceProps) {
         <CalmeHeading action={props.onOpenThemeGallery && (
           <Button variant="link" onClick={() => props.onOpenThemeGallery?.('themes')}>{t('settings.calme.allThemes', { count: THEME_GALLERY.length })}<ArrowRight /></Button>
         )}>{t('settings.calme.theme')}</CalmeHeading>
-        <div className="ndc-themes" role="radiogroup" aria-label={t('settings.calme.theme')}>
-          {themes.map(theme => (
-            <button key={theme.key} type="button" role="radio" aria-checked={props.theme === theme.key} className="ndc-theme" onClick={() => props.onThemeChange(theme.key)}>
-              <span className="ndc-theme-mini" style={{ background: theme.bg }}>
-                <span className="ndc-theme-bar">
-                  <span style={{ width: 14, background: theme.accent }} />
-                  <span style={{ width: 18, background: theme.text, opacity: 0.35 }} />
-                  <span style={{ width: 12, background: theme.text, opacity: 0.35 }} />
-                </span>
-                <span className="ndc-theme-cards">
-                  {[0, 1, 2].map(i => <span key={i} style={{ background: theme.cardBg, border: `1px solid ${theme.subcardBg}` }} />)}
-                </span>
-              </span>
-              <span className="ndc-theme-name">{t(theme.name).replace(/\s*\(.*\)|\s*[^\p{L}\p{N}\s'’&-]+$/gu, '')}</span>
-            </button>
-          ))}
-        </div>
+        <Choices
+          label={t('settings.calme.theme')}
+          frame="picture"
+          value={props.theme}
+          onChange={props.onThemeChange}
+          options={themes.map(theme => ({ value: theme.key, name: t(theme.name).replace(/\s*\(.*\)|\s*[^\p{L}\p{N}\s'’&-]+$/gu, ''), preview: <ThemePreview theme={theme} /> }))}
+        />
         {props.theme === 'nasdash' && (
           <div className="ndc-inline-row">
             <span>{t('settings.calme.mode')}</span>
-            <CalmeSegmented
+            <Segmented
               label={t('settings.calme.mode')}
               value={props.mode}
               options={[{ value: 'dark', label: t('settings.calme.dark') }, { value: 'light', label: t('settings.calme.light') }]}
@@ -117,20 +110,9 @@ function Appearance(props: CalmeAppearanceProps) {
 
       <section className="ndc-set-block">
         <CalmeHeading info={t('settings.calme.accentInfo')}>{t('settings.calme.accent')}</CalmeHeading>
-        <div className="ndc-swatches" role="radiogroup" aria-label={t('settings.calme.accent')}>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!accent}
-            aria-label={t('settings.calme.accentTheme')}
-            title={t('settings.calme.accentTheme')}
-            className="ndc-swatch ndc-swatch--theme"
-            style={{ '--ndc-theme-accent': themeAccent } as React.CSSProperties}
-            onClick={() => updateConfig({ accentColor: '' })}
-          />
-          {ACCENTS.map(color => (
-            <button key={color} type="button" role="radio" aria-checked={accent.toLowerCase() === color} aria-label={color} className="ndc-swatch" style={{ background: color }} onClick={() => updateConfig({ accentColor: color })} />
-          ))}
+        <div className="nd-swatches" role="radiogroup" aria-label={t('settings.calme.accent')} onKeyDown={event => moveChoice(event)}>
+          <Swatch color={`conic-gradient(from 45deg, ${themeAccent} 0 50%, color-mix(in srgb, currentColor 18%, transparent) 0)`} label={t('settings.calme.accentTheme')} checked={!accent} reachable={!ACCENTS.includes(accent.toLowerCase())} onSelect={() => updateConfig({ accentColor: '' })} />
+          {ACCENTS.map(color => <Swatch key={color} color={color} label={color} checked={accent.toLowerCase() === color} onSelect={() => updateConfig({ accentColor: color })} />)}
           <span className="ndc-swatch-value">{accent ? accent.toUpperCase() : t('settings.calme.accentTheme')}</span>
         </div>
       </section>
@@ -170,13 +152,13 @@ function Appearance(props: CalmeAppearanceProps) {
           <SoftEdgesSlider />
         </CalmeRow>
         <CalmeRow label={t('settings.calme.outlines')} info={t('settings.calme.outlinesHint')}>
-          <CalmeSwitch label={t('settings.calme.outlines')} checked={!settings?.hideOutlines} onChange={value => updateConfig({ hideOutlines: !value })} />
+          <Switch label={t('settings.calme.outlines')} checked={!settings?.hideOutlines} onChange={value => updateConfig({ hideOutlines: !value })} />
         </CalmeRow>
         <CalmeRow label={t('settings.calme.emojiStyle')}>
           {props.onOpenThemeGallery && (
-            <button type="button" className="ndc-pick" onClick={() => props.onOpenThemeGallery?.('emojis')}>
-              <Emoji emoji="🏠" /><Emoji emoji="🐳" /><Emoji emoji="🖥️" /><span>{emojiLabel}</span>
-            </button>
+            <Button onClick={() => props.onOpenThemeGallery?.('emojis')}>
+              <Emoji emoji="🏠" /><Emoji emoji="🐳" /><Emoji emoji="🖥️" />{emojiLabel}
+            </Button>
           )}
         </CalmeRow>
       </section>
@@ -321,22 +303,15 @@ function Wallpaper(props: CalmeAppearanceProps) {
       <section className="ndc-set-block">
         <CalmeHeading info={t('settings.calme.bundledWallpapersHint')}>{t('settings.calme.bundledWallpapers')}</CalmeHeading>
         {/* The photos shipped with NasDash, reused as they are (the existing gallery tiles). */}
-        <div className="ndc-wallpapers">
-          {BUNDLED_WALLPAPERS.map(item => (
-            <div
-              key={item.id}
-              role="button"
-              tabIndex={0}
-              aria-pressed={props.backgroundImage === item.src}
-              aria-label={t(`wallpaper.${item.id}`)}
-              className="ndc-wallpaper"
-              style={{ backgroundImage: `url("${resolveWallpaper(item.src, tileTheme, false, tileLight)}")` }}
-              title={t(`wallpaper.${item.id}`)}
-              onClick={() => props.onPickBackground(item.src)}
-              onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); props.onPickBackground(item.src); } }}
-            />
-          ))}
-        </div>
+        <Choices
+          label={t('settings.calme.bundledWallpapers')}
+          frame="picture"
+          min={96}
+          className="ndc-wallpapers"
+          value={props.backgroundImage}
+          onChange={props.onPickBackground}
+          options={BUNDLED_WALLPAPERS.map(item => ({ value: item.src, label: t(`wallpaper.${item.id}`), preview: <WallpaperPreview url={resolveWallpaper(item.src, tileTheme, false, tileLight)} /> }))}
+        />
       </section>
 
       <section className="ndc-set-block">
@@ -346,23 +321,15 @@ function Wallpaper(props: CalmeAppearanceProps) {
           </FilePick>
         )}>{t('settings.calme.gallery')}</CalmeHeading>
         {props.uploadedBgs.length === 0 ? <div className="ndc-set-empty">{t('settings.calme.noWallpaper')}</div> : (
-          <div className="ndc-wallpapers">
-            {props.uploadedBgs.map(bg => (
-              <div
-                key={bg.name}
-                role="button"
-                tabIndex={0}
-                aria-pressed={props.backgroundImage === bg.url}
-                className="ndc-wallpaper"
-                style={{ backgroundImage: `url("${bg.url}")` }}
-                title={bg.name}
-                onClick={() => props.onPickBackground(bg.url)}
-                onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); props.onPickBackground(bg.url); } }}
-              >
-                <IconButton label={t("Supprimer l'image de fond")} variant="on-image" size="xs" tone="danger" round className="ndc-wallpaper-remove" onClick={event => { event.stopPropagation(); props.onRequestBackgroundDelete(bg.url); }}><X /></IconButton>
-              </div>
-            ))}
-          </div>
+          <Choices
+            label={t('settings.calme.gallery')}
+            frame="picture"
+            min={96}
+            className="ndc-wallpapers"
+            value={props.backgroundImage}
+            onChange={props.onPickBackground}
+            options={props.uploadedBgs.map(bg => ({ value: bg.url, label: bg.name, preview: <WallpaperPreview url={bg.url} />, onRemove: () => props.onRequestBackgroundDelete(bg.url), removeLabel: t("Supprimer l'image de fond") }))}
+          />
         )}
       </section>
     </div>

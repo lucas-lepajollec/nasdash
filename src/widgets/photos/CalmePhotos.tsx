@@ -10,13 +10,15 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { demoFetch } from '@/lib/demoTransport';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { CalmeWidget } from '../calme';
 import { bounded, chartHeight, DataError, pick, useBoxWidth, useFitGrid, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { packMosaic, wantedSpan } from './mosaic';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 export type PhotosDisplay = 'slideshow' | 'grid' | 'mosaic' | 'strip';
 const DISPLAYS: readonly PhotosDisplay[] = ['slideshow', 'grid', 'mosaic', 'strip'];
@@ -283,7 +285,7 @@ function PhotosSettings({ draft, change }: { draft: WidgetSettings; change: (pat
         <ConnectionPicker types={TYPES} section="photos" value={typeof draft.integrationId === 'string' ? draft.integrationId : undefined} onChange={id => change({ integrationId: id, albumId: null })} />
       </CalmeField>
       <CalmeField label={t('widgets.photos.source')}>
-        <CalmeSegmented label={t('widgets.photos.source')} value={mode} options={MODES.map(value => ({ value, label: t(`widgets.photos.mode.${value}`) }))} onChange={value => change({ mode: value })} />
+        <Segmented label={t('widgets.photos.source')} value={mode} options={MODES.map(value => ({ value, label: t(`widgets.photos.mode.${value}`) }))} onChange={value => change({ mode: value })} />
       </CalmeField>
       {mode === 'album' && connection && (
         <CalmeField label={t('widgets.photos.album')}>
@@ -294,7 +296,7 @@ function PhotosSettings({ draft, change }: { draft: WidgetSettings; change: (pat
         <CalmeSlider label={t('widgets.photos.count')} value={bounded(draft.count, 4, 60, 12)} min={4} max={60} step={1} onChange={value => change({ count: value })} onCommit={value => change({ count: value })} format={String} />
       </CalmeRow>
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.photos.display.${value}`) }))} onChange={value => change({ display: value })} />
+        <Segmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.photos.display.${value}`) }))} onChange={value => change({ display: value })} />
       </CalmeField>
       {(display === 'grid' || display === 'mosaic') && (
         <CalmeRow label={t('widgets.photos.perPage')}>
@@ -302,16 +304,16 @@ function PhotosSettings({ draft, change }: { draft: WidgetSettings; change: (pat
         </CalmeRow>
       )}
       <CalmeRow label={t('widgets.photos.auto')} info={t(mode === 'random' ? 'widgets.photos.autoRandom' : 'widgets.photos.autoHint')}>
-        <CalmeSwitch label={t('widgets.photos.auto')} checked={autoOf(draft)} disabled={mode === 'random'} onChange={on => change({ auto: on ? null : false })} />
+        <Switch label={t('widgets.photos.auto')} checked={autoOf(draft)} disabled={mode === 'random'} onChange={on => change({ auto: on ? null : false })} />
       </CalmeRow>
       {autoOf(draft) && (
         <CalmeField label={t('widgets.photos.interval')}>
-          <CalmeSegmented label={t('widgets.photos.interval')} value={pick(String(draft.interval), INTERVALS, '30')} options={INTERVALS.map(value => ({ value, label: t(`widgets.photos.interval.${value}`) }))} onChange={value => change({ interval: Number(value) })} />
+          <Segmented label={t('widgets.photos.interval')} value={pick(String(draft.interval), INTERVALS, '30')} options={INTERVALS.map(value => ({ value, label: t(`widgets.photos.interval.${value}`) }))} onChange={value => change({ interval: Number(value) })} />
         </CalmeField>
       )}
       {display === 'slideshow' && (
         <CalmeRow label={t('widgets.photos.captions')}>
-          <CalmeSwitch label={t('widgets.photos.captions')} checked={draft.captions !== false} onChange={on => change({ captions: on ? null : false })} />
+          <Switch label={t('widgets.photos.captions')} checked={draft.captions !== false} onChange={on => change({ captions: on ? null : false })} />
         </CalmeRow>
       )}
     </>

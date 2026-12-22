@@ -67,7 +67,7 @@ test('Docker relay resources render safe names, retain errors and reset across h
     await hostConfirmation.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(hostConfirmation.getByRole('alert')).toContainText('Could not remove the Docker host');
     await expect(hostConfirmation).toBeVisible();
-    await expect(page.locator('.ndc-chip', { hasText: 'Portainer fixture' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.nd-chip', { hasText: 'Portainer fixture' })).toHaveAttribute('aria-pressed', 'true');
     await hostConfirmation.getByRole('button', { name: 'Cancel', exact: true }).click();
     expect(failures).toEqual([]);
   } finally {

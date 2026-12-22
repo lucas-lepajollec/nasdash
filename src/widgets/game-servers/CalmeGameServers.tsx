@@ -9,10 +9,11 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { formatBytes } from '@/components/widgets/deviceReadings';
 import { UsageBar } from '@/components/charts/Gauges';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
 import { uptimeText } from '@/widgets/devices/format';
+import { Switch } from '@/components/ui/Checks';
 
 type ServerAction = 'start' | 'stop' | 'restart';
 /** Every few seconds while a server starts or updates, then every half minute. */
@@ -33,13 +34,13 @@ export default function CalmeGameServers(props: { widgetId: string; settings: Wi
       extraSettings={(draft, change) => (
         <>
           <CalmeRow label={t('widgets.games.showPlayers')}>
-            <CalmeSwitch label={t('widgets.games.showPlayers')} checked={draft.players !== false} onChange={on => change({ players: on ? null : false })} />
+            <Switch label={t('widgets.games.showPlayers')} checked={draft.players !== false} onChange={on => change({ players: on ? null : false })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.games.showMotd')}>
-            <CalmeSwitch label={t('widgets.games.showMotd')} checked={draft.motd !== false} onChange={on => change({ motd: on ? null : false })} />
+            <Switch label={t('widgets.games.showMotd')} checked={draft.motd !== false} onChange={on => change({ motd: on ? null : false })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.updates.confirmSetting')} info={t('widgets.games.confirmHint')}>
-            <CalmeSwitch label={t('widgets.updates.confirmSetting')} checked={draft.confirm !== false} onChange={on => change({ confirm: on ? null : false })} />
+            <Switch label={t('widgets.updates.confirmSetting')} checked={draft.confirm !== false} onChange={on => change({ confirm: on ? null : false })} />
           </CalmeRow>
         </>
       )}>

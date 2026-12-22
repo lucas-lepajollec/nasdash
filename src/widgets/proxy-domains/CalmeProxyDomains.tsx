@@ -8,12 +8,14 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { listPagingOf, ListPagingSettings, PagedList, pick } from '@/components/widgets/content/kit';
 import { AddNamesDialog, ConfigDialog } from './dialogs';
 import { cleanDomain, DEFAULT_DOMAIN, pendingNames, targetMachine, targetUrl, usualDomain, type PendingName } from './names';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 /** Names per page unless the widget chooses (an older "names shown" setting still counts). */
 export const PER_PAGE = 8;
@@ -53,14 +55,14 @@ export default function CalmeProxyDomains(props: { widgetId: string; settings: W
       extraSettings={(draft, change, data) => (
         <>
           <CalmeRow label={t('widgets.display')}>
-            <CalmeSegmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'list')} options={STYLES.map(value => ({ value, label: t(`widgets.proxy.style.${value}`) }))} onChange={value => change({ style: value === 'list' ? null : value })} />
+            <Segmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'list')} options={STYLES.map(value => ({ value, label: t(`widgets.proxy.style.${value}`) }))} onChange={value => change({ style: value === 'list' ? null : value })} />
           </CalmeRow>
           {pick(draft.style, STYLES, 'list') === 'list' && <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} legacy="rows" />}
           <CalmeField label={t('widgets.proxy.domain')} info={t('widgets.proxy.domainHint')}>
             <input className="nd-input" value={typeof draft.domain === 'string' ? draft.domain : ''} maxLength={200} placeholder={(data && usualDomain(data.routes)) ?? DEFAULT_DOMAIN} onChange={event => change({ domain: event.target.value || null })} />
           </CalmeField>
           <CalmeRow label={t('widgets.proxy.others')} info={t('widgets.proxy.othersHint')}>
-            <CalmeSwitch label={t('widgets.proxy.others')} checked={draft.others === true} onChange={on => change({ others: on || null })} />
+            <Switch label={t('widgets.proxy.others')} checked={draft.others === true} onChange={on => change({ others: on || null })} />
           </CalmeRow>
         </>
       )}>

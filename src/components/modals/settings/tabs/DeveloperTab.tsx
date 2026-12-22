@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { CUSTOM_CSS_MAX_LENGTH, isCustomCssSafeMode } from '@/lib/sanitizeCss';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeHeading, CalmeRow, CalmeSwitch } from '../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../shared/CalmeControls';
+import { Switch } from '@/components/ui/Checks';
 
 export function DeveloperTab() {
   const { t, locale, language } = useI18n();
@@ -34,7 +35,7 @@ export function DeveloperTab() {
       <section className="ndc-set-block">
         <CalmeHeading>{t('settings.calme.performance')}</CalmeHeading>
         <CalmeRow label={t("Activer le Performance Monitor")} info={t("Désactivé par défaut pour économiser les ressources client.")}>
-          <CalmeSwitch label={t("Activer le Performance Monitor")} checked={!!config?.settings?.enablePerfMonitor} onChange={async (val) => { await updateConfig({ enablePerfMonitor: val }); }} />
+          <Switch label={t("Activer le Performance Monitor")} checked={!!config?.settings?.enablePerfMonitor} onChange={async (val) => { await updateConfig({ enablePerfMonitor: val }); }} />
         </CalmeRow>
       </section>
       <section className="ndc-set-block">

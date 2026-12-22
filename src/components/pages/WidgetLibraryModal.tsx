@@ -14,6 +14,7 @@ import { Emoji } from '../shared/Emoji';
 import { useVisibleCategories } from '@/hooks/useVisibleCategories';
 import { useWidgetName, type LibraryTarget } from './PageView';
 import type { WidgetSettings } from '@/lib/pages/types';
+import { OptionCard } from '@/components/ui/Choices';
 
 /**
  * The widget library: one searchable list. Clicking widgets selects them;
@@ -125,15 +126,9 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
           {hidden.length > 0 && (
             <section className="nd-page-library-section">
               <h3>{t('pages.library.hiddenTitle')}</h3>
-              <div className="nd-page-library-grid">
+              <div className="nd-option-cards">
                 {hidden.map(widget => (
-                  <button key={widget.id} type="button" className="nd-page-library-card" onClick={() => show(widget.id)}>
-                    <span className="nd-page-library-card-icon"><Emoji emoji={WIDGET_CATALOG.find(entry => entry.type === widget.type)?.icon ?? '🧩'} /></span>
-                    <span className="nd-page-library-card-text">
-                      <strong>{widgetName(widget)}</strong>
-                      <span>{t('pages.widget.show')}</span>
-                    </span>
-                  </button>
+                  <OptionCard key={widget.id} icon={<Emoji emoji={WIDGET_CATALOG.find(entry => entry.type === widget.type)?.icon ?? '🧩'} />} title={widgetName(widget)} detail={t('pages.widget.show')} onClick={() => show(widget.id)} />
                 ))}
               </div>
             </section>
@@ -142,31 +137,28 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
           {showCategories && (
             <section className="nd-page-library-section">
               <h3>{t('pages.library.categoriesTitle')}</h3>
-              <div className="nd-page-library-grid">
+              <div className="nd-option-cards">
                 {categories.map(category => (
-                  <button key={category.id} type="button" className={`nd-page-library-card ${isPicked(`category:${category.id}`) ? 'is-picked' : ''}`} aria-pressed={isPicked(`category:${category.id}`)} disabled={blocked(`category:${category.id}`, categoryEntry)} onClick={() => toggle(`category:${category.id}`, categoryEntry, { categoryId: category.id })}>
-                    <span className="nd-page-library-card-icon"><Emoji emoji={category.emoji} /></span>
-                    {isPicked(`category:${category.id}`) && <span className="nd-page-library-check" aria-hidden="true"><Check size={12} /></span>}
-                    <span className="nd-page-library-card-text">
-                      <strong>{t(category.title)}{category.isSecret && <span className="ndc-tag" style={{ marginLeft: 6 }}>{t('pages.library.secret')}</span>}</strong>
-                      <span>{onThisPage.has(category.id) ? t('pages.library.onThisPage') : t('pages.library.serviceCount', { count: category.services.length })}</span>
-                    </span>
-                  </button>
+                  <OptionCard
+                    key={category.id}
+                    icon={<Emoji emoji={category.emoji} />}
+                    title={<>{t(category.title)}{category.isSecret && <span className="ndc-tag" style={{ marginLeft: 6 }}>{t('pages.library.secret')}</span>}</>}
+                    detail={onThisPage.has(category.id) ? t('pages.library.onThisPage') : t('pages.library.serviceCount', { count: category.services.length })}
+                    picked={isPicked(`category:${category.id}`)}
+                    disabled={blocked(`category:${category.id}`, categoryEntry)}
+                    onClick={() => toggle(`category:${category.id}`, categoryEntry, { categoryId: category.id })}
+                  />
                 ))}
-                <button
-                  type="button"
-                  className="nd-page-library-card nd-page-library-card--new"
+                <OptionCard
+                  dashed
+                  icon={<Plus />}
+                  title={t('pages.library.newCategory')}
+                  detail={t('pages.library.newCategoryHint')}
                   onClick={() => {
                     setCategoryModal({ open: true, placement: { pageId: page.id } });
                     onClose();
                   }}
-                >
-                  <span className="nd-page-library-card-icon"><Plus size={18} /></span>
-                  <span className="nd-page-library-card-text">
-                    <strong>{t('pages.library.newCategory')}</strong>
-                    <span>{t('pages.library.newCategoryHint')}</span>
-                  </span>
-                </button>
+                />
               </div>
             </section>
           )}
@@ -174,18 +166,19 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
           {groups.map(({ group, entries }) => (
             <section key={group} className="nd-page-library-section">
               <h3>{t(`pages.library.group.${group}`)}</h3>
-              <div className="nd-page-library-grid">
+              <div className="nd-option-cards">
                 {entries.map(entry => {
                   const problem = unavailable(entry);
                   return (
-                    <button key={entry.type} type="button" className={`nd-page-library-card ${isPicked(entry.type) ? 'is-picked' : ''}`} aria-pressed={isPicked(entry.type)} disabled={blocked(entry.type, entry)} onClick={() => toggle(entry.type, entry)}>
-                      <span className="nd-page-library-card-icon"><Emoji emoji={entry.icon} /></span>
-                      {isPicked(entry.type) && <span className="nd-page-library-check" aria-hidden="true"><Check size={12} /></span>}
-                      <span className="nd-page-library-card-text">
-                        <strong>{t(entry.nameKey)}{entry.experimental && <span className="nd-page-library-badge">{t('pages.library.experimental')}</span>}</strong>
-                        <span>{problem ?? t(entry.descriptionKey)}</span>
-                      </span>
-                    </button>
+                    <OptionCard
+                      key={entry.type}
+                      icon={<Emoji emoji={entry.icon} />}
+                      title={<>{t(entry.nameKey)}{entry.experimental && <span className="nd-page-library-badge">{t('pages.library.experimental')}</span>}</>}
+                      detail={problem ?? t(entry.descriptionKey)}
+                      picked={isPicked(entry.type)}
+                      disabled={blocked(entry.type, entry)}
+                      onClick={() => toggle(entry.type, entry)}
+                    />
                   );
                 })}
               </div>

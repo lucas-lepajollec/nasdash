@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Every text of the interface follows one shared set of roles (`docs/DESIGN_SYSTEM.md`): the same kind of text now has the same font, size, weight, spacing and colour in every widget, dialog, setting, guide and on phones. One font for code and addresses, and fewer different inner corners.
 - The clock fits narrow widgets.
 - Every button comes from one set: the same action has the same look, size and place in widgets, dialogs, settings, the guide and on phones. A button that is working shows a spinner and cannot be pressed twice; one that cannot be used yet is dimmed; what is written on it is readable in every theme.
+- Tabs, choices, switches and boxes come from one set too. What is chosen looks the same in widgets, dialogs, settings, the guide and on phones, and shows even when outlines are hidden. The arrow keys move inside a group. On phones a long row of choices takes a second line instead of being cut, and a wallpaper of yours can be deleted by touch.
 - Red is kept for what takes something away: starting a server, updating containers or approving a request are confirmed with the main colour.
 - The icon of a machine is chosen in the icon window, like those of pages and categories.
 - Secondary text is easier to read in every theme, in the theme's own tones.
@@ -48,7 +49,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - The pause menu of the ad blocking widget no longer goes under the next widget.
-- Docker images and volumes use NasDash's own boxes.
+- Docker images and volumes use NasDash's own boxes, filled in light themes too, and their headings are translated in every language.
+- The timer's durations are readable in light themes.
+- The accent colours in Appearance are back to their full size.
 - Custom API: text and dates shown as gauges no longer spill out of their ring.
 - On phones, the machines of the Fleet widget show their whole name above their measures.
 - A widget that fails no longer takes the whole dashboard down: it shows a short message with "Try again" and the others stay. If the dashboard itself fails, a page in the interface language says so and offers to reload.

@@ -5,11 +5,13 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaItem, MediaNowPlayingResponse, MediaSession, MediaWatched } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, pick, useBoxWidth, useRelativeTime, useShowMore, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { clock, MediaConnectionField, MediaPoster, MediaSetup, useMediaConnection } from '@/components/widgets/media/shared';
 import { Backdrop, Hero, Track } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 type History = 'rail' | 'list' | 'none';
 const HISTORIES: readonly History[] = ['rail', 'list', 'none'];
@@ -74,7 +76,7 @@ export default function CalmeNowPlaying({ widgetId, settings, editMode, isVisibl
             <>
               <MediaConnectionField draft={draft} change={change} />
               <CalmeField label={t('widgets.media.watched')}>
-                <CalmeSegmented label={t('widgets.media.watched')} value={pick(draft.history, HISTORIES, 'rail')} options={HISTORIES.map(value => ({ value, label: t(`widgets.media.history.${value}`) }))} onChange={value => change({ history: value === 'rail' ? null : value })} />
+                <Segmented label={t('widgets.media.watched')} value={pick(draft.history, HISTORIES, 'rail')} options={HISTORIES.map(value => ({ value, label: t(`widgets.media.history.${value}`) }))} onChange={value => change({ history: value === 'rail' ? null : value })} />
               </CalmeField>
               {pick(draft.history, HISTORIES, 'rail') !== 'none' && (
                 <CalmeRow label={t('widgets.media.count')}>
@@ -84,13 +86,13 @@ export default function CalmeNowPlaying({ widgetId, settings, editMode, isVisibl
               {pick(draft.history, HISTORIES, 'rail') === 'list' && (
                 <>
                   <CalmeField label={t('widgets.media.size')}>
-                    <CalmeSegmented label={t('widgets.media.size')} value={pick(draft.size, SIZES, 'medium')} options={SIZES.map(value => ({ value, label: t(`widgets.media.size.${value}`) }))} onChange={value => change({ size: value === 'medium' ? null : value })} />
+                    <Segmented label={t('widgets.media.size')} value={pick(draft.size, SIZES, 'medium')} options={SIZES.map(value => ({ value, label: t(`widgets.media.size.${value}`) }))} onChange={value => change({ size: value === 'medium' ? null : value })} />
                   </CalmeField>
                   <ColumnsSetting draft={draft} change={change} />
                 </>
               )}
               <CalmeRow label={t('widgets.media.showUsers')} info={t('widgets.media.showUsersHint')}>
-                <CalmeSwitch label={t('widgets.media.showUsers')} checked={draft.showUsers === true} onChange={on => change({ showUsers: on || null })} />
+                <Switch label={t('widgets.media.showUsers')} checked={draft.showUsers === true} onChange={on => change({ showUsers: on || null })} />
               </CalmeRow>
             </>
           )}

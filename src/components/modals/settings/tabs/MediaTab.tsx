@@ -9,8 +9,9 @@ import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import ConfirmModal from '../../ConfirmModal';
-import { CalmeHeading, CalmeSegmented } from '../shared/CalmeControls';
+import { CalmeHeading } from '../shared/CalmeControls';
 import { AppearanceTab } from './AppearanceTab';
+import { Segmented } from '@/components/ui/Choices';
 
 interface MediaFile { name: string; url: string; mtime: number }
 
@@ -109,7 +110,7 @@ function LogoLibrary() {
         >{t('media.logos')}</CalmeHeading>
         {files && files.length > 0 && (
           <div className="ndc-media-bar">
-            <CalmeSegmented
+            <Segmented
               label={t('media.filter')}
               value={filter}
               options={[{ value: 'all', label: t('media.all', { count: files.length }) }, { value: 'unused', label: t('media.unused', { count: unused }) }]}

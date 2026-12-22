@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { NotificationItem, NotificationsSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useFitGrid, useRelativeTime } from '@/components/widgets/content/kit';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 const STYLES = ['full', 'compact', 'bubbles', 'timeline'] as const;
 const LEVELS = ['all', 'high'] as const;
@@ -30,24 +32,24 @@ export default function CalmeNotifications(props: { widgetId: string; settings: 
       extraSettings={(draft, change) => (
         <>
           <CalmeRow label={t('widgets.display')} stacked>
-            <CalmeSegmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.notifications.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
+            <Segmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.notifications.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.notifications.level')}>
-            <CalmeSegmented label={t('widgets.notifications.level')} value={pick(draft.level, LEVELS, 'all')} options={LEVELS.map(value => ({ value, label: t(`widgets.notifications.level.${value}`) }))} onChange={value => change({ level: value === 'all' ? null : value })} />
+            <Segmented label={t('widgets.notifications.level')} value={pick(draft.level, LEVELS, 'all')} options={LEVELS.map(value => ({ value, label: t(`widgets.notifications.level.${value}`) }))} onChange={value => change({ level: value === 'all' ? null : value })} />
           </CalmeRow>
           {pick(draft.style, STYLES, 'full') !== 'compact' && (
             <CalmeRow label={t('widgets.notifications.text')}>
-              <CalmeSegmented label={t('widgets.notifications.text')} value={pick(draft.text, TEXTS, 'short')} options={TEXTS.map(value => ({ value, label: t(`widgets.notifications.text.${value}`) }))} onChange={value => change({ text: value === 'short' ? null : value })} />
+              <Segmented label={t('widgets.notifications.text')} value={pick(draft.text, TEXTS, 'short')} options={TEXTS.map(value => ({ value, label: t(`widgets.notifications.text.${value}`) }))} onChange={value => change({ text: value === 'short' ? null : value })} />
             </CalmeRow>
           )}
           <CalmeRow label={t('widgets.notifications.group')} info={t('widgets.notifications.groupHint')}>
-            <CalmeSwitch label={t('widgets.notifications.group')} checked={draft.group === true} onChange={on => change({ group: on || null })} />
+            <Switch label={t('widgets.notifications.group')} checked={draft.group === true} onChange={on => change({ group: on || null })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.notifications.showSource')}>
-            <CalmeSwitch label={t('widgets.notifications.showSource')} checked={draft.source !== false} onChange={on => change({ source: on ? null : false })} />
+            <Switch label={t('widgets.notifications.showSource')} checked={draft.source !== false} onChange={on => change({ source: on ? null : false })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.notifications.markNew')} info={t('widgets.notifications.markNewHint')}>
-            <CalmeSwitch label={t('widgets.notifications.markNew')} checked={draft.markNew !== false} onChange={on => change({ markNew: on ? null : false })} />
+            <Switch label={t('widgets.notifications.markNew')} checked={draft.markNew !== false} onChange={on => change({ markNew: on ? null : false })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.notifications.rows')} stacked>
             <CalmeSlider label={t('widgets.notifications.rows')} min={NOTIFICATION_ROWS.min} max={NOTIFICATION_ROWS.max} step={1} value={bounded(draft.rows, NOTIFICATION_ROWS.min, NOTIFICATION_ROWS.max, NOTIFICATION_ROWS.default)}

@@ -4,10 +4,12 @@ import React, { useMemo } from 'react';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ForgeActivity, ForgeRepository, RepositoriesSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useBoxWidth, useRelativeTime, useShowMore } from '@/components/widgets/content/kit';
 import { Stat } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 export const ROWS = { min: 2, max: 12, default: 6 } as const;
 const SHOWS = ['both', 'activity', 'repositories'] as const;
@@ -69,7 +71,7 @@ export default function CalmeRepositories(props: { widgetId: string; settings: W
         return (
           <>
             <CalmeRow label={t('widgets.repos.show')}>
-              <CalmeSegmented label={t('widgets.repos.show')} value={show} options={SHOWS.map(value => ({ value, label: t(`widgets.repos.show.${value}`) }))} onChange={value => change({ show: value === 'both' ? null : value })} />
+              <Segmented label={t('widgets.repos.show')} value={show} options={SHOWS.map(value => ({ value, label: t(`widgets.repos.show.${value}`) }))} onChange={value => change({ show: value === 'both' ? null : value })} />
             </CalmeRow>
             {show !== 'activity' && (
               <>
@@ -78,13 +80,13 @@ export default function CalmeRepositories(props: { widgetId: string; settings: W
                     onChange={value => change({ rows: value })} onCommit={value => change({ rows: value === ROWS.default ? null : value })} format={String} />
                 </CalmeRow>
                 <CalmeRow label={t('widgets.repos.showCommits')}>
-                  <CalmeSwitch label={t('widgets.repos.showCommits')} checked={draft.commits !== false} onChange={on => change({ commits: on ? null : false })} />
+                  <Switch label={t('widgets.repos.showCommits')} checked={draft.commits !== false} onChange={on => change({ commits: on ? null : false })} />
                 </CalmeRow>
                 <CalmeRow label={t('widgets.repos.showForks')}>
-                  <CalmeSwitch label={t('widgets.repos.showForks')} checked={draft.forks !== false} onChange={on => change({ forks: on ? null : false })} />
+                  <Switch label={t('widgets.repos.showForks')} checked={draft.forks !== false} onChange={on => change({ forks: on ? null : false })} />
                 </CalmeRow>
                 <CalmeRow label={t('widgets.repos.showWaiting')} info={t('widgets.repos.showWaitingHint')}>
-                  <CalmeSwitch label={t('widgets.repos.showWaiting')} checked={draft.waiting !== false} onChange={on => change({ waiting: on ? null : false })} />
+                  <Switch label={t('widgets.repos.showWaiting')} checked={draft.waiting !== false} onChange={on => change({ waiting: on ? null : false })} />
                 </CalmeRow>
               </>
             )}

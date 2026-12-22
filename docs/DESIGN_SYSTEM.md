@@ -6,7 +6,8 @@ widget, dialog or page takes everything from here and never sets its own values.
 | Part | State | Where |
 | --- | --- | --- |
 | Text | done | `src/app/tokens.css`, checked by `src/app/tokens.test.ts` |
-| Buttons, menu of actions | done | `src/components/ui/`, `src/app/buttons.css`, checked by `Button.test.tsx` |
+| Buttons, menu of actions | done | `src/components/ui/Button.tsx`, `src/app/buttons.css`, checked by `Button.test.tsx` |
+| Tabs, choices, switches, boxes | done | `src/components/ui/Choices.tsx` and `Checks.tsx`, `src/app/choices.css`, checked by `Choices.test.tsx` |
 | Everything else | to do, in the order of [DESIGN_INVENTORY.md](DESIGN_INVENTORY.md) | |
 
 Principles: quiet surfaces, one accent used sparingly, hierarchy through colour
@@ -148,4 +149,53 @@ for a button that stays pressed. `round` is for players and corners of images.
 - Icons inside a button have no size: the button sets it.
 - `className` on a button is for its place (margin, position, showing on hover), never for its look.
 - What is written on the accent or on red takes `--nd-on-accent` or `--nd-on-danger`: dark or white depending on the tone, in every theme.
-- A tab, a choice, a switch, a row or a card is not a button, even when it is pressed: it has a part of its own in the inventory.
+- A tab, a choice or a switch is not a button, even when it is pressed: see the next part. Rows and cards have parts of their own in the inventory.
+
+## Tabs and choices
+
+Never a hand-made `role="tab"`, `role="radio"`, switch or box: a component of
+`src/components/ui/`, chosen for what is being chosen.
+
+```tsx
+<Tabs label={title} value={page} options={pages} onChange={setPage} />
+<Segmented label={t('widgets.display')} value={style} options={styles} onChange={setStyle} />
+<Switch label={t('widgets.author')} checked={author} onChange={setAuthor} />
+```
+
+### Which one
+
+| What happens | Component |
+| --- | --- |
+| another content takes the same place; nothing is saved | `Tabs` |
+| a setting takes one of two to five short values | `Segmented` |
+| … one of many, or of a list with long names | the drop-down list (`CustomSelect`) |
+| … one that is better seen than named: a theme, a wallpaper, a style | `Choices` |
+| … one that needs an icon and a sentence | `OptionCard` with `radio` |
+| … a colour | `Swatch` |
+| something is on or off, at once | `Switch` |
+| several things are ticked in a list, before saving | `CheckRow`, or `Checkbox` alone in a table or before a text |
+| several short names are picked, or one of a list the user makes | `Chip`, in `Chips` |
+| several things are picked that need a sentence each | `OptionCard` |
+| one line of a list that also holds other controls | `Radio` |
+
+### Sizes and variants
+
+- `Tabs`: `m` when they split the whole widget, `s` for one part of it or for a list the user makes longer (feeds). `variant="surface"` only where there is no card behind, on the page itself; `end` holds what sits beside them. `count` for a number, never a bracket in the label.
+- `Segmented`: `m` in dialogs and settings, `s` inside a widget. In a dialog it takes the whole width, and a second line rather than cut words.
+- `Choices`: `frame="picture"` fills the frame, `sample` (default) centres a sample on a quiet ground. `min` sets how many fit on a line. `follow={false}` when choosing closes the window.
+- `Chip`: `pressed` for a choice; without it, a shortcut (`tone="accent"` when it must be seen). `onRemove` adds the cross.
+- `Switch`: `label` when a row already says what it does, or the words as children.
+
+### What is chosen looks the same everywhere
+
+- The text goes from muted to full strength. Weight and size do not change, so nothing moves.
+- Choices that share a frame (`Segmented`, `Tabs` on a surface): a quiet ground behind the chosen one. No accent: a page of settings holds many.
+- Choices with a frame each (`Choices`, `OptionCard`, `Chip`): the accent around the chosen one, even when the user hides outlines.
+- Tabs in a widget: the accent under the current one.
+- Yes or no (`Switch`, boxes): filled with the accent, their mark in `--nd-on-accent`.
+
+### Rules
+
+- A group is one stop of the Tab key; arrows, Home and End move inside it. The components do it: nothing to add, except `onKeyDown={moveChoice}` on a `radiogroup` you lay out yourself (`OptionCard`, `Swatch`).
+- Every group and every bare switch or box has a `label`.
+- Navigation keeps its own drawing: header menu (four styles, chosen by the user), dock, settings list, page sheet and dots on phones.

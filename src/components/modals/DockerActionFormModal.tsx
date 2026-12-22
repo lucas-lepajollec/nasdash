@@ -10,11 +10,12 @@ import { useConfig } from '@/hooks/useConfig';
 import { DockerActionConfig, DockerContainer } from '@/lib/types';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeCheckRow, CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeSegmented } from './settings/shared/CalmeControls';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { SettingsSearch, matches } from './settings/shared/SettingsSearch';
 import EmojiPickerModal from './EmojiPickerModal';
 import { DockerActionIcon } from '@/components/widgets/DockerWidget';
+import { CheckRow } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 interface DockerActionFormModalProps {
   action?: DockerActionConfig;
@@ -120,7 +121,7 @@ export default function DockerActionFormModal({ action, onClose, onSave, onDelet
           </span>
         </CalmeField>
         <CalmeField label={t("Action (au clic)")} info={t('docker.calme.switchInfo')}>
-          <CalmeSegmented
+          <Segmented
             label={t("Action (au clic)")}
             value={actionType}
             onChange={(val) => setActionType(val)}
@@ -138,13 +139,13 @@ export default function DockerActionFormModal({ action, onClose, onSave, onDelet
             {filteredContainers.map(({ hostId, hostName, container }) => {
               const cname = (container.names?.[0] || container.id).replace(/^\//, '');
               return (
-                <CalmeCheckRow key={`${hostId}-${container.id}`} checked={isSelected(hostId, cname)} onChange={() => toggleTarget(hostId, cname)}>
+                <CheckRow key={`${hostId}-${container.id}`} checked={isSelected(hostId, cname)} onChange={() => toggleTarget(hostId, cname)}>
                   <span className="ndc-check-text">
                     <span>{cname}</span>
                     <span className="ndc-set-list-sub">{hostName}</span>
                   </span>
                   <span className={`ndc-dot ${container.state === 'running' ? 'ndc-dot--running' : ''}`} />
-                </CalmeCheckRow>
+                </CheckRow>
               );
             })}
           </div>

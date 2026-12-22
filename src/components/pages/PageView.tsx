@@ -41,6 +41,7 @@ import { WidgetActionsSlotContext } from '../widgets/WidgetHeaderActions';
 import { WidgetFitContext } from '../widgets/WidgetFit';
 import { Emoji } from '../shared/Emoji';
 import { PageWidgetContent } from './PageWidgetContent';
+import { Tabs } from '@/components/ui/Choices';
 
 /** GridStack starts loading with this module, not once the page has rendered. */
 const gridstackModule = typeof window === 'undefined' ? null : import('gridstack');
@@ -894,12 +895,19 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
     <>
       {compactEdit && (
         <div className="nd-page-mobile-bar" role="group" aria-label={t('pages.mobile.title')}>
-          <span className="nd-page-mobile-switch">
-            <button type="button" aria-pressed={!listView} onClick={() => setListView(false)}><SquareStack size={14} aria-hidden="true" /> {t('pages.mobile.widgets')}</button>
-            <button type="button" aria-pressed={listView} onClick={() => setListView(true)}><List size={14} aria-hidden="true" /> {t('pages.mobile.list')}</button>
-            {/* Drawn inside the Order segment (a sibling, as a button holds no other control). */}
-            <CalmeInfo text={t('pages.mobile.editNote')} />
-          </span>
+          <Tabs
+            label={t('pages.mobile.title')}
+            variant="surface"
+            block
+            className="nd-page-mobile-switch"
+            value={listView ? 'list' : 'widgets'}
+            onChange={view => setListView(view === 'list')}
+            options={[
+              { value: 'widgets', label: t('pages.mobile.widgets'), icon: <SquareStack /> },
+              { value: 'list', label: t('pages.mobile.list'), icon: <List /> },
+            ]}
+            end={<CalmeInfo text={t('pages.mobile.editNote')} />}
+          />
         </div>
       )}
       {compactEdit && listView && <MobileOrderEditor page={page} edit={edit} nameOf={titleOf} />}

@@ -13,6 +13,7 @@ import { CalmeInfo } from '@/components/modals/settings/shared/CalmeControls';
 import { demoFetch } from '@/lib/demoTransport';
 import { dockerActionError, readDockerResponse } from '@/lib/dockerErrorContract';
 import { deletableSelection, resourceList, resourcePage, type DockerResourceRow, type ResourceFilter, type ResourceSort } from '@/lib/dockerResourceList';
+import { Checkbox } from '@/components/ui/Checks';
 
 const mobileQuery = '(max-width: 767px)';
 const mobileSnapshot = () => window.matchMedia(mobileQuery).matches;
@@ -45,7 +46,6 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
   const [deleting, setDeleting] = useState(false);
   const [failures, setFailures] = useState<Array<{ id: string; name: string; message: string }>>([]);
   const latestRows = useRef(rows);
-  const allCheckbox = useRef<HTMLInputElement>(null);
   const dialogRef = useDialogAccessibility(() => { if (!deleting) setTargets(null); }, !!targets);
   useEffect(() => { latestRows.current = rows; }, [rows]);
 
@@ -59,7 +59,6 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
   const pageIds = current.rows.filter(row => !row.used).map(row => row.id);
   const pageSelected = pageIds.filter(value => selectedIds.includes(value)).length;
   const allSelected = pageIds.length > 0 && pageSelected === pageIds.length;
-  useEffect(() => { if (allCheckbox.current) allCheckbox.current.indeterminate = pageSelected > 0 && !allSelected; }, [pageSelected, allSelected]);
   const unavailable = loading || !!errorNotice;
   const blocked = targets?.some(target => !rows.some(row => row.id === target.id && !row.used)) || unavailable;
   const resetSelection = () => { setSelected([]); setPage(1); };
@@ -94,9 +93,9 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
   };
   const timestamp = (value?: number) => value === undefined ? t('docker.resources.notReported') : new Date(value * 1000).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
 
-  return <section className="nd-docker-resources" aria-label={t(imageMode ? 'Images' : 'Volumes')} aria-busy={loading}>
+  return <section className="nd-docker-resources" aria-label={t(imageMode ? 'docker.tab.images' : 'docker.tab.volumes')} aria-busy={loading}>
     <div className="nd-docker-resource-heading">
-      <div className="nd-docker-resource-title"><h3>{t(imageMode ? 'Images' : 'Volumes')}</h3><span>{rows.length}</span><CalmeInfo text={t('docker.resources.usedHint')} /></div>
+      <div className="nd-docker-resource-title"><h3>{t(imageMode ? 'docker.tab.images' : 'docker.tab.volumes')}</h3><span>{rows.length}</span><CalmeInfo text={t('docker.resources.usedHint')} /></div>
       <div className="nd-docker-resource-heading-actions">
         <p className="nd-docker-resource-summary">
           <span>{t('docker.resources.usedCount', { count: rows.filter(row => row.used).length })}</span>
@@ -128,23 +127,23 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
     {errorNotice ? <div>{errorNotice}<Button onClick={refresh}>{t('Réessayer')}</Button></div> : loading && rows.length === 0 ? <div className="nd-docker-resource-empty" role="status"><Loader2 className="nd-spin" size={22} /><span>{t('docker.resources.loading')}</span></div> : <>
       <div className="nd-docker-detail nd-docker-resource-list">
 
-        <table className="nd-docker-resource-table" aria-label={t(imageMode ? 'Images' : 'Volumes')}>
+        <table className="nd-docker-resource-table" aria-label={t(imageMode ? 'docker.tab.images' : 'docker.tab.volumes')}>
           <colgroup><col className="nd-docker-resource-check-col" /><col /><col className="nd-docker-resource-status-col" /><col className="nd-docker-resource-meta-col" /><col className="nd-docker-resource-actions-col" /></colgroup>
           <thead><tr>
             <th scope="col" className="nd-docker-resource-check">
               <label className="nd-docker-resource-checkbox" title={t('docker.resources.selectPage')}>
-                <input ref={allCheckbox} type="checkbox" className="ndc-checkbox" checked={allSelected} disabled={!pageIds.length || unavailable || deleting} onChange={() => setSelected(allSelected ? selectedIds.filter(value => !pageIds.includes(value)) : [...new Set([...selectedIds, ...pageIds])])} />
+                <Checkbox partial={pageSelected > 0 && !allSelected} checked={allSelected} disabled={!pageIds.length || unavailable || deleting} onChange={() => setSelected(allSelected ? selectedIds.filter(value => !pageIds.includes(value)) : [...new Set([...selectedIds, ...pageIds])])} />
                 <span className="nd-sr-only">{t('docker.resources.selectPage')}</span>
               </label>
             </th>
-            <th scope="col">{t(imageMode ? 'Image' : 'Volume')}</th><th scope="col">{t('Statut')}</th><th scope="col">{t(imageMode ? 'Taille' : 'Driver')}</th><th scope="col"><span className="nd-sr-only">{t('Actions')}</span></th>
+            <th scope="col">{t(imageMode ? 'docker.resources.image' : 'docker.resources.volume')}</th><th scope="col">{t('Statut')}</th><th scope="col">{t(imageMode ? 'Taille' : 'Driver')}</th><th scope="col"><span className="nd-sr-only">{t('Actions')}</span></th>
           </tr></thead>
           <tbody>{current.rows.map((row, index) => {
             const isExpanded = expanded.includes(row.id);
             const detailsId = `${id}-details-${index}`;
             return <Fragment key={row.id}>
               <tr data-resource-id={row.id} className={`nd-docker-resource-row${selectedIds.includes(row.id) ? ' is-selected' : ''}${row.highlighted ? ' is-highlighted' : ''}`}>
-                <td className="nd-docker-resource-check"><label className="nd-docker-resource-checkbox"><input type="checkbox" className="ndc-checkbox" aria-label={t('docker.resources.selectNamed', { name: row.name })} checked={selectedIds.includes(row.id)} disabled={row.used || unavailable || deleting} onChange={() => setSelected(selectedIds.includes(row.id) ? selectedIds.filter(value => value !== row.id) : [...selectedIds, row.id])} /></label></td>
+                <td className="nd-docker-resource-check"><label className="nd-docker-resource-checkbox"><Checkbox aria-label={t('docker.resources.selectNamed', { name: row.name })} checked={selectedIds.includes(row.id)} disabled={row.used || unavailable || deleting} onChange={() => setSelected(selectedIds.includes(row.id) ? selectedIds.filter(value => value !== row.id) : [...selectedIds, row.id])} /></label></td>
                 <td className="nd-docker-resource-name"><strong>{row.name}</strong><div className="nd-docker-resource-subline">{imageMode ? <><code>{row.id.replace(/^sha256:/, '').slice(0, 12)}</code>{!row.tags.length && <span>{t('docker.image.untagged')}</span>}{row.tags.length > 1 && <span>{t('docker.resources.moreTags', { count: row.tags.length - 1 })}</span>}</> : <span>{row.consumers.length ? row.consumers.join(', ') : t('docker.resources.noKnownContainer')}</span>}</div></td>
                 <td className="nd-docker-resource-status"><span className={`nd-docker-resource-badge${row.used ? ' is-used' : ''}`} title={t(row.used ? 'docker.resources.usedHint' : 'docker.resources.unusedHint')}><span aria-hidden="true" />{t(row.used ? 'docker.resources.used' : 'docker.resources.unused')}</span>{row.highlighted && <small>{t('docker.resources.linked')}</small>}</td>
                 <td className="nd-docker-resource-meta"><span>{imageMode ? row.size === undefined ? t('docker.resources.notReported') : formatSize(row.size) : row.driver || t('docker.resources.notReported')}</span><small>{timestamp(row.created)}</small></td>
@@ -152,7 +151,7 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
                   <IconButton label={t('Supprimer')} title={t(row.used ? 'docker.resources.usedHint' : 'Supprimer')} size="m" tone="danger" disabled={row.used || unavailable || deleting} onClick={() => openDelete([row.id])}><Trash2 /></IconButton></td>
               </tr>
               {isExpanded && <tr className="nd-docker-resource-details-row"><td colSpan={5}><div id={detailsId} className="nd-docker-resource-details">
-                <dl><div><dt>{t(imageMode ? 'docker.resources.identifier' : 'Volume')}</dt><dd><code>{row.id}</code></dd></div>
+                <dl><div><dt>{t(imageMode ? 'docker.resources.identifier' : 'docker.resources.volume')}</dt><dd><code>{row.id}</code></dd></div>
                   {!!row.tags.length && <div><dt>{t('docker.resources.tags')}</dt><dd>{row.tags.map(tag => <code key={tag}>{tag}</code>)}</dd></div>}
                   {!!row.digests.length && <div><dt>{t('docker.resources.digests')}</dt><dd>{row.digests.map(digest => <code key={digest}>{digest}</code>)}</dd></div>}
                   {!imageMode && <><div><dt>{t('Mountpoint')}</dt><dd><code>{row.mountpoint || t('docker.resources.notReported')}</code></dd></div><div><dt>{t('Taille')}</dt><dd>{row.size === undefined ? t('docker.resources.notReported') : formatSize(row.size)}</dd></div></>}

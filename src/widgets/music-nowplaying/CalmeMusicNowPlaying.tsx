@@ -7,13 +7,14 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { MusicNowPlayingResponse, MusicSearchResponse, MusicTrack } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { demoFetch } from '@/lib/demoTransport';
-import { CalmeRow, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { bounded, DataError, useBoxWidth, useRelativeTime, useShowMore, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { clock } from '@/components/widgets/media/shared';
 import { Backdrop, Track } from '@/components/widgets/media/visual';
 import { AlbumCard, Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay, useMusicPlayer } from '@/components/widgets/music/player';
+import { Switch } from '@/components/ui/Checks';
 
 /** Time played since the server read the sessions; bounded, so a clock gap between machines cannot run away. */
 const MAX_DRIFT = 15_000;
@@ -69,7 +70,7 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
               <MusicServerField draft={draft} change={change} />
               {(['search', 'next'] as const).map(part => (
                 <CalmeRow key={part} label={t(`widgets.music.${part}`)}>
-                  <CalmeSwitch label={t(`widgets.music.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
+                  <Switch label={t(`widgets.music.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
                 </CalmeRow>
               ))}
               <CalmeRow label={t('widgets.music.recentCount')}>
@@ -77,7 +78,7 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
               </CalmeRow>
               <PlaybackSetting draft={draft} change={change} />
               <CalmeRow label={t('widgets.media.showUsers')} info={t('widgets.media.showUsersHint')}>
-                <CalmeSwitch label={t('widgets.media.showUsers')} checked={draft.showUsers === true} onChange={on => change({ showUsers: on || null })} />
+                <Switch label={t('widgets.media.showUsers')} checked={draft.showUsers === true} onChange={on => change({ showUsers: on || null })} />
               </CalmeRow>
             </>
           )}

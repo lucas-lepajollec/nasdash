@@ -130,7 +130,7 @@ test('metric dragging stays in its widget and persists through displays and Stor
     for (const mode of ['Ring', 'Figure', 'Chart']) {
       await settingsButton.click();
       await dialog.getByRole('radio', { name: mode, exact: true }).click();
-      await expect.poll(() => dialog.locator('.ndc-dlg-stack > .ndc-check-row').last().evaluate(element => getComputedStyle(element).borderBottomWidth)).toBe('0px');
+      await expect.poll(() => dialog.locator('.ndc-dlg-stack > .nd-check-row').last().evaluate(element => getComputedStyle(element).borderBottomWidth)).toBe('0px');
       await dialog.getByRole('button', { name: 'Save', exact: true }).click();
       if (mode === 'Chart') await expect(storage.locator('.ndc-m-drag')).toHaveCount(0);
       else {

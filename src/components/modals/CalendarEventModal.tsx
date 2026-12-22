@@ -8,7 +8,8 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { eventFormDate, eventSchedule } from '@/widgets/calendar/eventDates';
 import type { CalendarEventModalState } from '@/providers/ModalProvider';
-import { CalmeRow, CalmeSwitch } from './settings/shared/CalmeControls';
+import { CalmeRow } from './settings/shared/CalmeControls';
+import { Switch } from '@/components/ui/Checks';
 
 export default function CalendarEventModal() {
   const { calendarEventModal, user } = useConfig();
@@ -112,7 +113,7 @@ function CalendarEventForm({ modal }: { modal: CalendarEventModalState }) {
         </CalmeField>
         <CalmeRow label={t("Toute la journée")}>
           {!isAllDay && <input type="time" className="nd-input" style={{ width: 120 }} value={time} disabled={pending} onChange={e => setTime(e.target.value)} aria-label={t('calendar.calme.time')} />}
-          <CalmeSwitch label={t("Toute la journée")} checked={isAllDay} onChange={setIsAllDay} />
+          <Switch label={t("Toute la journée")} checked={isAllDay} onChange={setIsAllDay} />
         </CalmeRow>
         <CalmeField label={t("Description (Optionnel)")} htmlFor="event-description">
           <textarea id="event-description" className="nd-input" value={description} disabled={pending} onChange={e => setDescription(e.target.value)} placeholder={t("Détails de l'événement...")} rows={3} style={{ resize: 'vertical' }} />

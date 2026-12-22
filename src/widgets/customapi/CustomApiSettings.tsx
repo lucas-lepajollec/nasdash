@@ -10,12 +10,14 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { demoFetch } from '@/lib/demoTransport';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { sourceId } from '@/components/modals/settings/shared/SourceList';
 import { bounded, pick } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { DISPLAYS, fieldsOf, REFRESHES } from './CalmeCustomApi';
 import { dateOf } from './format';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 const FORMATS: readonly CustomApiFormat[] = ['auto', 'number', 'percent', 'bytes', 'bitrate', 'duration', 'date', 'relative', 'text', 'boolean'];
 const NAME = /^[A-Za-z0-9_$-]+$/;
@@ -93,7 +95,7 @@ export function CustomApiSettings({ draft, change }: { draft: WidgetSettings; ch
           <input className="nd-input" value={typeof draft.title === 'string' ? draft.title : ''} maxLength={60} placeholder={t('widget.customapi.name')} onChange={event => change({ title: event.target.value || null })} />
         </CalmeField>
         <CalmeField label={t('widgets.display')}>
-          <CalmeSegmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.customapi.display.${value}`) }))} onChange={value => change({ display: value })} />
+          <Segmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.customapi.display.${value}`) }))} onChange={value => change({ display: value })} />
         </CalmeField>
 
         {display === 'table' && (
@@ -138,7 +140,7 @@ export function CustomApiSettings({ draft, change }: { draft: WidgetSettings; ch
         </CalmeField>
 
         <CalmeField label={t('widgets.customapi.refresh')}>
-          <CalmeSegmented label={t('widgets.customapi.refresh')} value={pick(String(draft.refresh), REFRESHES, '60')} options={REFRESHES.map(value => ({ value, label: t(`widgets.customapi.refresh.${value}`) }))} onChange={value => change({ refresh: Number(value) })} />
+          <Segmented label={t('widgets.customapi.refresh')} value={pick(String(draft.refresh), REFRESHES, '60')} options={REFRESHES.map(value => ({ value, label: t(`widgets.customapi.refresh.${value}`) }))} onChange={value => change({ refresh: Number(value) })} />
         </CalmeField>
       </div>
 
@@ -269,7 +271,7 @@ function FieldRow({ field, display, first, last, onChange, onMove, onRemove }: {
           <label><span>{t('widgets.customapi.warn')}</span><input className="nd-input" inputMode="decimal" value={field.warn ?? ''} onChange={event => set({ warn: number(event.target.value) })} /></label>
           <label><span>{t('widgets.customapi.crit')}</span><input className="nd-input" inputMode="decimal" value={field.crit ?? ''} onChange={event => set({ crit: number(event.target.value) })} /></label>
           <CalmeRow label={t('widgets.customapi.lowIsBad')}>
-            <CalmeSwitch label={t('widgets.customapi.lowIsBad')} checked={field.lowIsBad === true} onChange={on => set({ lowIsBad: on || undefined })} />
+            <Switch label={t('widgets.customapi.lowIsBad')} checked={field.lowIsBad === true} onChange={on => set({ lowIsBad: on || undefined })} />
           </CalmeRow>
         </div>
       )}

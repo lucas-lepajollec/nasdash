@@ -8,7 +8,7 @@ import { getServiceIntegration } from '@/integrations/registry';
 import { serviceFieldShown } from '@/integrations/types';
 import { MASKED_SECRET } from '@/integrations/instances';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import type { IntegrationInstance } from '@/lib/types';
 import { createLocalId } from '@/lib/pages/operations';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
@@ -17,6 +17,7 @@ import { CUSTOM_API_TYPES, DNS_TYPES, PHOTO_TYPES } from '@/lib/widgetData/contr
 
 /** Services a dashboard may connect several times (two Pi-holes, two photo libraries…). */
 import { KIT_TYPES } from '@/integrations/kit';
+import { Switch } from '@/components/ui/Checks';
 import { MEDIA_SERVER_TYPES, ARR_TYPES, DOWNLOAD_CLIENT_TYPES, UPS_TYPES, VPN_TUNNEL_TYPES } from '@/lib/widgetData/contracts'; export const MULTI_INSTANCE_SERVICES: readonly string[] = [...DNS_TYPES, ...PHOTO_TYPES, ...CUSTOM_API_TYPES, ...MEDIA_SERVER_TYPES, 'navidrome', ...ARR_TYPES, ...DOWNLOAD_CLIENT_TYPES, ...VPN_TUNNEL_TYPES, ...UPS_TYPES, ...KIT_TYPES];
 
 /**
@@ -96,7 +97,7 @@ export function ServiceConnectionDialog({ type, instance: chosen, onClose, onSav
               </CalmeField>
             ) : field.kind === 'toggle' ? (
               <CalmeRow key={field.id} label={t(field.label)} info={field.id === 'allowSelfSigned' ? t('integrations.allowSelfSignedHint') : undefined}>
-                <CalmeSwitch label={t(field.label)} checked={values[field.id] === 'true'} onChange={on => setValues(current => ({ ...current, [field.id]: on ? 'true' : 'false' }))} />
+                <Switch label={t(field.label)} checked={values[field.id] === 'true'} onChange={on => setValues(current => ({ ...current, [field.id]: on ? 'true' : 'false' }))} />
               </CalmeRow>
             ) : (
               <CalmeField key={field.id} label={t(field.label)} htmlFor={`service-${field.id}`}>

@@ -7,13 +7,15 @@ import { UPS_TYPES, type UpsSummary } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { DataError, pick, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { useEta } from '@/components/widgets/media/arr';
 import { Figure, Stat, Track } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 const STYLES = ['full', 'compact'] as const;
 /** Parts that can be hidden (shown by default), then the details (hidden by default). */
@@ -49,21 +51,21 @@ export default function CalmeUps({ widgetId, settings, editMode, isVisible, onUp
               {/* A NUT server can serve several UPS: the ones it listed when the widget last read it. */}
               {(data?.devices?.length ?? 0) > 1 && (draft.integrationId ?? null) === (settings.integrationId ?? null) && (
                 <CalmeRow label={t('widgets.ups.device')}>
-                  <CalmeSegmented label={t('widgets.ups.device')} value={typeof draft.ups === 'string' ? draft.ups : data!.devices![0]} options={data!.devices!.map(name => ({ value: name, label: name }))} onChange={name => change({ ups: name === data!.devices![0] ? null : name })} />
+                  <Segmented label={t('widgets.ups.device')} value={typeof draft.ups === 'string' ? draft.ups : data!.devices![0]} options={data!.devices!.map(name => ({ value: name, label: name }))} onChange={name => change({ ups: name === data!.devices![0] ? null : name })} />
                 </CalmeRow>
               )}
               <CalmeField label={t('widgets.display')}>
-                <CalmeSegmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.ups.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
+                <Segmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.ups.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
               </CalmeField>
               {pick(draft.style, STYLES, 'full') === 'full' && (
                 <>
                   {PARTS.map(part => (
                     <CalmeRow key={part} label={t(`widgets.ups.part.${part}`)}>
-                      <CalmeSwitch label={t(`widgets.ups.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
+                      <Switch label={t(`widgets.ups.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
                     </CalmeRow>
                   ))}
                   <CalmeRow label={t('widgets.ups.part.details')} info={t('widgets.ups.part.detailsHint')}>
-                    <CalmeSwitch label={t('widgets.ups.part.details')} checked={draft.details === true} onChange={on => change({ details: on || null })} />
+                    <Switch label={t('widgets.ups.part.details')} checked={draft.details === true} onChange={on => change({ details: on || null })} />
                   </CalmeRow>
                 </>
               )}

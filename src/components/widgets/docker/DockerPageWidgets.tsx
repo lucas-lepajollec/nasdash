@@ -17,6 +17,7 @@ import CustomSelect from '@/components/shared/CustomSelect';
 import { CalmeWidget } from '@/widgets/calme';
 import { WidgetSettingsButton } from '../content/kit';
 import { TerminalBackgroundField, terminalBackgroundOf } from '@/components/terminal/TerminalControls';
+import { Chip, Tabs } from '@/components/ui/Choices';
 
 /**
  * The historical Docker page, split into linked widgets. Their markup and
@@ -91,15 +92,7 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
     const removing = removingHostIds.includes(host.id);
     return (
       <span className={`ndc-host ${removing ? 'is-busy' : ''}`}>
-        <button
-          type="button"
-          className="ndc-chip"
-          aria-pressed={active}
-          disabled={removing}
-          onClick={() => choose(host.id)}
-        >
-          {hostLabel(host)}
-        </button>
+        <Chip pressed={active} disabled={removing} onClick={() => choose(host.id)}>{hostLabel(host)}</Chip>
         {editMode && (
           <>
             <IconButton label={t('docker.hosts.editNamed', { name: host.name })} disabled={removing} onClick={() => openHostForm(host)}><Pencil /></IconButton>
@@ -307,22 +300,19 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
           {(draft, change) => <TerminalBackgroundField draft={draft} change={change} />}
         </WidgetSettingsButton>
       )}
-      <div className="nd-docker-tabs" role="tablist" style={{ display: 'flex', alignItems: 'center', gap: 0, marginBottom: 12 }}>
-        <button role="tab" aria-selected={tab === 'containers'} className={`nd-docker-tab ${tab === 'containers' ? 'nd-docker-tab--active' : ''}`} onClick={() => setTab('containers')} style={{ flexShrink: 0 }}>
-          <Container size={12} /> {t('Conteneurs (')}{visibleContainers.length})
-        </button>
-        <button role="tab" aria-selected={tab === 'images'} className={`nd-docker-tab ${tab === 'images' ? 'nd-docker-tab--active' : ''}`} onClick={() => setTab('images')} style={{ flexShrink: 0 }}>
-          <Layers size={12} /> {t('Images (')}{images.length})
-        </button>
-        <button role="tab" aria-selected={tab === 'volumes'} className={`nd-docker-tab ${tab === 'volumes' ? 'nd-docker-tab--active' : ''}`} onClick={() => setTab('volumes')} style={{ flexShrink: 0 }}>
-          <Database size={12} /> {t('Volumes (')}{volumes.length})
-        </button>
-        <IconButton
-          label={t('Rafraîchir')}
-          onClick={() => refreshContainers()}
-          style={{ marginLeft: 'auto' }}
-        ><RefreshCw /></IconButton>
-      </div>
+      <Tabs
+        label={t('widget.dockerExplorer.name')}
+        variant="surface"
+        className="nd-docker-tabs"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'containers', label: t('docker.tab.containers'), icon: <Container />, count: visibleContainers.length },
+          { value: 'images', label: t('docker.tab.images'), icon: <Layers />, count: images.length },
+          { value: 'volumes', label: t('docker.tab.volumes'), icon: <Database />, count: volumes.length },
+        ]}
+        end={<IconButton label={t('Rafraîchir')} variant="surface" size="l" onClick={() => refreshContainers()}><RefreshCw /></IconButton>}
+      />
 
       {tab === 'containers' && (
         detailError ? <DockerErrorNotice error={detailError} /> : selectedContainerId && containerDetail ? (

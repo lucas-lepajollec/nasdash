@@ -155,24 +155,11 @@ export default function EmojiPickerModal({
               <div className="nd-type-section" style={{ marginBottom: 8 }}>
                 {t("🎨 Emojis disponibles (")}{filteredEmojis.length})
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: 6 }}>
+              <div className="nd-icon-cells">
                 {filteredEmojis.map((e) => {
                   const isSelected = emoji === e;
                   return (
-                    <button
-                      key={e}
-                      onClick={() => handleSelect(e)}
-                      style={{
-                        width: 36, height: 36, borderRadius: '8px', fontSize: 'var(--nd-fs-head-m)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', border: '1px solid var(--nd-card-border)',
-                        background: isSelected ? 'var(--nd-accent-glow)' : 'var(--nd-subcard-bg)',
-                        outline: isSelected ? '1px solid var(--nd-accent)' : 'none',
-                        transition: 'all 0.1s ease-in-out'
-                      }}
-                    >
-                      <Emoji emoji={e} />
-                    </button>
+                    <button key={e} type="button" className="nd-icon-cell" aria-pressed={isSelected} aria-label={e} onClick={() => handleSelect(e)}><Emoji emoji={e} /></button>
                   );
                 })}
               </div>
@@ -185,7 +172,7 @@ export default function EmojiPickerModal({
               <div className="nd-type-section" style={{ marginBottom: 8 }}>
                 {t("✨ Icônes Vectorielles (Lucide) (")}{filteredLucideIcons.length})
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: 6 }}>
+              <div className="nd-icon-cells">
                 {filteredLucideIcons.map((name) => {
                   const iconKey = `lucide:${name}`;
                   const isSelected = emoji === iconKey;
@@ -194,24 +181,7 @@ export default function EmojiPickerModal({
                   if (!IconComp) return null;
 
                   return (
-                    <button
-                      key={name}
-                      onClick={() => handleSelect(iconKey)}
-                      title={name}
-                      style={{
-                        width: 36, height: 36, borderRadius: '8px',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', border: '1px solid var(--nd-card-border)',
-                        background: isSelected ? 'var(--nd-accent-glow)' : 'var(--nd-subcard-bg)',
-                        outline: isSelected ? '1px solid var(--nd-accent)' : 'none',
-                        color: isSelected ? 'var(--nd-accent)' : 'var(--nd-text-muted)',
-                        transition: 'all 0.1s ease-in-out'
-                      }}
-                      onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.color = 'var(--nd-text)'; }}
-                      onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.color = 'var(--nd-text-muted)'; }}
-                    >
-                      <IconComp size={18} strokeWidth={2} />
-                    </button>
+                    <button key={name} type="button" className="nd-icon-cell" aria-pressed={isSelected} aria-label={name} title={name} onClick={() => handleSelect(iconKey)}><IconComp size={18} strokeWidth={2} /></button>
                   );
                 })}
               </div>

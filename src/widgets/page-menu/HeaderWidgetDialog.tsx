@@ -9,10 +9,12 @@ import { MENU_LIMITS, MENU_STYLES, menuItems, type MenuGroup, type MenuSettings,
 import type { TabDef } from '@/hooks/useTabs';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 import { CalmeDialog } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { DialogPortal } from '../devices/ColorDialog';
+import { Switch } from '@/components/ui/Checks';
+import { Chip, Chips, Choices, Segmented } from '@/components/ui/Choices';
 
 export type MenuPart = 'all' | 'first' | 'second';
 
@@ -97,12 +99,12 @@ function Dialog({ label, own: initiallyOwn, resolved, tabs, onSave, onClose }: {
           </>}
         >
           <CalmeRow label={t('pages.header.ownSettings')} info={t('pages.header.ownSettingsInfo')}>
-            <CalmeSwitch label={t('pages.header.ownSettings')} checked={own} onChange={setOwn} />
+            <Switch label={t('pages.header.ownSettings')} checked={own} onChange={setOwn} />
           </CalmeRow>
           <MenuStylePicker value={draft.style} onChange={style => change({ style })} />
           {draft.style !== 'icons' && (
             <CalmeRow label={t('settings.calme.tabIcons')}>
-              <CalmeSwitch label={t('settings.calme.tabIcons')} checked={draft.icons} onChange={icons => change({ icons })} />
+              <Switch label={t('settings.calme.tabIcons')} checked={draft.icons} onChange={icons => change({ icons })} />
             </CalmeRow>
           )}
           {itemCount > 1 && (
@@ -134,7 +136,7 @@ function Dialog({ label, own: initiallyOwn, resolved, tabs, onSave, onClose }: {
             </CalmeRow>
           )}
           <CalmeRow label={t('pages.header.align')}>
-            <CalmeSegmented
+            <Segmented
               label={t('pages.header.align')}
               value={draft.align}
               options={[
@@ -191,13 +193,9 @@ function GroupsEditor({ tabs, groups, onChange }: { tabs: TabDef[]; groups: Menu
               onClick={() => onChange(groups.filter(candidate => candidate.id !== group.id))}
             ><Trash2 /></IconButton>
           </div>
-          <div className="nd-menu-group-pages" role="group" aria-label={group.name || t('pages.header.groupName')}>
-            {tabs.map(tab => (
-              <button key={tab.id} type="button" aria-pressed={group.pages.includes(tab.id)} className="nd-menu-group-page" onClick={() => toggle(group.id, tab.id)}>
-                {t(tab.name)}
-              </button>
-            ))}
-          </div>
+          <Chips label={group.name || t('pages.header.groupName')}>
+            {tabs.map(tab => <Chip key={tab.id} pressed={group.pages.includes(tab.id)} onClick={() => toggle(group.id, tab.id)}>{t(tab.name)}</Chip>)}
+          </Chips>
         </div>
       ))}
     </section>
@@ -215,10 +213,16 @@ function MenuStylePicker({ value, onChange }: { value: MenuStyle; onChange: (sty
   };
   const samples: [string, string][] = [['⌂', t('Home')], ['▶', t('Médias')], ['♪', t('Music')]];
   return (
-    <div className="nd-menu-styles" role="radiogroup" aria-label={t('pages.header.style')}>
-      {MENU_STYLES.map(style => (
-        <button key={style} type="button" role="radio" aria-checked={value === style} className="nd-menu-style" onClick={() => onChange(style)}>
-          <span className={`nd-menu-style-sample nd-hw-menu nd-hw-menu--${style}`} aria-hidden="true">
+    <Choices
+      label={t('pages.header.style')}
+      min={170}
+      value={value}
+      onChange={onChange}
+      options={MENU_STYLES.map(style => ({
+        value: style,
+        name: names[style],
+        preview: (
+          <span className={`nd-menu-style-sample nd-hw-menu nd-hw-menu--${style}`}>
             <span className="nd-header-menu">
               {samples.map(([icon, name], index) => (
                 <span key={name} className={`nd-header-tab-link ${index === 0 ? 'is-active' : ''}`}>
@@ -228,9 +232,8 @@ function MenuStylePicker({ value, onChange }: { value: MenuStyle; onChange: (sty
               ))}
             </span>
           </span>
-          <span className="nd-menu-style-name">{names[style]}</span>
-        </button>
-      ))}
-    </div>
+        ),
+      }))}
+    />
   );
 }

@@ -6,9 +6,10 @@ import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { bounded, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { CalmeWidget } from '../calme';
+import { Switch } from '@/components/ui/Checks';
 
 export const WEBPAGE_HEIGHT = { min: 160, max: 4000, step: 20, default: 480 } as const;
 /** How long a page left on screen stays loaded (its session and connections kept) before it is unloaded. */
@@ -80,7 +81,7 @@ export default function CalmeWebpage({ settings, editMode, isVisible, onUpdateSe
                     onChange={value => change({ height: value })} onCommit={value => change({ height: value === WEBPAGE_HEIGHT.default ? null : value })} format={value => `${value} px`} />
                 </CalmeRow>
                 <CalmeRow label={t('widgets.webpage.showTitle')}>
-                  <CalmeSwitch label={t('widgets.webpage.showTitle')} checked={draft.title !== false} onChange={on => change({ title: on ? null : false })} />
+                  <Switch label={t('widgets.webpage.showTitle')} checked={draft.title !== false} onChange={on => change({ title: on ? null : false })} />
                 </CalmeRow>
               </>
             );

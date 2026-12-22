@@ -11,11 +11,13 @@ import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { Emoji } from '@/components/shared/Emoji';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { pick, SiteIcon, useFitGrid, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { descendantsOf, folderOptions, hostOf, indexByParent, pathTo } from './tree';
 import { BookmarkDragScope, type BookmarkDragProps, NO_DRAG, useBookmarkDragEnabled, useBookmarkZone, WithBookmarkDrag } from './dnd';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 export type BookmarksDisplay = 'tree' | 'tiles' | 'icons';
 const DISPLAYS: readonly BookmarksDisplay[] = ['tree', 'tiles', 'icons'];
@@ -243,16 +245,16 @@ function BookmarksSettings({ draft, change, items }: { draft: WidgetSettings; ch
         />
       </CalmeField>
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'tree')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.bookmarks.display.${value}`) }))} onChange={value => change({ display: value })} />
+        <Segmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'tree')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.bookmarks.display.${value}`) }))} onChange={value => change({ display: value })} />
       </CalmeField>
       <CalmeRow label={t('widgets.bookmarks.searchBox')}>
-        <CalmeSwitch label={t('widgets.bookmarks.searchBox')} checked={draft.search === true} onChange={on => change({ search: on || null })} />
+        <Switch label={t('widgets.bookmarks.searchBox')} checked={draft.search === true} onChange={on => change({ search: on || null })} />
       </CalmeRow>
       <CalmeRow label={t('widgets.bookmarks.descriptions')}>
-        <CalmeSwitch label={t('widgets.bookmarks.descriptions')} checked={draft.descriptions === true} onChange={on => change({ descriptions: on || null })} />
+        <Switch label={t('widgets.bookmarks.descriptions')} checked={draft.descriptions === true} onChange={on => change({ descriptions: on || null })} />
       </CalmeRow>
       <CalmeRow label={t('widgets.bookmarks.newTab')}>
-        <CalmeSwitch label={t('widgets.bookmarks.newTab')} checked={draft.newTab !== false} onChange={on => change({ newTab: on ? null : false })} />
+        <Switch label={t('widgets.bookmarks.newTab')} checked={draft.newTab !== false} onChange={on => change({ newTab: on ? null : false })} />
       </CalmeRow>
     </>
   );

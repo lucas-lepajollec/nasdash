@@ -8,8 +8,8 @@ import { SlidersHorizontal } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
-import { CalmeDialog, CalmeCheckRow, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { ColorDialog, ColorSwatch, DialogPortal } from './ColorDialog';
 import {
@@ -20,6 +20,8 @@ import { SERIES_COLORS } from './parts';
 import { useDevicesData } from './deviceData';
 import { readingsOf } from './readings';
 import { storageOrder } from '../storage/order';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 type Translate = (key: string, variables?: Record<string, string | number>) => string;
 
@@ -82,13 +84,13 @@ function ChartOptions({ value, onChange }: { value: ChartLook; onChange: (chart:
   const { t } = useI18n();
   return (
     <div className="ndc-dlg-chart">
-      <CalmeSegmented
+      <Segmented
         label={t('devices.calme.chartStyle')}
         value={value.style}
         options={CHART_STYLES.map(style => ({ value: style, label: t(style === 'line' ? 'devices.calme.chartLine' : style === 'area' ? 'devices.calme.chartArea' : 'devices.calme.chartBars') }))}
         onChange={style => onChange({ ...value, style })}
       />
-      <CalmeSegmented
+      <Segmented
         label={t('devices.calme.height')}
         value={value.size}
         options={CHART_SIZES.map(size => ({ value: size, label: t(size === 'small' ? 'devices.calme.heightSmall' : size === 'medium' ? 'devices.calme.heightMedium' : 'devices.calme.heightLarge') }))}
@@ -186,10 +188,10 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
               <div className="ndc-dlg-list">
                 {devices.map((device, index) => (
                   <div key={device.id} className="ndc-dlg-device">
-                    <CalmeCheckRow checked={chosen.includes(device.id)} onChange={() => toggleDevice(device.id)}>
+                    <CheckRow checked={chosen.includes(device.id)} onChange={() => toggleDevice(device.id)}>
                       <span className="ndc-dlg-name">{device.name}</span>
                       {device.system && <span className="ndc-dlg-note">{device.system}</span>}
-                    </CalmeCheckRow>
+                    </CheckRow>
                     {options.deviceColors && <ColorSwatch color={deviceColor(device.id, index)} label={[t('devices.look.color'), device.name].join(' · ')} onClick={() => setPicking({ kind: 'device', id: device.id, index })} />}
                     <IconButton label={t('devices.look.deviceSettings', { name: device.name })} size="m" className="ndc-dlg-device-edit" onClick={() => openDevice(device)}><SlidersHorizontal /></IconButton>
                   </div>
@@ -200,7 +202,7 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
 
           {options.temperatureSource && (
             <CalmeField label={t('devices.calme.temperatureSource')}>
-              <CalmeSegmented
+              <Segmented
                 label={t('devices.calme.temperatureSource')}
                 value={draft.temperaturePart === 'gpu' ? 'gpu' : 'cpu'}
                 options={[
@@ -214,7 +216,7 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
 
           {single === 'disk' && (
             <CalmeField label={t('devices.look.storageOrder')} info={t('devices.look.storageOrderHint')}>
-              <CalmeSegmented
+              <Segmented
                 label={t('devices.look.storageOrder')}
                 value={storageOrder(draft.storageOrder)}
                 options={[
@@ -231,7 +233,7 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
             <CalmeField label={t('devices.look.display')} info={single ? undefined : t('devices.look.displayHint')}>
               <div className="ndc-dlg-stack">
                 {!single && (
-                  <CalmeSegmented
+                  <Segmented
                     label={t('devices.look.display')}
                     value={look.perMetricDisplay ? 'each' : 'all'}
                     options={[{ value: 'all', label: t('devices.look.sameForAll') }, { value: 'each', label: t('devices.look.perMetric') }]}
@@ -239,7 +241,7 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
                   />
                 )}
                 {shared && (
-                  <CalmeSegmented
+                  <Segmented
                     label={t('devices.look.display')}
                     value={sharedDisplay}
                     options={(single ? METRIC_INFO[single].displays : DISPLAYS).map(display => ({ value: display, label: displayName(display, t) }))}
@@ -255,7 +257,7 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
             <CalmeField label={t('devices.look.shownValues')} info={t('devices.look.shownValuesHint')}>
               <div className="ndc-dlg-stack">
                 {SIZED.includes(single) && VALUE_PARTS.map(part => (
-                  <CalmeCheckRow
+                  <CheckRow
                     key={part}
                     checked={look.valueParts.includes(part)}
                     onChange={() => setLook(current => {
@@ -265,19 +267,19 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
                     })}
                   >
                     <span className="ndc-dlg-name">{partName(part, t)}</span>
-                  </CalmeCheckRow>
+                  </CheckRow>
                 ))}
                 {(FACETS[single] ?? []).map(facet => (
-                  <CalmeCheckRow key={facet} checked={look.facets.includes(facet)} onChange={() => setLook(current => ({ ...current, facets: current.facets.includes(facet) ? current.facets.filter(item => item !== facet) : [...current.facets, facet] }))}>
+                  <CheckRow key={facet} checked={look.facets.includes(facet)} onChange={() => setLook(current => ({ ...current, facets: current.facets.includes(facet) ? current.facets.filter(item => item !== facet) : [...current.facets, facet] }))}>
                     <span className="ndc-dlg-name">{facetName(facet, t)}</span>
-                  </CalmeCheckRow>
+                  </CheckRow>
                 ))}
               </div>
             </CalmeField>
           )}
 
           <CalmeRow label={t('devices.look.dangerAlerts')} info={t('devices.look.dangerAlertsHint')}>
-            <CalmeSwitch label={t('devices.look.dangerAlerts')} checked={!look.dangerOff} onChange={on => setLook(current => ({ ...current, dangerOff: !on }))} />
+            <Switch label={t('devices.look.dangerAlerts')} checked={!look.dangerOff} onChange={on => setLook(current => ({ ...current, dangerOff: !on }))} />
           </CalmeRow>
 
           <CalmeField label={single ? t('devices.look.dangerThreshold') : t('devices.look.measures')} info={single ? t('devices.look.dangerHint') : t('devices.look.measuresHint')}>
@@ -291,7 +293,7 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
                     <div className="ndc-dlg-metric">
                       {single
                         ? <span className="ndc-dlg-name">{metricName(id, t)}{loaded && !reported(id) && <span className="ndc-dlg-missing">{t('devices.look.notReported')}</span>}</span>
-                        : <CalmeCheckRow checked={metric.shown} onChange={() => setMetric(id, { shown: !metric.shown })}><span className="ndc-dlg-name">{metricName(id, t)}{loaded && !reported(id) && <span className="ndc-dlg-missing" title={t('devices.look.notReportedHint')}>{t('devices.look.notReported')}</span>}</span></CalmeCheckRow>}
+                        : <CheckRow checked={metric.shown} onChange={() => setMetric(id, { shown: !metric.shown })}><span className="ndc-dlg-name">{metricName(id, t)}{loaded && !reported(id) && <span className="ndc-dlg-missing" title={t('devices.look.notReportedHint')}>{t('devices.look.notReported')}</span>}</span></CheckRow>}
                       {eachDisplay ? (
                         <div className="ndc-dlg-select">
                           <CustomSelect
@@ -328,10 +330,10 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
                     {id === 'gpu' && gpus.length > 1 && (metric.shown || look.metrics.gpuTemperature.shown) && (
                       <div className="ndc-dlg-parts" role="group" aria-label={t('devices.look.gpusShown')}>
                         {gpus.map(gpu => (
-                          <CalmeCheckRow key={gpu.key} checked={!hidden.includes(gpu.key)} onChange={() => toggleGpu(gpu.key)}>
+                          <CheckRow key={gpu.key} checked={!hidden.includes(gpu.key)} onChange={() => toggleGpu(gpu.key)}>
                             <span className="ndc-dlg-name">{gpu.label}</span>
                             {gpu.part && gpu.part !== gpu.label && <span className="ndc-dlg-note">{gpu.part}</span>}
-                          </CalmeCheckRow>
+                          </CheckRow>
                         ))}
                       </div>
                     )}
@@ -355,7 +357,7 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
 
           {options.range && usesCharts && (
             <CalmeField label={t('devices.calme.defaultRange')}>
-              <CalmeSegmented
+              <Segmented
                 label={t('devices.calme.defaultRange')}
                 value={draft.range === '24h' ? '24h' : '1h'}
                 options={[{ value: '1h', label: t('devices.calme.range1h') }, { value: '24h', label: t('devices.calme.range24h') }]}

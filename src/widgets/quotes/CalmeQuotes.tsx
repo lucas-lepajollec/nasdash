@@ -9,10 +9,12 @@ import { useConfig } from '@/hooks/useConfig';
 import { copyText } from '@/lib/clipboard';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { pick, StylePicker, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { EXAMPLE_QUOTES } from './examples';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 export type QuoteRotation = 'day' | 'hour' | 'load';
 export type QuoteStyle = 'literary' | 'quill' | 'calligraphy' | 'pen' | 'typewriter' | 'modern';
@@ -153,13 +155,13 @@ function QuotesSettings({ draft, change }: { draft: WidgetSettings; change: (pat
         />
       </CalmeField>
       <CalmeField label={t('widgets.quotes.align')}>
-        <CalmeSegmented label={t('widgets.quotes.align')} value={pick(draft.align, ALIGNS, 'center')} options={ALIGNS.map(value => ({ value, label: t(`widgets.quotes.align.${value}`) }))} onChange={value => change({ align: value })} />
+        <Segmented label={t('widgets.quotes.align')} value={pick(draft.align, ALIGNS, 'center')} options={ALIGNS.map(value => ({ value, label: t(`widgets.quotes.align.${value}`) }))} onChange={value => change({ align: value })} />
       </CalmeField>
       <CalmeField label={t('widgets.quotes.rotation')}>
-        <CalmeSegmented label={t('widgets.quotes.rotation')} value={pick(draft.rotation, ROTATIONS, 'day')} options={ROTATIONS.map(value => ({ value, label: t(`widgets.quotes.rotation.${value}`) }))} onChange={value => change({ rotation: value })} />
+        <Segmented label={t('widgets.quotes.rotation')} value={pick(draft.rotation, ROTATIONS, 'day')} options={ROTATIONS.map(value => ({ value, label: t(`widgets.quotes.rotation.${value}`) }))} onChange={value => change({ rotation: value })} />
       </CalmeField>
       <CalmeRow label={t('widgets.quotes.showAuthor')}>
-        <CalmeSwitch label={t('widgets.quotes.showAuthor')} checked={draft.showAuthor !== false} onChange={on => change({ showAuthor: on ? null : false })} />
+        <Switch label={t('widgets.quotes.showAuthor')} checked={draft.showAuthor !== false} onChange={on => change({ showAuthor: on ? null : false })} />
       </CalmeRow>
     </>
   );

@@ -7,13 +7,14 @@ import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import type { WidgetSettings } from '@/lib/pages/types';
-import { CalmeRow, CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { pick, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { CalmeWidget } from '../calme';
 
 const STYLES = ['inherit', 'minimal', 'currentOnly', 'default', 'extended'] as const;
 import CalmeWeatherIcon from './CalmeWeatherIcon';
 import { rainOf, skyOf, timeOfDay, useWeather, weatherLabelKey } from './useWeather';
+import { Segmented } from '@/components/ui/Choices';
 
 /**
  * Calme weather. Styles (Settings → Weather): "minimal" = temperature and sky,
@@ -32,7 +33,7 @@ export default function CalmeWeather({ editMode, isVisible = true, settings = {}
     <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.weather.name') })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-weather', label: t('widget.weather.name') }}>
       {(draft, change) => (
         <CalmeRow label={t('Style du Widget Météo')} stacked>
-          <CalmeSegmented label={t('Style du Widget Météo')} value={pick(draft.style, STYLES, 'inherit')}
+          <Segmented label={t('Style du Widget Météo')} value={pick(draft.style, STYLES, 'inherit')}
             options={[{ value: 'inherit', label: t('widgets.styleInherit') }, { value: 'minimal', label: t('settings.calme.weatherMinimal') }, { value: 'currentOnly', label: t('settings.calme.weatherNow') }, { value: 'default', label: t('settings.calme.weather3') }, { value: 'extended', label: t('settings.calme.weather5') }]}
             onChange={value => change({ style: value === 'inherit' ? null : value })} />
         </CalmeRow>

@@ -6,11 +6,13 @@ import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaItem, MediaRecentResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeField, CalmeCheckRow } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, pick, useBoxWidth, useRelativeTime, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { MediaConnectionField, MediaPoster, MediaSetup, useMediaConnection, useMediaLine } from '@/components/widgets/media/shared';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 type Display = 'posters' | 'hero' | 'grid' | 'list';
 const DISPLAYS: readonly Display[] = ['posters', 'hero', 'grid', 'list'];
@@ -193,17 +195,17 @@ function RecentSettings({ draft, change }: { draft: WidgetSettings; change: (pat
     <>
       <MediaConnectionField draft={draft} change={change} />
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'posters')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.media.recent.${value}`) }))} onChange={value => change({ display: value })} />
+        <Segmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'posters')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.media.recent.${value}`) }))} onChange={value => change({ display: value })} />
       </CalmeField>
       {pick(draft.display, DISPLAYS, 'posters') === 'hero' && (
         <CalmeField label={t('widgets.media.recent.rest')}>
-          <CalmeSegmented label={t('widgets.media.recent.rest')} value={pick(draft.rest, RESTS, 'row')} options={RESTS.map(value => ({ value, label: t(`widgets.media.recent.rest.${value}`) }))} onChange={value => change({ rest: value === 'row' ? null : value })} />
+          <Segmented label={t('widgets.media.recent.rest')} value={pick(draft.rest, RESTS, 'row')} options={RESTS.map(value => ({ value, label: t(`widgets.media.recent.rest.${value}`) }))} onChange={value => change({ rest: value === 'row' ? null : value })} />
         </CalmeField>
       )}
       {pick(draft.display, DISPLAYS, 'posters') === 'list' && (
         <>
           <CalmeField label={t('widgets.media.size')}>
-            <CalmeSegmented label={t('widgets.media.size')} value={pick(draft.size, SIZES, 'medium')} options={SIZES.map(value => ({ value, label: t(`widgets.media.size.${value}`) }))} onChange={value => change({ size: value === 'medium' ? null : value })} />
+            <Segmented label={t('widgets.media.size')} value={pick(draft.size, SIZES, 'medium')} options={SIZES.map(value => ({ value, label: t(`widgets.media.size.${value}`) }))} onChange={value => change({ size: value === 'medium' ? null : value })} />
           </CalmeField>
           <ColumnsSetting draft={draft} change={change} />
         </>
@@ -211,18 +213,18 @@ function RecentSettings({ draft, change }: { draft: WidgetSettings; change: (pat
       <CalmeField label={t('widgets.media.kinds')}>
         <div className="ndc-dlg-stack">
           {KINDS.map(kind => (
-            <CalmeCheckRow key={kind} checked={kinds.includes(kind)} onChange={() => {
+            <CheckRow key={kind} checked={kinds.includes(kind)} onChange={() => {
               const next = kinds.includes(kind) ? kinds.filter(item => item !== kind) : [...kinds, kind];
               if (next.length) change({ kinds: KINDS.filter(item => next.includes(item)) });
             }}>
               <span className="ndc-dlg-name">{t(`widgets.media.kinds.${kind}`)}</span>
-            </CalmeCheckRow>
+            </CheckRow>
           ))}
         </div>
       </CalmeField>
       {kinds.includes('episode') && (
         <CalmeRow label={t('widgets.media.group')} info={t('widgets.media.groupHint')}>
-          <CalmeSwitch label={t('widgets.media.group')} checked={draft.group !== false} onChange={on => change({ group: on ? null : false })} />
+          <Switch label={t('widgets.media.group')} checked={draft.group !== false} onChange={on => change({ group: on ? null : false })} />
         </CalmeRow>
       )}
       <CalmeRow label={t('widgets.media.count')} info={pick(draft.display, DISPLAYS, 'posters') === 'hero' ? t('widgets.media.countHeroHint') : undefined}>

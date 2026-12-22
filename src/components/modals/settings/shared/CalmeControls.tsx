@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
+import { Switch } from '@/components/ui/Checks';
 
 /**
  * Small building blocks of the Calme settings: a section heading, a row
@@ -110,30 +111,6 @@ export function CalmeRow({ label, info, value, children, stacked, className = ''
   );
 }
 
-export function CalmeSegmented<T extends string>({ value, options, onChange, label }: {
-  value: T;
-  options: Array<{ value: T; label: React.ReactNode }>;
-  onChange: (value: T) => void;
-  label: string;
-}) {
-  return (
-    <div className="ndc-seg" role="radiogroup" aria-label={label}>
-      {options.map(option => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={option.value === value}
-          className={option.value === value ? 'is-on' : undefined}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function CalmeSlider({ value, min, max, step, onChange, onCommit, format, label }: {
   value: number;
   min: number;
@@ -160,15 +137,6 @@ export function CalmeSlider({ value, min, max, step, onChange, onCommit, format,
       />
       <span className="ndc-slider-value">{format(value)}</span>
     </div>
-  );
-}
-
-/** A bare switch, for the control side of a CalmeRow. */
-export function CalmeSwitch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (value: boolean) => void; label: string; disabled?: boolean }) {
-  return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} className="ndc-switch-button" disabled={disabled} onClick={() => onChange(!checked)}>
-      <span className={`ndc-switch ${checked ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
-    </button>
   );
 }
 
@@ -211,7 +179,7 @@ export function CalmeOrderList({ items, onMove, moveUpLabel, moveDownLabel }: {
               <IconButton label={moveDownLabel} size="m" disabled={index === items.length - 1} onClick={() => onMove(index, 1)}><ChevronDown /></IconButton>
             </span>
           )}
-          {item.onToggle && <CalmeSwitch label={String(typeof item.label === 'string' ? item.label : item.id)} checked={item.enabled !== false} onChange={item.onToggle} />}
+          {item.onToggle && <Switch label={String(typeof item.label === 'string' ? item.label : item.id)} checked={item.enabled !== false} onChange={item.onToggle} />}
         </li>
       ))}
     </ol>

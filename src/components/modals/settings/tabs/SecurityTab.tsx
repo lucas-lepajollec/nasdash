@@ -6,13 +6,14 @@ import { User, Plus, Trash2, Eye, EyeOff, Pencil, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { permissionSelection, savedPermissions } from '@/lib/permissions';
 import { ACCESS_PERMISSIONS } from '@/lib/accessPermissions';
-import { CalmeCheckRow } from '@/components/shared/CalmeDialog';
 import { matches, SettingsSearch } from '../shared/SettingsSearch';
 import ConfirmModal from '@/components/modals/ConfirmModal';
-import { CalmeHeading, CalmeRow, CalmeSegmented } from '../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../shared/CalmeControls';
 import { Emoji } from '../../../shared/Emoji';
 import { useI18n } from '@/i18n/I18nProvider';
 import { usePages } from '@/providers/PagesProvider';
+import { CheckRow } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 interface LocalUser {
   username: string;
@@ -211,7 +212,7 @@ export function SecurityTab() {
       <section className="ndc-set-block">
         <CalmeHeading info={demoMode ? t("Les changements de mode ci-dessous sont simulés dans votre session temporaire. Ils ne verrouillent pas cette démo publique et ne modifient aucun compte réel.") : undefined}>{t('settings.calme.access')}</CalmeHeading>
         <CalmeRow label={t("Mode de sécurité global")} info={[t("Le tableau de bord est ouvert à tout le réseau en lecture seule. Les actions Docker et la modification de configuration nécessitent une session d’administration."), t("Rien ne s’affiche sans connexion préalable. Tout visiteur non authentifié est immédiatement redirigé vers l’écran de connexion.")].join(" / ")}>
-          <CalmeSegmented
+          <Segmented
             label={t("Mode de sécurité global")}
             value={securityMode === 'private' ? 'private' : 'public'}
             options={[{ value: 'public', label: t('settings.calme.public') }, { value: 'private', label: t('settings.calme.private') }]}
@@ -272,7 +273,7 @@ export function SecurityTab() {
             </span>
           </CalmeRow>
           <CalmeRow label={t("Rôle")}>
-            <CalmeSegmented
+            <Segmented
               label={t("Rôle")}
               value={role}
               options={[{ value: 'viewer', label: t('settings.calme.viewer') }, { value: 'admin', label: t('settings.calme.admin') }]}
@@ -351,13 +352,13 @@ function AccessList({ title, info, options, selected, onChange, searchable = fal
           return (
             <React.Fragment key={option.id}>
               {heading && <p className="ndc-access-group">{heading}</p>}
-              <CalmeCheckRow checked={selected.includes(option.id)} onChange={() => toggle(option.id)}>
+              <CheckRow checked={selected.includes(option.id)} onChange={() => toggle(option.id)}>
                 {option.icon && <span className="ndc-access-icon"><Emoji emoji={option.icon} /></span>}
                 <span className="ndc-access-text">
                   <span>{option.label}</span>
                   {option.detail && <span className="ndc-access-detail">{option.detail}</span>}
                 </span>
-              </CalmeCheckRow>
+              </CheckRow>
             </React.Fragment>
           );
         })}

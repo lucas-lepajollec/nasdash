@@ -19,8 +19,10 @@ import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { DockerHost } from '@/lib/types';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { AutoScrollSwitch, type TerminalBackground } from '@/components/terminal/TerminalControls';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 const fetcher = dockerJsonFetcher;
 
@@ -260,7 +262,7 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
   };
   const selfSigned = isHttps && (
     <CalmeRow label={t('integrations.allowSelfSigned')} info={t('integrations.allowSelfSignedHint')}>
-      <CalmeSwitch label={t('integrations.allowSelfSigned')} checked={allowSelfSigned} onChange={setAllowSelfSigned} />
+      <Switch label={t('integrations.allowSelfSigned')} checked={allowSelfSigned} onChange={setAllowSelfSigned} />
     </CalmeRow>
   );
   const connectionHint = relay
@@ -289,7 +291,7 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
         </div>
         {!demoMode && (
           <CalmeField label={t('docker.connection')} info={connectionHint}>
-            <CalmeSegmented
+            <Segmented
               label={t('docker.connection')}
               value={connection}
               onChange={value => setConnection(value)}

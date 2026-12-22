@@ -5,9 +5,9 @@ import { ImagePlus, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { captureProblem, problemReportFile, startProblemRecorder, type ProblemCapture, type ProblemPersistence } from '@/lib/problemReport';
+import { Segmented } from '@/components/ui/Choices';
 
 const OPEN_EVENT = 'nasdash:report-problem';
 export const PROBLEM_SHORTCUT = 'Ctrl + Alt + B';
@@ -96,7 +96,7 @@ function ProblemDialog({ capture, onClose }: { capture: ProblemCapture; onClose:
             <textarea id="nd-report-note" className="nd-input" rows={3} maxLength={2000} value={note} placeholder={t('report.notePlaceholder')} onChange={event => setNote(event.target.value)} data-dialog-autofocus />
           </CalmeField>
           <CalmeField label={t('report.after')} info={t('report.afterInfo')}>
-            <CalmeSegmented
+            <Segmented
               label={t('report.after')}
               value={afterOpening}
               onChange={setAfterOpening}

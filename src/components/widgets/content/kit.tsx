@@ -8,12 +8,14 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import { demoFetch } from '@/lib/demoTransport';
 import { useAuth } from '@/providers/AuthProvider';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeCheckRow, CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Chip, Chips, Choices, Segmented } from '@/components/ui/Choices';
 
 /**
  * Shared pieces of the content widgets (RSS, markets, quotes, DNS, photos,
@@ -312,21 +314,12 @@ export function StylePicker<T extends string>({ label, value, options, onChange 
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="ndw-style-picker" role="radiogroup" aria-label={label}>
-      {options.map(option => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={value === option.value}
-          className={`ndw-style-option ${option.className ?? ''}`}
-          onClick={() => onChange(option.value)}
-        >
-          <span className="ndw-style-sample" aria-hidden="true">{option.sample}</span>
-          <span className="ndw-style-name">{option.name}</span>
-        </button>
-      ))}
-    </div>
+    <Choices
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={options.map(option => ({ value: option.value, name: option.name, preview: <span className={`ndw-style-sample ${option.className ?? ''}`}>{option.sample}</span> }))}
+    />
   );
 }
 
@@ -399,9 +392,9 @@ export function OrderedChoice<T extends string>({ all, value, labelOf, onChange 
         const index = value.indexOf(item), on = index >= 0;
         return (
           <div key={item} className="ndw-mx-source-row">
-            <CalmeCheckRow checked={on} onChange={() => { if (on && value.length === 1) return; onChange(on ? value.filter(entry => entry !== item) : [...value, item]); }}>
+            <CheckRow checked={on} onChange={() => { if (on && value.length === 1) return; onChange(on ? value.filter(entry => entry !== item) : [...value, item]); }}>
               <span className="ndc-dlg-name">{labelOf(item)}</span>
-            </CalmeCheckRow>
+            </CheckRow>
             {on && value.length > 1 && (
               <span className="ndw-mx-order">
                 <IconButton label={t('widgets.arr.sources.up')} size="m" disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp /></IconButton>
@@ -560,7 +553,7 @@ export function ListPagingSettings({ draft, change, fallback, legacy, autoScroll
       </CalmeField>
       {autoScroll && (
         <CalmeRow label={t('widgets.paging.autoScroll')} info={t('widgets.paging.autoScrollHint')}>
-          <CalmeSwitch label={t('widgets.paging.autoScroll')} checked={draft.autoScroll === true} onChange={on => change({ autoScroll: on || null })} />
+          <Switch label={t('widgets.paging.autoScroll')} checked={draft.autoScroll === true} onChange={on => change({ autoScroll: on || null })} />
         </CalmeRow>
       )}
     </>
@@ -573,7 +566,7 @@ export function PagedGridSettings({ draft, change }: { draft: WidgetSettings; ch
   return (
     <>
       <CalmeField label={t('widgets.grid.mode')} info={t('widgets.grid.modeHint')}>
-        <CalmeSegmented label={t('widgets.grid.mode')} value={pick(draft.gridMode, GRID_MODES, 'pages')} options={GRID_MODES.map(value => ({ value, label: t(`widgets.grid.mode.${value}`) }))} onChange={value => change({ gridMode: value === 'pages' ? null : value })} />
+        <Segmented label={t('widgets.grid.mode')} value={pick(draft.gridMode, GRID_MODES, 'pages')} options={GRID_MODES.map(value => ({ value, label: t(`widgets.grid.mode.${value}`) }))} onChange={value => change({ gridMode: value === 'pages' ? null : value })} />
       </CalmeField>
       <CalmeRow label={t('widgets.grid.perPage')}>
         <CalmeSlider label={t('widgets.grid.perPage')} value={perPageOf(draft)} min={PER_PAGE_MIN} max={PER_PAGE_MAX} step={1} onChange={value => change({ perPage: value })} onCommit={value => change({ perPage: value })} format={String} />
@@ -603,20 +596,18 @@ export function SourceChoice({ label, items, value, onChange }: {
   const toggle = (id: string) => onChange(items.filter(item => (item.id === id) !== chosen.includes(item.id)).map(item => item.id));
   return (
     <div className="ndw-symbol-choice">
-      <CalmeSegmented
+      <Segmented
         label={label}
         value={selection ? 'some' : 'all'}
         options={[{ value: 'all', label: t('widgets.sources.all', { count: items.length }) }, { value: 'some', label: t('widgets.sources.some') }]}
         onChange={next => onChange(next === 'all' ? null : chosen)}
       />
       {selection && (
-        <div className="ndw-symbol-chips" role="group" aria-label={label}>
+        <Chips label={label} className="ndw-symbol-chips">
           {items.map(item => (
-            <button key={item.id} type="button" aria-pressed={chosen.includes(item.id)} className="ndw-symbol-chip" onClick={() => toggle(item.id)} title={[item.name, item.detail].filter(Boolean).join(' · ')}>
-              {item.name}
-            </button>
+            <Chip key={item.id} pressed={chosen.includes(item.id)} onClick={() => toggle(item.id)} title={[item.name, item.detail].filter(Boolean).join(' · ')}>{item.name}</Chip>
           ))}
-        </div>
+        </Chips>
       )}
     </div>
   );
@@ -650,7 +641,7 @@ export function ColumnsSetting({ draft, change }: { draft: WidgetSettings; chang
   const { t } = useI18n();
   return (
     <CalmeField label={t('widgets.columns')} info={t('widgets.columnsHint')}>
-      <CalmeSegmented label={t('widgets.columns')} value={pick(String(draft.columns), COLUMN_CHOICES, 'auto')} options={COLUMN_CHOICES.map(value => ({ value, label: value === 'auto' ? t('widgets.columns.auto') : value }))} onChange={value => change({ columns: value === 'auto' ? null : Number(value) })} />
+      <Segmented label={t('widgets.columns')} value={pick(String(draft.columns), COLUMN_CHOICES, 'auto')} options={COLUMN_CHOICES.map(value => ({ value, label: value === 'auto' ? t('widgets.columns.auto') : value }))} onChange={value => change({ columns: value === 'auto' ? null : Number(value) })} />
     </CalmeField>
   );
 }

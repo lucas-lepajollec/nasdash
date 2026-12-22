@@ -10,6 +10,8 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import { FilePick } from '@/components/ui/FilePick';
 import { Button, IconButton } from '@/components/ui/Button';
 import { CalmeHeading, CalmeRow, CalmeSlider } from '../shared/CalmeControls';
+import { Choices } from '@/components/ui/Choices';
+import { WallpaperPreview } from '@/components/modals/ThemePreview';
 
 export function MobileTab() {
   const { t } = useI18n();
@@ -209,23 +211,15 @@ export function MobileTab() {
           <Button onClick={handleSaveMobileWallpaper}>{t("Enregistrer")}</Button>
         </div>
         {uploadedBgs.length > 0 && (
-          <div className="ndc-wallpapers" style={{ marginTop: 12 }}>
-            {uploadedBgs.map(bg => (
-              <div
-                key={bg.name}
-                role="button"
-                tabIndex={0}
-                aria-pressed={mobileWallpaper === bg.url}
-                className="ndc-wallpaper"
-                style={{ backgroundImage: `url("${bg.url}")` }}
-                title={bg.name}
-                onClick={async () => { setMobileWallpaper(bg.url); await updateConfig({ mobileWallpaper: bg.url }); }}
-                onKeyDown={async (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMobileWallpaper(bg.url); await updateConfig({ mobileWallpaper: bg.url }); } }}
-              >
-                <IconButton label={t("Supprimer l’image")} variant="on-image" size="xs" tone="danger" round className="ndc-wallpaper-remove" onClick={(e) => { e.stopPropagation(); setBgToDelete(bg.url); setIsConfirmBgDeleteOpen(true); }}><X /></IconButton>
-              </div>
-            ))}
-          </div>
+          <Choices
+            label={t('settings.calme.mobileWallpaper')}
+            frame="picture"
+            min={96}
+            className="ndc-wallpapers"
+            value={mobileWallpaper}
+            onChange={async url => { setMobileWallpaper(url); await updateConfig({ mobileWallpaper: url }); }}
+            options={uploadedBgs.map(bg => ({ value: bg.url, label: bg.name, preview: <WallpaperPreview url={bg.url} />, onRemove: () => { setBgToDelete(bg.url); setIsConfirmBgDeleteOpen(true); }, removeLabel: t("Supprimer l’image") }))}
+          />
         )}
       </section>
 

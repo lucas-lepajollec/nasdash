@@ -15,7 +15,8 @@ import { useConfig } from '@/hooks/useConfig';
 import { hasProxy } from '@/lib/proxyNames';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from './settings/shared/CalmeControls';
+import { CalmeRow } from './settings/shared/CalmeControls';
+import { Switch } from '@/components/ui/Checks';
 
 interface CategoryFormModalProps {
   category?: Category;
@@ -152,7 +153,7 @@ export default function CategoryFormModal({ category, onClose, onSave, onDelete,
         </CalmeField>
         {showSecretSections && (
           <CalmeRow label={t('category.calme.secret')} info={t('category.calme.secretInfo')}>
-            <CalmeSwitch label={t('category.calme.secret')} checked={isSecret} onChange={setIsSecret} />
+            <Switch label={t('category.calme.secret')} checked={isSecret} onChange={setIsSecret} />
           </CalmeRow>
         )}
         {category && services.length > 0 && (
@@ -186,7 +187,7 @@ export default function CategoryFormModal({ category, onClose, onSave, onDelete,
                           <input className="nd-input" type={!showSensitive ? 'password' : 'text'} value={svc.proxyUrl || ''} onChange={(e) => updateServiceField(svc.id, 'proxyUrl', e.target.value)} placeholder="https://media.home.arpa" />
                         </CalmeField>
                         <CalmeRow label={t('service.proxy.first')} info={t('service.proxy.firstInfo')}>
-                          <CalmeSwitch label={t('service.proxy.first')} checked={svc.proxyFirst === true && !!svc.proxyUrl?.trim()} disabled={!svc.proxyUrl?.trim()}
+                          <Switch label={t('service.proxy.first')} checked={svc.proxyFirst === true && !!svc.proxyUrl?.trim()} disabled={!svc.proxyUrl?.trim()}
                             onChange={on => setServices(prev => prev.map(item => item.id === svc.id ? { ...item, proxyFirst: on } : item))} />
                         </CalmeRow>
                         </>)}

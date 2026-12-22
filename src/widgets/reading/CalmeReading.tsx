@@ -6,10 +6,11 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { ReadingItem, ReadingSummary } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { pick, useStableGrid } from '@/components/widgets/content/kit';
 import { Track } from '@/components/widgets/media/visual';
+import { Segmented } from '@/components/ui/Choices';
 
 const SHOWS = ['both', 'progress', 'recent'] as const;
 const DISPLAYS = ['covers', 'list'] as const;
@@ -32,10 +33,10 @@ export default function CalmeReading(props: { widgetId: string; settings: Widget
       extraSettings={(draft, change) => (
         <>
           <CalmeRow label={t('widgets.display')}>
-            <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'covers')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.reading.display.${value}`) }))} onChange={value => change({ display: value === 'covers' ? null : value })} />
+            <Segmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'covers')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.reading.display.${value}`) }))} onChange={value => change({ display: value === 'covers' ? null : value })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.reading.show')}>
-            <CalmeSegmented label={t('widgets.reading.show')} value={pick(draft.show, SHOWS, 'both')} options={SHOWS.map(value => ({ value, label: t(`widgets.reading.show.${value}`) }))} onChange={value => change({ show: value === 'both' ? null : value })} />
+            <Segmented label={t('widgets.reading.show')} value={pick(draft.show, SHOWS, 'both')} options={SHOWS.map(value => ({ value, label: t(`widgets.reading.show.${value}`) }))} onChange={value => change({ show: value === 'both' ? null : value })} />
           </CalmeRow>
         </>
       )}>

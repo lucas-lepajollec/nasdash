@@ -77,8 +77,8 @@ test('CPU and each GPU temperature stay separate, configurable and independently
     let dialog = page.getByRole('dialog', { name: 'Device settings', exact: true });
     const cpu = dialog.getByRole('checkbox', { name: 'CPU temperature', exact: true });
     const gpu = dialog.getByRole('checkbox', { name: 'GPU temperature', exact: true });
-    await expect(cpu).toHaveAttribute('aria-checked', 'true');
-    await expect(gpu).toHaveAttribute('aria-checked', 'true');
+    await expect(cpu).toBeChecked();
+    await expect(gpu).toBeChecked();
     await gpu.click();
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(bars.locator('.ndc-m-value')).toHaveText(['45 °C']);

@@ -65,13 +65,3 @@ export function CalmeField({ label, info, children, htmlFor }: { label: React.Re
     </div>
   );
 }
-
-/** A check row (checkbox look) for multiple choices in a list. */
-export function CalmeCheckRow({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" role="checkbox" aria-checked={checked} className="ndc-check-row" onClick={onChange}>
-      <span className={`ndc-checkbox ${checked ? 'is-on' : ''}`} aria-hidden="true" />
-      {children}
-    </button>
-  );
-}

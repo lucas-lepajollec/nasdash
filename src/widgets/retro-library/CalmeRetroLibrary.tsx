@@ -7,11 +7,12 @@ import type { RetroGame, RetroLibrarySummary } from '@/lib/widgetData/contracts'
 import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { formatBytes } from '@/components/widgets/deviceReadings';
-import { CalmeOrderList, CalmeRow, CalmeSegmented, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeOrderList, CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useBoxWidth, useRelativeTime, useStableGrid } from '@/components/widgets/content/kit';
 import { Backdrop, Fan, Figure } from '@/components/widgets/media/visual';
+import { Segmented } from '@/components/ui/Choices';
 
 const SHOWS = ['both', 'recent', 'platforms'] as const;
 const DISPLAYS = ['covers', 'list'] as const;
@@ -68,10 +69,10 @@ export default function CalmeRetroLibrary(props: { widgetId: string; settings: W
         return (
         <>
           <CalmeRow label={t('widgets.retro.show')}>
-            <CalmeSegmented label={t('widgets.retro.show')} value={pick(draft.show, SHOWS, 'both')} options={SHOWS.map(value => ({ value, label: t(`widgets.retro.show.${value}`) }))} onChange={value => change({ show: value === 'both' ? null : value })} />
+            <Segmented label={t('widgets.retro.show')} value={pick(draft.show, SHOWS, 'both')} options={SHOWS.map(value => ({ value, label: t(`widgets.retro.show.${value}`) }))} onChange={value => change({ show: value === 'both' ? null : value })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.display')}>
-            <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'covers')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.reading.display.${value}`) }))} onChange={value => change({ display: value === 'covers' ? null : value })} />
+            <Segmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'covers')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.reading.display.${value}`) }))} onChange={value => change({ display: value === 'covers' ? null : value })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.retro.recentCount')} stacked>
             <CalmeSlider label={t('widgets.retro.recentCount')} min={RECENT.min} max={RECENT.max} step={1} value={bounded(draft.recent, RECENT.min, RECENT.max, RECENT.default)}

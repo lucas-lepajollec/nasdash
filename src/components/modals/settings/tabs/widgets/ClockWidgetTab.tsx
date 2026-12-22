@@ -3,7 +3,8 @@ import { useConfig } from '@/hooks/useConfig';
 import CustomSelect from '../../../../shared/CustomSelect';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
-import { CalmeHeading, CalmeRow, CalmeSegmented } from '../../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../../shared/CalmeControls';
+import { Segmented } from '@/components/ui/Choices';
 
 export function ClockWidgetTab() {
   const { t } = useI18n();
@@ -30,7 +31,7 @@ export function ClockWidgetTab() {
           </div>
         </CalmeRow>
         <CalmeRow label={t("Design & Style")} info={t('settings.calme.clockStyles')}>
-          <CalmeSegmented
+          <Segmented
             label={t("Design & Style")}
             value={clockDesign}
             options={[

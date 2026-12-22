@@ -86,9 +86,6 @@ body.light .ndw-family { background: rgb(255 255 255 / 0.4); }
 .ndw-family-state.is-on::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .ndw-family .ndc-int-tiles { padding: 0 13px 13px; }
 
-/* Widgets: the cards of the widget library. */
-.ndw .nd-page-library-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-
 @media (max-width: 860px) {
   .ndw-guide { flex-direction: column; height: auto; min-height: 0; }
   .ndw-guide .ndc-settings-nav { width: auto; padding: 10px 12px; border-right: none; border-bottom: 1px solid var(--nd-card-border); }

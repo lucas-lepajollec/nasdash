@@ -9,8 +9,7 @@ import { Menu } from '@/components/ui/Menu';
 import { useAuth } from '@/providers/AuthProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeField, CalmeCheckRow } from '@/components/shared/CalmeDialog';
-import { CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { TimeChart, type ChartSeries } from '@/components/charts/TimeChart';
@@ -18,6 +17,8 @@ import { RingGauge } from '@/components/charts/Gauges';
 import { CalmeWidget } from '../calme';
 import { bounded, chartHeight, DataError, pick, useBoxWidth, useFitGrid, useWidgetData, WidgetDataError, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Segmented, Tabs } from '@/components/ui/Choices';
 
 export type DnsStyle = 'bars' | 'chart' | 'ring' | 'compact' | 'full';
 const STYLES: readonly DnsStyle[] = ['bars', 'chart', 'ring', 'compact', 'full'];
@@ -226,19 +227,14 @@ function DnsHead({ data, settings, widgetId, onChanged }: { data: DnsSummary; se
       {user?.role === 'admin' && !unknown && data.canToggle !== false && (
         <span className="ndw-dns-control">
           {busy && <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" />}
-          <button
+          <Switch
             ref={control}
-            type="button"
-            role="switch"
-            aria-checked={data.blocking}
-            aria-label={data.blocking ? t('widgets.dns.pause') : t('widgets.dns.resume')}
+            label={data.blocking ? t('widgets.dns.pause') : t('widgets.dns.resume')}
             title={data.blocking ? t('widgets.dns.pause') : t('widgets.dns.resume')}
-            className="ndc-switch-button"
-            disabled={busy}
-            onClick={() => (data.blocking ? setMenu(!menu) : void toggle(true))}
-          >
-            <span className={`ndc-switch ${data.blocking ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
-          </button>
+            checked={!!data.blocking}
+            busy={busy}
+            onChange={() => (data.blocking ? setMenu(!menu) : void toggle(true))}
+          />
           {menu && (
             <Menu
               anchor={control}
@@ -364,11 +360,7 @@ function DnsTops({ data, count, columns }: { data: DnsSummary; count: number; co
   }
   return (
     <div className="ndw-dns-tops">
-      <div className="ndw-tabs" role="tablist" aria-label={t('widgets.dns.top')}>
-        {available.map(id => (
-          <button key={id} type="button" role="tab" className="ndw-tab" aria-selected={top === id} onClick={() => setTop(id)}>{t(`widgets.dns.${id}`)}</button>
-        ))}
-      </div>
+      <Tabs size="s" label={t('widgets.dns.top')} value={top} options={available.map(id => ({ value: id, label: t(`widgets.dns.${id}`) }))} onChange={setTop} className="ndw-dns-tabs" />
       <TopRows entries={data[top].slice(0, count)} format={value => number.full.format(value)} tone={top === 'topBlocked' ? 'blocked' : 'neutral'} empty={t('widgets.dns.noTop')} />
     </div>
   );
@@ -410,7 +402,7 @@ function DnsSettings({ draft, change }: { draft: WidgetSettings; change: (patch:
         </CalmeField>
       )}
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={style} options={STYLES.map(value => ({ value, label: t(`widgets.dns.style.${value}`) }))} onChange={value => change({ style: value })} />
+        <Segmented label={t('widgets.display')} value={style} options={STYLES.map(value => ({ value, label: t(`widgets.dns.style.${value}`) }))} onChange={value => change({ style: value })} />
       </CalmeField>
       {style !== 'compact' && (
         <CalmeField label={t('widgets.dns.figures')} info={t('widgets.dns.figuresHint')}>
@@ -418,9 +410,9 @@ function DnsSettings({ draft, change }: { draft: WidgetSettings; change: (patch:
             {FIGURES.filter(id => (style !== 'ring' || id === 'queries' || id === 'blocked') && (technitium || !TECHNITIUM_FIGURES.includes(id))).map(id => {
               const current = figuresOf(draft, style);
               return (
-                <CalmeCheckRow key={id} checked={current.includes(id)} onChange={() => change({ figures: current.includes(id) ? current.filter(other => other !== id) : FIGURES.filter(other => other === id || current.includes(other)) })}>
+                <CheckRow key={id} checked={current.includes(id)} onChange={() => change({ figures: current.includes(id) ? current.filter(other => other !== id) : FIGURES.filter(other => other === id || current.includes(other)) })}>
                   <span className="ndc-dlg-name">{t(`widgets.dns.figure.${id}`)}</span>
-                </CalmeCheckRow>
+                </CheckRow>
               );
             })}
           </div>
@@ -430,19 +422,19 @@ function DnsSettings({ draft, change }: { draft: WidgetSettings; change: (patch:
         <CalmeField label={t('widgets.dns.sections')}>
           <div className="ndc-dlg-stack">
             {SECTIONS.map(section => (
-              <CalmeCheckRow key={section} checked={sections.includes(section)} onChange={() => {
+              <CheckRow key={section} checked={sections.includes(section)} onChange={() => {
                 const next = sections.includes(section) ? sections.filter(item => item !== section) : [...sections, section];
                 change({ sections: SECTIONS.filter(item => next.includes(item)) });
               }}>
                 <span className="ndc-dlg-name">{t(`widgets.dns.section.${section}`)}</span>
-              </CalmeCheckRow>
+              </CheckRow>
             ))}
           </div>
         </CalmeField>
       )}
       {style === 'full' && sections.includes('top') && (
         <CalmeField label={t('widgets.dns.topCount')}>
-          <CalmeSegmented label={t('widgets.dns.topCount')} value={String(bounded(draft.topCount, 3, 10, 5))} options={['3', '5', '8', '10'].map(value => ({ value, label: value }))} onChange={value => change({ topCount: Number(value) })} />
+          <Segmented label={t('widgets.dns.topCount')} value={String(bounded(draft.topCount, 3, 10, 5))} options={['3', '5', '8', '10'].map(value => ({ value, label: value }))} onChange={value => change({ topCount: Number(value) })} />
         </CalmeField>
       )}
     </>

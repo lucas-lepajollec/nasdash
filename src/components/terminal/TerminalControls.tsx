@@ -3,7 +3,9 @@
 import React from 'react';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
+import { Segmented } from '@/components/ui/Choices';
+import { Switch } from '@/components/ui/Checks';
 
 /**
  * Shared by the terminals of NasDash (the Terminal widget, the logs of a
@@ -23,7 +25,7 @@ export function TerminalBackgroundField({ draft, change }: { draft: WidgetSettin
   const { t } = useI18n();
   return (
     <CalmeRow label={t('terminal.background')} stacked>
-      <CalmeSegmented
+      <Segmented
         label={t('terminal.background')}
         value={terminalBackgroundOf(draft)}
         options={BACKGROUNDS.map(value => ({ value, label: t(`terminal.background.${value}`) }))}
@@ -37,9 +39,6 @@ export function TerminalBackgroundField({ draft, change }: { draft: WidgetSettin
 export function AutoScrollSwitch({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
   const { t } = useI18n();
   return (
-    <button type="button" role="switch" aria-checked={checked} className="ndc-inline-switch" onClick={() => onChange(!checked)}>
-      <span>{t('Auto-scroll')}</span>
-      <span className={`ndc-switch ${checked ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
-    </button>
+    <Switch checked={checked} onChange={onChange}>{t('Auto-scroll')}</Switch>
   );
 }

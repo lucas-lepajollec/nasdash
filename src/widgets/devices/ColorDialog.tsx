@@ -9,6 +9,7 @@ import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { safeColor } from './look';
+import { Swatch, moveChoice } from '@/components/ui/Choices';
 
 /** Colours offered in every picker, before the favourites. */
 export const PRESET_COLORS = [
@@ -32,7 +33,7 @@ export function DialogPortal({ onClose, children }: { onClose: () => void; child
 export function ColorSwatch({ color, label, onClick }: { color: string; label: string; onClick: () => void }) {
   return (
     <button type="button" className="ndc-swatch-button" onClick={onClick} aria-label={label} title={label}>
-      <span className="ndc-swatch" style={{ background: color }} />
+      <span className="ndc-color-well" style={{ background: color }} />
     </button>
   );
 }
@@ -64,14 +65,14 @@ export function ColorDialog({ title, value, fallback, onPick, onClose }: {
     void updateConfig({ favoriteColors: isFavorite ? favorites.filter(item => item !== color) : [...favorites, color].slice(-24) });
   };
 
-  const swatch = (item: string, removable = false) => (
+  const swatch = (list: readonly string[], removable = false) => list.map((item, index) => (
     <span key={item} className="ndc-color-choice">
-      <button type="button" className={`ndc-color-dot ${color === item ? 'is-on' : ''}`} style={{ background: item }} onClick={() => choose(item)} aria-label={item} aria-pressed={color === item} />
+      <Swatch square color={item} label={item} checked={color === item} reachable={color === item || (index === 0 && !list.includes(color ?? ''))} onSelect={() => choose(item)} />
       {removable && (
         <IconButton label={t('devices.look.removeFavorite')} variant="on-image" size="xs" tone="danger" round className="ndc-color-remove" onClick={() => void updateConfig({ favoriteColors: favorites.filter(entry => entry !== item) })}><X /></IconButton>
       )}
     </span>
-  );
+  ));
 
   return (
     <DialogPortal onClose={onClose}>
@@ -89,16 +90,16 @@ export function ColorDialog({ title, value, fallback, onPick, onClose }: {
           </>}
         >
           <div className="ndc-color-preview">
-            <span className="ndc-swatch is-large" style={{ background: color ?? fallback }} />
+            <span className="ndc-color-well is-large" style={{ background: color ?? fallback }} />
             <span className="ndc-color-preview-text">{color ?? t('devices.look.defaultColor')}</span>
             <IconButton label={t('devices.look.favorite')} size="m" pressed={isFavorite} disabled={!color} onClick={toggleFavorite}><Star fill={isFavorite ? 'currentColor' : 'none'} /></IconButton>
           </div>
           <CalmeField label={t('devices.look.presets')}>
-            <div className="ndc-color-grid">{PRESET_COLORS.map(item => swatch(item))}</div>
+            <div className="ndc-color-grid" role="radiogroup" aria-label={t('devices.look.presets')} onKeyDown={event => moveChoice(event)}>{swatch(PRESET_COLORS)}</div>
           </CalmeField>
           <CalmeField label={t('devices.look.favorites')}>
             {favorites.length
-              ? <div className="ndc-color-grid">{favorites.map(item => swatch(item, true))}</div>
+              ? <div className="ndc-color-grid" role="radiogroup" aria-label={t('devices.look.favorites')} onKeyDown={event => moveChoice(event)}>{swatch(favorites, true)}</div>
               : <span className="ndc-color-empty">{t('devices.look.noFavorite')}</span>}
           </CalmeField>
           <CalmeField label={t('devices.look.custom')} htmlFor="ndc-color-hex">

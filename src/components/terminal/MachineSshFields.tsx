@@ -5,10 +5,11 @@ import { Check, Copy, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { DeviceSsh } from '@/lib/types';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { copyText } from '@/lib/clipboard';
 import { useI18n } from '@/i18n/I18nProvider';
 import { DEMO_FINGERPRINT, DEMO_PUBLIC_KEY } from './demoShell';
+import { Switch } from '@/components/ui/Checks';
 
 /** What the fields hold while editing: the port as typed. */
 export interface SshDraft {
@@ -110,7 +111,7 @@ export function MachineSshFields({ draft, onChange, demoMode }: { draft: SshDraf
   return (
     <div className="ndc-ssh">
       <CalmeRow label={t('terminal.machine.title')} value={t('terminal.machine.hint')}>
-        <CalmeSwitch
+        <Switch
           checked={enabled}
           label={t('terminal.machine.title')}
           onChange={value => { setTest(null); onChange(value ? { address: '', port: '22', username: '' } : null); }}

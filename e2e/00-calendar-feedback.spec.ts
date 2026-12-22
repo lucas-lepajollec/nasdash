@@ -112,9 +112,9 @@ test('uploaded wallpaper delete confirmation follows all five interface language
       await page.locator('.nd-tab-view [data-active="true"] [data-widget-type="page-actions"] [data-settings-trigger="true"]').click();
       await page.locator('.nd-settings-sidebar').getByRole('button', { name: media, exact: true }).click();
       // The drawn wallpapers come first and cannot be deleted: hover the uploaded one.
-      const wallpaper = page.locator('.ndc-wallpaper', { has: page.locator('.ndc-wallpaper-remove') }).first();
+      const wallpaper = page.locator('.nd-choice-cell', { has: page.locator('.nd-choice-remove') }).first();
       await wallpaper.hover();
-      await wallpaper.locator('.ndc-wallpaper-remove').click();
+      await wallpaper.locator('.nd-choice-remove').click();
       const confirmation = page.locator('.ndc-confirm');
       await expect(confirmation.getByRole('button', { name: deletion, exact: true })).toBeVisible();
       if (language !== 'fr') await expect(confirmation.getByRole('button', { name: 'Supprimer', exact: true })).toHaveCount(0);

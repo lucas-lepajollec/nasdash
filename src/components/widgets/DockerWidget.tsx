@@ -14,12 +14,12 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { pick, useFitGrid, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { IconGlyph } from '@/components/shared/IconGlyph';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { WidgetHeaderActions } from './WidgetHeaderActions';
 import { dockerJsonFetcher, readDockerResponse, dockerActionError } from '@/lib/dockerErrorContract';
 import { resolveDockerTarget } from '@/lib/dockerTargets';
 import { CalmeWidget } from '@/widgets/calme';
+import { Segmented } from '@/components/ui/Choices';
 
 /** The four symbols offered before the icon window existed, still drawn as they were. */
 const LEGACY_ICONS: Record<string, LucideIcon> = { Power, Play, RefreshCw, Layers };
@@ -185,7 +185,7 @@ export default function DockerWidget({ editMode, settings = {}, onUpdateSettings
         <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.dockeractions.name') })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-dockeractions', label: t('widgets.dockeractions.manage') }}>
           {(draft, change) => (
             <CalmeField label={t('widgets.display')}>
-              <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, DOCKER_ACTION_DISPLAYS, 'list')} options={DOCKER_ACTION_DISPLAYS.map(value => ({ value, label: t(`widgets.dockeractions.display.${value}`) }))} onChange={value => change({ display: value })} />
+              <Segmented label={t('widgets.display')} value={pick(draft.display, DOCKER_ACTION_DISPLAYS, 'list')} options={DOCKER_ACTION_DISPLAYS.map(value => ({ value, label: t(`widgets.dockeractions.display.${value}`) }))} onChange={value => change({ display: value })} />
             </CalmeField>
           )}
         </WidgetSettingsButton>

@@ -11,7 +11,7 @@ NasDash is a self-hosted cockpit for homelab services, infrastructure telemetry 
 - Install reproducibly with `npm ci`; use `npm install` only when intentionally changing dependencies.
 - Local development: `npm run dev`; trusted-LAN development: `npm run dev:lan`.
 - Validate normal changes with `npm test` and `npm run build`.
-- Interface: follow `docs/DESIGN_SYSTEM.md`; take text roles from `src/app/tokens.css` and buttons from `src/components/ui/`, and never write a size, weight or spacing by hand.
+- Interface: follow `docs/DESIGN_SYSTEM.md`; take text roles from `src/app/tokens.css` and buttons, tabs, choices and switches from `src/components/ui/`, and never write a size, weight or spacing by hand.
 - Keep user-facing copy complete in English, French, Spanish, German, and Italian; run `npm run check:i18n` after interface changes.
 - Keep operational logs and supplied fresh-install examples in canonical English. The i18n gate also checks these surfaces; never rename existing user data to repair example copy.
 - Use `npm run test:e2e` and the container checks documented in `TESTING.md` when the affected surface requires them.

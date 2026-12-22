@@ -8,11 +8,13 @@ import { ARR_TYPES, type ArrAppStatus, type ArrStatusResponse } from '@/lib/widg
 import { useI18n } from '@/i18n/I18nProvider';
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { DataError, pick, useFitGrid, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { ArrSetup, chosenSources, SourcesField, useByteFormat, useConnections } from '@/components/widgets/media/arr';
 import { Stat, Track } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 type Layout = 'tiles' | 'rows';
 const LAYOUTS: readonly Layout[] = ['tiles', 'rows'];
@@ -45,11 +47,11 @@ export default function CalmeArr({ widgetId, settings, editMode, isVisible, onUp
             <>
               <SourcesField connections={connections} draft={draft} change={change} />
               <CalmeField label={t('widgets.display')}>
-                <CalmeSegmented label={t('widgets.display')} value={pick(draft.layout, LAYOUTS, 'tiles')} options={LAYOUTS.map(value => ({ value, label: t(`widgets.arr.layout.${value}`) }))} onChange={value => change({ layout: value === 'tiles' ? null : value })} />
+                <Segmented label={t('widgets.display')} value={pick(draft.layout, LAYOUTS, 'tiles')} options={LAYOUTS.map(value => ({ value, label: t(`widgets.arr.layout.${value}`) }))} onChange={value => change({ layout: value === 'tiles' ? null : value })} />
               </CalmeField>
               {(['figures', 'disks', 'health'] as const).map(part => (
                 <CalmeRow key={part} label={t(`widgets.arr.part.${part}`)} info={part === 'disks' ? t('widgets.arr.part.disksHint') : undefined}>
-                  <CalmeSwitch label={t(`widgets.arr.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
+                  <Switch label={t(`widgets.arr.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
                 </CalmeRow>
               ))}
             </>

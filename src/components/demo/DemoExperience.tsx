@@ -11,6 +11,7 @@ import { LIGHT_THEMES } from '@/lib/themes';
 import { requestProductTour } from '@/components/welcome/ProductTour';
 import '../../app/demo.css';
 import { Button, IconButton } from '@/components/ui/Button';
+import { Choices } from '@/components/ui/Choices';
 
 const INTRO_KEY = 'lh-demo-intro-seen';
 /**
@@ -158,15 +159,21 @@ export default function DemoExperience() {
 
           <section className="nd-demo-looks" aria-labelledby="nd-demo-looks-title">
             <h3 id="nd-demo-looks-title" className="nd-demo-label">{t('demo.looks')}</h3>
-            <div className="nd-demo-look-list" role="radiogroup" aria-labelledby="nd-demo-looks-title" aria-describedby="nd-demo-looks-note">
-              {DEMO_LOOKS.map(look => (
-                <button key={look.id} type="button" role="radio" aria-checked={currentLook?.id === look.id} className="nd-demo-look" onClick={() => tryLook(look)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a small static thumbnail */}
-                  <img src={`/demo/looks/${look.id}.webp`} alt="" width={120} height={75} style={{ borderRadius: Math.min(look.radius, 14) }} />
-                  <span>{look.name}</span>
-                </button>
-              ))}
-            </div>
+            <Choices
+              label={t('demo.looks')}
+              frame="picture"
+              min={90}
+              className="nd-demo-look-list"
+              value={currentLook?.id}
+              onChange={id => { const look = DEMO_LOOKS.find(item => item.id === id); if (look) tryLook(look); }}
+              options={DEMO_LOOKS.map(look => ({
+                value: look.id,
+                name: look.name,
+                radius: Math.min(look.radius, 14),
+                // eslint-disable-next-line @next/next/no-img-element -- a small static thumbnail
+                preview: <img src={`/demo/looks/${look.id}.webp`} alt="" width={120} height={75} />,
+              }))}
+            />
             <p id="nd-demo-looks-note" className="nd-demo-note">{t('demo.looksNote')}</p>
           </section>
 

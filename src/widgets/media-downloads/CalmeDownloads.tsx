@@ -7,12 +7,14 @@ import { demoFetch } from '@/lib/demoTransport';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { DOWNLOAD_CLIENT_TYPES, type DownloadClientStatus, type DownloadsResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
 import { CalmeWidget } from '../calme';
 import { bounded, DataError, useRelativeTime, useShowMore, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { AreaChart, Figure, Ring } from '@/components/widgets/media/visual';
 import { ArrSetup, chosenSources, FailuresNote, SourcesField, useByteFormat, useConnections, useEta } from '@/components/widgets/media/arr';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 /** Speed samples kept per client for the curve (one per refresh, 3 s apart: three minutes). */
 const SAMPLES = 60;
@@ -60,7 +62,7 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
                 <CalmeSlider label={t('widgets.arr.items')} value={bounded(draft.items, 0, 10, 5)} min={0} max={10} step={1} onChange={value => change({ items: value })} onCommit={value => change({ items: value })} format={String} />
               </CalmeRow>
               <CalmeRow label={t('widgets.arr.chart')}>
-                <CalmeSwitch label={t('widgets.arr.chart')} checked={draft.chart !== false} onChange={on => change({ chart: on ? null : false })} />
+                <Switch label={t('widgets.arr.chart')} checked={draft.chart !== false} onChange={on => change({ chart: on ? null : false })} />
               </CalmeRow>
             </>
           )}
@@ -77,7 +79,7 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
                       <IntegrationLogo id={client.type} size={20} bare />
                       <span className="ndw-mx-title">{client.name}</span>
                       {clients.length > 1
-                        ? <CalmeSegmented label={t('widgets.arr.client')} value={client.id} options={clients.map(item => ({ value: item.id, label: item.name }))} onChange={setChosen} />
+                        ? <Segmented size="s" label={t('widgets.arr.client')} value={client.id} options={clients.map(item => ({ value: item.id, label: item.name }))} onChange={setChosen} />
                         : <span className="ndw-mx-meta is-quiet">{state(client, t)}</span>}
                       {client.canControl && (
                         <IconButton

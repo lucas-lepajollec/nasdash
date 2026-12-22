@@ -6,11 +6,13 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { SyncthingFolder, SyncthingSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { pick } from '@/components/widgets/content/kit';
 import { bytes, byteRate } from '@/components/widgets/content/units';
 import { Stat, Track } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 const STYLES = ['full', 'compact'] as const;
 const FOLDERS = ['all', 'active'] as const;
@@ -44,18 +46,18 @@ export default function CalmeSyncthing(props: { widgetId: string; settings: Widg
         return (
           <>
             <CalmeRow label={t('widgets.display')}>
-              <CalmeSegmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.syncthing.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
+              <Segmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.syncthing.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
             </CalmeRow>
             <CalmeRow label={t('widgets.syncthing.folders')} info={t('widgets.syncthing.foldersHint')}>
-              <CalmeSegmented label={t('widgets.syncthing.folders')} value={pick(draft.folders, FOLDERS, 'all')} options={FOLDERS.map(value => ({ value, label: t(`widgets.syncthing.folders.${value}`) }))} onChange={value => change({ folders: value === 'all' ? null : value })} />
+              <Segmented label={t('widgets.syncthing.folders')} value={pick(draft.folders, FOLDERS, 'all')} options={FOLDERS.map(value => ({ value, label: t(`widgets.syncthing.folders.${value}`) }))} onChange={value => change({ folders: value === 'all' ? null : value })} />
             </CalmeRow>
             {pick(draft.style, STYLES, 'full') === 'full' && (
               <>
                 <CalmeRow label={t('widgets.syncthing.showRate')}>
-                  <CalmeSwitch label={t('widgets.syncthing.showRate')} checked={draft.rate !== false} onChange={on => change({ rate: on ? null : false })} />
+                  <Switch label={t('widgets.syncthing.showRate')} checked={draft.rate !== false} onChange={on => change({ rate: on ? null : false })} />
                 </CalmeRow>
                 <CalmeRow label={t('widgets.syncthing.showDevices')}>
-                  <CalmeSwitch label={t('widgets.syncthing.showDevices')} checked={draft.devices !== false} onChange={on => change({ devices: on ? null : false })} />
+                  <Switch label={t('widgets.syncthing.showDevices')} checked={draft.devices !== false} onChange={on => change({ devices: on ? null : false })} />
                 </CalmeRow>
               </>
             )}
@@ -64,7 +66,7 @@ export default function CalmeSyncthing(props: { widgetId: string; settings: Widg
                 <div className="ndw-settings-checks">
                   {data!.folders.map(folder => (
                     <CalmeRow key={folder.id} label={folder.label}>
-                      <CalmeSwitch label={folder.label} checked={!hidden.has(folder.id)} onChange={on => toggle(folder.id, on)} />
+                      <Switch label={folder.label} checked={!hidden.has(folder.id)} onChange={on => toggle(folder.id, on)} />
                     </CalmeRow>
                   ))}
                 </div>

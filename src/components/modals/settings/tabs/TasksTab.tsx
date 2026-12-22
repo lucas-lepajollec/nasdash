@@ -8,8 +8,9 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { TASK_LIMITS, type BackupSchedule, type TaskId, type TaskRun, type TaskSettings } from '@/lib/tasks';
 import CustomSelect from '../../../shared/CustomSelect';
 import ConfirmModal from '../../ConfirmModal';
-import { CalmeHeading, CalmeRow, CalmeSegmented } from '../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../shared/CalmeControls';
 import { docsUrl } from './HelpTab';
+import { Segmented } from '@/components/ui/Choices';
 
 interface TaskStatus { id: TaskId; everySeconds?: number; idleSeconds?: number; schedule?: BackupSchedule; last: TaskRun | null }
 interface BackupInfo { name: string; size: number; createdAt: number; automatic: boolean }
@@ -148,7 +149,7 @@ export function TasksTab() {
         >{t('backups.title')}</CalmeHeading>
 
         <CalmeRow label={t('backups.automatic')} info={t('backups.automaticHint')} value={nextText ? `${t('backups.next')} · ${nextText}` : undefined}>
-          <CalmeSegmented
+          <Segmented
             label={t('backups.automatic')}
             value={settings.backupSchedule}
             options={[{ value: 'off', label: t('backups.off') }, { value: 'daily', label: t('backups.daily') }, { value: 'weekly', label: t('backups.weekly') }]}

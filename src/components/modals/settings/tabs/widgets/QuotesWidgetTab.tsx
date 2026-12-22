@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
-import { CalmeHeading, CalmeRow, CalmeSwitch } from '../../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../../shared/CalmeControls';
 import { SourceList, sourceId } from '../../shared/SourceList';
+import { Switch } from '@/components/ui/Checks';
 
 type OwnQuote = { id: string; text: string; author?: string };
 
@@ -52,7 +53,7 @@ export function QuotesWidgetTab() {
         <CalmeHeading info={t('settings.quotes.onlineHint')}>{t('widgets.quotes.online')}</CalmeHeading>
         {PROVIDERS.map(id => (
           <CalmeRow key={id} label={t(`settings.quotes.provider.${id}`)} value={t(`settings.quotes.providerHint.${id}`)}>
-            <CalmeSwitch
+            <Switch
               label={t(`settings.quotes.provider.${id}`)}
               checked={providers.includes(id)}
               onChange={on => void updateConfig({ quoteProviders: on ? [...providers.filter(other => other !== id), id] : providers.filter(other => other !== id) })}

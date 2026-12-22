@@ -9,9 +9,10 @@ import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { demoFetch } from '@/lib/demoTransport';
 import { hasProxy, nameFor, type ServedName } from '@/lib/proxyNames';
+import { Switch } from '@/components/ui/Checks';
 
 
 interface ServiceFormModalProps {
@@ -120,7 +121,7 @@ export default function ServiceFormModal({ service, categoryId, onClose, onSave,
             )}
           </CalmeField>
           <CalmeRow label={t('service.proxy.first')} info={t('service.proxy.firstInfo')}>
-            <CalmeSwitch label={t('service.proxy.first')} checked={proxyFirst && !!proxyUrl.trim()} disabled={!proxyUrl.trim()} onChange={setProxyFirst} />
+            <Switch label={t('service.proxy.first')} checked={proxyFirst && !!proxyUrl.trim()} disabled={!proxyUrl.trim()} onChange={setProxyFirst} />
           </CalmeRow>
         </>)}
         {logoField(t("Logo"), logo, setLogo, async file => setLogo(await onUploadLogo(file)), t("Détacher le logo du service"))}

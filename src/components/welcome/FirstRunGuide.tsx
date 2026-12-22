@@ -22,8 +22,10 @@ import { ServiceConnectionDialog } from '@/components/integrations/ServiceConnec
 import { DockerHostFormModal, type DockerHostDraft } from '@/components/widgets/docker/DockerViews';
 import { Emoji } from '@/components/shared/Emoji';
 import CustomSelect from '@/components/shared/CustomSelect';
-import { CalmeHeading, CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeHeading } from '@/components/modals/settings/shared/CalmeControls';
 import { DEFAULT_GLASS, WelcomeShell } from './WelcomeShell';
+import { Choices, OptionCard, Segmented, moveChoice } from '@/components/ui/Choices';
+import { WallpaperPreview } from '@/components/modals/ThemePreview';
 
 type Step = 'account' | 'appearance' | 'integrations' | 'widgets' | 'access';
 const STEPS: readonly Step[] = ['account', 'appearance', 'integrations', 'widgets', 'access'];
@@ -197,7 +199,7 @@ function AppearanceStep({ index, error, nav, onNext, wallpaper, language, mode, 
         </div>
         <div className="ndc-inline-row">
           <span>{t('welcome.appearance.mode')}</span>
-          <CalmeSegmented label={t('welcome.appearance.mode')} value={mode}
+          <Segmented label={t('welcome.appearance.mode')} value={mode}
             options={[{ value: 'dark', label: t('welcome.appearance.dark') }, { value: 'light', label: t('welcome.appearance.light') }]}
             onChange={value => onMode(value)} />
         </div>
@@ -205,12 +207,15 @@ function AppearanceStep({ index, error, nav, onNext, wallpaper, language, mode, 
       <section className="ndc-set-block">
         <CalmeHeading info={t('welcome.appearance.wallpaperHint')}>{t('welcome.appearance.wallpaper')}</CalmeHeading>
         {/* The tiles of Settings → Appearance → Wallpaper. */}
-        <div className="ndc-wallpapers" role="group" aria-label={t('welcome.appearance.wallpaper')}>
-          {BUNDLED_WALLPAPERS.map(item => (
-            <button key={item.id} type="button" aria-pressed={wallpaper === item.src} aria-label={t(`wallpaper.${item.id}`)} title={t(`wallpaper.${item.id}`)}
-              className="ndc-wallpaper" style={{ backgroundImage: `url("${resolveWallpaper(item.src, tileTheme, false, tileLight)}")` }} onClick={() => onWallpaper(item.src)} />
-          ))}
-        </div>
+        <Choices
+          label={t('welcome.appearance.wallpaper')}
+          frame="picture"
+          min={96}
+          className="ndc-wallpapers"
+          value={wallpaper}
+          onChange={onWallpaper}
+          options={BUNDLED_WALLPAPERS.map(item => ({ value: item.src, label: t(`wallpaper.${item.id}`), preview: <WallpaperPreview url={resolveWallpaper(item.src, tileTheme, false, tileLight)} /> }))}
+        />
       </section>
     </StepFrame>
   );
@@ -325,14 +330,7 @@ function WidgetsStep({ index, error, nav, busy, run, onDone }: { index: number; 
     const entry = getWidgetCatalogEntry(widget)!;
     const picked = chosen.has(widget);
     return (
-      <button key={widget} type="button" className={`nd-page-library-card ${picked ? 'is-picked' : ''}`} aria-pressed={picked} onClick={() => toggle(widget)}>
-        <span className="nd-page-library-card-icon"><Emoji emoji={entry.icon} forcedTheme="lucide" /></span>
-        {picked && <span className="nd-page-library-check" aria-hidden="true"><Check size={12} /></span>}
-        <span className="nd-page-library-card-text">
-          <strong>{t(entry.nameKey)}</strong>
-          <span>{t(entry.descriptionKey)}</span>
-        </span>
-      </button>
+      <OptionCard key={widget} icon={<Emoji emoji={entry.icon} forcedTheme="lucide" />} title={t(entry.nameKey)} detail={t(entry.descriptionKey)} picked={picked} onClick={() => toggle(widget)} />
     );
   };
   return (
@@ -343,12 +341,12 @@ function WidgetsStep({ index, error, nav, busy, run, onDone }: { index: number; 
       {offered.length > 0 && (
         <section className="ndc-set-block">
           <CalmeHeading>{t('welcome.widgets.fromIntegrations')}</CalmeHeading>
-          <div className="nd-page-library-grid">{offered.map(card)}</div>
+          <div className="nd-option-cards">{offered.map(card)}</div>
         </section>
       )}
       <section className="ndc-set-block">
         <CalmeHeading>{t('welcome.widgets.always')}</CalmeHeading>
-        <div className="nd-page-library-grid">{always.map(card)}</div>
+        <div className="nd-option-cards">{always.map(card)}</div>
       </section>
     </StepFrame>
   );
@@ -365,16 +363,9 @@ function AccessStep({ index, error, nav, busy, run, onDone }: { index: number; e
   return (
     <StepFrame index={index} step="access" error={error} footer={<GuideFooter nav={{ ...nav, onSkip: onDone }} primary={<Primary busy={busy} onClick={save}>{t('welcome.access.finish')}</Primary>} />}>
       {/* The cards of the widget library, one choice at a time. */}
-      <div className="nd-page-library-grid" role="radiogroup" aria-label={t('welcome.access.title')}>
+      <div className="nd-option-cards" role="radiogroup" aria-label={t('welcome.access.title')} onKeyDown={event => moveChoice(event)}>
         {(['private', 'public'] as const).map(value => (
-          <button key={value} type="button" role="radio" aria-checked={mode === value} className={`nd-page-library-card ${mode === value ? 'is-picked' : ''}`} onClick={() => setMode(value)}>
-            <span className="nd-page-library-card-icon">{value === 'private' ? <Lock size={18} /> : <Globe size={18} />}</span>
-            {mode === value && <span className="nd-page-library-check" aria-hidden="true"><Check size={12} /></span>}
-            <span className="nd-page-library-card-text">
-              <strong>{t(`welcome.access.${value}`)}</strong>
-              <span>{t(`welcome.access.${value}.hint`)}</span>
-            </span>
-          </button>
+          <OptionCard key={value} radio icon={value === 'private' ? <Lock /> : <Globe />} title={t(`welcome.access.${value}`)} detail={t(`welcome.access.${value}.hint`)} picked={mode === value} onClick={() => setMode(value)} />
         ))}
       </div>
     </StepFrame>

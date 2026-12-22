@@ -6,6 +6,7 @@ import type { Device } from '@/lib/types';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { DeviceSnapshot } from './deviceData';
 import { uptimeText } from './format';
+import { Segmented } from '@/components/ui/Choices';
 
 /**
  * Pieces shared by the Calme device widgets: the default colours, the device
@@ -61,13 +62,13 @@ export function DeviceHeader({ device, snapshot, state, showSensitive, compact }
 export function RangeSwitch({ value, onChange }: { value: HistoryRange; onChange: (range: HistoryRange) => void }) {
   const { t } = useI18n();
   return (
-    <span className="ndc-range" role="group" aria-label={t('devices.calme.range')}>
-      {(['1h', '24h'] as const).map(range => (
-        <button key={range} type="button" aria-pressed={value === range} className={value === range ? 'is-on' : ''} onClick={() => onChange(range)}>
-          {range === '1h' ? t('devices.calme.range1h') : t('devices.calme.range24h')}
-        </button>
-      ))}
-    </span>
+    <Segmented
+      size="s"
+      label={t('devices.calme.range')}
+      value={value}
+      options={[{ value: '1h', label: t('devices.calme.range1h') }, { value: '24h', label: t('devices.calme.range24h') }]}
+      onChange={onChange}
+    />
   );
 }
 

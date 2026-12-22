@@ -6,13 +6,15 @@ import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaCounts, MediaLibrary, MediaLibraryResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeDialog, CalmeField, CalmeCheckRow } from '@/components/shared/CalmeDialog';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { DataError, pick, useBoxWidth, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { Backdrop, Fan, Figure } from '@/components/widgets/media/visual';
 import { MediaConnectionField, MediaSetup, useMediaConnection } from '@/components/widgets/media/shared';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Choices, Segmented } from '@/components/ui/Choices';
 
 type Count = keyof MediaCounts;
 const COUNTS: readonly Count[] = ['movies', 'series', 'episodes', 'artists', 'albums', 'tracks', 'books'];
@@ -187,15 +189,15 @@ function LibrarySettings({ draft, change }: { draft: WidgetSettings; change: (pa
     <>
       <MediaConnectionField draft={draft} change={change} />
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, LIBRARY_DISPLAYS, 'shelves')} options={LIBRARY_DISPLAYS.map(value => ({ value, label: t(`widgets.media.library.${value}`) }))} onChange={value => change({ display: value === 'shelves' ? null : value })} />
+        <Segmented label={t('widgets.display')} value={pick(draft.display, LIBRARY_DISPLAYS, 'shelves')} options={LIBRARY_DISPLAYS.map(value => ({ value, label: t(`widgets.media.library.${value}`) }))} onChange={value => change({ display: value === 'shelves' ? null : value })} />
       </CalmeField>
       {pick(draft.display, LIBRARY_DISPLAYS, 'shelves') === 'shelves' && (
         <>
       <CalmeField label={t('widgets.media.cover')} info={t('widgets.media.coverHint')}>
-        <CalmeSegmented label={t('widgets.media.cover')} value={pick(draft.cover, COVERS, 'random')} options={COVERS.filter(value => value !== 'none').map(value => ({ value, label: t(`widgets.media.cover.${value}`) }))} onChange={value => change({ cover: value === 'random' ? null : value })} />
+        <Segmented label={t('widgets.media.cover')} value={pick(draft.cover, COVERS, 'random')} options={COVERS.filter(value => value !== 'none').map(value => ({ value, label: t(`widgets.media.cover.${value}`) }))} onChange={value => change({ cover: value === 'random' ? null : value })} />
       </CalmeField>
       <CalmeField label={t('widgets.media.shelfSize')}>
-        <CalmeSegmented label={t('widgets.media.shelfSize')} value={pick(draft.shelf, SHELF_SIZES, 'medium')} options={SHELF_SIZES.map(value => ({ value, label: t(`widgets.media.size.${value}`) }))} onChange={value => change({ shelf: value === 'medium' ? null : value })} />
+        <Segmented label={t('widgets.media.shelfSize')} value={pick(draft.shelf, SHELF_SIZES, 'medium')} options={SHELF_SIZES.map(value => ({ value, label: t(`widgets.media.size.${value}`) }))} onChange={value => change({ shelf: value === 'medium' ? null : value })} />
       </CalmeField>
       <CalmeField label={t('widgets.media.ownImages')} info={t('widgets.media.ownImagesHint')}>
         <div className="ndw-media-shelf-picks">
@@ -218,18 +220,18 @@ function LibrarySettings({ draft, change }: { draft: WidgetSettings; change: (pa
       <CalmeField label={t('widgets.media.counts')}>
         <div className="ndc-dlg-stack">
           {COUNTS.map(id => (
-            <CalmeCheckRow key={id} checked={current ? current.includes(id) : true} onChange={() => {
+            <CheckRow key={id} checked={current ? current.includes(id) : true} onChange={() => {
               const base = current ?? [...COUNTS];
               const next = base.includes(id) ? base.filter(item => item !== id) : COUNTS.filter(item => item === id || base.includes(item));
               change({ counts: next.length === COUNTS.length ? null : next });
             }}>
               <span className="ndc-dlg-name">{t(`widgets.media.count.${id}`)}</span>
-            </CalmeCheckRow>
+            </CheckRow>
           ))}
         </div>
       </CalmeField>
       <CalmeRow label={t('widgets.media.hideZeros')} info={t('widgets.media.hideZerosHint')}>
-        <CalmeSwitch label={t('widgets.media.hideZeros')} checked={draft.zeros !== true} onChange={on => change({ zeros: on ? null : true })} />
+        <Switch label={t('widgets.media.hideZeros')} checked={draft.zeros !== true} onChange={on => change({ zeros: on ? null : true })} />
       </CalmeRow>
       {picking && <ImagePicker title={t('widgets.media.chooseImage', { shelf: t(`widgets.media.shelf.${picking}`) })} current={images[picking]} onClose={() => setPicking(null)} onPick={url => { change({ images: { ...images, [picking]: url } as WidgetSettings[string] }); setPicking(null); }} />}
     </>
@@ -273,12 +275,16 @@ function ImagePicker({ title, current, onClose, onPick }: { title: string; curre
               : files.length === 0 ? <p className="ndw-note">{t('widgets.media.noImages')}</p>
                 : (
                   <div className="ndw-media-image-grid">
-                    {files.filter(file => OWN_IMAGE.test(file.url)).map(file => (
-                      <button key={file.url} type="button" className={`ndw-media-image-choice ${file.url === current ? 'is-current' : ''}`} onClick={() => onPick(file.url)} title={file.name}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={file.url} alt={file.name} loading="lazy" />
-                      </button>
-                    ))}
+                    <Choices
+                      label={title}
+                      frame="picture"
+                      min={120}
+                      follow={false}
+                      value={current}
+                      onChange={onPick}
+                      // eslint-disable-next-line @next/next/no-img-element
+                      options={files.filter(file => OWN_IMAGE.test(file.url)).map(file => ({ value: file.url, label: file.name, preview: <img src={file.url} alt="" loading="lazy" /> }))}
+                    />
                   </div>
                 )}
         </CalmeDialog>

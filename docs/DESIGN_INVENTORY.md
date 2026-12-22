@@ -10,14 +10,7 @@ the classes that draw the element today.
 
 1. **Text**: done.
 2. **Buttons**: done.
-
-## 3. Tabs and choices
-
-| Element | Variants | Proposed models | Drawn by |
-| --- | --- | --- | --- |
-| Tabs and navigation | 12 | pages, tabs of a widget, side menu | `nd-header-tab-link` `nd-header-tab-more` `nd-docker-tab` `ndw-tab` `ndw-mx-tabs>button` `nd-dock-item` `ndc-settings-nav-item` `ndw-step` `nd-sheet-page` `nd-hw-menu--pill` `nd-hw-menu--segmented` `nd-hw-menu--icons` |
-| Pick one of several | 20 | segmented bar, chips, preview cards, colours | `ndc-seg` `ndc-range` `ndw-range` `ndc-chip` `ndw-chip` `ndw-market-chip` `ndc-pick` `ndw-style-option` `ndc-theme` `ndc-icon-style` `nd-menu-style` `nd-page-library-card` `nd-page-mobile-switch` `ndc-swatch` `ndc-wallpaper` `ndc-color-choice` `ndw-symbol-chip` `ndw-media-shelf-pick` `ndw-wallpaper` `ndc-maplist-link` |
-| Switches and boxes | 8 | switch, box, round box | `ndc-switch` `ndc-checkbox` `ndc-check-row` `nd-docker-resource-checkbox` `ndw-todo-check` `ndc-radio` `nd-page-library-check` `ndc-inline-switch` |
+3. **Tabs, choices, switches and boxes**: done. Navigation (header menu, dock, settings list, page sheet and dots) keeps its own drawing.
 
 ## 4. Fields and settings
 
@@ -180,6 +173,7 @@ Outside widgets: header and its menus, dock, editor bar, widget library, phone h
 
 ## Found on the way
 
-- The box of a check row and the browser's boxes now share `ndc-checkbox`; the to-do, radio and library boxes do not yet (part 3).
-- The icon window draws its own search field and grid with inline styles (parts 3 and 4).
+- The icon window draws its own search field with inline styles (part 4).
+- A row in a widget's dialog has more room under its name than above it, and in German two phone dialogs are a little too wide because of a button beside a list (part 4).
+- On phones the title and counts above Docker images sit on the wallpaper, hard to read, and two refresh buttons follow each other (part 8).
 - `docker-summary` and `device-chart` are not in the demo: check them by hand.

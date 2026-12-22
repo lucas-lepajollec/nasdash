@@ -7,6 +7,7 @@ import { magnetEnabled, setMagnetEnabled, subscribeMagnet } from '@/lib/pages/ma
 import { useI18n } from '@/i18n/I18nProvider';
 import { usePages } from '@/providers/PagesProvider';
 import ConfirmModal from '../modals/ConfirmModal';
+import { Switch } from '@/components/ui/Checks';
 
 /**
  * Floating bar shown while building pages. Layout changes are drafts until
@@ -53,11 +54,7 @@ export function PageEditorBar({ onAddWidget }: { onAddWidget: () => void }) {
           <IconButton label={t('pages.editor.undo')} size="m" onClick={undo} disabled={!canUndo || saving}><Undo2 /></IconButton>
           <IconButton label={t('pages.editor.redo')} size="m" onClick={redo} disabled={!canRedo || saving}><Redo2 /></IconButton>
           {/* Only where widgets are dragged on the grid (hidden on phones and tablets by CSS). */}
-          <button type="button" role="switch" className="nd-page-editor-magnet" aria-checked={magnet} onClick={() => setMagnetEnabled(!magnet)}
-            title={t(magnet ? 'pages.editor.magnetOn' : 'pages.editor.magnetOff')}>
-            <span className={`ndc-switch ${magnet ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
-            <span>{t('pages.editor.magnetShort')}</span>
-          </button>
+          <Switch className="nd-page-editor-magnet" checked={magnet} onChange={setMagnetEnabled} title={t(magnet ? 'pages.editor.magnetOn' : 'pages.editor.magnetOff')}>{t('pages.editor.magnetShort')}</Switch>
         </div>
         <Button variant="quiet" className="nd-page-editor-add" data-tour="add-widget" onClick={onAddWidget} disabled={saving}><Plus /><span>{t('pages.editor.addWidget')}</span></Button>
         <div className="nd-page-editor-group">

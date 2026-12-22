@@ -9,13 +9,14 @@ import { demoFetch } from '@/lib/demoTransport';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { CalmeWidget } from '../calme';
 import { DataError, useWidgetData, WidgetDataError, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { Stat } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
 
 /**
  * A VPN gateway (Gluetun): whether the tunnel holds, where traffic leaves it
@@ -59,13 +60,13 @@ export default function CalmeVpn({ widgetId, settings, editMode, isVisible, onUp
                 <ConnectionPicker types={VPN_TUNNEL_TYPES} section="tunnel" value={typeof draft.integrationId === 'string' ? draft.integrationId : undefined} onChange={id => change({ integrationId: id })} />
               </CalmeField>
               <CalmeRow label={t('widgets.vpn.showAddress')}>
-                <CalmeSwitch label={t('widgets.vpn.showAddress')} checked={draft.address !== false} onChange={on => change({ address: on ? null : false })} />
+                <Switch label={t('widgets.vpn.showAddress')} checked={draft.address !== false} onChange={on => change({ address: on ? null : false })} />
               </CalmeRow>
               <CalmeRow label={t('widgets.vpn.showPort')}>
-                <CalmeSwitch label={t('widgets.vpn.showPort')} checked={draft.port !== false} onChange={on => change({ port: on ? null : false })} />
+                <Switch label={t('widgets.vpn.showPort')} checked={draft.port !== false} onChange={on => change({ port: on ? null : false })} />
               </CalmeRow>
               <CalmeRow label={t('widgets.vpn.showServices')} info={t('widgets.vpn.showServicesHint')}>
-                <CalmeSwitch label={t('widgets.vpn.showServices')} checked={draft.services !== false} onChange={on => change({ services: on ? null : false })} />
+                <Switch label={t('widgets.vpn.showServices')} checked={draft.services !== false} onChange={on => change({ services: on ? null : false })} />
               </CalmeRow>
             </>
           )}

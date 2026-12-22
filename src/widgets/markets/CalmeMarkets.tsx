@@ -9,13 +9,15 @@ import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { Sparkline } from '@/components/charts/Gauges';
 import { TimeChart, type ChartSeries } from '@/components/charts/TimeChart';
 import { CalmeWidget } from '../calme';
 import { moveById, SortableItem, SortableList } from '@/components/widgets/content/Sortable';
 import { chartHeight, DataError, GRID_MODES, type GridMode, PagedGrid, PagedGridSettings, perPageOf, pick, SourceChoice, useBoxWidth, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
+import { Switch } from '@/components/ui/Checks';
+import { Chip, Segmented } from '@/components/ui/Choices';
 
 export type MarketsDisplay = 'list' | 'bars' | 'chart' | 'tiles' | 'ticker';
 const DISPLAYS: readonly MarketsDisplay[] = ['list', 'bars', 'chart', 'tiles', 'ticker'];
@@ -84,9 +86,7 @@ export default function CalmeMarkets({ widgetId, settings, editMode, isVisible, 
                   {/* In the block, not the title row: it stays when titles are hidden. */}
                   {showRange && (
                     <div className="ndw-market-foot">
-                      <span className="ndw-range" role="group" aria-label={t('widgets.markets.range')}>
-                        {RANGES.map(value => <button key={value} type="button" className="ndw-range-option" aria-pressed={range === value} onClick={() => setRange(value)}>{t(`widgets.markets.range.${value}`)}</button>)}
-                      </span>
+                      <Segmented size="s" label={t('widgets.markets.range')} value={range} options={RANGES.map(value => ({ value, label: t(`widgets.markets.range.${value}`) }))} onChange={setRange} />
                     </div>
                   )}
                 </>
@@ -183,10 +183,10 @@ function MarketsBody({ quotes, display, labels, showName, spark, width, range, a
         {quotes.length > 1 && (
           <ChipStrip label={t('widgets.markets.shown')}>
             {quotes.map(quote => (
-              <button key={quote.symbol} type="button" role="tab" aria-selected={quote.symbol === main.symbol} className={`ndw-market-chip ${direction(quote)}`} onClick={() => setFeatured(quote.symbol)} title={label(quote)}>
+              <Chip key={quote.symbol} pressed={quote.symbol === main.symbol} onClick={() => setFeatured(quote.symbol)} title={label(quote)}>
                 <span>{labels[quote.symbol] || quote.symbol}</span>
                 {change(quote)}
-              </button>
+              </Chip>
             ))}
           </ChipStrip>
         )}
@@ -299,28 +299,28 @@ function MarketsSettings({ draft, change, saved }: { draft: WidgetSettings; chan
         )}
       </CalmeField>
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'list')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.markets.display.${value}`) }))} onChange={value => change({ display: value })} />
+        <Segmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'list')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.markets.display.${value}`) }))} onChange={value => change({ display: value })} />
       </CalmeField>
       {pick(draft.display, DISPLAYS, 'list') === 'tiles' && <PagedGridSettings draft={draft} change={change} />}
       <CalmeField label={t('widgets.markets.currency')} info={t('widgets.markets.currencyHint')}>
         <CurrencySelect value={typeof draft.currency === 'string' ? draft.currency : ''} onChange={value => change({ currency: value || null })} />
       </CalmeField>
       <CalmeField label={t('widgets.markets.defaultRange')}>
-        <CalmeSegmented label={t('widgets.markets.defaultRange')} value={pick(draft.range, RANGES, '1d')} options={RANGES.map(value => ({ value, label: t(`widgets.markets.range.${value}`) }))} onChange={value => change({ range: value })} />
+        <Segmented label={t('widgets.markets.defaultRange')} value={pick(draft.range, RANGES, '1d')} options={RANGES.map(value => ({ value, label: t(`widgets.markets.range.${value}`) }))} onChange={value => change({ range: value })} />
       </CalmeField>
       {(['list', 'bars'] as const).includes(pick(draft.display, DISPLAYS, 'list') as 'list' | 'bars') && (
         <CalmeRow label={t('widgets.markets.alignColumns')} info={t('widgets.markets.alignColumnsHint')}>
-          <CalmeSwitch label={t('widgets.markets.alignColumns')} checked={draft.align !== 'free'} onChange={on => change({ align: on ? null : 'free' })} />
+          <Switch label={t('widgets.markets.alignColumns')} checked={draft.align !== 'free'} onChange={on => change({ align: on ? null : 'free' })} />
         </CalmeRow>
       )}
       <CalmeRow label={t('widgets.markets.showName')}>
-        <CalmeSwitch label={t('widgets.markets.showName')} checked={draft.showName !== false} onChange={on => change({ showName: on ? null : false })} />
+        <Switch label={t('widgets.markets.showName')} checked={draft.showName !== false} onChange={on => change({ showName: on ? null : false })} />
       </CalmeRow>
       <CalmeRow label={t('widgets.markets.sparkline')}>
-        <CalmeSwitch label={t('widgets.markets.sparkline')} checked={draft.sparkline !== false} onChange={on => change({ sparkline: on ? null : false })} />
+        <Switch label={t('widgets.markets.sparkline')} checked={draft.sparkline !== false} onChange={on => change({ sparkline: on ? null : false })} />
       </CalmeRow>
       <CalmeRow label={t('widgets.markets.rangeSwitch')}>
-        <CalmeSwitch label={t('widgets.markets.rangeSwitch')} checked={draft.rangeSwitch !== false} onChange={on => change({ rangeSwitch: on ? null : false })} />
+        <Switch label={t('widgets.markets.rangeSwitch')} checked={draft.rangeSwitch !== false} onChange={on => change({ rangeSwitch: on ? null : false })} />
       </CalmeRow>
     </>
   );
@@ -357,7 +357,7 @@ function ChipStrip({ label, children }: { label: string; children: React.ReactNo
   return (
     <div className={`ndw-chip-strip ${edges.start ? 'has-start' : ''} ${edges.end ? 'has-end' : ''}`}>
       {edges.start && <IconButton label={t('widgets.markets.scrollBack')} round className="ndw-chip-arrow is-start" onClick={() => by(-1)}><ChevronLeft /></IconButton>}
-      <div ref={strip} className="ndw-market-chips" role="tablist" aria-label={label} onScroll={measure}>{children}</div>
+      <div ref={strip} className="ndw-market-chips" role="group" aria-label={label} onScroll={measure}>{children}</div>
       {edges.end && <IconButton label={t('widgets.markets.scrollMore')} round className="ndw-chip-arrow is-end" onClick={() => by(1)}><ChevronRight /></IconButton>}
     </div>
   );

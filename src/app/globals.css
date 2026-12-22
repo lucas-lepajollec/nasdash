@@ -98,7 +98,7 @@
 }
 
 /* Light Mode Overrides for Modals, Dropdowns, Inputs, Dock and Controls */
-.light input,
+.light input:not(.nd-check),
 .light textarea,
 .light select,
 .light .nd-input {
@@ -1155,46 +1155,6 @@ body {
   display: contents;
 }
 
-/* Docker Tabs */
-.nd-docker-tabs {
-  display: flex;
-  gap: 2px;
-  background: var(--nd-card-bg);
-  border: 1px solid var(--nd-card-border);
-  border-radius: var(--nd-card-radius);
-  padding: 3px;
-  width: fit-content;
-}
-
-.nd-docker-tab {
-  padding: 6px 14px;
-  border-radius: var(--nd-nested-radius);
-  font: var(--nd-type-detail-strong);
-  color: var(--nd-text-muted);
-  background: none;
-  border: none;
-  cursor: pointer;
-  transition: all var(--nd-transition);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.nd-docker-tab:hover {
-  color: var(--nd-text);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.nd-docker-tab--active {
-  color: var(--nd-text);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.light .nd-docker-tab--active {
-  background: #fff;
-  box-shadow: none;
-}
-
 /* Container Card */
 .nd-container-card {
   background: var(--nd-card-bg);
@@ -1339,18 +1299,6 @@ body {
 
 /* Responsive Docker */
 @media (max-width: 960px) {
-
-  .nd-docker-tabs {
-    width: 100% !important;
-    flex-wrap: wrap;
-  }
-
-  .nd-docker-tab {
-    padding: 5px 10px;
-    font: var(--nd-type-detail-strong);
-    flex: 1;
-    justify-content: center;
-  }
 
   .nd-mobile-scroll {
     max-height: 55svh !important;
@@ -2021,12 +1969,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
    The page stays as it is; widgets get a discreet outline, can be grabbed
    anywhere and resized from their sides. */
 
-
-.nd-page-library-card:focus-visible {
-  outline: 2px solid var(--nd-accent);
-  outline-offset: 2px;
-}
-
 .nd-page-grid--editing > .grid-stack-item > .grid-stack-item-content {
   cursor: grab;
   user-select: none;
@@ -2385,56 +2327,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   text-transform: uppercase;
   color: var(--nd-text-muted);
 }
-
-.nd-page-library-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 8px;
-}
-
-.nd-page-library-card {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas: 'icon text';
-  align-items: start;
-  column-gap: 12px;
-  row-gap: 6px;
-  padding: 12px;
-  border-radius: var(--nd-ui-radius);
-  border: 1px solid var(--nd-card-border);
-  background: var(--nd-card-bg);
-  color: var(--nd-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--nd-transition), transform var(--nd-transition), background var(--nd-transition);
-}
-
-.nd-page-library-card:hover:not(:disabled) {
-  border-color: var(--nd-accent);
-  transform: translateY(-1px);
-}
-
-.nd-page-library-card:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.nd-page-library-card { position: relative; }
-.nd-page-library-card.is-picked { border-color: var(--nd-accent); }
-.nd-page-library-check {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  color: var(--nd-bg, #0b0c0e);
-  background: var(--nd-accent);
-}
 .nd-page-library-footer {
   display: flex;
   align-items: center;
@@ -2447,40 +2339,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   min-width: 0;
   color: var(--nd-text-muted);
   font: var(--nd-type-note);
-}
-.nd-page-library-card--new {
-  border-style: dashed;
-  background: transparent;
-}
-
-.nd-page-library-card-icon {
-  grid-area: icon;
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--nd-text) 6%, transparent);
-  font-size: var(--nd-fs-head-s);
-  color: var(--nd-accent);
-}
-
-.nd-page-library-card-text {
-  grid-area: text;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.nd-page-library-card-text strong {
-  font: var(--nd-type-body-strong);
-}
-
-.nd-page-library-card-text > span {
-  font: var(--nd-type-detail);
-  color: var(--nd-text-muted);
 }
 
 .nd-page-badge {

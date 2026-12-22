@@ -7,10 +7,12 @@ import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaRequestItem, MediaRequestsSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useRelativeTime } from '@/components/widgets/content/kit';
 import { Stat } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 const FILTERS = ['all', 'pending'] as const;
 export const REQUEST_ROWS = { min: 2, max: 20, default: 5 } as const;
@@ -31,17 +33,17 @@ export default function CalmeMediaRequests(props: { widgetId: string; settings: 
       extraSettings={(draft, change) => (
         <>
           <CalmeRow label={t('widgets.requests.filter')}>
-            <CalmeSegmented label={t('widgets.requests.filter')} value={pick(draft.filter, FILTERS, 'all')} options={FILTERS.map(value => ({ value, label: t(`widgets.requests.filter.${value}`) }))} onChange={value => change({ filter: value === 'all' ? null : value })} />
+            <Segmented label={t('widgets.requests.filter')} value={pick(draft.filter, FILTERS, 'all')} options={FILTERS.map(value => ({ value, label: t(`widgets.requests.filter.${value}`) }))} onChange={value => change({ filter: value === 'all' ? null : value })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.requests.rows')} stacked>
             <CalmeSlider label={t('widgets.requests.rows')} min={REQUEST_ROWS.min} max={REQUEST_ROWS.max} step={1} value={bounded(draft.rows, REQUEST_ROWS.min, REQUEST_ROWS.max, REQUEST_ROWS.default)}
               onChange={value => change({ rows: value })} onCommit={value => change({ rows: value === REQUEST_ROWS.default ? null : value })} format={String} />
           </CalmeRow>
           <CalmeRow label={t('widgets.requests.showCounts')}>
-            <CalmeSwitch label={t('widgets.requests.showCounts')} checked={draft.counts !== false} onChange={on => change({ counts: on ? null : false })} />
+            <Switch label={t('widgets.requests.showCounts')} checked={draft.counts !== false} onChange={on => change({ counts: on ? null : false })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.requests.showPosters')}>
-            <CalmeSwitch label={t('widgets.requests.showPosters')} checked={draft.posters !== false} onChange={on => change({ posters: on ? null : false })} />
+            <Switch label={t('widgets.requests.showPosters')} checked={draft.posters !== false} onChange={on => change({ posters: on ? null : false })} />
           </CalmeRow>
         </>
       )}>

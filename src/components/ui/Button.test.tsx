@@ -41,18 +41,18 @@ describe('IconButton', () => {
 });
 
 /**
- * Whatever is pressed is a <Button> or an <IconButton>, except what is not a
- * button to the eye: a row, a card, a tab, a choice, a switch or a handle
- * (docs/DESIGN_INVENTORY.md, parts 3 to 8).
+ * Whatever is pressed is a component of this folder, except what has a part of
+ * its own: navigation, a row, a card or a handle
+ * (docs/DESIGN_INVENTORY.md, parts 4 to 8).
  */
 describe('raw <button> elements', () => {
   const OTHER_PARTS = new RegExp([
-    // Tabs, choices, switches and boxes.
-    'nd-header-tab-link|nd-docker-tab|nd-dock-item|nd-dock-mobile-btn|ndc-settings-nav-item|ndw-tab|nd-sheet-page|nd-page-dot|is-on|ndc-crumb-link',
-    'ndc-chip|ndw-chip|ndw-market-chip|ndw-symbol-chip|ndw-range-option|ndc-pick|ndc-theme|ndc-icon-style|nd-menu-style|nd-menu-group-page|nd-demo-look|ndw-style-option|ndc-swatch|ndc-wallpaper|ndc-color-dot|ndw-wallpaper|ndw-media-image-choice',
-    'ndc-switch-button|ndc-inline-switch|nd-page-editor-magnet|ndc-check-row|ndc-radio-label|ndw-todo-check|aria-pressed|role="radio"',
+    // Navigation, drawn with the header, the dock, the settings and the phone's sheet.
+    'nd-header-tab-link|nd-dock-item|nd-dock-mobile-btn|ndc-settings-nav-item|nd-sheet-page|nd-page-dot|ndc-crumb-link',
+    // One icon or picture of a window that closes when it is pressed; the current colour, which opens its window.
+    'nd-icon-cell|ndc-swatch-button',
     // Rows and cards pressed as a whole, titles that fold.
-    'nd-page-library-card|ndc-int-tile|ndc-help-card|ndc-lib-row|ndc-set-list-item|nd-sheet-action|ndc-cal-|ndc-fleet-edit|ndc-setup-step|ndc-sub-head|ndw-family-row|ndw-bookmark|ndw-music-next-row|ndw-music-playlist-head|ndw-photo|ndw-slide|ndw-media-shelf-thumb|ndc-map|ndw-api-node-toggle|ndc-bookmark-fold|is-drop-inside|nd-page-empty-slot|nd-page-signature|ndc-report-drop|handleSelect',
+    'ndc-int-tile|ndc-help-card|ndc-lib-row|ndc-set-list-item|nd-sheet-action|ndc-cal-|ndc-fleet-edit|ndc-setup-step|ndc-sub-head|ndw-family-row|ndw-bookmark|ndw-music-next-row|ndw-music-playlist-head|ndw-photo|ndw-slide|ndw-media-shelf-thumb|ndc-map|ndw-api-node-toggle|ndc-bookmark-fold|is-drop-inside|nd-page-empty-slot|nd-page-signature|ndc-report-drop|handleSelect',
     // Handles, a drop-down field, the seek bar.
     'grip|drag|handle|nd-sheet-grabber|GripVertical|nd-input|ndw-music-seek|BookmarksWidgetTab',
   ].join('|'));

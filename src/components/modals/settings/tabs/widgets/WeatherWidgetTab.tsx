@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
-import { CalmeHeading, CalmeRow, CalmeSegmented } from '../../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../../shared/CalmeControls';
 import { X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
+import { Segmented } from '@/components/ui/Choices';
+import { Radio } from '@/components/ui/Checks';
 
 interface WeatherSearchResult {
   latitude: number;
@@ -138,10 +140,7 @@ export function WeatherWidgetTab() {
             const isActive = config?.settings?.activeWeatherLocationId === loc.id || locations.length === 1;
             return (
               <div key={loc.id} className="ndc-set-list-row">
-                <button type="button" role="radio" aria-checked={isActive} className="ndc-radio-label" onClick={() => setActiveWeatherCity(loc.id)}>
-                  <span className={`ndc-radio ${isActive ? 'is-on' : ''}`} aria-hidden="true" />
-                  {loc.name}
-                </button>
+                <Radio name="nd-weather-city" checked={isActive} onSelect={() => setActiveWeatherCity(loc.id)}>{loc.name}</Radio>
                 <IconButton
                   label={t("Supprimer")}
                   size="m"
@@ -156,7 +155,7 @@ export function WeatherWidgetTab() {
       <section className="ndc-set-block">
         <CalmeHeading>{t('settings.calme.display')}</CalmeHeading>
         <CalmeRow label={t("Style du Widget Météo")} info={t('settings.calme.weatherStyles')}>
-          <CalmeSegmented
+          <Segmented
             label={t("Style du Widget Météo")}
             value={style}
             options={[

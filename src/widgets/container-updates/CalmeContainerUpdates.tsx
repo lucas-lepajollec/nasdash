@@ -6,10 +6,11 @@ import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ContainerUpdate, ContainerUpdatesSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
 import { listPagingOf, ListPagingSettings, PagedList } from '@/components/widgets/content/kit';
+import { Switch } from '@/components/ui/Checks';
 
 /** Rows per page unless the widget chooses (an older "containers shown" setting still counts). */
 export const PER_PAGE = 5;
@@ -48,13 +49,13 @@ export default function CalmeContainerUpdates(props: { widgetId: string; setting
         <>
           <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} legacy="rows" autoScroll={false} />
           <CalmeRow label={t('widgets.updates.showDigests')} info={t('widgets.updates.showDigestsHint')}>
-            <CalmeSwitch label={t('widgets.updates.showDigests')} checked={draft.digests !== false} onChange={on => change({ digests: on ? null : false })} />
+            <Switch label={t('widgets.updates.showDigests')} checked={draft.digests !== false} onChange={on => change({ digests: on ? null : false })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.updates.showIcons')}>
-            <CalmeSwitch label={t('widgets.updates.showIcons')} checked={draft.icons !== false} onChange={on => change({ icons: on ? null : false })} />
+            <Switch label={t('widgets.updates.showIcons')} checked={draft.icons !== false} onChange={on => change({ icons: on ? null : false })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.updates.confirmSetting')} info={t('widgets.updates.confirmSettingHint')}>
-            <CalmeSwitch label={t('widgets.updates.confirmSetting')} checked={draft.confirm !== false} onChange={on => change({ confirm: on ? null : false })} />
+            <Switch label={t('widgets.updates.confirmSetting')} checked={draft.confirm !== false} onChange={on => change({ confirm: on ? null : false })} />
           </CalmeRow>
         </>
       )}>

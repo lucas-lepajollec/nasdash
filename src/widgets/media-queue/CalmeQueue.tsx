@@ -7,12 +7,13 @@ import { demoFetch } from '@/lib/demoTransport';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { LIBRARY_ARR_TYPES, type ImportedItem, type QueueItem, type QueueResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, Pager, useBoxWidth, usePage, useRelativeTime, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { MediaPoster } from '@/components/widgets/media/shared';
 import { Stat, Track } from '@/components/widgets/media/visual';
 import { ArrSetup, chosenSources, FailuresNote, SourcesField, useByteFormat, useConnections, useEta } from '@/components/widgets/media/arr';
+import { Switch } from '@/components/ui/Checks';
 
 const PROBLEMS = new Set<QueueItem['status']>(['warning', 'failed']);
 const posterOf = (item: { id: string; kind: QueueItem['kind']; title: string; subtitle?: string; poster?: string }) =>
@@ -67,10 +68,10 @@ export default function CalmeQueue({ widgetId, settings, editMode, isVisible, on
                 <CalmeSlider label={t('widgets.arr.perPage')} value={bounded(draft.perPage, 1, 30, 8)} min={1} max={30} step={1} onChange={value => change({ perPage: value })} onCommit={value => change({ perPage: value })} format={String} />
               </CalmeRow>
               <CalmeRow label={t('widgets.arr.queue.summary')}>
-                <CalmeSwitch label={t('widgets.arr.queue.summary')} checked={draft.summary !== false} onChange={on => change({ summary: on ? null : false })} />
+                <Switch label={t('widgets.arr.queue.summary')} checked={draft.summary !== false} onChange={on => change({ summary: on ? null : false })} />
               </CalmeRow>
               <CalmeRow label={t('widgets.arr.queue.history')} info={t('widgets.arr.queue.historyHint')}>
-                <CalmeSwitch label={t('widgets.arr.queue.history')} checked={draft.history !== false} onChange={on => change({ history: on ? null : false })} />
+                <Switch label={t('widgets.arr.queue.history')} checked={draft.history !== false} onChange={on => change({ history: on ? null : false })} />
               </CalmeRow>
               <ColumnsSetting draft={draft} change={change} />
             </>

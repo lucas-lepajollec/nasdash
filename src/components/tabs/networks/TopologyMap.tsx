@@ -11,9 +11,11 @@ import CustomSelect from '../../shared/CustomSelect';
 import { Emoji } from '../../shared/Emoji';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeCheckRow, CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { TopologyCanvas } from './TopologyCanvas';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 interface TopologyMapProps {
   editMode: boolean;
@@ -731,7 +733,7 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
               </CalmeField>
             </div>
             <CalmeField label={t("Type / Catégorie")}>
-              <CalmeSegmented label={t("Type / Catégorie")} value={nodeType} onChange={(val) => setNodeType(val)} options={[
+              <Segmented label={t("Type / Catégorie")} value={nodeType} onChange={(val) => setNodeType(val)} options={[
                   { value: 'infra', label: t('topology.calme.infra') },
                   { value: 'device', label: t('topology.calme.machines') },
                   { value: 'netsvc', label: t('topology.calme.network') },
@@ -826,7 +828,7 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
               <input id="topology-group-name" className="nd-input" value={groupName} onChange={e => setGroupName(e.target.value)} placeholder={t("Ex: Grappe PVE, Cluster Docker...")} />
             </CalmeField>
             <CalmeField label={t("Colonne / Catégorie cible")}>
-              <CalmeSegmented label={t("Colonne / Catégorie cible")} value={groupType} onChange={(val) => { setGroupType(val); setSelectedNodeIds([]); }} options={[
+              <Segmented label={t("Colonne / Catégorie cible")} value={groupType} onChange={(val) => { setGroupType(val); setSelectedNodeIds([]); }} options={[
                   { value: 'infra', label: t('topology.calme.infra') },
                   { value: 'device', label: t('topology.calme.machines') },
                   { value: 'netsvc', label: t('topology.calme.network') },
@@ -838,15 +840,15 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
                 {topology.nodes.filter(n => n.type === groupType).length === 0
                   ? <div className="ndc-set-empty">{t("Aucun nœud dans cette catégorie")}</div>
                   : topology.nodes.filter(n => n.type === groupType).map(n => (
-                    <CalmeCheckRow key={n.id} checked={selectedNodeIds.includes(n.id)} onChange={() => setSelectedNodeIds(prev => prev.includes(n.id) ? prev.filter(id => id !== n.id) : [...prev, n.id])}>
+                    <CheckRow key={n.id} checked={selectedNodeIds.includes(n.id)} onChange={() => setSelectedNodeIds(prev => prev.includes(n.id) ? prev.filter(id => id !== n.id) : [...prev, n.id])}>
                       <Emoji emoji={n.icon} /> {n.name}
-                    </CalmeCheckRow>
+                    </CheckRow>
                   ))}
               </div>
             </CalmeField>
             {selectedNodeIds.length > 0 && (
               <CalmeRow label={t('topology.calme.mergeLinks')} info={t("Redirige les connexions arrivant sur les éléments de ce groupe vers le groupe lui-même en les fusionnant (ex: ports multiples).")}>
-                <CalmeSwitch label={t('topology.calme.mergeLinks')} checked={mergeIncomingLinks} onChange={setMergeIncomingLinks} />
+                <Switch label={t('topology.calme.mergeLinks')} checked={mergeIncomingLinks} onChange={setMergeIncomingLinks} />
               </CalmeRow>
             )}
           </CalmeDialog>
@@ -916,12 +918,12 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
                 <input className="nd-input" value={linkLabel} onChange={e => setLinkLabel(e.target.value)} placeholder={t("Ex: 443, HTTP, Tunnel...")} />
               </CalmeField>
               <CalmeField label={t("Type de flux")}>
-                <CalmeSegmented label={t("Type de flux")} value={linkDir} onChange={(val) => setLinkDir(val)} options={[{ value: 'directional', label: t('topology.calme.oneWay') }, { value: 'bidirectional', label: t('topology.calme.twoWay') }]} />
+                <Segmented label={t("Type de flux")} value={linkDir} onChange={(val) => setLinkDir(val)} options={[{ value: 'directional', label: t('topology.calme.oneWay') }, { value: 'bidirectional', label: t('topology.calme.twoWay') }]} />
               </CalmeField>
             </div>
             <div className="ndc-field-grid">
               <CalmeField label={t("Point d'attache source")}>
-                <CalmeSegmented label={t("Point d'attache source")} value={linkFromPort} onChange={(val) => setLinkFromPort(val)} options={[
+                <Segmented label={t("Point d'attache source")} value={linkFromPort} onChange={(val) => setLinkFromPort(val)} options={[
                     { value: 'auto', label: t("Auto") },
                     { value: 'top', label: '↑' },
                     { value: 'right', label: '→' },
@@ -930,7 +932,7 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
                   ]} />
               </CalmeField>
               <CalmeField label={t("Point d'attache cible")}>
-                <CalmeSegmented label={t("Point d'attache cible")} value={linkToPort} onChange={(val) => setLinkToPort(val)} options={[
+                <Segmented label={t("Point d'attache cible")} value={linkToPort} onChange={(val) => setLinkToPort(val)} options={[
                     { value: 'auto', label: t("Auto") },
                     { value: 'top', label: '↑' },
                     { value: 'right', label: '→' },
@@ -1011,7 +1013,7 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
               );
             })()}
             <CalmeRow label={t("Regrouper par catégories du Dashboard")} info={t("Crée automatiquement des groupes basés sur vos catégories d'applications de l'onglet Accueil.")}>
-              <CalmeSwitch label={t("Regrouper par catégories du Dashboard")} checked={autoImportGroupCategories} onChange={setAutoImportGroupCategories} />
+              <Switch label={t("Regrouper par catégories du Dashboard")} checked={autoImportGroupCategories} onChange={setAutoImportGroupCategories} />
             </CalmeRow>
           </CalmeDialog>
         </div>,

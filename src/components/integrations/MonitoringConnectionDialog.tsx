@@ -10,9 +10,10 @@ import { MASKED_SECRET } from '@/integrations/instances';
 import { connectionFields, machineFields, machineKey, SERVER_SOURCES } from '@/integrations/sources';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeCheckRow, CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { ConnectionFields, fieldDefaults, type FieldValues } from './ConnectionFields';
+import { CheckRow } from '@/components/ui/Checks';
 
 /** i18n key shown when the test request itself fails. */
 const TEST_FAILED = 'integrations.test.failed';
@@ -147,9 +148,9 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
             )}
 
             {!instance && !server && (
-              <CalmeCheckRow checked={createMachine} onChange={() => setCreateMachine(!createMachine)}>
+              <CheckRow checked={createMachine} onChange={() => setCreateMachine(!createMachine)}>
                 <span className="ndc-dlg-name">{t('integrations.createMachine')}</span>
-              </CalmeCheckRow>
+              </CheckRow>
             )}
 
             {offered.length > 0 && (
@@ -158,10 +159,10 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
                   {offered.map(target => {
                     const key = targetKey(target);
                     return (
-                      <CalmeCheckRow key={key} checked={picked.includes(key)} onChange={() => setPicked(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])}>
+                      <CheckRow key={key} checked={picked.includes(key)} onChange={() => setPicked(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])}>
                         <span className="ndc-dlg-name">{target.label}</span>
                         {target.detail && <span className="ndc-dlg-note">{target.detail}</span>}
-                      </CalmeCheckRow>
+                      </CheckRow>
                     );
                   })}
                 </div>

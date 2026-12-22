@@ -2816,6 +2816,11 @@ const en: Dictionary = {
   'errors.app.title': "NasDash ran into a problem",
   'errors.app.text': "The dashboard could not be displayed. Your data is untouched: reload the page to start again.",
   'errors.app.reload': "Reload the page",
+  'docker.tab.containers': "Containers",
+  'docker.tab.images': "Images",
+  'docker.tab.volumes': "Volumes",
+  'docker.resources.image': "Image",
+  'docker.resources.volume': "Volume",
 };
 
 const fr: Dictionary = {
@@ -5618,6 +5623,11 @@ const fr: Dictionary = {
   'errors.app.title': "NasDash a rencontré un problème",
   'errors.app.text': "Le tableau de bord n’a pas pu s’afficher. Vos données sont intactes : rechargez la page pour repartir.",
   'errors.app.reload': "Recharger la page",
+  'docker.tab.containers': "Conteneurs",
+  'docker.tab.images': "Images",
+  'docker.tab.volumes': "Volumes",
+  'docker.resources.image': "Image",
+  'docker.resources.volume': "Volume",
 };
 
 const es: Dictionary = {
@@ -8420,6 +8430,11 @@ const es: Dictionary = {
   'errors.app.title': "NasDash ha tenido un problema",
   'errors.app.text': "No se ha podido mostrar el panel. Sus datos están intactos: recargue la página para volver a empezar.",
   'errors.app.reload': "Recargar la página",
+  'docker.tab.containers': "Contenedores",
+  'docker.tab.images': "Imágenes",
+  'docker.tab.volumes': "Volúmenes",
+  'docker.resources.image': "Imagen",
+  'docker.resources.volume': "Volumen",
 };
 
 const de: Dictionary = {
@@ -11222,6 +11237,11 @@ const de: Dictionary = {
   'errors.app.title': "NasDash hat ein Problem",
   'errors.app.text': "Das Dashboard konnte nicht angezeigt werden. Ihre Daten sind unverändert: Laden Sie die Seite neu.",
   'errors.app.reload': "Seite neu laden",
+  'docker.tab.containers': "Container",
+  'docker.tab.images': "Images",
+  'docker.tab.volumes': "Volumes",
+  'docker.resources.image': "Image",
+  'docker.resources.volume': "Volume",
 };
 
 const it: Dictionary = {
@@ -14023,6 +14043,11 @@ const it: Dictionary = {
   'errors.app.title': "NasDash ha avuto un problema",
   'errors.app.text': "Non è stato possibile mostrare la dashboard. I suoi dati sono intatti: ricarichi la pagina per ripartire.",
   'errors.app.reload': "Ricarica la pagina",
+  'docker.tab.containers': "Container",
+  'docker.tab.images': "Immagini",
+  'docker.tab.volumes': "Volumi",
+  'docker.resources.image': "Immagine",
+  'docker.resources.volume': "Volume",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

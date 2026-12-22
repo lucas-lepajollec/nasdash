@@ -12,10 +12,11 @@ import { useFitGrid } from '@/components/widgets/content/kit';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { CalmeWidget } from '../calme';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { DialogPortal } from '../devices/ColorDialog';
 import { containerName, getPaddedList, useDockerContainers } from './useDockerContainers';
+import { Switch } from '@/components/ui/Checks';
 
 type Props = {
   editMode?: boolean;
@@ -182,7 +183,7 @@ function ContainersOptions({ widgetProps, onUpdateProps }: Required<Pick<Props, 
                 <CustomSelect ariaLabel={t('ÉLÉMENTS PAR PAGE')} value={perPage} options={choices} onChange={setPerPage} />
               </CalmeField>
               <CalmeRow label={t('Défilement automatique')} info={t('dockerContainers.autoScrollHint')}>
-                <CalmeSwitch label={t('Défilement automatique')} checked={autoScroll} onChange={setAutoScroll} />
+                <Switch label={t('Défilement automatique')} checked={autoScroll} onChange={setAutoScroll} />
               </CalmeRow>
             </CalmeDialog>
           )}
