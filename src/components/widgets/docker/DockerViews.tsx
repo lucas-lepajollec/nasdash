@@ -18,6 +18,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import type { DockerHost } from '@/lib/types';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { AutoScrollSwitch, type TerminalBackground } from '@/components/terminal/TerminalControls';
 
 const fetcher = dockerJsonFetcher;
 
@@ -350,7 +351,7 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
 }
 
 // ======================== CONTAINER LOGS ========================
-export function ContainerLogs({ hostId, containerId, showSensitive, enabled }: { hostId: string; containerId: string; showSensitive: boolean; enabled: boolean }) {
+export function ContainerLogs({ hostId, containerId, showSensitive, enabled, background = 'theme' }: { hostId: string; containerId: string; showSensitive: boolean; enabled: boolean; background?: TerminalBackground }) {
   const { t } = useI18n();
   const { data, error } = useSWR(
     enabled ? `/api/docker/${hostId}/containers/${containerId}/logs?tail=150` : null,
@@ -383,16 +384,11 @@ export function ContainerLogs({ hostId, containerId, showSensitive, enabled }: {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--nd-text-muted)', display: 'flex', alignItems: 'center', gap: 5 }}>
-          <Terminal size={12} /> {t("Logs")}
-        </span>
-        <label style={{ fontSize: '0.6rem', color: 'var(--nd-text-dimmed)', display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
-          <input type="checkbox" checked={autoScroll} onChange={e => setAutoScroll(e.target.checked)} style={{ width: 12, height: 12 }} />
-          {t("Auto-scroll")}
-        </label>
+      <div className="nd-terminal-head">
+        <span className="nd-terminal-title"><Terminal size={12} /> {t("Logs")}</span>
+        <AutoScrollSwitch checked={autoScroll} onChange={setAutoScroll} />
       </div>
-      <div ref={terminalRef} className="nd-terminal" onScroll={() => {
+      <div ref={terminalRef} className={`nd-terminal is-${background}`} onScroll={() => {
         if (!terminalRef.current) return;
         const { scrollTop, scrollHeight, clientHeight } = terminalRef.current;
         setAutoScroll(scrollHeight - scrollTop - clientHeight < 40);
@@ -412,13 +408,14 @@ export function ContainerLogs({ hostId, containerId, showSensitive, enabled }: {
 }
 
 // ======================== CONTAINER DETAIL VIEW ========================
-export function ContainerDetailView({ hostId, detail, onAction, actionLoading, showSensitive, isVisible }: {
+export function ContainerDetailView({ hostId, detail, onAction, actionLoading, showSensitive, isVisible, logBackground }: {
   hostId: string;
   detail: any;
   onAction: (id: string, action: 'start' | 'stop' | 'restart' | 'remove') => void;
   actionLoading: string | null;
   showSensitive: boolean;
   isVisible: boolean;
+  logBackground?: TerminalBackground;
 }) {
   const { t } = useI18n();
   if (!detail) return null;
@@ -527,7 +524,7 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
       {detail.statsError && <DockerErrorNotice error={new DockerRequestError(502, detail.statsError)} compact />}
       {/* Logs */}
       {isRunning && (
-        <ContainerLogs hostId={hostId} containerId={detail.fullId} showSensitive={showSensitive} enabled={isVisible} />
+        <ContainerLogs hostId={hostId} containerId={detail.fullId} showSensitive={showSensitive} enabled={isVisible} background={logBackground} />
       )}
     </div>
   );

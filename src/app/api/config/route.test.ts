@@ -297,3 +297,43 @@ describe('Docker host configuration writes', () => {
     expect(await response.json()).toHaveProperty('error');
   });
 });
+
+describe('a machine’s terminal access', () => {
+  const trusted = `SHA256:${'A'.repeat(43)}`;
+  const saved = () => mockedWriteConfig.mock.calls.at(-1)![0].devices![0].ssh;
+  const put = (body: object) => PUT(new Request('http://localhost/api/config', { method: 'PUT', body: JSON.stringify(body) }) as never);
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mockedCheckAdmin.mockReturnValue(null);
+    mockedWriteConfig.mockReturnValue(true);
+    // Each request reads the saved file afresh.
+    mockedReadConfig.mockImplementation(() => ({
+      version: 1,
+      categories: [],
+      settings: { title: 'NasDash' },
+      devices: [{ id: 'nas', name: 'NAS', host: '', icon: '🖥️', ssh: { address: '192.168.1.20', username: 'admin', hostKey: trusted } }],
+    }) as never);
+  });
+
+  it('keeps the fingerprint trusted meanwhile when the dialog does not send one', async () => {
+    expect((await put({ type: 'device', id: 'nas', ssh: { address: ' 192.168.1.20 ', port: 22, username: 'admin' } })).status).toBe(200);
+    expect(saved()).toEqual({ address: '192.168.1.20', username: 'admin', hostKey: trusted });
+  });
+
+  it('forgets it when asked, and when the machine moves to another address', async () => {
+    await put({ type: 'device', id: 'nas', ssh: { address: '192.168.1.20', username: 'admin', hostKey: '' } });
+    expect(saved()).toEqual({ address: '192.168.1.20', username: 'admin' });
+    await put({ type: 'device', id: 'nas', ssh: { address: '192.168.1.21', username: 'admin', hostKey: trusted } });
+    expect(saved()).toEqual({ address: '192.168.1.21', username: 'admin' });
+    await put({ type: 'device', id: 'nas', ssh: { address: '192.168.1.20', port: 2222, username: 'admin' } });
+    expect(saved()).toEqual({ address: '192.168.1.20', port: 2222, username: 'admin' });
+  });
+
+  it('removes the access with null, and a new order never changes it', async () => {
+    await put({ type: 'device', id: 'nas', ssh: null });
+    expect(saved()).toBeUndefined();
+    await put({ type: 'reorderDevices', devices: [{ id: 'nas', name: 'NAS', host: '', icon: '🖥️', ssh: { address: '10.0.0.9', username: 'root', hostKey: trusted } }] });
+    expect(saved()).toEqual({ address: '192.168.1.20', username: 'admin', hostKey: trusted });
+  });
+});

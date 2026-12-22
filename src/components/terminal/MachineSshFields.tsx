@@ -1,0 +1,167 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { Check, Copy, Loader2 } from 'lucide-react';
+import type { DeviceSsh } from '@/lib/types';
+import { CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { copyText } from '@/lib/clipboard';
+import { useI18n } from '@/i18n/I18nProvider';
+import { DEMO_FINGERPRINT, DEMO_PUBLIC_KEY } from './demoShell';
+
+/** What the fields hold while editing: the port as typed. */
+export interface SshDraft {
+  address: string;
+  port: string;
+  username: string;
+  /** '' once forgotten (saved as such, so the server forgets it too). */
+  hostKey?: string;
+}
+
+export const sshDraftOf = (ssh?: DeviceSsh): SshDraft | null =>
+  ssh ? { address: ssh.address, port: String(ssh.port ?? 22), username: ssh.username, ...(ssh.hostKey ? { hostKey: ssh.hostKey } : {}) } : null;
+
+/** The saved form; null when the fields are not filled in enough to connect. */
+export function sshOf(draft: SshDraft): DeviceSsh | null {
+  const port = Number(draft.port || 22);
+  if (!draft.address.trim() || !draft.username.trim() || !Number.isInteger(port) || port < 1 || port > 65_535) return null;
+  return { address: draft.address.trim(), port, username: draft.username.trim(), ...(draft.hostKey !== undefined ? { hostKey: draft.hostKey } : {}) };
+}
+
+/** The line to run once on the machine, under the account NasDash signs in with. */
+export const authorizeCommand = (publicKey: string) =>
+  `mkdir -p ~/.ssh && chmod 700 ~/.ssh && echo '${publicKey}' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys`;
+
+type TestState = { busy: true } | { ok: true; fingerprint: string } | { ok: false; message: string } | null;
+
+/**
+ * The terminal access of a machine, in its dialog: an address, a port and an
+ * account. NasDash signs in with its own key, shown here with the command
+ * that adds it on the machine; the test trusts the machine's fingerprint.
+ */
+export function MachineSshFields({ draft, onChange, demoMode }: { draft: SshDraft | null; onChange: (draft: SshDraft | null) => void; demoMode: boolean }) {
+  const { t } = useI18n();
+  const [publicKey, setPublicKey] = useState(demoMode ? DEMO_PUBLIC_KEY : '');
+  const [keyError, setKeyError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [test, setTest] = useState<TestState>(null);
+  const enabled = draft !== null;
+
+  useEffect(() => {
+    if (!enabled || demoMode || publicKey) return;
+    let cancelled = false;
+    fetch('/api/terminal/key', { cache: 'no-store' })
+      .then(async response => {
+        const body = await response.json().catch(() => ({}));
+        if (cancelled) return;
+        if (response.ok && typeof body.publicKey === 'string') setPublicKey(body.publicKey);
+        else setKeyError(t(body.error ?? 'terminal.error.failed'));
+      })
+      .catch(() => { if (!cancelled) setKeyError(t('terminal.error.failed')); });
+    return () => { cancelled = true; };
+  }, [enabled, demoMode, publicKey, t]);
+
+  const change = (patch: Partial<SshDraft>) => {
+    if (!draft) return;
+    setTest(null);
+    // A new address or port is another machine until tested: its key is not trusted yet.
+    const moved = (patch.address !== undefined && patch.address !== draft.address) || (patch.port !== undefined && patch.port !== draft.port);
+    onChange({ ...draft, ...patch, ...(moved && draft.hostKey ? { hostKey: '' } : {}) });
+  };
+
+  const runTest = async () => {
+    const target = draft && sshOf(draft);
+    if (!target) return;
+    setTest({ busy: true });
+    if (demoMode) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      setTest({ ok: true, fingerprint: DEMO_FINGERPRINT });
+      onChange({ ...draft, hostKey: DEMO_FINGERPRINT });
+      return;
+    }
+    try {
+      const response = await fetch('/api/terminal/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...target, hostKey: target.hostKey || undefined }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (response.ok && typeof body.fingerprint === 'string') {
+        setTest({ ok: true, fingerprint: body.fingerprint });
+        onChange({ ...draft, hostKey: body.fingerprint });
+      } else {
+        setTest({ ok: false, message: t(body.error ?? 'terminal.error.failed', { fingerprint: body.fingerprint ?? '' }) });
+      }
+    } catch {
+      setTest({ ok: false, message: t('terminal.error.unreachable') });
+    }
+  };
+
+  const copy = async () => {
+    try {
+      await copyText(authorizeCommand(publicKey));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch { /* The command stays selectable. */ }
+  };
+
+  const ready = draft ? sshOf(draft) !== null : false;
+  return (
+    <div className="ndc-ssh">
+      <CalmeRow label={t('terminal.machine.title')} value={t('terminal.machine.hint')}>
+        <CalmeSwitch
+          checked={enabled}
+          label={t('terminal.machine.title')}
+          onChange={value => { setTest(null); onChange(value ? { address: '', port: '22', username: '' } : null); }}
+        />
+      </CalmeRow>
+      {draft && (
+        <>
+          <div className="ndc-field-inline ndc-ssh-target">
+            <CalmeField label={t('terminal.machine.address')} htmlFor="device-ssh-address">
+              <input id="device-ssh-address" type="text" className="nd-input" value={draft.address} onChange={event => change({ address: event.target.value })} placeholder={demoMode ? '192.0.2.60' : '192.168.1.20'} autoComplete="off" spellCheck={false} required />
+            </CalmeField>
+            <CalmeField label={t('terminal.machine.port')} htmlFor="device-ssh-port">
+              <input id="device-ssh-port" type="number" min={1} max={65535} className="nd-input ndc-ssh-port" value={draft.port} onChange={event => change({ port: event.target.value })} />
+            </CalmeField>
+          </div>
+          <CalmeField label={t('terminal.machine.username')} htmlFor="device-ssh-user">
+            <input id="device-ssh-user" type="text" className="nd-input" value={draft.username} onChange={event => change({ username: event.target.value })} placeholder={t('terminal.machine.usernamePlaceholder')} autoComplete="off" spellCheck={false} required />
+          </CalmeField>
+          <div className="ndc-callout ndc-ssh-key">
+            <span className="ndc-callout-title">{t('terminal.machine.keyTitle')}</span>
+            <span className="ndc-callout-text">{t('terminal.machine.keyText')}</span>
+            {publicKey ? (
+              <>
+                <code className="ndc-ssh-command">{authorizeCommand(publicKey)}</code>
+                <button type="button" className="nd-btn" onClick={() => void copy()}>
+                  {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? t('terminal.machine.copied') : t('terminal.machine.copy')}
+                </button>
+              </>
+            ) : (
+              <span className="ndc-callout-text">{keyError || <Loader2 size={13} className="nd-spin" />}</span>
+            )}
+          </div>
+          <div className="ndc-dlg-inline">
+            <button type="button" className="nd-btn" disabled={!ready || test !== null && 'busy' in test} onClick={() => void runTest()}>
+              {test !== null && 'busy' in test ? <Loader2 size={14} className="nd-spin" /> : t('terminal.machine.test')}
+            </button>
+            {draft.hostKey && (
+              <button type="button" className="ndc-text-button" onClick={() => { setTest(null); onChange({ ...draft, hostKey: '' }); }}>
+                {t('terminal.machine.forget')}
+              </button>
+            )}
+          </div>
+          {test && 'ok' in test && (
+            <p className="ndc-dialog-hint" role="status" style={test.ok ? undefined : { color: 'var(--nd-red)' }}>
+              {test.ok ? t('terminal.machine.testOk') : test.message}
+            </p>
+          )}
+          <p className="ndc-dialog-hint ndc-ssh-fingerprint">
+            {draft.hostKey ? t('terminal.machine.trusted', { fingerprint: draft.hostKey }) : t('terminal.machine.untrusted')}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

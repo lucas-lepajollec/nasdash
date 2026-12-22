@@ -904,7 +904,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       {compactEdit && listView && <MobileOrderEditor page={page} edit={edit} nameOf={titleOf} />}
       <div
         ref={root}
-        className={`grid-stack nd-page-grid ${editable ? 'nd-page-grid--editing' : ''} ${narrow ? 'nd-page-grid--narrow' : ''} ${mode === 'tablet' ? 'nd-page-grid--tablet' : ''} ${compactEdit && listView ? 'nd-page-grid--reordering' : ''} ${compactEdit ? 'nd-page-grid--compact-editing' : ''} ${revealed ? 'nd-animate-in' : 'nd-page-grid--placing'} ${resize ? 'nd-page-grid--resizing' : ''}`}
+        className={`grid-stack nd-page-grid ${editable ? 'nd-page-grid--editing' : ''} ${narrow ? 'nd-page-grid--narrow' : ''} ${mode === 'tablet' ? 'nd-page-grid--tablet' : ''} ${compactEdit && listView ? 'nd-page-grid--reordering' : ''} ${compactEdit ? 'nd-page-grid--compact-editing' : ''} ${revealed ? 'nd-animate-in' : 'nd-page-grid--placing'} ${resize ? 'nd-page-grid--resizing' : ''} ${gesture || resize ? 'nd-page-grid--gesture' : ''}`}
         style={tablet ? { '--nd-tablet-height': `${tablet.height}px` } as React.CSSProperties : undefined}
       >
         {widgets.map(widget => (

@@ -82,6 +82,8 @@ export function buildConfigForPrincipal(
   for (const device of safeConfig.devices) {
     // Like saved connections: the type is enough, the address and account stay server-side.
     if (device.api) device.api = { type: device.api.type, url: '' };
+    // The terminal is for administrators: its address and account stay server-side.
+    delete device.ssh;
   }
   stripInstanceSecrets(safeConfig);
   // Monitoring connections: their address stays server-side too (name and type are enough).

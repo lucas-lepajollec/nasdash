@@ -58,7 +58,7 @@ export function PageEditorBar({ onAddWidget }: { onAddWidget: () => void }) {
           {/* Only where widgets are dragged on the grid (hidden on phones and tablets by CSS). */}
           <button type="button" role="switch" className="nd-page-editor-magnet" aria-checked={magnet} onClick={() => setMagnetEnabled(!magnet)}
             title={t(magnet ? 'pages.editor.magnetOn' : 'pages.editor.magnetOff')}>
-            <span className="nd-page-editor-magnet-switch" aria-hidden="true" />
+            <span className={`ndc-switch ${magnet ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
             <span>{t('pages.editor.magnetShort')}</span>
           </button>
         </div>

@@ -50,7 +50,7 @@ export const NOT_SUGGESTED: ReadonlySet<string> = new Set([
   // Pieces of a page.
   'page-search', 'page-menu', 'page-actions', 'spacer', 'service-category', 'service-ports', 'quickstats',
   // A choice to make first.
-  'rss', 'markets', 'quotes', 'customapi', 'webpage', 'notes', 'todo', 'countdown', 'device', 'device-chart', 'storage',
+  'rss', 'markets', 'quotes', 'customapi', 'webpage', 'notes', 'todo', 'countdown', 'device', 'device-chart', 'storage', 'terminal',
   // Further views of a family already offered.
   'metric-gpu', 'metric-temperature', 'metric-load', 'metric-network', 'networkgraph',
   'dockeractions', 'docker-hosts', 'docker-summary', 'docker-container-list', 'docker-explorer',

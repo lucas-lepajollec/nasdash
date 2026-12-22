@@ -16,15 +16,26 @@ import {
 } from '@/lib/requestValidation';
 import { withDemoSession } from '@/lib/demoSession';
 import { getDeviceIntegration } from '@/integrations/registry';
+import { closeMachineTerminals } from '@/lib/terminal/sessions';
 import { maskInstanceSecrets, SecretReuseError, upsertInstance } from '@/integrations/instances';
 import { isMonitoringType } from '@/integrations/sources';
 import { validateCalendarDates } from '@/lib/calendarDates';
-import type { DeviceSource } from '@/lib/types';
+import type { DeviceSource, DeviceSsh } from '@/lib/types';
 
 /** A device's source as sent by the form (already validated). */
 function sourceOf(value: { integrationId: string; values?: Record<string, string> }): DeviceSource {
   const values = Object.fromEntries(Object.entries(value.values ?? {}).filter(([, item]) => item !== ''));
   return { integrationId: value.integrationId, ...(Object.keys(values).length ? { values } : {}) };
+}
+
+/** Terminal access as saved: trimmed values, the default port left out. */
+function sshOf(value: { address: string; port?: number; username: string; hostKey?: string }): DeviceSsh {
+  return {
+    address: value.address.trim(),
+    ...(value.port && value.port !== 22 ? { port: value.port } : {}),
+    username: value.username.trim(),
+    ...(value.hostKey ? { hostKey: value.hostKey.trim() } : {}),
+  };
 }
 
 const MAX_CONFIG_BODY_BYTES = 2 * 1024 * 1024;
@@ -170,6 +181,7 @@ async function handlePOST(req: NextRequest) {
       stats: [],
     };
 
+    if (body.ssh) newDevice.ssh = sshOf(body.ssh);
     if (body.source) {
       newDevice.source = sourceOf(body.source);
     } else if (body.api) {
@@ -287,6 +299,9 @@ async function handlePUT(req: NextRequest) {
         // Keep the original token if the new one is masked
         newDevice.api.token = existingDevice.api.token;
       }
+      // An order changes no terminal access (nor its trusted fingerprint).
+      if (existingDevice?.ssh) newDevice.ssh = existingDevice.ssh;
+      else delete newDevice.ssh;
       return newDevice;
     });
 
@@ -482,6 +497,21 @@ async function handlePUT(req: NextRequest) {
     if (body.hideValues !== undefined) device.hideValues = body.hideValues;
     if (body.colsDesktop !== undefined) device.colsDesktop = body.colsDesktop;
     if (body.colsMobile !== undefined) device.colsMobile = body.colsMobile;
+    if (body.ssh !== undefined) {
+      if (body.ssh) {
+        const next = sshOf(body.ssh);
+        // Another machine answers at a new address: its key is not the one trusted before.
+        const moved = !device.ssh || device.ssh.address !== next.address || (device.ssh.port ?? 22) !== (next.port ?? 22);
+        if (moved && next.hostKey === device.ssh?.hostKey) delete next.hostKey;
+        // Not sent: the fingerprint trusted meanwhile (first connection) stays; '' forgets it.
+        else if (!moved && body.ssh.hostKey === undefined && device.ssh?.hostKey) next.hostKey = device.ssh.hostKey;
+        if (JSON.stringify(next) !== JSON.stringify(device.ssh ?? null)) closeMachineTerminals(device.id);
+        device.ssh = next;
+      } else if (device.ssh) {
+        closeMachineTerminals(device.id);
+        delete device.ssh;
+      }
+    }
 
     if (body.source !== undefined) {
       // A saved connection replaces a connection stored on the device.
@@ -665,6 +695,7 @@ async function handleDELETE(req: NextRequest) {
   if (type === 'device') {
     if (!config.devices) config.devices = [];
     config.devices = config.devices.filter((d: Device) => d.id !== id);
+    if (id) closeMachineTerminals(id);
     if (!writeConfig(config)) return persistenceError();
     return NextResponse.json({ ok: true });
   }

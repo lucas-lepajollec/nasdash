@@ -762,6 +762,15 @@
           "y": 255,
           "w": 12,
           "h": 70
+        },
+        {
+          "id": "machines-terminal",
+          "type": "terminal",
+          "x": 0,
+          "y": 326,
+          "w": 24,
+          "h": 110,
+          "settings": {}
         }
       ]
     },

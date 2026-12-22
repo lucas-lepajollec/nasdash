@@ -12,6 +12,8 @@ import SettingsModal from '@/components/modals/SettingsModal';
 import CalendarEventModal from '@/components/modals/CalendarEventModal';
 import ViewEventModal from '@/components/modals/ViewEventModal';
 import PerfMonitor from '@/components/shared/PerfMonitor';
+import { ProblemReporter } from '@/components/shared/ProblemReporter';
+import { recordPageShown } from '@/lib/problemReport';
 import ServiceFormModal from '@/components/modals/ServiceFormModal';
 import CategoryFormModal from '@/components/modals/CategoryFormModal';
 import DeviceFormModal from '@/components/modals/DeviceFormModal';
@@ -158,6 +160,7 @@ export default function Shell() {
     return () => window.clearTimeout(timer);
   }, [activeTab, preparing]);
   const activeIndex = pagerTabs.findIndex(tab => tab.id === activeTab);
+  useEffect(() => { recordPageShown(activeIndex); }, [activeIndex]);
   const neighbours = phone && activeIndex >= 0 ? [pagerTabs[activeIndex - 1]?.id, pagerTabs[activeIndex + 1]?.id] : [];
   // The page that appears slides in from the side it comes from (phones only, see mobile.css).
   const [pageEntry, setPageEntry] = useState<{ tab: string; direction: number }>({ tab: activeTab, direction: 0 });
@@ -363,6 +366,7 @@ export default function Shell() {
 
       {/* Performance Monitor — petit bouton en bas à droite */}
       <PerfMonitor />
+      {user?.role === 'admin' && <ProblemReporter />}
 
       {libraryTarget && user?.role === 'admin' && editing && (
         <WidgetLibraryModal target={libraryTarget} onClose={() => setLibraryTarget(null)} />

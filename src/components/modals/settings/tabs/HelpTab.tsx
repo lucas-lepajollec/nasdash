@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { ArrowUpRight, BookOpen, Bug, LifeBuoy, MousePointerClick, Plug, Rocket, Shield, Wrench } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Bug, ClipboardList, LifeBuoy, MousePointerClick, Plug, Rocket, Shield, Wrench } from 'lucide-react';
 import { useConfig } from '@/hooks/useConfig';
+import { PROBLEM_SHORTCUT, requestProblemReport } from '@/components/shared/ProblemReporter';
 import { requestProductTour } from '@/components/welcome/ProductTour';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { UiLanguage } from '@/i18n/messages';
@@ -69,6 +70,17 @@ export function HelpTab() {
       <section className="ndc-set-block">
         <CalmeHeading>{t('help.more')}</CalmeHeading>
         <div className="ndc-help-grid">
+          <button
+            type="button"
+            className="ndc-help-card"
+            onClick={() => { setSettingsModal({ open: false }); window.setTimeout(requestProblemReport, 250); }}
+          >
+            <span className="ndc-help-icon"><ClipboardList size={16} /></span>
+            <span className="ndc-help-text">
+              <span className="ndc-help-title">{t('report.title')}</span>
+              <span className="ndc-help-desc">{t('report.helpDesc', { shortcut: PROBLEM_SHORTCUT })}</span>
+            </span>
+          </button>
           <a className="ndc-help-card" href={`${REPOSITORY}/issues`} target="_blank" rel="noopener noreferrer">
             <span className="ndc-help-icon"><Bug size={16} /></span>
             <span className="ndc-help-text"><span className="ndc-help-title">{t('help.issue')}</span><span className="ndc-help-desc">{t('help.issueDesc')}</span></span>

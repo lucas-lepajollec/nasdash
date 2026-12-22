@@ -32,10 +32,11 @@ export interface WidgetDefinition {
   maxPerPage?: number;
   /**
    * Visibility for non-admin users: a historical per-user widget permission,
-   * a page read requirement, or `null` for anyone who can open the page.
+   * a page read requirement, `adminOnly` for administrators alone (the
+   * terminal), or `null` for anyone who can open the page.
    * Server routes still enforce their own checks on every request.
    */
-  access: { permission: string } | { requirement: ReadAccessRequirement } | null;
+  access: { permission: string } | { requirement: ReadAccessRequirement } | { adminOnly: true } | null;
   /** Still being shaped: the library and its settings say so. */
   experimental?: boolean;
   /** Settings modal section that configures shared options of this type. */
@@ -53,7 +54,7 @@ export interface WidgetDefinition {
  * The sizes policy: a widget fits every width (`ALL_WIDTHS`, from a quarter of
  * a phone to the whole page) and lays itself out more compactly when narrow,
  * with its container queries. Only widgets that mean nothing small keep
- * `WIDE_WIDTHS` or a short list (the Docker explorer, the topology, a web page).
+ * `WIDE_WIDTHS` or a short list (the Docker explorer, the topology, a web page, the terminal).
  */
 /** Every column from 3 to 24: resizing never skips an in-between width. */
 export const ALL_WIDTHS: readonly number[] = Array.from({ length: 22 }, (_, index) => index + 3);

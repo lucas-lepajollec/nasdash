@@ -55,6 +55,7 @@ export function canViewWidget(viewer: WidgetViewer | null | undefined, type: str
   const entry = getWidgetCatalogEntry(type);
   if (!entry) return false;
   if (entry.access === null) return true;
+  if ('adminOnly' in entry.access) return false;
   if ('permission' in entry.access) return listAllows(viewer.allowedWidgets, entry.access.permission);
   const { tabs = [], widgets = [] } = entry.access.requirement;
   return tabs.some(tab => listAllows(viewer.allowedTabs, tab))

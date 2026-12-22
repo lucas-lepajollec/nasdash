@@ -1,0 +1,161 @@
+'use client';
+
+import React, { useEffect, useImperativeHandle, useRef } from 'react';
+import type { Terminal } from '@xterm/xterm';
+import '@xterm/xterm/css/xterm.css';
+import { TerminalLink, type LinkState } from './link';
+import { createDemoShell, type DemoMachine } from './demoShell';
+
+export interface TerminalPaneHandle {
+  reconnect(): void;
+  close(): void;
+  focus(): void;
+}
+
+/** The page's colours and monospace font, read where the terminal is drawn. */
+function themeOf(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  const value = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
+  const text = value('--nd-text', '#e6e6e6');
+  const accent = value('--nd-accent', '#5ec8d8');
+  return {
+    fontFamily: `${value('--font-geist-mono', '')}${value('--font-geist-mono', '') ? ', ' : ''}ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`,
+    theme: {
+      background: '#00000000',
+      foreground: text,
+      cursor: accent,
+      cursorAccent: value('--nd-bg-surface', '#111'),
+      selectionBackground: `color-mix(in srgb, ${accent} 35%, transparent)`,
+    },
+  };
+}
+
+/**
+ * One machine's terminal: an xterm.js view joined to its shell on the server,
+ * or, in the public demo, to a simulated shell in the browser. It stays
+ * mounted while another machine is shown, so switching back finds it as it was.
+ */
+export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
+  deviceId: string;
+  machine: DemoMachine;
+  demo: boolean;
+  active: boolean;
+  /** Raised each time the machine is picked: the terminal then takes the keyboard. */
+  focusRequest: number;
+  /** On: new output brings the view to the last line. Off: the view stays where it is. */
+  autoScroll: boolean;
+  /** Scrolled up by hand (off) or back to the last line (on). */
+  onAutoScrollChange: (value: boolean) => void;
+  onState: (state: LinkState) => void;
+}>(function TerminalPane({ deviceId, machine, demo, active, focusRequest, autoScroll, onAutoScrollChange, onState }, ref) {
+  const host = useRef<HTMLDivElement>(null);
+  const terminal = useRef<Terminal | null>(null);
+  const fitRef = useRef<{ fit(): void } | null>(null);
+  const link = useRef<TerminalLink | null>(null);
+  const restart = useRef<() => void>(() => {});
+  const stateRef = useRef(onState);
+  useEffect(() => { stateRef.current = onState; }, [onState]);
+  const machineRef = useRef(machine);
+  const followRef = useRef(autoScroll);
+  const followChangeRef = useRef(onAutoScrollChange);
+  useEffect(() => { followChangeRef.current = onAutoScrollChange; }, [onAutoScrollChange]);
+  useEffect(() => {
+    followRef.current = autoScroll;
+    if (autoScroll) terminal.current?.scrollToBottom();
+  }, [autoScroll]);
+
+  useImperativeHandle(ref, () => ({
+    reconnect: () => restart.current(),
+    close: () => { void link.current?.close(); },
+    focus: () => terminal.current?.focus(),
+  }), []);
+
+  useEffect(() => {
+    let disposed = false;
+    let observer: ResizeObserver | null = null;
+    let stopWheel = () => {};
+    void Promise.all([import('@xterm/xterm'), import('@xterm/addon-fit')]).then(([{ Terminal }, { FitAddon }]) => {
+      const element = host.current;
+      if (disposed || !element) return;
+      const { fontFamily, theme } = themeOf(element);
+      const term = new Terminal({ fontFamily, fontSize: 13, lineHeight: 1.15, cursorBlink: true, allowTransparency: true, theme, scrollback: 5000 });
+      const fit = new FitAddon();
+      term.loadAddon(fit);
+      term.open(element);
+      terminal.current = term;
+      fitRef.current = fit;
+      // Output either follows the last line or leaves the view where it is.
+      const show = (text: string) => {
+        const kept = followRef.current ? null : term.buffer.active.viewportY;
+        term.write(text, () => {
+          if (kept === null) term.scrollToBottom();
+          else if (term.buffer.active.viewportY !== kept) term.scrollToLine(kept);
+        });
+      };
+      // Scrolling up by hand stops following; back at the last line, it follows again.
+      const onWheel = () => setTimeout(() => {
+        const buffer = term.buffer.active;
+        const atEnd = buffer.viewportY >= buffer.baseY;
+        if (atEnd !== followRef.current) followChangeRef.current(atEnd);
+      }, 0);
+      element.addEventListener('wheel', onWheel, { passive: true, capture: true });
+      stopWheel = () => element.removeEventListener('wheel', onWheel, { capture: true });
+      const refit = () => { if (element.offsetWidth > 0) { try { fit.fit(); } catch { /* not laid out yet */ } } };
+      refit();
+      observer = new ResizeObserver(refit);
+      observer.observe(element);
+
+      if (demo) {
+        let shell = createDemoShell(machineRef.current);
+        const begin = () => { shell = createDemoShell(machineRef.current); term.reset(); show(shell.banner); stateRef.current({ status: 'open' }); };
+        restart.current = begin;
+        link.current = null;
+        term.onData(data => {
+          if (shell.ended) return;
+          show(shell.write(data));
+          if (shell.ended) stateRef.current({ status: 'ended' });
+        });
+        begin();
+        return;
+      }
+
+      const live = new TerminalLink(deviceId, { write: show, reset: () => term.reset() }, state => stateRef.current(state));
+      link.current = live;
+      restart.current = () => void live.open();
+      term.onData(data => live.input(data));
+      term.onResize(({ cols, rows }) => live.resize(cols, rows));
+      live.start(term.cols, term.rows);
+    });
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      stopWheel();
+      link.current?.dispose();
+      link.current = null;
+      terminal.current?.dispose();
+      terminal.current = null;
+    };
+  }, [deviceId, demo]);
+
+  // Shown again: it fits the size it has now.
+  useEffect(() => {
+    if (!active) return;
+    const frame = requestAnimationFrame(() => { try { fitRef.current?.fit(); } catch { /* not laid out yet */ } });
+    return () => cancelAnimationFrame(frame);
+  }, [active]);
+
+  // Picked from the list: it takes the keyboard (once it exists). Never on the page's first display.
+  useEffect(() => {
+    if (!active || !focusRequest) return;
+    let tries = 0;
+    let frame = 0;
+    const grab = () => {
+      if (terminal.current) { terminal.current.focus(); return; }
+      if (tries++ < 60) frame = requestAnimationFrame(grab);
+    };
+    grab();
+    return () => cancelAnimationFrame(frame);
+  }, [active, focusRequest]);
+
+  return <div ref={host} className="ndw-terminal-screen" hidden={!active} data-no-widget-drag />;
+});

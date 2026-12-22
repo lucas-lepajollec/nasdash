@@ -7,6 +7,7 @@ import {
   canReadResource,
 } from './access';
 import { buildConfigForPrincipal } from './configAccess';
+import { canViewWidget } from './widgets/catalog';
 import { DashboardConfig } from './types';
 
 const admin: AccessPrincipal = {
@@ -118,5 +119,26 @@ describe('configuration filtering', () => {
     expect(result.dockerHosts?.[0].url).toBe('');
     expect(result.devices?.[0].api?.token).toBeUndefined();
     expect(result.integrations?.[0]?.secrets).toBeUndefined();
+  });
+});
+
+describe('terminal access', () => {
+  const unrestrictedViewer: AccessPrincipal = { username: 'bob', role: 'viewer', allowedTabs: [], allowedWidgets: [], isAnonymous: false };
+  const config = {
+    version: 1,
+    settings: { title: 'NasDash' },
+    categories: [],
+    devices: [{ id: 'nas', name: 'NAS', host: '', icon: '🖥️', ssh: { address: '192.168.1.20', username: 'admin', hostKey: `SHA256:${'A'.repeat(43)}` } }],
+  } as unknown as DashboardConfig;
+
+  it('keeps a machine’s SSH address and account for administrators only', () => {
+    expect(buildConfigForPrincipal(config, admin).devices?.[0].ssh?.address).toBe('192.168.1.20');
+    expect(buildConfigForPrincipal(config, unrestrictedViewer).devices?.[0].ssh).toBeUndefined();
+  });
+
+  it('shows the terminal widget to administrators alone, whatever a viewer may see', () => {
+    expect(canViewWidget(admin, 'terminal')).toBe(true);
+    expect(canViewWidget(unrestrictedViewer, 'terminal')).toBe(false);
+    expect(canViewWidget(restrictedViewer, 'terminal')).toBe(false);
   });
 });
