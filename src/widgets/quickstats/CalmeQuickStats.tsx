@@ -4,6 +4,7 @@ import type { Category } from '@/lib/types';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeWidget } from '../calme';
 import { quickStats } from './stats';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 /**
  * Calme overview: the number of services in large, then the other counts on
@@ -19,20 +20,10 @@ export default function CalmeQuickStats({ categories, editMode }: { categories: 
   ];
   return (
     <CalmeWidget title={t('Vue d&apos;ensemble')} editMode={editMode}>
-      <div className="ndc-overview">
-        <div className="ndc-overview-main">
-          <span className="ndc-overview-value">{stats.services}</span>
-          <span className="ndc-overview-label">{t('Services')}</span>
-        </div>
-        <dl className="ndc-overview-others">
-          {others.map(item => (
-            <div key={item.label}>
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <Figures>
+        <Figure size="l" value={stats.services} label={t('Services')} />
+        {others.map(item => <Figure key={item.label} value={item.value} label={item.label} />)}
+      </Figures>
     </CalmeWidget>
   );
 }

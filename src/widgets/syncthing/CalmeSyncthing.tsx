@@ -10,9 +10,10 @@ import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { pick } from '@/components/widgets/content/kit';
 import { bytes, byteRate } from '@/components/widgets/content/units';
-import { Stat, Track } from '@/components/widgets/media/visual';
+import { Track } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const STYLES = ['full', 'compact'] as const;
 const FOLDERS = ['all', 'active'] as const;
@@ -107,11 +108,11 @@ function Syncthing({ data, settings }: { data: SyncthingSummary; settings: Widge
           ? <span className="ndw-media-sub is-quiet">{t('widgets.syncthing.nothingActive')}</span>
           : <ul className="ndw-kit-list">{folders.map(folder => <Folder key={folder.id} folder={folder} compact={compact} />)}</ul>}
       {(showRate || (!compact && settings.devices !== false && data.devices.length > 0)) && (
-        <div className="ndw-mx-statrow">
-          {!compact && data.devices.length > 0 && <Stat value={`${connected}/${data.devices.length}`} label={t('widgets.syncthing.devices')} />}
-          {showRate && <Stat value={byteRate(data.inRate!, locale)} label={t('widgets.syncthing.down')} tone={data.inRate! < 1000 ? 'muted' : undefined} />}
-          {showRate && data.outRate !== undefined && <Stat value={byteRate(data.outRate, locale)} label={t('widgets.syncthing.up')} tone={data.outRate < 1000 ? 'muted' : undefined} />}
-        </div>
+        <Figures>
+          {!compact && data.devices.length > 0 && <Figure value={`${connected}/${data.devices.length}`} label={t('widgets.syncthing.devices')} />}
+          {showRate && <Figure value={byteRate(data.inRate!, locale)} label={t('widgets.syncthing.down')} tone={data.inRate! < 1000 ? 'muted' : undefined} />}
+          {showRate && data.outRate !== undefined && <Figure value={byteRate(data.outRate, locale)} label={t('widgets.syncthing.up')} tone={data.outRate < 1000 ? 'muted' : undefined} />}
+        </Figures>
       )}
       {showDevices && (
         <span className="ndw-kit-chips" aria-label={t('widgets.syncthing.devices')}>

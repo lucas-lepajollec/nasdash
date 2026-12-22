@@ -12,9 +12,10 @@ import { DataError, useWidgetData, WidgetSettingsButton } from '@/components/wid
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { useByteFormat } from '@/components/widgets/media/arr';
-import { AreaChart, Stat, Track } from '@/components/widgets/media/visual';
+import { AreaChart, Track } from '@/components/widgets/media/visual';
 import { useAuth } from '@/providers/AuthProvider';
 import { Switch } from '@/components/ui/Checks';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const PARTS = ['figures', 'storage', 'years', 'added', 'users'] as const;
 type Part = typeof PARTS[number];
@@ -77,9 +78,9 @@ export default function CalmePhotoStats({ widgetId, settings, editMode, isVisibl
                     </div>
                   )}
                   {show('figures') && figures.length > 0 && (
-                    <div className="ndw-mx-statrow">
-                      {figures.map(([key, value]) => <Stat key={key} value={number.format(value!)} label={t(`widgets.photoStats.${key}`)} tone={value ? undefined : 'muted'} />)}
-                    </div>
+                    <Figures>
+                      {figures.map(([key, value]) => <Figure key={key} value={number.format(value!)} label={t(`widgets.photoStats.${key}`)} tone={value ? undefined : 'muted'} />)}
+                    </Figures>
                   )}
                   {show('storage') && (data.libraryBytes !== undefined || data.disk) && (
                     <div className="ndw-mx-section">

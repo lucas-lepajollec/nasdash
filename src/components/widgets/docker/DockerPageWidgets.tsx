@@ -5,7 +5,7 @@ import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { ContainerListOptions, visibleRowsOf } from './ContainerListOptions';
-import { AlertCircle, Container, Database, Hash, Layers, Loader2, Pencil, Play, Plus, RefreshCw, RotateCcw, Search, SlidersHorizontal, Square, Trash2, X } from 'lucide-react';
+import { AlertCircle, Container, Database, Hash, Layers, Loader2, Pencil, Play, Plus, RefreshCw, RotateCcw, SlidersHorizontal, Square, Trash2, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { SortableMetrics } from '@/widgets/devices/SortableMetrics';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -18,6 +18,8 @@ import { CalmeWidget } from '@/widgets/calme';
 import { WidgetSettingsButton } from '../content/kit';
 import { TerminalBackgroundField, terminalBackgroundOf } from '@/components/terminal/TerminalControls';
 import { Chip, Tabs } from '@/components/ui/Choices';
+import { Figure, Figures, StatusDot } from '@/components/ui/Parts';
+import { SearchField } from '@/components/ui/SearchField';
 
 /**
  * The historical Docker page, split into linked widgets. Their markup and
@@ -44,10 +46,12 @@ function DockerCounters({ loading }: { loading: boolean }) {
   const running = visibleContainers.filter(container => container.state === 'running').length;
   const stopped = visibleContainers.filter(container => container.state === 'exited').length;
   return (
-    <dl className={`ndc-counters ${loading ? 'is-loading' : ''}`} aria-busy={loading}>
-      <div><dt><span className="ndc-dot ndc-dot--running" />{t('Actifs')}</dt><dd>{loading ? '–' : running}</dd></div>
-      <div><dt><span className={`ndc-dot ${stopped > 0 ? 'ndc-dot--stopped' : ''}`} />{t('Stoppés')}</dt><dd>{loading ? '–' : stopped}</dd></div>
-    </dl>
+    <div className="ndc-counters" aria-busy={loading}>
+      <Figures>
+        <Figure size="l" value={loading ? '–' : running} label={<><StatusDot state="ok" />{t('Actifs')}</>} />
+        <Figure size="l" value={loading ? '–' : stopped} label={<><StatusDot state={stopped > 0 ? 'bad' : 'off'} />{t('Stoppés')}</>} />
+      </Figures>
+    </div>
   );
 }
 
@@ -190,25 +194,15 @@ export function DockerContainerListWidget({ editMode, searchQuery = '', settings
   if (hosts.length === 0) return null;
 
   return (
-    <div className="nd-docker-container-list" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="nd-docker-container-list nd-docker-detail">
       {editMode && onUpdateSettings && (
         <WidgetHeaderActions><ContainerListOptions settings={settings} onUpdate={onUpdateSettings} /></WidgetHeaderActions>
       )}
-      <div style={{ position: 'relative' }}>
-        <Search size={12} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--nd-text-dimmed)', pointerEvents: 'none' }} />
-        <input
-          className="nd-input"
-          value={localSearch}
-          onChange={event => setLocalSearch(event.target.value)}
-          placeholder={t('Filtrer les conteneurs...')}
-          aria-label={t('Filtrer les conteneurs...')}
-          style={{ paddingLeft: 30, font: 'var(--nd-type-note)' }}
-        />
-      </div>
+      <SearchField size="s" value={localSearch} onChange={setLocalSearch} label={t('Filtrer les conteneurs...')} />
       <div
         ref={list}
         className={`nd-mobile-scroll nd-docker-container-list-scroll ${rows === 'all' ? 'is-unbounded' : ''}`}
-        style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingRight: 4, paddingBottom: 4, ...(rows !== 'all' ? { '--nd-list-rows': rows } : {}), ...(rowsHeight ? { maxHeight: rowsHeight } : {}) } as React.CSSProperties}
+        style={{ display: 'flex', flexDirection: 'column', ...(rows !== 'all' ? { '--nd-list-rows': rows } : {}), ...(rowsHeight ? { maxHeight: rowsHeight } : {}) } as React.CSSProperties}
       >
         {containersLoading && visibleContainers.length === 0 && (
           <div style={{ textAlign: 'center', padding: 20 }}>
@@ -224,7 +218,7 @@ export function DockerContainerListWidget({ editMode, searchQuery = '', settings
               role="button"
               tabIndex={0}
               aria-pressed={selectedContainerId === container.fullId}
-              className={`nd-container-card nd-container-card--${container.state} ${selectedContainerId === container.fullId ? 'nd-container-card--selected' : ''}`}
+              className={`nd-container-card ${selectedContainerId === container.fullId ? 'is-selected' : ''}`}
               onClick={() => setSelectedContainerId(container.fullId)}
               onKeyDown={event => {
                 if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
@@ -311,7 +305,8 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
           { value: 'images', label: t('docker.tab.images'), icon: <Layers />, count: images.length },
           { value: 'volumes', label: t('docker.tab.volumes'), icon: <Database />, count: volumes.length },
         ]}
-        end={<IconButton label={t('Rafraîchir')} variant="surface" size="l" onClick={() => refreshContainers()}><RefreshCw /></IconButton>}
+        // Images and volumes have their own, with the state of the list.
+        end={tab === 'containers' && <IconButton label={t('Rafraîchir')} variant="surface" size="l" onClick={() => refreshContainers()}><RefreshCw /></IconButton>}
       />
 
       {tab === 'containers' && (

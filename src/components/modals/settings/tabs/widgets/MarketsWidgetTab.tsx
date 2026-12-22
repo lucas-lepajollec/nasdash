@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { demoFetch } from '@/lib/demoTransport';
@@ -7,6 +7,7 @@ import type { MarketSearchResult } from '@/lib/widgetData/markets';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
 import { CalmeHeading } from '../../shared/CalmeControls';
 import { SourceList, sourceId } from '../../shared/SourceList';
+import { SearchField } from '@/components/ui/SearchField';
 
 type SavedSymbol = { id: string; symbol: string; label?: string; kind?: string; exchange?: string };
 
@@ -55,11 +56,7 @@ export function MarketsWidgetTab() {
       <WidgetPlacementNote type="markets" />
       <section className="ndc-set-block">
         <CalmeHeading info={t('settings.markets.symbolsHint')}>{t('settings.markets.symbols')}</CalmeHeading>
-        <div className="ndc-market-search">
-          <Search size={14} className="ndc-market-search-icon" aria-hidden="true" />
-          <input className="nd-input" value={query} maxLength={40} onChange={event => setQuery(event.target.value)} placeholder={t('settings.markets.searchPlaceholder')} aria-label={t('settings.markets.search')} />
-          {state === 'loading' && <span className="nd-spinner ndc-market-search-spin" aria-hidden="true" />}
-        </div>
+        <SearchField className="ndc-market-search" value={query} maxLength={40} onChange={setQuery} busy={state === 'loading'} label={t('settings.markets.search')} placeholder={t('settings.markets.searchPlaceholder')} />
         {(results.length > 0 || state === 'error' || (query.trim().length >= 2 && state === 'idle' && results.length === 0)) && (
           <ul className="ndc-set-list ndc-market-results" aria-label={t('settings.markets.results')}>
             {state === 'error' ? <li className="ndc-source-empty">{t('settings.markets.searchFailed')}</li>

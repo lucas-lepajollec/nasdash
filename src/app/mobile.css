@@ -524,8 +524,6 @@ body[data-soft-edges="on"][data-design="calme"] .nd-mhead .nd-search input {
     gap: 4px !important;
   }
   .ndc-settings-nav-top { gap: 8px; padding: 0 16px; }
-  .ndc-settings .ndc-settings-search { height: 44px; border-radius: var(--nd-phone-control-radius); }
-  .ndc-settings .ndc-settings-search input { font: var(--nd-type-touch); }
   .ndc-settings :is(.nd-settings-sidebar-close-btn, .ndc-settings-close) { width: 44px; height: 44px; }
   .ndc-settings .ndc-settings-nav-groups { margin: 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
   .ndc-settings-nav-label { margin: 22px 4px 8px; padding: 0; font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; }
@@ -562,7 +560,6 @@ body[data-soft-edges="on"][data-design="calme"] .nd-mhead .nd-search input {
   .ndc-settings-head { margin-bottom: 18px; padding-right: 48px; }
   /* The page's search held under the notch. */
   .ndc-page-search-bar { top: env(safe-area-inset-top, 0px); }
-  .ndc-page-search input { height: 44px !important; font-size: 16px !important; }
   .ndc-settings .ndc-settings-back { height: 44px; margin: 0 0 4px; color: var(--nd-accent); font: var(--nd-type-touch); }
   .ndc-settings-crumb { display: none; }
   .ndc-settings-close { top: 0; right: -6px; }

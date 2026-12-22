@@ -98,27 +98,6 @@
 }
 
 /* Light Mode Overrides for Modals, Dropdowns, Inputs, Dock and Controls */
-.light input:not(.nd-check),
-.light textarea,
-.light select,
-.light .nd-input {
-  background: var(--nd-card-bg) !important;
-  color: var(--nd-text) !important;
-  border-color: var(--nd-card-border, rgba(0, 0, 0, 0.15)) !important;
-  box-shadow: none !important;
-}
-
-.light input::placeholder,
-.light textarea::placeholder {
-  color: var(--nd-text-dimmed, rgba(60, 60, 67, 0.4)) !important;
-}
-
-.light .nd-search input {
-  background: var(--nd-card-bg) !important;
-  border-color: var(--nd-card-border, rgba(0, 0, 0, 0.12)) !important;
-  color: var(--nd-text) !important;
-  box-shadow: none !important;
-}
 
 /* Dialogs and menus stay opaque: the card opacity of Appearance is for the cards on the wallpaper only. */
 .light .nd-settings-modal,
@@ -617,22 +596,6 @@ body {
 /* ==================== MONITOR ==================== */
 
 /* ==================== FOOTER ==================== */
-.nd-port-pill {
-  display: inline-block;
-  font: var(--nd-type-micro);
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--nd-card-bg);
-  color: var(--nd-text-muted);
-  border: 1px solid var(--nd-card-border);
-  transition: border-color var(--nd-transition), color var(--nd-transition), transform var(--nd-transition);
-}
-
-.nd-port-pill:hover {
-  border-color: var(--nd-accent);
-  color: var(--nd-accent);
-  transform: scale(1.05);
-}
 
 /* ==================== MODAL ==================== */
 .nd-modal-overlay {
@@ -671,14 +634,6 @@ body {
   font: var(--nd-type-body);
   outline: none;
   transition: border-color var(--nd-transition);
-}
-
-.light .nd-input {
-  background: rgba(0, 0, 0, 0.03);
-}
-
-.nd-input:focus {
-  border-color: var(--nd-accent);
 }
 
 .nd-input::placeholder {
@@ -1156,29 +1111,6 @@ body {
 }
 
 /* Container Card */
-.nd-container-card {
-  background: var(--nd-card-bg);
-  border: 1px solid var(--nd-card-border);
-  border-radius: var(--nd-card-radius);
-  padding: 10px 12px;
-  cursor: pointer;
-  transition: all var(--nd-transition);
-}
-
-.nd-container-card:hover {
-  border-color: var(--nd-card-hover-border);
-  background: var(--nd-bg-surface);
-}
-
-.nd-container-card--selected {
-  border-color: var(--nd-accent) !important;
-  box-shadow: 0 0 0 1px var(--nd-accent), 0 0 12px var(--nd-accent-glow);
-}
-
-.nd-container-card--running { border-left: 3px solid transparent; }
-.nd-container-card--exited { border-left: 3px solid var(--nd-red); }
-.nd-container-card--paused { border-left: 3px solid var(--nd-text-dimmed); }
-.nd-container-card--restarting { border-left: 3px solid var(--nd-orange); }
 
 /* Status dot */
 .nd-status-dot {
@@ -1265,36 +1197,6 @@ body {
 .nd-docker-detail-image {
   font: var(--nd-type-code-small);
   color: var(--nd-text-muted);
-}
-
-.nd-docker-stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.nd-docker-stat-card {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--nd-card-border);
-  border-radius: 8px;
-  padding: 10px;
-  text-align: center;
-}
-
-.nd-docker-stat-value {
-  font: var(--nd-type-figure-s);
-  letter-spacing: var(--nd-track-figure);
-  font-variant-numeric: tabular-nums;
-  color: var(--nd-accent);
-}
-
-.nd-docker-stat-label {
-  font: var(--nd-type-label);
-  letter-spacing: var(--nd-track-label);
-  text-transform: uppercase;
-  color: var(--nd-text-dimmed);
-  margin-top: 2px;
 }
 
 /* Responsive Docker */
@@ -2283,32 +2185,7 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   color: var(--nd-text);
 }
 
-.nd-page-library-search {
-  flex: 1 1 260px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--nd-ui-radius);
-  border: 1px solid var(--nd-card-border);
-  background: rgba(0, 0, 0, 0.2);
-  color: var(--nd-text-muted);
-}
-
-.nd-page-library-search:focus-within {
-  border-color: var(--nd-accent);
-}
-
-.nd-page-library-search input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: none;
-  color: var(--nd-text);
-  font: var(--nd-type-note);
-}
+.nd-page-library-search { flex: 1 1 260px; }
 
 .nd-page-library-body {
   flex: 1;
@@ -2339,17 +2216,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   min-width: 0;
   color: var(--nd-text-muted);
   font: var(--nd-type-note);
-}
-
-.nd-page-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 18px;
-  padding: 0 7px;
-  border-radius: 999px;
-  border: 1px solid var(--nd-card-border);
-  font: var(--nd-type-micro-strong);
-  color: var(--nd-text-muted);
 }
 
 .nd-page-library-empty {

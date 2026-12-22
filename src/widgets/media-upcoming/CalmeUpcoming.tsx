@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Check, Plus, Search, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { LIBRARY_ARR_TYPES, MEDIA_SERVER_TYPES, type CatalogHit, type CatalogKind, type ExternalItem, type FollowUpItem, type ReleasePhase, type UpcomingItem, type UpcomingResponse, type WatchEntry } from '@/lib/widgetData/contracts';
@@ -18,6 +18,7 @@ import { chosenSources, FailuresNote, SourcesField, useConnections } from '@/com
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Segmented, Tabs } from '@/components/ui/Choices';
+import { SearchField } from '@/components/ui/SearchField';
 
 type Source = 'arr' | 'library' | 'external';
 const SOURCES: readonly Source[] = ['arr', 'library', 'external'];
@@ -389,7 +390,7 @@ function CatalogSettings({ draft, change }: { draft: WidgetSettings; change: (pa
       ) : (
         <>
           <form className="ndw-mx-search" onSubmit={event => { event.preventDefault(); void search(); }}>
-            <Search size={14} aria-hidden="true" />
+            <SearchField value={query} onChange={setQuery} label={t('widgets.arr.catalog.search')} placeholder={t('widgets.arr.catalog.searchPlaceholder')} maxLength={80} />
             <input className="ndc-input" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('widgets.arr.catalog.searchPlaceholder')} aria-label={t('widgets.arr.catalog.search')} maxLength={80} />
             <Button busy={searching} type="submit" disabled={searching || query.trim().length < 2}>{t(searching ? 'widgets.arr.catalog.searching' : 'widgets.arr.catalog.search')}</Button>
           </form>

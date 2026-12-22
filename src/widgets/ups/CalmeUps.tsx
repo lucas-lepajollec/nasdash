@@ -13,9 +13,10 @@ import { DataError, pick, useWidgetData, WidgetSettingsButton } from '@/componen
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { useEta } from '@/components/widgets/media/arr';
-import { Figure, Stat, Track } from '@/components/widgets/media/visual';
+import { Track } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const STYLES = ['full', 'compact'] as const;
 /** Parts that can be hidden (shown by default), then the details (hidden by default). */
@@ -146,23 +147,23 @@ function Ups({ data, settings }: { data: UpsSummary; settings: WidgetSettings })
       {battery !== undefined && (
         <div className="ndw-ups-hero">
           {/* Narrow widgets: the runtime and the shutdown go under the charge instead of over it. */}
-          <div className="ndw-mx-figures is-wrap">
-            <Figure size="xl" label={t('widgets.ups.battery')} value={number(battery)} unit="%" tone={state === 'low' ? 'bad' : undefined} />
-            {show('runtime') && data.runtimeSeconds !== undefined && data.runtimeSeconds > 0 && <Figure size="medium" tone="muted" label={t('widgets.ups.runtime')} value={eta(data.runtimeSeconds * 1000)} />}
+          <Figures>
+            <Figure size="l" label={t('widgets.ups.battery')} value={number(battery)} unit="%" tone={state === 'low' ? 'bad' : undefined} />
+            {show('runtime') && data.runtimeSeconds !== undefined && data.runtimeSeconds > 0 && <Figure tone="muted" label={t('widgets.ups.runtime')} value={eta(data.runtimeSeconds * 1000)} />}
             {/* On battery it is a countdown; on mains, what an outage would leave before the machines stop. */}
-            {shutdown !== undefined && <Figure size="medium" tone={data.power === 'battery' ? undefined : 'muted'} label={t(data.power === 'battery' ? 'widgets.ups.shutdownIn' : 'widgets.ups.shutdownAfter')} value={shutdown < 60 ? t('widgets.arr.eta.soon') : `~${eta(shutdown * 1000)}`} />}
-          </div>
+            {shutdown !== undefined && <Figure tone={data.power === 'battery' ? undefined : 'muted'} label={t(data.power === 'battery' ? 'widgets.ups.shutdownIn' : 'widgets.ups.shutdownAfter')} value={shutdown < 60 ? t('widgets.arr.eta.soon') : `~${eta(shutdown * 1000)}`} />}
+          </Figures>
           {show('bar') && <Track value={battery} tone={state === 'low' ? 'bad' : state === 'battery' ? 'warn' : undefined} />}
         </div>
       )}
       {((show('load') && data.loadPercent !== undefined) || (show('input') && data.inputVoltage !== undefined) || details.length > 0) && (
-        <div className="ndw-mx-statrow">
+        <Figures>
           {!show('load') ? null : data.loadWatts !== undefined
-            ? <Stat value={`${number(data.loadWatts)}\u00a0W`} label={data.loadPercent !== undefined ? t('widgets.ups.loadShare', { percent: number(data.loadPercent) }) : t('widgets.ups.load')} />
-            : data.loadPercent !== undefined && <Stat value={`${number(data.loadPercent)}\u00a0%`} label={t('widgets.ups.load')} />}
-          {show('input') && data.inputVoltage !== undefined && <Stat value={`${number(data.inputVoltage)}\u00a0V`} label={t('widgets.ups.input')} tone={data.power === 'battery' ? 'muted' : undefined} />}
-          {details.map(([key, value, unit, digits]) => <Stat key={key} value={`${number(value!, digits)}\u00a0${unit}`} label={t(`widgets.ups.detail.${key}`)} />)}
-        </div>
+            ? <Figure value={`${number(data.loadWatts)}\u00a0W`} label={data.loadPercent !== undefined ? t('widgets.ups.loadShare', { percent: number(data.loadPercent) }) : t('widgets.ups.load')} />
+            : data.loadPercent !== undefined && <Figure value={`${number(data.loadPercent)}\u00a0%`} label={t('widgets.ups.load')} />}
+          {show('input') && data.inputVoltage !== undefined && <Figure value={`${number(data.inputVoltage)}\u00a0V`} label={t('widgets.ups.input')} tone={data.power === 'battery' ? 'muted' : undefined} />}
+          {details.map(([key, value, unit, digits]) => <Figure key={key} value={`${number(value!, digits)}\u00a0${unit}`} label={t(`widgets.ups.detail.${key}`)} />)}
+        </Figures>
       )}
       {notes.map(note => <span key={note.text} className={`ndw-media-sub ${note.bad ? 'ndw-ups-bad' : ''}`}>{note.text}</span>)}
     </div>

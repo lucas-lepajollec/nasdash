@@ -15,8 +15,8 @@ import { CalmeWidget } from '../calme';
 import { DataError, useWidgetData, WidgetDataError, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
-import { Stat } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 /**
  * A VPN gateway (Gluetun): whether the tunnel holds, where traffic leaves it
@@ -114,10 +114,10 @@ function Tunnel({ data, address, port, services, action }: { data: VpnTunnelSumm
             </span>
           )}
           {(address || ports.length > 0) && (
-            <div className="ndw-mx-statrow">
-              {address && data.publicIp && <Stat value={<span className="ndw-vpn-ip">{data.publicIp}</span>} label={t('widgets.vpn.address')} />}
-              {ports.length > 0 && <Stat value={ports.join(', ')} label={t(ports.length > 1 ? 'widgets.vpn.ports' : 'widgets.vpn.port')} />}
-            </div>
+            <Figures>
+              {address && data.publicIp && <Figure value={<span className="ndw-vpn-ip">{data.publicIp}</span>} label={t('widgets.vpn.address')} />}
+              {ports.length > 0 && <Figure value={ports.join(', ')} label={t(ports.length > 1 ? 'widgets.vpn.ports' : 'widgets.vpn.port')} />}
+            </Figures>
           )}
           {data.organization && <span className="ndw-media-sub ndw-vpn-org" title={data.organization}>{data.organization}</span>}
         </>

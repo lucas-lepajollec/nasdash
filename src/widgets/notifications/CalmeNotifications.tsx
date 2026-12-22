@@ -11,6 +11,7 @@ import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useFitGrid, useRelativeTime } from '@/components/widgets/content/kit';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { StatusDot } from '@/components/ui/Parts';
 
 const STYLES = ['full', 'compact', 'bubbles', 'timeline'] as const;
 const LEVELS = ['all', 'high'] as const;
@@ -133,9 +134,9 @@ function Notifications({ data, settings, widgetId }: { data: NotificationsSummar
     }
     return (
       <li key={`${message.source}:${message.id}`} className={`ndw-notif-row is-p${message.priority}`}>
-        <span className="ndw-notif-mark" aria-hidden="true" />
+        <span className="ndw-notif-lead">{message.priority >= 4 || !dot ? <StatusDot state={message.priority >= 5 ? 'bad' : message.priority === 4 ? 'warn' : 'off'} /> : dot}</span>
         <span className="ndw-notif-main">
-          <span className="ndw-notif-head">{dot}<span className="ndw-notif-title">{title}</span>{link}</span>
+          <span className="ndw-notif-head"><span className="ndw-notif-title">{title}</span>{link}</span>
           {body}
           <span className="ndw-media-sub">{[sourceShown ? message.source : '', ago(message.time)].filter(Boolean).join(' · ')}</span>
         </span>

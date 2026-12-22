@@ -11,9 +11,10 @@ import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/Calme
 import { CalmeWidget } from '../calme';
 import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, Pager, useBoxWidth, usePage, useRelativeTime, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { MediaPoster } from '@/components/widgets/media/shared';
-import { Stat, Track } from '@/components/widgets/media/visual';
+import { Track } from '@/components/widgets/media/visual';
 import { ArrSetup, chosenSources, FailuresNote, SourcesField, useByteFormat, useConnections, useEta } from '@/components/widgets/media/arr';
 import { Switch } from '@/components/ui/Checks';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const PROBLEMS = new Set<QueueItem['status']>(['warning', 'failed']);
 const posterOf = (item: { id: string; kind: QueueItem['kind']; title: string; subtitle?: string; poster?: string }) =>
@@ -105,12 +106,12 @@ function Summary({ items, total }: { items: QueueItem[]; total: number }) {
   const longest = Math.max(0, ...items.filter(item => item.status === 'downloading').map(item => item.etaMs ?? 0));
   const problems = items.filter(item => PROBLEMS.has(item.status)).length;
   return (
-    <div className="ndw-mx-statrow">
-      <Stat value={total} label={t('widgets.arr.inProgress', { count: total })} />
-      {left > 0 && <Stat value={bytes.size(left)} label={t('widgets.arr.queue.left')} />}
-      {longest > 0 && <Stat value={eta(longest)} label={t('widgets.arr.queue.until')} />}
-      {problems > 0 && <Stat value={problems} label={t('widgets.arr.toCheck', { count: problems })} tone="warn" />}
-    </div>
+    <Figures>
+      <Figure value={total} label={t('widgets.arr.inProgress', { count: total })} />
+      {left > 0 && <Figure value={bytes.size(left)} label={t('widgets.arr.queue.left')} />}
+      {longest > 0 && <Figure value={eta(longest)} label={t('widgets.arr.queue.until')} />}
+      {problems > 0 && <Figure value={problems} label={t('widgets.arr.toCheck', { count: problems })} tone="warn" />}
+    </Figures>
   );
 }
 

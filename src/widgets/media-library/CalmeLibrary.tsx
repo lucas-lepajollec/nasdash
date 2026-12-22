@@ -11,10 +11,11 @@ import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { DataError, pick, useBoxWidth, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
-import { Backdrop, Fan, Figure } from '@/components/widgets/media/visual';
+import { Backdrop, Fan } from '@/components/widgets/media/visual';
 import { MediaConnectionField, MediaSetup, useMediaConnection } from '@/components/widgets/media/shared';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Choices, Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 type Count = keyof MediaCounts;
 const COUNTS: readonly Count[] = ['movies', 'series', 'episodes', 'artists', 'albums', 'tracks', 'books'];
@@ -58,10 +59,10 @@ export default function CalmeLibrary({ widgetId, settings, editMode, isVisible, 
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 64 }} /><span className="ndw-skeleton-row" style={{ height: 140 }} /></div>
               : (
                 <div className="ndw-mx-stack">
-                  <div className="ndw-mx-figures is-wrap">
-                    {shown.map(id => <Figure key={id} size="large" value={number.full.format(data.counts[id] ?? 0)} unit={t(`widgets.media.count.${id}`)} />)}
+                  <Figures>
+                    {shown.map(id => <Figure key={id} size="l" value={number.full.format(data.counts[id] ?? 0)} label={t(`widgets.media.count.${id}`)} />)}
                     {added > 0 && <span className="ndw-mx-figures-end"><span className="ndw-mx-meta">{t('widgets.media.addedWeek', { count: added })}</span></span>}
-                  </div>
+                  </Figures>
                   {display === 'shelves' && pictured.length > 0 && (
                     <div className={`ndw-mx-shelves is-${pick(settings.shelf, SHELF_SIZES, 'medium')}`} style={{ '--ndw-cols': Math.min(columns, pictured.length) } as React.CSSProperties}>
                       {pictured.map((library, index) => <Shelf key={library.name} library={library} own={own[library.kind]} offset={index * 4000} active={isVisible} number={number.full} />)}
@@ -142,9 +143,9 @@ function PlainLibrary({ library, number }: { library: MediaLibrary; number: Intl
         <span className="ndw-mx-title">{library.name}</span>
         <span className="ndw-media-sub">{library.added ? t('widgets.media.addedShort', { count: library.added }) : t('widgets.media.nothingThisWeek')}</span>
       </span>
-      <span className="ndw-mx-figures">
-        {figures.filter(([, value]) => value !== undefined).map(([id, value]) => <Figure key={id} size="medium" label={t(`widgets.media.count.${id}`)} value={number.format(value!)} />)}
-      </span>
+      <Figures>
+        {figures.filter(([, value]) => value !== undefined).map(([id, value]) => <Figure key={id} label={t(`widgets.media.count.${id}`)} value={number.format(value!)} />)}
+      </Figures>
     </div>
   );
 }

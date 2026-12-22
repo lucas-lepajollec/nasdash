@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Plus, Search, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
@@ -15,6 +15,7 @@ import { useVisibleCategories } from '@/hooks/useVisibleCategories';
 import { useWidgetName, type LibraryTarget } from './PageView';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { OptionCard } from '@/components/ui/Choices';
+import { SearchField } from '@/components/ui/SearchField';
 
 /**
  * The widget library: one searchable list. Clicking widgets selects them;
@@ -115,10 +116,7 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="nd-library-title" tabIndex={-1} className="nd-modal nd-page-library nd-animate-in">
         <header className="nd-page-library-header">
           <h2 id="nd-library-title">{t('pages.library.title')}</h2>
-          <label className="nd-page-library-search">
-            <Search size={14} aria-hidden="true" />
-            <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('pages.library.search')} aria-label={t('pages.library.search')} autoFocus />
-          </label>
+          <SearchField className="nd-page-library-search" value={query} onChange={setQuery} label={t('pages.library.search')} autoFocus />
           <IconButton label={t('Fermer')} size="m" onClick={onClose}><X /></IconButton>
         </header>
 

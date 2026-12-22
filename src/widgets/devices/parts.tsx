@@ -47,13 +47,12 @@ export function DeviceHeader({ device, snapshot, state, showSensitive, compact }
   const status = state === 'offline' ? t('devices.calme.offline') : state === 'waiting' ? t('devices.calme.waiting') : uptime ? t('devices.calme.onlineSince', { uptime }) : t('devices.calme.online');
   return (
     <div className={`ndc-dev-head ${compact ? 'is-compact' : ''}`}>
+      {compact && <span className={`ndc-dot ndc-dev-state--${state}`} title={status} />}
       <span className="ndc-dev-id">
         <span className="ndc-dev-name">{device.name}</span>
         {(details || compact) && <span className="ndc-dev-sub">{compact ? [device.system, state === 'online' ? uptime : status].filter(Boolean).join(' · ') : details}</span>}
       </span>
-      {compact
-        ? <span className={`ndc-dot ndc-dev-state--${state}`} title={status} />
-        : <span className={`ndc-dev-status ndc-dev-state--${state}`}><span className="ndc-dot" aria-hidden="true" />{status}</span>}
+      {!compact && <span className={`ndc-dev-status ndc-dev-state--${state}`}><span className="ndc-dot" aria-hidden="true" />{status}</span>}
     </div>
   );
 }

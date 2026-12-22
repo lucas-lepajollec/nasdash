@@ -7,9 +7,9 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useBoxWidth, useRelativeTime, useShowMore } from '@/components/widgets/content/kit';
-import { Stat } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 export const ROWS = { min: 2, max: 12, default: 6 } as const;
 const SHOWS = ['both', 'activity', 'repositories'] as const;
@@ -113,9 +113,9 @@ function Repositories({ data, settings }: { data: RepositoriesSummary; settings:
         ? <Activity activity={data.activity} />
         : show === 'activity' && <span className="ndw-media-sub is-quiet">{t('widgets.repos.noActivity')}</span>)}
       {show !== 'activity' && settings.waiting !== false && waiting.length > 0 && (
-        <div className="ndw-mx-statrow">
-          {waiting.map(([id, count]) => <Stat key={id} value={count} label={t(`widgets.repos.${id}Short`)} tone={count ? undefined : 'muted'} />)}
-        </div>
+        <Figures>
+          {waiting.map(([id, count]) => <Figure key={id} value={count} label={t(`widgets.repos.${id}Short`)} tone={count ? undefined : 'muted'} />)}
+        </Figures>
       )}
       {show !== 'activity' && (shown.length === 0
         ? <span className="ndw-media-sub is-quiet">{t('widgets.repos.none')}</span>

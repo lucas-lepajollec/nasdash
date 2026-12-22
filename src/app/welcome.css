@@ -48,8 +48,7 @@ body.light .ndw-surface { border-color: rgb(255 255 255 / 0.6); }
 .ndw-alert { margin: 0; font: var(--nd-type-note); }
 .ndw-alert.is-error { color: var(--nd-red); }
 .ndw-alert.is-ok { color: var(--nd-text-muted); }
-.ndw-help { display: flex; flex-direction: column; gap: 9px; padding: 12px 13px; border-radius: 6px; background: rgb(0 0 0 / 0.22); border: 1px solid var(--nd-card-border); }
-body.light .ndw-help { background: rgb(255 255 255 / 0.45); }
+.ndw-help { display: flex; flex-direction: column; gap: 9px; padding: 12px 13px; }
 .ndw-help-title { font: var(--nd-type-note); color: var(--nd-text); }
 .ndw-command { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ndw-command code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--nd-type-code); color: var(--nd-text-muted); }
@@ -60,7 +59,7 @@ body.light .ndw-help { background: rgb(255 255 255 / 0.45); }
 .ndw-guide .ndc-settings-nav { width: 232px; flex: none; box-sizing: border-box; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--nd-card-border); }
 .ndw-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .ndw-step { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; font: var(--nd-type-body); color: var(--nd-text-dimmed); }
-.ndw-step.is-now { background: var(--nd-subcard-bg); color: var(--nd-text); }
+.ndw-step.is-now { background: var(--nd-accent); color: var(--nd-on-accent); }
 .ndw-step.is-done { color: var(--nd-text-muted); }
 .ndw-step-mark { width: 18px; flex: none; font: var(--nd-type-detail); text-align: center; color: inherit; }
 .ndw-step.is-done .ndw-step-mark { color: var(--nd-accent); }
@@ -74,8 +73,7 @@ body.light .ndw-help { background: rgb(255 255 255 / 0.45); }
 
 /* Integrations: one row per family (like the rows of Settings → Integrations), its tiles under it. */
 .ndw-families { display: flex; flex-direction: column; gap: 8px; }
-.ndw-family { border: 1px solid var(--nd-card-border); border-radius: 6px; background: rgb(0 0 0 / 0.12); }
-body.light .ndw-family { background: rgb(255 255 255 / 0.4); }
+.ndw-family { }
 .ndw-family-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ndw-family-icon { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--nd-icon-bg); color: var(--nd-text-muted); }
 .ndw-family-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }

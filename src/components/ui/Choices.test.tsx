@@ -97,4 +97,14 @@ describe('hand-made choices', () => {
       .map(file => path.relative(root, file));
     expect(loose).toEqual([]);
   });
+  it('nor do search fields, numbers and state dots', () => {
+    const root = path.join(process.cwd(), 'src');
+    const files = (folder: string): string[] => fs.readdirSync(folder, { withFileTypes: true }).flatMap(entry =>
+      entry.isDirectory() ? files(path.join(folder, entry.name)) : /(?<!\.test)\.tsx$/.test(entry.name) ? [path.join(folder, entry.name)] : []);
+    const loose = files(root)
+      .filter(file => !file.includes(`${path.sep}ui${path.sep}`))
+      .filter(file => /type="search"|className="nd-(?:figure|figures|dot|search-field)\b/.test(fs.readFileSync(file, 'utf8')))
+      .map(file => path.relative(root, file));
+    expect(loose).toEqual([]);
+  });
 });

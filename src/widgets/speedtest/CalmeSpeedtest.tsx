@@ -10,9 +10,10 @@ import { CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useRelativeTime } from '@/components/widgets/content/kit';
-import { AreaChart, Figure } from '@/components/widgets/media/visual';
+import { AreaChart } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const STYLES = ['full', 'compact'] as const;
 const UNITS = ['bits', 'bytes'] as const;
@@ -121,12 +122,12 @@ function Speedtest({ data, tools, settings }: { data: SpeedtestSummary; tools: K
     <div className="ndw-kit ndw-speed">
       <div className="ndw-kit-head">{state}{run}</div>
       {!latest ? <span className="ndw-media-sub">{t('widgets.speedtest.none')}</span> : !latest.failed && (
-        <div className="ndw-mx-figures is-wrap">
-          <Figure size="large" label={t('widgets.speedtest.download')} value={down} unit={downUnit} />
-          <Figure size="large" label={t('widgets.speedtest.upload')} value={up} unit={upUnit} />
-          <Figure size="medium" tone="muted" label={t('widgets.speedtest.ping')} value={number(latest.pingMs)} unit="ms" />
-          {settings.jitter === true && latest.jitterMs !== undefined && <Figure size="medium" tone="muted" label={t('widgets.speedtest.jitter')} value={number(latest.jitterMs)} unit="ms" />}
-        </div>
+        <Figures>
+          <Figure size="l" label={t('widgets.speedtest.download')} value={down} unit={downUnit} />
+          <Figure size="l" label={t('widgets.speedtest.upload')} value={up} unit={upUnit} />
+          <Figure tone="muted" label={t('widgets.speedtest.ping')} value={number(latest.pingMs)} unit="ms" />
+          {settings.jitter === true && latest.jitterMs !== undefined && <Figure tone="muted" label={t('widgets.speedtest.jitter')} value={number(latest.jitterMs)} unit="ms" />}
+        </Figures>
       )}
       {share && latest && !latest.failed && <span className="ndw-media-sub">{t('widgets.speedtest.ofPlan', { share, plan: lineSpeed(plan!, unit, locale).join(' ') })}</span>}
       {chart !== 'none' && history.length > 1 && (

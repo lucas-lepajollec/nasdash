@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Ban, ImagePlus, Search, Palette } from 'lucide-react';
+import { X, Ban, ImagePlus, Palette } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { FilePick } from '@/components/ui/FilePick';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -12,6 +12,7 @@ import { useConfig } from '@/hooks/useConfig';
 import ThemeGalleryView from './ThemeGalleryView';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
+import { SearchField } from '@/components/ui/SearchField';
 
 interface EmojiPickerModalProps {
   initialEmoji?: string;
@@ -110,32 +111,14 @@ export default function EmojiPickerModal({
         </div>
 
         {/* Unified Search Input */}
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-          <Search size={14} style={{ position: 'absolute', left: 10, color: 'var(--nd-text-muted)' }} />
-          <input
-            type="text"
-            aria-label={isLucideActive ? t("Rechercher une icône") : t("Rechercher un émoji")}
-            data-dialog-autofocus
-            placeholder={isLucideActive ? t("Rechercher une icône (ex: server, cloud, home...)") : t("Rechercher un émoji (ex: maison, dev, café...)")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              height: 36,
-              paddingLeft: 32,
-              paddingRight: 10,
-              borderRadius: 10,
-              border: '1px solid var(--nd-card-border)',
-              background: 'var(--nd-subcard-bg)',
-              color: 'var(--nd-text)',
-              font: 'var(--nd-type-body)',
-              outline: 'none',
-              transition: 'border-color 0.2s'
-            }}
-            className="nd-input-focus"
-            autoFocus
-          />
-        </div>
+        <SearchField
+          value={searchQuery}
+          onChange={setSearchQuery}
+          label={isLucideActive ? t("Rechercher une icône") : t("Rechercher un émoji")}
+          placeholder={isLucideActive ? t("Rechercher une icône (ex: server, cloud, home...)") : t("Rechercher un émoji (ex: maison, dev, café...)")}
+          data-dialog-autofocus
+          autoFocus
+        />
 
         {/* Scrollable grid area */}
         <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16, paddingLeft: 4, paddingRight: 8 }}>

@@ -137,16 +137,9 @@ body[data-design="calme"] .nd-section-title {
 
 /* Fields */
 body[data-design="calme"] .nd-input {
-  border-radius: 6px;
-  background: var(--nd-bg);
-  box-shadow: none;
 }
 
 /* Every text field focuses like the search: a firmer hairline, no coloured ring. */
-body[data-design="calme"] :is(.nd-input, textarea.nd-input, .ndc-input, .nd-header-tab-input):focus {
-  border-color: var(--nd-card-hover-border);
-  box-shadow: none;
-}
 
 /* Dialogs: one surface, a slightly stronger border, a calm backdrop. */
 body[data-design="calme"] .nd-modal {
@@ -777,21 +770,15 @@ body[data-design="calme"] .nd-service:hover {
 }
 
 .ndc-cal-event {
-  width: 100%;
   display: flex;
   align-items: baseline;
   gap: 10px;
-  padding: 6px 4px;
-  border: none;
-  border-radius: 6px;
   background: transparent;
   color: var(--nd-text);
   font: var(--nd-type-body);
   text-align: left;
   cursor: pointer;
 }
-
-.ndc-cal-event:hover { background: var(--nd-subcard-bg); }
 
 .ndc-cal-date {
   flex: 0 0 4.6em;
@@ -858,31 +845,6 @@ body[data-design="calme"] .nd-service:hover {
 }
 
 /* ---------- Overview ---------- */
-.ndc-overview { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-
-.ndc-overview-main { display: flex; align-items: baseline; gap: 8px; }
-
-.ndc-overview-value {
-  font: var(--nd-type-display);
-  letter-spacing: var(--nd-track-figure);
-  font-size: clamp(2rem, 16cqi, 2.8rem);
-  font-variant-numeric: tabular-nums;
-  color: var(--nd-text);
-}
-
-.ndc-overview-label { font: var(--nd-type-body); color: var(--nd-text-muted); }
-
-.ndc-overview-others {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  font: var(--nd-type-note);
-}
-
-.ndc-overview-others > div { display: flex; gap: 6px; }
-.ndc-overview-others dt { color: var(--nd-text-dimmed); }
-.ndc-overview-others dd { margin: 0; color: var(--nd-text); font-variant-numeric: tabular-nums; }
 
 /* ---------- Calme shell for the other widgets ----------
    Widgets that still draw the historical card (Docker, network, Tailscale,
@@ -954,52 +916,11 @@ body[data-design="calme"] .nd-page-widget .nd-sidebar-card:not(.nd-sidebar-card 
 /* Containers: the status is the dot, not a coloured edge; the selection is
    a quiet surface instead of a glow. */
 /* Each container is a card of its own on the page: a widget edge. */
-body[data-design="calme"] .nd-container-card {
-  border-color: var(--nd-card-border);
-  border-left-width: 1px;
-  background: transparent;
-  border-radius: var(--nd-card-radius);
-}
-
-body[data-design="calme"] .nd-container-card:hover {
-  background: var(--nd-subcard-bg);
-}
-
-body[data-design="calme"] .nd-container-card--selected {
-  border-color: var(--nd-card-hover-border) !important;
-  background: var(--nd-subcard-bg);
-  box-shadow: inset 2px 0 0 var(--nd-accent);
-}
-
-body[data-design="calme"] .nd-status-dot {
-  width: 6px;
-  height: 6px;
-  box-shadow: none;
-  animation: none;
-}
-
-body[data-design="calme"] .nd-docker-stat-card {
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-design="calme"] .nd-docker-stat-value {
-  color: var(--nd-text);
-  text-shadow: none;
-}
-
-body[data-design="calme"] .nd-docker-stat-label {
-  color: var(--nd-text-dimmed);
-}
 
 /* Logs: the same monospace as the Terminal widget. */
 body[data-design="calme"] .nd-terminal {
   background: var(--nd-bg);
   font: var(--nd-type-code);
-}
-
-body[data-design="calme"] .nd-port-pill {
-  background: transparent;
 }
 
 /* The name of widgets without a title of their own: shown in edit mode, and
@@ -1144,7 +1065,7 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 10px;
+  margin: 0 -8px; padding: 0 8px;
   border-radius: 8px;
   min-width: 0;
 }
@@ -1277,13 +1198,6 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 /* ---------- Small shared bits ---------- */
 
 .ndc-tag {
-  padding: 0 5px;
-  border-radius: 4px;
-  background: var(--nd-subcard-bg);
-  color: var(--nd-text-dimmed);
-  font: var(--nd-type-label);
-  letter-spacing: var(--nd-track-label);
-  text-transform: uppercase;
 }
 
 /* ---------- Tailscale mesh ---------- */
@@ -1335,11 +1249,10 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 
 /* ---------- Network page tools ---------- */
 .nd-ports-list { display: flex; flex-direction: column; gap: 2px; max-height: 380px; padding-right: 2px; overflow-y: auto; scrollbar-width: thin; }
-.nd-port-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: default; }
-.nd-port-row:hover { background: var(--nd-subcard-bg); }
+.nd-port-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: default; }
 .nd-port-row--stopped { opacity: 0.6; }
 .nd-port-group { padding: 10px 0 4px; font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-dimmed); }
-.nd-port-tag { flex-shrink: 0; min-width: 3.4em; padding: 1px 0; text-align: center; font: var(--nd-type-detail-strong); font-variant-numeric: tabular-nums; color: var(--nd-accent); }
+.nd-port-tag { flex-shrink: 0; font: var(--nd-type-detail-strong); font-variant-numeric: tabular-nums; color: var(--nd-accent); }
 .nd-port-protocol { flex-shrink: 0; padding: 1px 4px; font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-dimmed); }
 .nd-port-protocol--exited { color: var(--nd-red); }
 
@@ -1375,31 +1288,6 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 .ndc-port { min-width: 2.6em; }
 
 /* ---------- Docker counters ---------- */
-.ndc-counters {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.ndc-counters > div { display: flex; flex-direction: column-reverse; gap: 4px; min-width: 0; }
-
-.ndc-counters dt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: var(--nd-type-note);
-  color: var(--nd-text-dimmed);
-}
-
-.ndc-counters dd {
-  margin: 0;
-  font: var(--nd-type-display);
-  letter-spacing: var(--nd-track-figure);
-  font-size: clamp(1.6rem, 12cqi, 2.2rem);
-  font-variant-numeric: tabular-nums;
-  color: var(--nd-text);
-}
 
 /* ---------- Settings (frame) ----------
    One surface, a text navigation with search on the left, and on the right
@@ -1420,37 +1308,6 @@ body[data-design="calme"] .nd-settings-modal.ndc-settings {
 }
 
 .ndc-settings-nav-top { display: flex; align-items: center; gap: 6px; }
-
-.ndc-settings-search {
-  flex: 1;
-  min-width: 0;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--nd-card-border);
-  border-radius: 6px;
-  background: var(--nd-bg);
-  color: var(--nd-text-dimmed);
-}
-
-.ndc-settings-search:focus-within { border-color: var(--nd-card-hover-border); }
-
-.ndc-settings-search input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--nd-text);
-  font: var(--nd-type-note);
-  /* The line box holds the descenders too: one pixel down puts the letters
-     themselves in the middle of the field. */
-  padding: 2px 0 0;
-}
-
-.ndc-settings-search input::-webkit-search-cancel-button { display: none; }
 
 .ndc-settings-nav-groups { display: flex; flex-direction: column; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
 
@@ -1479,7 +1336,7 @@ body[data-design="calme"] .nd-settings-modal.ndc-settings {
 }
 
 .ndc-settings-nav-item:hover { color: var(--nd-text); }
-.ndc-settings-nav-item.is-active { background: var(--nd-subcard-bg); color: var(--nd-text); }
+.ndc-settings-nav-item.is-active { background: var(--nd-accent); color: var(--nd-on-accent); }
 
 .ndc-settings-nav-empty { padding: 16px 10px; font: var(--nd-type-note); color: var(--nd-text-dimmed); }
 
@@ -1506,10 +1363,6 @@ body[data-design="calme"] .nd-settings-modal.ndc-settings {
 /* A settings page's search: the dashboard's field, full width, held at the top of the page while it scrolls
    (on the page's own opaque surface). */
 .ndc-page-search-bar { position: sticky; top: 0; z-index: 3; margin: -8px -34px 16px; padding: 8px 34px 12px; background: var(--nd-bg-surface); }
-.ndc-page-search.nd-search { max-width: none; width: 100%; }
-.ndc-page-search input { height: 36px !important; padding-right: 34px !important; background: var(--nd-subcard-bg) !important; border-color: var(--nd-card-border) !important; }
-.ndc-page-search input::-webkit-search-cancel-button { display: none; }
-.ndc-page-search :is(.nd-search-icon) { z-index: 1; }
 .ndc-page-search-empty { padding: 24px 2px; font: var(--nd-type-body); color: var(--nd-text-dimmed); }
 
 /* Small screens: the historical menu → section drill-down is kept. */
@@ -1538,8 +1391,6 @@ body[data-design="calme"] .ndc-settings select {
 body[data-design="calme"] .ndc-settings textarea.nd-input { height: auto; }
 
 .ndc-placement { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 8px; font: var(--nd-type-body); color: var(--nd-text-muted); }
-
-.ndc-tag--page { font: var(--nd-type-detail); text-transform: none; letter-spacing: 0; color: var(--nd-text); padding: 1px 7px; }
 
 /* Transitional: blocks the tabs still draw with inline styles (a light
    surface and a border) become hairline-separated rows, so there is never a
@@ -1729,7 +1580,7 @@ body[data-design="calme"] .ndc-settings .nd-settings-content button[style*="var(
 @media (prefers-reduced-motion: reduce) { .ndc-found { animation: none; background: color-mix(in srgb, var(--nd-accent) 12%, transparent); } }
 .ndc-crumb-link { padding: 0; border: none; background: transparent; color: inherit; font: inherit; cursor: pointer; text-transform: inherit; }
 .ndc-crumb-link:hover { color: var(--nd-accent); }
-.ndc-demo-tag { margin-left: 8px; cursor: help; }
+.ndc-demo-tag { margin-left: 8px; text-transform: capitalize; cursor: help; }
 
 /* Widgets hub (LibraryTab) */
 .ndc-lib-row {
@@ -1751,7 +1602,6 @@ body[data-design="calme"] .ndc-settings .nd-settings-content button[style*="var(
 }
 
 button.ndc-lib-row { cursor: pointer; }
-button.ndc-lib-row:hover { background: var(--nd-subcard-bg); border-radius: 6px; }
 .ndc-lib-icon { display: inline-flex; justify-content: center; }
 .ndc-lib-name { display: flex; align-items: center; min-width: 0; }
 .ndc-lib-pages { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
@@ -1836,7 +1686,7 @@ body[data-design="calme"] .nd-modal:not(.nd-settings-modal) h3 {
 
 body[data-design="calme"] .nd-modal:not(.nd-settings-modal) > div:first-child:has(> h3, > h2) { margin-bottom: 20px !important; }
 
-body[data-design="calme"] .nd-modal .nd-input { height: 36px; background: var(--nd-bg); }
+body[data-design="calme"] .nd-modal .nd-input { height: 36px; }
 body[data-design="calme"] .nd-modal textarea.nd-input { height: auto; }
 
 /* Notices written inline in dialogs (demo, hints): quiet text instead of a tinted box. */
@@ -1882,7 +1732,6 @@ body[data-design="calme"] .nd-page-library .nd-page-library-section h3 {
   color: var(--nd-text-muted);
   margin-bottom: 10px;
 }
-body[data-design="calme"] .nd-page-library-search:focus-within { border-color: var(--nd-card-hover-border); box-shadow: none; }
 
 /* ---------- Appearance options: outlines and background blur ---------- */
 body[data-outlines="off"] :is(.ndc-box, .nd-card, .nd-modal, .nd-settings-modal) {
@@ -2035,7 +1884,7 @@ body[data-design="calme"] .nd-modal-overlay:has(> .ndc-report) { --nd-overlay-bl
 .ndc-field-inline { display: flex; align-items: flex-end; gap: 10px; }
 .ndc-field-inline > .ndc-field-block { flex: 1; }
 
-.ndc-dialog .nd-input { height: 36px; background: var(--nd-bg); }
+.ndc-dialog .nd-input { height: 36px; }
 
 .ndc-check-list { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; border-top: 1px solid var(--nd-card-border); }
 
@@ -2132,8 +1981,7 @@ body[data-design="calme"] .nd-page-editor-alert {
 .ndc-logo-preview img { width: 22px; height: 22px; object-fit: contain; }
 
 /* Expandable sub-list inside a dialog (services of a category) */
-.ndc-sub-list { display: flex; flex-direction: column; border-top: 1px solid var(--nd-card-border); }
-.ndc-sub-item { border-bottom: 1px solid var(--nd-card-border); }
+.ndc-sub-list { display: flex; flex-direction: column; }
 .ndc-sub-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 2px; border: none; background: transparent; color: var(--nd-text-muted); font: var(--nd-type-body); text-align: left; cursor: pointer; }
 .ndc-sub-head:hover, .ndc-sub-item.is-open .ndc-sub-head { color: var(--nd-text); }
 .ndc-sub-logo { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -2144,11 +1992,10 @@ body[data-design="calme"] .nd-page-editor-alert {
 .ndc-form { display: flex; flex-direction: column; gap: 16px; }
 .ndc-form-row { display: flex; gap: 14px; }
 .ndc-form-panel { display: flex; flex-direction: column; gap: 14px; padding-top: 14px; border-top: 1px solid var(--nd-card-border); }
-.ndc-field-count { margin-left: 8px; padding: 0 6px; border-radius: 8px; background: var(--nd-subcard-bg); color: var(--nd-text); font: var(--nd-type-detail); }
+.ndc-field-count { margin-left: 8px; }
 .ndc-check-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .ndc-event-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--nd-card-border); font: var(--nd-type-body); color: var(--nd-text); }
 .ndc-dialog-body > *, .ndc-field-block > *, .ndc-form > * { flex-shrink: 0; }
-.ndc-dialog .ndc-settings-search { height: 36px; }
 
 /* ======================================================================
    One surface for every block (widgets, categories, Docker panels, logs,
@@ -2180,8 +2027,8 @@ body[data-design="calme"][class*="theme-"] {
   --nd-border: var(--nd-card-border);
 }
 
-body[data-design="calme"] :is(.ndc-box, .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-container-card),
-body[data-design="calme"][class*="theme-"] :is(.ndc-box, .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-container-card) {
+body[data-design="calme"] :is(.ndc-box, .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas),
+body[data-design="calme"][class*="theme-"] :is(.ndc-box, .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas) {
   background: var(--ndc-surface) !important;
   border-color: var(--ndc-surface-line);
 }
@@ -2196,13 +2043,6 @@ body[data-design="calme"][class*="theme-"] .nd-page-widget .nd-sidebar-card:not(
 body[data-design="calme"] .nd-terminal { color: var(--nd-text-muted); }
 
 /* Inside a surface: transparent, hairline only. */
-body[data-design="calme"] :is(.nd-docker-detail, .ndc-box) :is(.nd-docker-stat-card, .nd-port-pill) {
-  background: transparent !important;
-  border-color: var(--ndc-surface-line) !important;
-}
-
-body[data-design="calme"] .nd-container-card--selected { background: color-mix(in srgb, var(--nd-accent) 7%, var(--ndc-surface)) !important; }
-body[data-design="calme"] .nd-container-card:hover { background: color-mix(in srgb, var(--nd-text) 4%, var(--ndc-surface)) !important; }
 
 /* Header controls (the header widgets too): the same surface as the widgets. */
 body[data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
@@ -2220,19 +2060,17 @@ body[data-design="calme"] .nd-page-editor-bar {
 }
 
 /* Blur: every surface (header controls and edit bar included). */
-body[data-blur="on"][data-design="calme"] :is(.nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-container-card, .nd-page-editor-bar),
+body[data-blur="on"][data-design="calme"] :is(.nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-page-editor-bar),
 body[data-blur="on"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
   -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
   backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
 }
 
 /* No outlines: everywhere, header controls and edit bar included. */
-body[data-outlines="off"] :is(.nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-container-card, .nd-page-editor-bar, .nd-page-editor-alert, .ndc-dialog),
+body[data-outlines="off"] :is(.nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-page-editor-bar, .nd-page-editor-alert, .ndc-dialog),
 body[data-outlines="off"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
   border-color: transparent !important;
 }
-
-body[data-outlines="off"] .nd-container-card--selected { box-shadow: inset 2px 0 0 var(--nd-accent) !important; }
 
 /* Network map groups (dashed frames drawn inline). */
 body[data-outlines="off"] .nd-topology-canvas div[style*="1px dashed"] {
@@ -2321,13 +2159,6 @@ body[data-design="calme"] :is(.nd-service--bento-logo-large, .nd-service--bento-
   border: none !important;
   box-shadow: none !important;
 }
-
-body[data-outlines="off"][data-design="calme"] :is(.nd-docker-detail, .ndc-box) :is(.nd-docker-stat-card, .nd-port-pill) {
-  border-color: transparent !important;
-  background: color-mix(in srgb, var(--nd-text) 5%, transparent) !important;
-}
-
-body[data-outlines="off"][data-design="calme"] .nd-input:not(:focus) { border-color: transparent; }
 
 /* ---------- Alignment on the grid ----------
    The header uses the page side padding plus the grid margin, so its search
@@ -2677,12 +2508,6 @@ body.light {
 
 .ndc-title-note { font: var(--nd-type-detail); color: var(--nd-text-dimmed); white-space: nowrap; }
 
-.ndc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font: var(--nd-type-detail); color: var(--nd-text-muted); }
-.ndc-legend-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
-.ndc-legend-mark { width: 10px; height: 2px; border-radius: 1px; flex-shrink: 0; }
-.ndc-legend-mark.is-square { width: 8px; height: 8px; border-radius: 2px; }
-.ndc-legend-note { margin-left: auto; color: var(--nd-text-dimmed); }
-
 /* Device */
 .ndc-dev { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .ndc-dev.is-offline > :not(.ndc-dev-head):not(.ndc-dev-error) { opacity: 0.45; }
@@ -2790,7 +2615,6 @@ body.light {
 .ndc-dev--small .ndc-dev-group--value { --fit-min: 110px; --fit-max: none; }
 .ndc-dev-group--bar { display: flex; flex-direction: column; gap: 11px; padding-top: 2px; }
 .ndc-dev-group--chart { display: grid; --fit-min: 240px; --fit-max: 360px; grid-template-columns: repeat(auto-fill, minmax(min(var(--fit-min), 100%), 1fr)); gap: 14px 18px; }
-.ndc-dev-range { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font: var(--nd-type-detail); color: var(--nd-text-muted); }
 
 /* One-measure widgets */
 .ndc-metric-list { min-width: 0; }
@@ -2813,7 +2637,7 @@ body.light {
 .ndc-group-drag { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 4px; border: none; border-radius: 4px; background: transparent; color: var(--nd-text-dimmed); font: var(--nd-type-micro); cursor: grab; touch-action: none; }
 .ndc-group-drag:hover, .ndc-group-drag:focus-visible { color: var(--nd-accent); background: var(--nd-subcard-bg); }
 .ndc-group-drag:active { cursor: grabbing; }
-.ndc-metric-list .ndc-m--value .ndc-m-label { font: var(--nd-type-detail); text-transform: none; letter-spacing: 0; color: var(--nd-text-muted); }
+:is(.ndc-metric-list, .ndc-dev-group--value) .ndc-m--value .ndc-m-label { font: var(--nd-type-detail); text-transform: none; letter-spacing: 0; color: var(--nd-text-muted);  order: 1; }
 .ndc-metric-list .ndc-m--bar .ndc-m-label { font: var(--nd-type-note); text-transform: none; letter-spacing: 0; color: var(--nd-text); }
 
 /* Fleet rows */
@@ -2844,8 +2668,7 @@ body.light {
 }
 
 /* Colour swatches and picker */
-.ndc-swatch-button { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--nd-card-border); border-radius: 8px; background: transparent; cursor: pointer; }
-.ndc-swatch-button:hover { border-color: var(--nd-card-hover-border); }
+.ndc-swatch-button { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 8px; cursor: pointer; }
 /* The current colour, shown (not pressed). */
 .ndc-color-well { display: inline-block; width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.25); }
 .ndc-color-well.is-large { width: 34px; height: 34px; border-radius: 8px; }
@@ -2897,8 +2720,7 @@ body.light {
    Integrations page, connection dialogs and first steps in the widgets
    ====================================================================== */
 .ndc-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
-.ndc-setup-step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--nd-card-border); border-radius: 8px; min-width: 0; }
-.ndc-setup-step.is-done { border-color: color-mix(in srgb, var(--nd-green) 35%, var(--nd-card-border)); }
+.ndc-setup-step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-width: 0; }
 .ndc-setup-number { width: 22px; height: 22px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--nd-subcard-bg); color: var(--nd-text); font: var(--nd-type-detail); font-variant-numeric: tabular-nums; }
 .is-done > .ndc-setup-number { background: transparent; color: var(--nd-green); }
 .ndc-setup-label { flex: 1; min-width: 0; font: var(--nd-type-body); color: var(--nd-text); }
@@ -2908,7 +2730,7 @@ body.light {
 .ndc-test.is-error { color: var(--nd-red); }
 .ndc-test svg { flex-shrink: 0; margin-top: 1px; }
 
-.ndc-callout { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border-radius: 8px; border: 1px dashed color-mix(in srgb, var(--nd-accent) 45%, var(--nd-card-border)); background: color-mix(in srgb, var(--nd-accent) 5%, transparent); }
+.ndc-callout { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; }
 .ndc-callout-title { font: var(--nd-type-body-strong); color: var(--nd-text); }
 .ndc-callout-text { font: var(--nd-type-note); color: var(--nd-text-muted); }
 .ndc-source-row { flex-wrap: nowrap; }
@@ -2916,18 +2738,17 @@ body.light {
 /* First steps inside a widget */
 
 /* Integrations page, second pass: connections set up, then the tiles to add one. */
-.ndc-int-page .ndc-setup-step { width: 100%; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.ndc-int-page .ndc-setup-step:hover { border-color: var(--nd-card-hover-border); }
-.ndc-setup-step.is-next { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-card-border)); }
+.ndc-int-page .ndc-setup-step { width: 100%;  font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ndc-setup-step.is-next { border-color: var(--nd-accent); }
 .ndc-setup-step.is-next .ndc-setup-number { background: var(--nd-accent); color: var(--nd-bg); }
 .ndc-setup-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
 .ndc-setup-state { font: var(--nd-type-detail); color: var(--nd-text-dimmed); }
 .ndc-int-section { display: flex; flex-direction: column; gap: 10px; }
 .ndc-int-logo { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 8px; background: color-mix(in srgb, var(--nd-text) 6%, transparent); color: var(--nd-text-muted); }
 .ndc-int-logo img { object-fit: contain; display: block; }
-.ndc-int-rows { display: flex; flex-direction: column; border: 1px solid var(--nd-card-border); border-radius: 8px; overflow: hidden; }
+.ndc-int-rows { display: flex; flex-direction: column; overflow: hidden; }
 .ndc-int-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-width: 0; }
-.ndc-int-row + .ndc-int-row { border-top: 1px solid var(--nd-card-border); }
+.ndc-int-row + .ndc-int-row { border-top: 1px solid var(--nd-line); }
 .ndc-int-row-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .ndc-int-row-name { font: var(--nd-type-body); color: var(--nd-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-int-row-details { font: var(--nd-type-detail); color: var(--nd-text-dimmed); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2940,8 +2761,7 @@ body.light {
 .ndc-int-empty { font: var(--nd-type-note); color: var(--nd-text-dimmed); padding: 12px; border: 1px dashed var(--nd-card-border); border-radius: 8px; }
 .ndc-int-add-label { margin-top: 4px; font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-dimmed); }
 .ndc-int-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; }
-.ndc-int-tile { display: flex; align-items: center; gap: 11px; padding: 10px 12px; min-width: 0; border: 1px solid var(--nd-card-border); border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
-.ndc-int-tile:hover, .ndc-int-tile:focus-visible { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-card-border)); background: color-mix(in srgb, var(--nd-accent) 5%, transparent); }
+.ndc-int-tile { display: flex; align-items: center; gap: 11px; padding: 10px 12px; min-width: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
 .ndc-int-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ndc-int-tile-name { font: var(--nd-type-body); color: var(--nd-text); }
 .ndc-int-tile-desc { font: var(--nd-type-detail); color: var(--nd-text-dimmed); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -2956,9 +2776,6 @@ body[data-design="calme"] {
 body[data-design="calme"].light {
   --ndc-well: color-mix(in srgb, #000 5%, var(--ndc-surface));
 }
-body[data-design="calme"] :is(.nd-docker-detail, .ndc-box) .nd-docker-stat-card {
-  background: var(--ndc-well) !important;
-}
 /* Terminals (container logs, Terminal widget) take the theme's surface by
    default; "Darker" sets them in a deeper well, clearly apart from the card. */
 body[data-design="calme"] {
@@ -2972,7 +2789,6 @@ body[data-design="calme"][class*="theme-"] .nd-terminal.is-dark {
   background: var(--ndc-terminal-dark) !important;
 }
 body[data-design="calme"] .nd-terminal { color: var(--nd-text); }
-body[data-design="calme"] .nd-docker-stat-label { color: var(--nd-text-muted); }
 
 /* Header controls follow the corner setting like the cards (6 px by default). */
 body[data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
@@ -3016,12 +2832,9 @@ body[data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-u
 /* Fields, the chosen Docker host and network map cards use the same recessed
    well as the Docker logs and stats instead of the theme's near-black base
    (dialogs keep their own field background). */
-body[data-design="calme"] .nd-input,
 body[data-design="calme"] .ndc-map-node {
   background: var(--ndc-well);
 }
-body[data-design="calme"] .nd-modal .nd-input,
-.ndc-dialog .nd-input { background: var(--nd-bg); }
 
 /* No outlines, header too: as specific as the header surface rule above
    (its :not() chain otherwise wins and keeps the border). */
@@ -3040,10 +2853,8 @@ body[data-outlines="off"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-s
 .ndc-host .nd-spin { color: var(--nd-text-dimmed); flex-shrink: 0; }
 .ndc-hosts .nd-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Counters under the hosts, in the same widget. */
-.ndc-hosts ~ .ndc-counters { margin-top: 18px; }
 .ndc-hosts--select > .nd-custom-select { flex: 0 1 300px; }
 .ndc-host-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
-.ndc-counters.is-loading dd { color: var(--nd-text-dimmed); }
 .ndc-merge-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 0; font: var(--nd-type-detail); color: var(--nd-text-dimmed); }
 
 /* Themes tint the accent, surfaces and hover states, not the secondary text:
@@ -3104,7 +2915,7 @@ body[data-design="calme"] .nd-service-tooltip-arrow { color: var(--nd-text-dimme
 /* Settings → Media: the logo library. */
 .ndc-media-bar { margin-bottom: 10px; }
 .ndc-media-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px; }
-.ndc-media-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 8px 8px 8px; border: 1px solid var(--nd-card-border); border-radius: 6px; }
+.ndc-media-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 8px 8px 8px; }
 .ndc-media-thumb { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: 6px; background: var(--nd-icon-bg); overflow: hidden; }
 .ndc-media-thumb img { max-width: 26px; max-height: 26px; object-fit: contain; }
 .ndc-media-text { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }
@@ -3133,7 +2944,7 @@ body[data-design="calme"] .nd-service-tooltip-arrow { color: var(--nd-text-dimme
 .ndc-backup-date { font: var(--nd-type-body); color: var(--nd-text); }
 .ndc-backup-sub { font: var(--nd-type-note); color: var(--nd-text-dimmed); }
 .ndc-backup-actions { display: inline-flex; gap: 2px; flex-shrink: 0; }
-.ndc-restore { padding: 14px 16px; border-radius: 6px; background: var(--ndc-well); }
+.ndc-restore { padding: 14px 16px; }
 .ndc-restore-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .ndc-restore-title { font: var(--nd-type-body); color: var(--nd-text); }
 .ndc-restore-steps { margin: 0; padding-left: 18px; list-style: decimal; display: flex; flex-direction: column; gap: 6px; font: var(--nd-type-note); color: var(--nd-text-muted); }
@@ -3147,8 +2958,7 @@ body[data-design="calme"] .nd-service-tooltip-arrow { color: var(--nd-text-dimme
 
 /* Settings → Help. */
 .ndc-help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 8px; }
-.ndc-help-card { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--nd-card-border); border-radius: 6px; color: var(--nd-text); text-decoration: none; transition: border-color 0.14s ease, background 0.14s ease; }
-.ndc-help-card:hover { border-color: color-mix(in srgb, var(--nd-accent) 50%, var(--nd-card-border)); background: color-mix(in srgb, var(--nd-text) 3%, transparent); }
+.ndc-help-card { display: flex; align-items: center; gap: 10px; padding: 11px 12px; color: var(--nd-text); text-decoration: none; transition: border-color 0.14s ease, background 0.14s ease; }
 .ndc-help-card:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 2px; }
 .ndc-help-icon { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: 6px; background: var(--nd-icon-bg); color: var(--nd-text-muted); }
 .ndc-help-card:hover .ndc-help-icon, .ndc-help-card:hover .ndc-help-arrow { color: var(--nd-accent); }
@@ -3254,7 +3064,7 @@ body[data-design="calme"] .nd-page-grid--compact-editing .nd-page-widget.is-acti
   .ndc-set-row-control .ndc-slider input[type="range"] { flex: 1; width: auto; min-width: 0; }
 }
 
-button.ndc-help-card { font: inherit; text-align: left; background: transparent; cursor: pointer; width: 100%; }
+button.ndc-help-card { font: inherit; text-align: left; cursor: pointer; width: 100%; }
 
 /* Page footer: the dashboard signature, under the last widgets or at the
    bottom of a short page. For admins it toggles the secret categories. */
@@ -3298,16 +3108,12 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-docker-resource-tools { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(140px, 180px) minmax(180px, 220px); align-items: center; gap: 12px; margin-bottom: 12px; }
 .nd-docker-resource-tools .nd-input, .nd-docker-resource-pagination .nd-input { width: 100%; min-width: 0; height: 38px; font: var(--nd-type-note); border-radius: 6px; }
 .nd-docker-resource-tools select { padding-right: 24px; }
+.nd-docker-resource-query > .nd-search-field { flex: 1; }
 .nd-docker-resource-query { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.nd-docker-resource-search { flex: 1; position: relative; display: block; min-width: 0; }
-.nd-docker-resource-search > svg { position: absolute; left: 12px; top: 12px; color: var(--nd-text-dimmed); pointer-events: none; }
-.nd-docker-resource-search .nd-input { padding-left: 36px; padding-right: 38px; }
-.nd-docker-resource-search input::-webkit-search-cancel-button { display: none; }
 .nd-docker-resource-sort { display: flex; align-items: end; gap: 6px; min-width: 0; }
 .nd-docker-resource-sort > .nd-custom-select { flex: 1; min-width: 0; }
 .nd-docker-resource-selection { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 12px; margin-bottom: 12px; border-radius: 6px; background: color-mix(in srgb, var(--nd-accent) 8%, var(--nd-bg)); border: 1px solid var(--nd-card-border); font: var(--nd-type-note); }
 .nd-docker-resource-selection > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.nd-docker-resource-list.nd-docker-detail { padding: 0; min-width: 0; overflow: hidden; }
 .nd-docker-resource-table { width: 100%; border-collapse: collapse; table-layout: fixed; font: var(--nd-type-note); }
 .nd-docker-resource-check-col { width: 48px; }
 .nd-docker-resource-status-col { width: 142px; }
@@ -3399,7 +3205,7 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-custom-select-menu { color: var(--nd-text); font-family: inherit; overscroll-behavior: contain; }
 .nd-custom-select-option { min-width: 0; min-height: 36px; gap: 10px; background: transparent; outline-offset: -2px; }
 .nd-custom-select-option > span { min-width: 0; overflow-wrap: anywhere; }
-.nd-custom-select-option.is-selected { background: var(--nd-accent-glow); }
+.nd-custom-select-option.is-selected { background: var(--nd-accent) !important; color: var(--nd-on-accent) !important; }
 .nd-custom-select-option:not(.is-selected):hover,
 .nd-custom-select-option:not(.is-selected):focus-visible { background: var(--nd-subcard-bg); }
 .nd-custom-select-option:focus-visible { outline: 1px solid var(--nd-accent); }
@@ -3417,7 +3223,6 @@ body[data-design="calme"] .nd-custom-select > .nd-input:focus:not(:focus-visible
 .ndc-ctrs-bar > .nd-custom-select { flex: 1; min-width: 0; }
 
 /* A forecast still shown while its refresh fails: a quiet amber dot by the title. */
-.ndc-stale-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--nd-yellow); opacity: 0.8; }
 
 /* A widget that is not set up yet: a quiet title, one line, one discreet button. */
 .ndc-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 14px 6px; text-align: center; }
@@ -3441,7 +3246,7 @@ button.ndc-bookmark-fold:hover { color: var(--nd-text); background: color-mix(in
 .ndc-bookmark-count { margin-left: 8px; color: var(--nd-text-dimmed); font: var(--nd-type-detail); }
 
 /* A widget still being shaped: a quiet word beside its name. */
-.nd-page-library-badge { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--nd-card-hover-border); border-radius: 4px; color: var(--nd-text-muted); font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; vertical-align: 2px; }
+.nd-page-library-badge { margin-left: 8px; vertical-align: 2px; }
 
 /* ---------- Glass: the wallpaper veil, and translucent surfaces drawn like the sign-in card ----------
    With a background blur, hairlines become light and translucent instead of solid dark lines, and the blur
@@ -3600,17 +3405,16 @@ body[data-design="calme"] .nd-hw-menu--segmented.nd-menu-style-sample .nd-header
 .nd-hw-menu.has-per-row .nd-header-menu > .nd-header-tab { justify-content: center; }
 .nd-hw-menu.has-per-row .nd-header-menu > .nd-header-tab > .nd-header-tab-link { flex: 1; justify-content: center; }
 /* A field set straight on the page, not inside a block, is a widget edge too. */
-.nd-docker-container-list > div > .nd-input { border-radius: var(--nd-field-radius); }
 /* "Others": a sub-menu inside it shows as a small heading over its pages. */
 .nd-header-more-heading { margin: 6px 10px 2px; font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-dimmed); }
 .nd-header-more-heading:first-child { margin-top: 2px; }
 
 /* Menu dialog: sub-menus, each a name and the pages it gathers. */
-.nd-menu-groups { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--nd-card-border); }
+.nd-menu-groups { margin-top: 6px; }
 .nd-menu-groups-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.nd-menu-groups-title { font: var(--nd-type-part-title); color: var(--nd-text); }
+.nd-menu-groups-title { font: var(--nd-type-section); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-muted); }
 .nd-menu-groups-empty { margin: 0; font: var(--nd-type-note); color: var(--nd-text-muted); }
-.nd-menu-group { padding: 10px; border: 1px solid var(--nd-card-border); border-radius: 8px; margin-bottom: 8px; }
+.nd-menu-group { padding: 10px; margin-bottom: 8px; }
 .nd-menu-group-head { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
 .nd-menu-group-head .nd-input { flex: 1; min-width: 0; height: 32px; }
 
@@ -3738,7 +3542,7 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .ndw-terminal-machine { flex: 0 1 240px; min-width: 140px; }
 .ndw-terminal-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* The session's state, a dot after each machine's name. */
-.ndw-terminal-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--nd-accent); }
+.ndw-terminal-dot { background: var(--nd-green); }
 .ndw-terminal-dot.is-connecting { animation: ndw-terminal-wait 1.2s ease-in-out infinite; }
 .ndw-terminal-dot.is-ended { background: var(--nd-text-muted); }
 .ndw-terminal-dot.is-error { background: var(--nd-red); }
@@ -3790,3 +3594,14 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
   .nd-docker-tabs .nd-tab > svg { display: none; }
   .ndc-set-row:has(> .ndc-set-row-control > .nd-switch:only-child) { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
 }
+
+/* ---------- The containers of a host: a list in one surface ---------- */
+.nd-docker-container-list { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.nd-container-card { padding: 9px 10px; border-radius: 6px; cursor: pointer; transition: background 0.15s ease; }
+.nd-container-card:hover { background: var(--nd-fill); }
+.nd-container-card.is-selected { background: var(--nd-fill-strong); }
+.nd-container-card:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: -2px; }
+.nd-docker-stats { margin-bottom: 18px; }
+.nd-docker-resource-list { min-width: 0; overflow: hidden; margin-top: 4px; }
+.nd-ports-search { margin-bottom: 8px; }
+.ndc-counters[aria-busy="true"] { opacity: 0.5; }

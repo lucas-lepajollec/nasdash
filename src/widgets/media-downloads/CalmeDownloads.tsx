@@ -11,10 +11,11 @@ import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/Calme
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
 import { CalmeWidget } from '../calme';
 import { bounded, DataError, useRelativeTime, useShowMore, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
-import { AreaChart, Figure, Ring } from '@/components/widgets/media/visual';
+import { AreaChart, Ring } from '@/components/widgets/media/visual';
 import { ArrSetup, chosenSources, FailuresNote, SourcesField, useByteFormat, useConnections, useEta } from '@/components/widgets/media/arr';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 /** Speed samples kept per client for the curve (one per refresh, 3 s apart: three minutes). */
 const SAMPLES = 60;
@@ -134,7 +135,7 @@ function Client({ client, samples, chart, count, busy, onAct }: { client: Downlo
   const itemControl = client.canControl && !(client.clientPaused && (client.type === 'sabnzbd' || client.type === 'nzbget'));
   return (
     <>
-      <div className="ndw-mx-figures">
+      <Figures>
         {rest && !client.sessionDownloaded && !client.items.length ? (
           <span className="ndw-mx-empty">
             <span className="ndw-mx-calm">{t('widgets.arr.nothingDownloading')}</span>
@@ -142,20 +143,20 @@ function Client({ client, samples, chart, count, busy, onAct }: { client: Downlo
           </span>
         ) : rest && received ? (
           <>
-            <Figure size="xl" label={t('widgets.arr.received')} value={received.number} unit={received.unit} />
-            {sent && <Figure size="medium" tone="muted" label={t('widgets.arr.sent')} value={sent.number} unit={sent.unit} />}
+            <Figure size="l" label={t('widgets.arr.received')} value={received.number} unit={received.unit} />
+            {sent && <Figure tone="muted" label={t('widgets.arr.sent')} value={sent.number} unit={sent.unit} />}
           </>
         ) : (
           <>
-            <Figure size="xl" label={<><ArrowDown size={11} aria-hidden="true" />{t('widgets.arr.download')}</>} value={down.value} unit={down.unit} />
-            {up && <Figure size="medium" tone="muted" label={<><ArrowUp size={11} aria-hidden="true" />{t('widgets.arr.upload')}</>} value={up.value} unit={up.unit} />}
+            <Figure size="l" label={t('widgets.arr.download')} value={down.value} unit={down.unit} />
+            {up && <Figure tone="muted" label={t('widgets.arr.upload')} value={up.value} unit={up.unit} />}
           </>
         )}
         <span className="ndw-mx-figures-end">
           {rest && !!client.sessionDownloaded && <span className="ndw-mx-meta">{[`${down.value} ${down.unit}`, up ? `↑ ${up.value} ${up.unit}` : ''].filter(Boolean).join(' · ')}</span>}
           {client.freeBytes !== undefined && <span className="ndw-mx-meta">{t('widgets.arr.free', { size: bytes.size(client.freeBytes) })}</span>}
         </span>
-      </div>
+      </Figures>
       {chart && samples.length >= 4 && <AreaChart values={samples.map(([value]) => value)} ghost={samples.map(([, value]) => value)} muted={rest} />}
       {counts.length > 0 && <span className="ndw-mx-meta">{counts.join(' · ')}</span>}
       {items.length > 0 && (

@@ -11,8 +11,9 @@ import { CalmeOrderList, CalmeRow, CalmeSlider } from '@/components/modals/setti
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useBoxWidth, useRelativeTime, useStableGrid } from '@/components/widgets/content/kit';
-import { Backdrop, Fan, Figure } from '@/components/widgets/media/visual';
+import { Backdrop, Fan } from '@/components/widgets/media/visual';
 import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const SHOWS = ['both', 'recent', 'platforms'] as const;
 const DISPLAYS = ['covers', 'list'] as const;
@@ -119,12 +120,12 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
   const plain = platforms.filter(platform => !pictured.includes(platform)).slice(0, 12);
   return (
     <div className="ndw-kit ndw-retro" ref={box}>
-      <div className="ndw-mx-figures is-wrap">
-        <Figure size="large" value={number.format(data.totals.games)} unit={t('widgets.retro.games')} />
-        <Figure size="large" value={number.format(data.totals.platforms)} unit={t('widgets.retro.platformsUnit')} />
-        {data.totals.saves ? <Figure size="large" value={number.format(data.totals.saves)} unit={t('widgets.retro.savesUnit')} /> : null}
+      <Figures>
+        <Figure size="l" value={number.format(data.totals.games)} label={t('widgets.retro.games')} />
+        <Figure size="l" value={number.format(data.totals.platforms)} label={t('widgets.retro.platformsUnit')} />
+        {data.totals.saves ? <Figure size="l" value={number.format(data.totals.saves)} label={t('widgets.retro.savesUnit')} /> : null}
         {data.totals.sizeBytes ? <span className="ndw-mx-figures-end"><span className="ndw-mx-meta">{formatBytes(data.totals.sizeBytes, language)}</span></span> : null}
-      </div>
+      </Figures>
       {show !== 'recent' && pictured.length > 0 && (
         <div className="ndw-mx-shelves is-small is-fill" style={{ '--ndw-cols': columns } as React.CSSProperties}>
           {pictured.map((platform, index) => {

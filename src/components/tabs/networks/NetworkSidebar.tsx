@@ -1,12 +1,13 @@
 import { demoFetch } from '@/lib/demoTransport';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, ShieldAlert, CheckCircle, AlertTriangle, RefreshCw, HelpCircle, Network } from 'lucide-react';
+import { ShieldAlert, CheckCircle, AlertTriangle, RefreshCw, HelpCircle, Network } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 
 import { buildPortInventory, type PortEntry } from './portInventory';
+import { SearchField } from '@/components/ui/SearchField';
 
 /** Where a port was found, in the interface language: the service category, the Docker host, or both. */
 function sourceLabel(item: PortEntry, t: (key: string) => string): string {
@@ -170,16 +171,7 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
           </div>
   
           {/* Search */}
-          <div style={{ position: 'relative', marginBottom: 8 }}>
-            <Search size={13} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--nd-text-dimmed)', pointerEvents: 'none' }} />
-            <input
-              className="nd-input"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder={t("Rechercher port, IP, nom...")}
-              style={{ paddingLeft: 30, font: 'var(--nd-type-body)', height: 32 }}
-            />
-          </div>
+          <SearchField size="s" className="nd-ports-search" value={searchQuery} onChange={setSearchQuery} label={t("Rechercher port, IP, nom...")} />
   
           {/* Ports list container */}
           <div className="nd-ports-list">

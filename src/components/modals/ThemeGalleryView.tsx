@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Search } from 'lucide-react';
+import { } from 'lucide-react';
 import { useConfig } from '@/hooks/useConfig';
 import { Emoji } from '../shared/Emoji';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeInfo } from './settings/shared/CalmeControls';
 import { Choices, Segmented } from '@/components/ui/Choices';
 import { ThemePreview } from '@/components/modals/ThemePreview';
+import { SearchField } from '@/components/ui/SearchField';
 
 export interface ThemeDefinition {
   key: string;
@@ -450,10 +451,7 @@ export default function ThemeGalleryView({ currentTheme, onSelectTheme, onClose,
         />
         {galleryMode === 'themes' && (
           <>
-            <label className="ndc-settings-search ndc-gallery-search">
-              <Search size={14} aria-hidden="true" />
-              <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('settings.calme.searchTheme')} aria-label={t('settings.calme.searchTheme')} />
-            </label>
+            <SearchField className="ndc-gallery-search" value={search} onChange={setSearch} label={t('settings.calme.searchTheme')} />
             <Segmented
               label={t('settings.calme.mode')}
               value={activeTab}

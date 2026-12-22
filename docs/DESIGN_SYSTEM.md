@@ -8,7 +8,8 @@ widget, dialog or page takes everything from here and never sets its own values.
 | Text | done | `src/app/tokens.css`, checked by `src/app/tokens.test.ts` |
 | Buttons, menu of actions | done | `src/components/ui/Button.tsx`, `src/app/buttons.css`, checked by `Button.test.tsx` |
 | Tabs, choices, switches, boxes | done | `src/components/ui/Choices.tsx` and `Checks.tsx`, `src/app/choices.css`, checked by `Choices.test.tsx` |
-| Everything else | to do, in the order of [DESIGN_INVENTORY.md](DESIGN_INVENTORY.md) | |
+| Numbers, states, rows, bars, chart keys, tiles, covers, tags, fields, messages, dialogs | done | `src/components/ui/Parts.tsx` and `SearchField.tsx`, `src/app/parts.css` |
+| What stays one of a kind | list | [DESIGN_INVENTORY.md](DESIGN_INVENTORY.md) |
 
 Principles: quiet surfaces, one accent used sparingly, hierarchy through colour
 and weight before size, and the user's choices (theme, accent, font, corners,
@@ -181,21 +182,52 @@ Never a hand-made `role="tab"`, `role="radio"`, switch or box: a component of
 ### Sizes and variants
 
 - `Tabs`: `m` when they split the whole widget, `s` for one part of it or for a list the user makes longer (feeds). `variant="surface"` only where there is no card behind, on the page itself; `end` holds what sits beside them. `count` for a number, never a bracket in the label.
-- `Segmented`: `m` in dialogs and settings, `s` inside a widget. In a dialog it takes the whole width, and a second line rather than cut words.
+- `Segmented`: `m` in dialogs and settings, `s` inside a widget. It is as wide as its words, at the end of the line of its name; when that does not fit it goes under it.
 - `Choices`: `frame="picture"` fills the frame, `sample` (default) centres a sample on a quiet ground. `min` sets how many fit on a line. `follow={false}` when choosing closes the window.
 - `Chip`: `pressed` for a choice; without it, a shortcut (`tone="accent"` when it must be seen). `onRemove` adds the cross.
 - `Switch`: `label` when a row already says what it does, or the words as children.
 
 ### What is chosen looks the same everywhere
 
-- The text goes from muted to full strength. Weight and size do not change, so nothing moves.
-- Choices that share a frame (`Segmented`, `Tabs` on a surface): a quiet ground behind the chosen one. No accent: a page of settings holds many.
-- Choices with a frame each (`Choices`, `OptionCard`, `Chip`): the accent around the chosen one, even when the user hides outlines.
-- Tabs in a widget: the accent under the current one.
-- Yes or no (`Switch`, boxes): filled with the accent, their mark in `--nd-on-accent`.
+- **Filled with the accent**, with `--nd-on-accent` on it: a value (`Segmented`), a chip, the tabs of a page, the current page of the settings, the current step of the guide, an entry of a drop-down list, a ticked box, a switch that is on.
+- **Ringed with the accent** when it shows a picture or a sentence (`Choices`, `OptionCard`), so as to leave it clean.
+- **Underlined with the accent** for the tabs of a widget.
+- Never a tint of the accent with coloured text. A row that is open beside its details (a container) takes `--nd-fill-strong`.
 
 ### Rules
 
 - A group is one stop of the Tab key; arrows, Home and End move inside it. The components do it: nothing to add, except `onKeyDown={moveChoice}` on a `radiogroup` you lay out yourself (`OptionCard`, `Swatch`).
 - Every group and every bare switch or box has a `label`.
 - Navigation keeps its own drawing: header menu (four styles, chosen by the user), dock, settings list, page sheet and dots on phones.
+
+## What a widget shows
+
+| What | How | Never |
+| --- | --- | --- |
+| a number | `<Figures><Figure value unit label /></Figures>`: the number, and what it is **under** it | the label above, beside, or lines between numbers |
+| the one number the widget is about | `<Figure size="l">` | two of them side by side, unless they are a pair (download, upload) |
+| fine, wrong, waiting | `<StatusDot state />`, **before** the name; at the end of the line when the row starts with a logo | an edge, an icon or a coloured background |
+| a share of something | name on the left, detail and value on the right, a 4 px bar under them | a bar beside its name |
+| the key of a chart or a ring | `<Legend items />` | dots (they are states) or dashes |
+| a list | rows apart by their space, aligned with the rest of the widget; `--nd-fill` under the pointer | lines between rows |
+| rows holding several measures, a table | lines (`--nd-line`) | |
+| a small card in a widget, a dialog or the settings | a tile: `--nd-fill`, `--nd-tile-radius`, no outline | an outline, a shadow, a frame of its own colour |
+| a cover, a photo | `--nd-cover-radius` | a radius by hand |
+| a picture behind a title, a shelf | `--nd-tile-radius` | |
+| a word in a box (a page, a port, "demo") | a tag, `ndc-tag` | upper case, a coloured word or ground |
+| playing from a list | `IconButton variant="soft" round`; `solid` for the one player | a white or coloured disc per row |
+
+The category reachability marks (tick and cross) and the tinted durations of the timer are chosen exceptions.
+
+## Fields
+
+- `.nd-input` for a field or a drop-down list, `<SearchField>` to find something: `--nd-fill`, no outline, the accent around it when typing. 36 high, 32 in a widget, 40 to 44 on phones.
+- Only what sits on the page itself (the header's search) takes the surface of the widgets.
+
+## Dialogs and settings
+
+- One setting per line: its name on the left, what sets it on the right (`CalmeRow`, or `CalmeField` around a `Segmented` or a `CustomSelect`, which does it by itself). What needs the width (an address, a text) goes under its name.
+- No lines in a dialog, space does it; the pages of the settings, which are long, keep them.
+- Boxes to tick go on two columns from five.
+- Groups inside a dialog take a `section` title.
+- Nothing to show: one centred `note`, no frame.

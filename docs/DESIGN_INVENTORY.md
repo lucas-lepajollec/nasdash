@@ -1,8 +1,8 @@
 # Design inventory
 
 Every kind of element the interface draws, and the few that are one of a kind.
-Working list of the harmonisation: one part at a time, over the whole app. Rules
-of the finished parts are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+Where the harmonisation started from, and what stays one of a kind. The rules are
+in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
 
 Made on 2026-12-22 from the source and the running demo (pages, editing, widget
 styles, dialogs, settings, phone, sign-in and first-run guide). "Variants" counts
@@ -11,59 +11,7 @@ the classes that draw the element today.
 1. **Text**: done.
 2. **Buttons**: done.
 3. **Tabs, choices, switches and boxes**: done. Navigation (header menu, dock, settings list, page sheet and dots) keeps its own drawing.
-
-## 4. Fields and settings
-
-| Element | Variants | Proposed models | Drawn by |
-| --- | --- | --- | --- |
-| Fields | 23 | field, search, long text, file drop | `nd-input` `nd-search` `ndc-settings-search` `ndc-page-search` `ndw-bookmark-search` `nd-docker-resource-search` `nd-page-library-search` `ndc-market-search` `ndw-music-searchbar` `nd-hw-search` `ndw-todo-add` `ndw-timer-custom` `ndw-note-editor` `ndc-title-input` `ndc-code` `nd-input` (textarea) `ndc-password` `ndc-emoji-input` `ndc-report-drop` `ndc-logo-field` `nd-header-tab-input` `ndw-pxy-name-input` `ndc-source-form` |
-| Drop-down lists | 6 | one | `nd-custom-select` `ndc-task-select` `ndc-dlg-select` `ndc-hosts--select` `ndw-terminal-machine` `nd-custom-select-menu` |
-| Sliders | 2 | one | `ndc-slider` `ndw-music-seek` |
-| Setting rows | 20 | one setting, editable list, ordered list | `ndc-set-row` `ndc-field-block` `ndc-set-heading` `ndc-order-item` `ndc-set-list-row` `ndc-set-list-item` `ndc-dlg-metric` `ndc-task-row` `ndc-access` `ndc-backup` `ndc-lib-row` `ndc-inline-row` `ndw-api-field` `nd-page-settings-item` `nd-mobile-order-row` `nd-menu-group` `ndc-bookmark-row` `ndc-source-row` `ndc-host` `ndc-event-row` |
-
-## 5. Rows, states and badges
-
-| Element | Variants | Proposed models | Drawn by |
-| --- | --- | --- | --- |
-| List rows | 35 | plain row, row with a picture | `ndc-mesh-device` `ndc-ctr` `ndc-action--list` `ndc-cal-event` `ndw-kit-row` `ndw-upd-row` `ndw-cert-row` `ndw-req-row` `ndw-notif-row` `ndw-read-item` `ndw-todo-list>li` `ndw-pxy-machine` `ndw-uptime-row` `ndw-media-row` `ndw-mx-qrow` `ndw-mx-approw` `ndw-mx-line` `ndw-mx-dl` `ndw-mx-qitem` `ndw-market-row` `ndw-market-bar-row` `ndw-rss-row` `ndw-rss-headline` `ndw-music-next-row` `ndw-game` `ndw-bookmark` `nd-service` `nd-port-row` `ndc-fleet-row` `ndw-dns-barrow` `ndw-repo-list>*` `ndc-maplist-node` `ndw-api-list>li` `ndc-m--bar` `ndw-notif-step` |
-| Tables | 3 | one | `nd-docker-resource-table` `ndw-api-table` `ndw-pxy-table` |
-| States | 20 | a dot, a dot with a word | `nd-status-dot` `ndc-dot` `ndc-dev-id>*` `ndc-net-state` `ndw-uptime-dot` `ndw-pxy-dot` `ndw-terminal-dot` `ndw-notif-mark` `ndw-kit-state` `ndw-ups-state` `ndw-vpn-state` `ndw-dns-status` `ndc-int-state` `ndc-setup-state` `ndw-req-status` `ndw-mx-state` `ndc-dev-status` `ndw-media-fresh` `ndc-stale-dot` `nd-page-editor-dot` |
-| Badges and counts | 20 | badge, count, badge on a picture | `ndc-tag` `nd-page-badge` `nd-page-library-badge` `nd-demo-badge` `nd-port-tag` `nd-port-pill` `nd-port-protocol` `ndw-pxy-chip` `ndw-media-episodes` `ndw-mx-thumb-time` `ndw-mx-rail-day` `ndc-field-count` `ndw-change` `ndc-order-index` `ndc-setup-number` `ndw-step-mark` `ndw-upd-level` `nd-docker-resource-badge` `ndw-api-path-chip` `ndc-tag--page` |
-| Pagers | 6 | one, plus the dots on phones | `ndw-pager` `ndc-pager` `ndw-list-pager` `nd-docker-resource-pagination` `ndw-viewer-count` `nd-page-dots` |
-| Move handles | 10 | one | `ndc-fleet-grip` `ndc-m-drag` `ndc-group-drag` `nd-service-drag-handle` `nd-page-resize` `nd-mobile-order-handle` `ndc-action-grip` `ndc-bookmark-grip` `ndc-map-handle` `ndc-order-moves` |
-
-## 6. Bars and charts
-
-| Element | Variants | Proposed models | Drawn by |
-| --- | --- | --- | --- |
-| Bars and rings | 14 | bar, ring | `ndc-usage` `ndw-media-progress` `ndw-mx-track` `ndw-dns-meter` `ndw-dns-share-line` `ndw-cert-bar` `ndc-m--bar` `ndw-mx-progress` `ndw-market-bar-track` `ndc-ring` `ndw-mx-ring` `ndw-music-genre-bar` `ndw-read-item` `ndw-ups-line` |
-| Charts | 11 | curve, bars; same axes, legend and bubble | `ndc-chart` `ndc-spark` `ndw-mx-area` `ndw-mx-bars` `ndw-dns-barchart` `ndc-net-graph` `ndw-kit-chart` `ndc-weather-hours` `ndw-market-spark` `ndc-legend` `ndw-dns-ring-legend` |
-
-## 7. Icons and pictures
-
-| Element | Variants | Proposed models | Drawn by |
-| --- | --- | --- | --- |
-| Icons and logos | 21 | three sizes, one background | `nd-service-icon` `ndw-site-icon` `ndc-action-icon` `ndc-int-logo` `nd-icon-glyph` `ndc-map-node-icon` `ndc-mesh-icon` `ndc-source-logo` `nd-page-library-card-icon` `nd-page-settings-icon` `ndc-lib-icon` `ndw-family-icon` `nd-sheet-page-icon` `nd-mobile-order-icon` `ndw-game-icon` `ndw-pxy-letter` `ndw-upd-icon` `nd-category-emoji` `ndc-help-icon` `ndc-access-icon` `ndw-bookmark-folder-preview` |
-| Covers and thumbnails | 14 | poster, square, landscape, full width | `ndw-media-poster` `ndw-mx-thumb` `ndw-music-cover` `ndw-read-cover` `ndw-req-poster` `ndw-photo` `ndw-rss-card-media` `ndw-rss-thumb` `ndw-mx-fan` `ndc-media-thumb` `ndw-media-hero` `ndw-mx-hero` `ndw-slide` `ndc-logo-preview` |
-
-## 8. Blocks, dialogs and menus
-
-| Element | Variants | Proposed models | Drawn by |
-| --- | --- | --- | --- |
-| Blocks and tiles | 22 | widget block, tile, clickable tile | `ndc-box` `nd-card` `nd-container-card` `nd-docker-stat-card` `ndw-mx-tile` `ndw-market-tile` `ndw-bookmark-tiles>*` `ndw-rss-card` `ndw-notif-bubble` `ndc-int-tile` `ndc-int-row` `ndc-help-card` `ndw-family` `nd-sidebar-card` `nd-service--bento` `ndc-media-item` `ndw-mx-shelf` `ndc-topology-welcome` `ndc-set-block` `ndw-api-explorer` `ndc-ssh` `ndc-restore` |
-| Dialogs | 11 | dialog, large dialog, confirmation, phone sheet | `ndc-dialog` `nd-settings-modal` `nd-page-library` `nd-demo-dialog` `nd-tour-bubble` `ndw-card` `ndw-guide` `nd-sheet` `ndc-confirm` `ndw-viewer` `ndc-gallery` |
-| Menus and bubbles | 8 | menu, bubble, results | `ndw-dns-menu` `nd-header-more-panel` `nd-custom-select-menu` `nd-service-tooltip` `ndc-info-bubble` `ndc-chart-tip` `ndc-market-results` `nd-page-editor-alert` |
-| Toolbars | 10 | header, editor bar, dialog foot | `nd-header` `nd-page-editor-bar` `nd-dock` `nd-mhead` `nd-page-mobile-bar` `nd-page-dots` `ndc-dialog-foot` `nd-page-library-footer` `nd-docker-resource-selection` `ndc-media-bar` |
-
-## 9. Messages
-
-| Element | Variants | Proposed models | Drawn by |
-| --- | --- | --- | --- |
-| Messages | 27 | loading, empty, to set up, information, error | `ndw-skeleton` `ndw-spinner` `nd-spinner` `nd-spin` `ndc-empty` `ndc-welcome` `ndc-callout` `ndw-alert` `ndc-set-empty` `ndc-set-note` `ndc-int-empty` `ndw-mx-notice` `ndw-terminal-notice` `ndc-test` `ndc-check` `nd-docker-resource-empty` `nd-docker-resource-error` `ndw-help` `ndc-generate-note` `ndw-mx-empty` `ndw-media-poster-fallback` `nd-page-empty-slot` `nd-page-search-empty` `ndc-merge-note` `ndc-dialog-hint` `nd-widget-failure` `nd-page-widget-missing` |
-
-## 10. Finishing
-
-Spacing, corners, hover, keyboard focus and motion, once the parts are in place.
+4. **Everything else** (fields and settings, rows, states, badges, bars, charts, icons, covers, tiles, dialogs, messages): done.
 
 ## One of a kind
 
@@ -173,7 +121,5 @@ Outside widgets: header and its menus, dock, editor bar, widget library, phone h
 
 ## Found on the way
 
-- The icon window draws its own search field with inline styles (part 4).
-- A row in a widget's dialog has more room under its name than above it, and in German two phone dialogs are a little too wide because of a button beside a list (part 4).
-- On phones the title and counts above Docker images sit on the wallpaper, hard to read, and two refresh buttons follow each other (part 8).
 - `docker-summary` and `device-chart` are not in the demo: check them by hand.
+- The network map, the terminal and the calendar grid keep their own drawing: only their text, colours and buttons follow.

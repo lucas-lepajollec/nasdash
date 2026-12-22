@@ -11,8 +11,9 @@ import { CalmeWidget } from '../calme';
 import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, Pager, useBoxWidth, usePage, useRelativeTime, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { ArrSetup } from '@/components/widgets/media/arr';
-import { Bars, Stat } from '@/components/widgets/media/visual';
+import { Bars } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const PROWLARR = ['prowlarr'] as const;
 
@@ -77,12 +78,12 @@ export default function CalmeIndexers({ widgetId, settings, editMode, isVisible,
               : (
                 <div className="ndw-mx-stack">
                   {show.summary && (
-                    <div className="ndw-mx-statrow">
-                      <Stat value={<>{enabled - failing}<span className="ndw-mx-stat-of">/{enabled}</span></>} label={t('widgets.arr.indexers.working')} />
-                      <Stat value={number.format(data.totals.queries)} label={t('widgets.arr.totals.queries')} tone={data.totals.queries ? undefined : 'muted'} />
-                      <Stat value={number.format(data.totals.grabs)} label={t('widgets.arr.totals.grabs')} tone={data.totals.grabs ? undefined : 'muted'} />
-                      <Stat value={failing} label={t('widgets.arr.indexers.failing')} tone={failing ? 'bad' : 'muted'} />
-                    </div>
+                    <Figures>
+                      <Figure value={<>{enabled - failing}<small>/{enabled}</small></>} label={t('widgets.arr.indexers.working')} />
+                      <Figure value={number.format(data.totals.queries)} label={t('widgets.arr.totals.queries')} tone={data.totals.queries ? undefined : 'muted'} />
+                      <Figure value={number.format(data.totals.grabs)} label={t('widgets.arr.totals.grabs')} tone={data.totals.grabs ? undefined : 'muted'} />
+                      <Figure value={failing} label={t('widgets.arr.indexers.failing')} tone={failing ? 'bad' : 'muted'} />
+                    </Figures>
                   )}
                   {show.chart && data.hourly && data.hourly.some(Boolean) && (
                     <div className="ndw-mx-section">

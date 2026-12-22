@@ -12,9 +12,10 @@ import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { DataError, pick, useFitGrid, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { ArrSetup, chosenSources, SourcesField, useByteFormat, useConnections } from '@/components/widgets/media/arr';
-import { Stat, Track } from '@/components/widgets/media/visual';
+import { Track } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 type Layout = 'tiles' | 'rows';
 const LAYOUTS: readonly Layout[] = ['tiles', 'rows'];
@@ -103,9 +104,9 @@ function AppTile({ app, parts }: { app: ArrAppStatus; parts: Parts }) {
         <span className={`ndw-mx-state ${state.tone === 'ok' ? '' : `is-${state.tone}`}`}>{state.word}</span>
       </header>
       {parts.figures && app.online && (
-        <div className="ndw-mx-statrow">
-          {figures.map(([label, value, alarm]) => value !== undefined && <Stat key={label} value={number.format(value)} label={label} tone={value === 0 ? 'muted' : alarm ? 'bad' : undefined} />)}
-        </div>
+        <Figures>
+          {figures.map(([label, value, alarm]) => value !== undefined && <Figure key={label} value={number.format(value)} label={label} tone={value === 0 ? 'muted' : alarm ? 'bad' : undefined} />)}
+        </Figures>
       )}
       {parts.disks && !!app.roots?.length && <Roots roots={app.roots} />}
       {parts.health && app.health.length > 0 && <Health app={app} tone={state.tone} />}

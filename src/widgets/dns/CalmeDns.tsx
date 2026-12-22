@@ -19,6 +19,7 @@ import { bounded, chartHeight, DataError, pick, useBoxWidth, useFitGrid, useWidg
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Segmented, Tabs } from '@/components/ui/Choices';
+import { Figure, Figures, Legend } from '@/components/ui/Parts';
 
 export type DnsStyle = 'bars' | 'chart' | 'ring' | 'compact' | 'full';
 const STYLES: readonly DnsStyle[] = ['bars', 'chart', 'ring', 'compact', 'full'];
@@ -100,7 +101,7 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
   const shown = figuresOf(settings, style);
   const all: Record<DnsFigure, React.ReactNode> = {
     queries: <Figure key="queries" label={t('widgets.dns.queries')} value={number.short.format(data.queries)} title={number.full.format(data.queries)} />,
-    blocked: <Figure key="blocked" label={t('widgets.dns.blocked')} value={number.short.format(data.blocked)} title={number.full.format(data.blocked)} tone="blocked" />,
+    blocked: <Figure key="blocked" label={t('widgets.dns.blocked')} value={number.short.format(data.blocked)} title={number.full.format(data.blocked)} tone="bad" />,
     share: <Figure key="share" label={t('widgets.dns.blockedShare')} value={`${share} %`} />,
     listed: data.listedDomains === undefined ? null : <Figure key="listed" label={t('widgets.dns.listed')} value={number.short.format(data.listedDomains)} title={number.full.format(data.listedDomains)} />,
     clients: data.clients === undefined ? null : <Figure key="clients" label={t('widgets.dns.clients')} value={number.full.format(data.clients)} />,
@@ -113,7 +114,7 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
     return (
       <div className="ndw-dns-bars-style">
         {head}
-        {figures.some(Boolean) && <div ref={fit} className="ndw-dns-figures">{figures}</div>}
+        {figures.some(Boolean) && <Figures ref={fit}>{figures}</Figures>}
         {data.history.length > 1 && <DnsBars data={data} height={chartHeight(width, 0.18, 56, 120)} />}
       </div>
     );
@@ -139,10 +140,10 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
       <div className="ndw-dns-ring">
         {head}
         <RingGauge percent={data.blockedPercent} color={BLOCKED} label={t('widgets.dns.blockedShort')} size={size} text={share} unit="%" />
-        <div className="ndw-dns-ring-legend">
-          {shown.includes('queries') && <span><i style={{ background: QUERIES }} />{t('widgets.dns.queriesCount', { count: number.short.format(data.queries) })}</span>}
-          {shown.includes('blocked') && <span><i style={{ background: BLOCKED }} />{t('widgets.dns.blockedCount', { count: number.short.format(data.blocked) })}</span>}
-        </div>
+        <Legend className="is-centered" items={[
+          ...(shown.includes('queries') ? [{ id: 'queries', color: QUERIES, label: t('widgets.dns.queriesCount', { count: number.short.format(data.queries) }) }] : []),
+          ...(shown.includes('blocked') ? [{ id: 'blocked', color: BLOCKED, label: t('widgets.dns.blockedCount', { count: number.short.format(data.blocked) }) }] : []),
+        ]} />
       </div>
     );
   }
@@ -151,7 +152,7 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
     return (
       <div className="ndw-dns-chart-style">
         {head}
-        {figures.some(Boolean) && <div ref={fit} className="ndw-dns-figures">{figures}</div>}
+        {figures.some(Boolean) && <Figures ref={fit}>{figures}</Figures>}
         <DnsChart data={data} height={chartHeight(width, 0.36, 120, 300)} narrow={width < 240} />
       </div>
     );
@@ -167,9 +168,9 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
         {sections.includes('stats') && (
           <div className="ndw-dns-hero">
             <RingGauge percent={data.blockedPercent} color={BLOCKED} label={t('widgets.dns.blockedShort')} size={wide ? 104 : 88} text={share} unit="%" />
-            <div className="ndw-dns-figures ndw-dns-figures--stack">
+            <Figures className="is-stack">
               {figures}
-            </div>
+            </Figures>
           </div>
         )}
         {sections.includes('history') && data.history.length > 1 && (
@@ -177,15 +178,6 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
         )}
       </div>
       {sections.includes('top') && <DnsTops data={data} count={topCount} columns={lists} />}
-    </div>
-  );
-}
-
-function Figure({ label, value, title, tone }: { label: string; value: string; title?: string; tone?: 'blocked' }) {
-  return (
-    <div className={`ndw-dns-figure ${tone ? `is-${tone}` : ''}`} title={title}>
-      <span className="ndw-dns-figure-value">{value}</span>
-      <span className="ndw-dns-figure-label">{label}</span>
     </div>
   );
 }

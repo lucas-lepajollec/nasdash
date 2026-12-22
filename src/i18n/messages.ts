@@ -2821,6 +2821,7 @@ const en: Dictionary = {
   'docker.tab.volumes': "Volumes",
   'docker.resources.image': "Image",
   'docker.resources.volume': "Volume",
+  'docker.stats.memory': "Memory · {used} of {limit}",
 };
 
 const fr: Dictionary = {
@@ -5628,6 +5629,7 @@ const fr: Dictionary = {
   'docker.tab.volumes': "Volumes",
   'docker.resources.image': "Image",
   'docker.resources.volume': "Volume",
+  'docker.stats.memory': "Mémoire · {used} sur {limit}",
 };
 
 const es: Dictionary = {
@@ -8435,6 +8437,7 @@ const es: Dictionary = {
   'docker.tab.volumes': "Volúmenes",
   'docker.resources.image': "Imagen",
   'docker.resources.volume': "Volumen",
+  'docker.stats.memory': "Memoria · {used} de {limit}",
 };
 
 const de: Dictionary = {
@@ -11242,6 +11245,7 @@ const de: Dictionary = {
   'docker.tab.volumes': "Volumes",
   'docker.resources.image': "Image",
   'docker.resources.volume': "Volume",
+  'docker.stats.memory': "Speicher · {used} von {limit}",
 };
 
 const it: Dictionary = {
@@ -14048,6 +14052,7 @@ const it: Dictionary = {
   'docker.tab.volumes': "Volumi",
   'docker.resources.image': "Immagine",
   'docker.resources.volume': "Volume",
+  'docker.stats.memory': "Memoria · {used} di {limit}",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

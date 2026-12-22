@@ -10,9 +10,9 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useRelativeTime } from '@/components/widgets/content/kit';
-import { Stat } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const FILTERS = ['all', 'pending'] as const;
 export const REQUEST_ROWS = { min: 2, max: 20, default: 5 } as const;
@@ -65,11 +65,11 @@ function Requests({ data, tools, settings }: { data: MediaRequestsSummary; tools
   return (
     <div className="ndw-kit ndw-req">
       {settings.counts !== false && (
-        <div className="ndw-mx-statrow">
-          <Stat value={number(data.counts.pending)} label={t('widgets.requests.pending')} tone={data.counts.pending ? undefined : 'muted'} />
-          <Stat value={number(data.counts.processing)} label={t('widgets.requests.processing')} tone="muted" />
-          <Stat value={number(data.counts.available)} label={t('widgets.requests.available')} tone="muted" />
-        </div>
+        <Figures>
+          <Figure value={number(data.counts.pending)} label={t('widgets.requests.pending')} tone={data.counts.pending ? undefined : 'muted'} />
+          <Figure value={number(data.counts.processing)} label={t('widgets.requests.processing')} tone="muted" />
+          <Figure value={number(data.counts.available)} label={t('widgets.requests.available')} tone="muted" />
+        </Figures>
       )}
       {requests.length === 0
         ? <span className="ndw-media-sub is-quiet">{pick(settings.filter, FILTERS, 'all') === 'pending' ? t('widgets.requests.nonePending') : t('widgets.requests.none')}</span>

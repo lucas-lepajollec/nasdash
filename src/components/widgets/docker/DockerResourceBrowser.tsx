@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowDownWideNarrow, ArrowUpWideNarrow, Box, ChevronDown, ChevronLeft, ChevronRight, HardDrive, Loader2, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import { AlertCircle, ArrowDownWideNarrow, ArrowUpWideNarrow, Box, ChevronDown, ChevronLeft, ChevronRight, HardDrive, Loader2, RotateCcw, Trash2, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
@@ -14,6 +14,7 @@ import { demoFetch } from '@/lib/demoTransport';
 import { dockerActionError, readDockerResponse } from '@/lib/dockerErrorContract';
 import { deletableSelection, resourceList, resourcePage, type DockerResourceRow, type ResourceFilter, type ResourceSort } from '@/lib/dockerResourceList';
 import { Checkbox } from '@/components/ui/Checks';
+import { SearchField } from '@/components/ui/SearchField';
 
 const mobileQuery = '(max-width: 767px)';
 const mobileSnapshot = () => window.matchMedia(mobileQuery).matches;
@@ -93,7 +94,7 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
   };
   const timestamp = (value?: number) => value === undefined ? t('docker.resources.notReported') : new Date(value * 1000).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
 
-  return <section className="nd-docker-resources" aria-label={t(imageMode ? 'docker.tab.images' : 'docker.tab.volumes')} aria-busy={loading}>
+  return <section className="nd-docker-resources nd-docker-detail" aria-label={t(imageMode ? 'docker.tab.images' : 'docker.tab.volumes')} aria-busy={loading}>
     <div className="nd-docker-resource-heading">
       <div className="nd-docker-resource-title"><h3>{t(imageMode ? 'docker.tab.images' : 'docker.tab.volumes')}</h3><span>{rows.length}</span><CalmeInfo text={t('docker.resources.usedHint')} /></div>
       <div className="nd-docker-resource-heading-actions">
@@ -106,10 +107,7 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
     </div>
     <div className="nd-docker-resource-tools">
       <div className="nd-docker-resource-query">
-        <label className="nd-docker-resource-search"><span className="nd-sr-only">{t('docker.resources.search')}</span><Search size={15} aria-hidden="true" />
-          <input className="nd-input" type="search" value={query} placeholder={t('docker.resources.search')} onChange={event => { setQuery(event.target.value); resetSelection(); }} onKeyDown={event => { if (event.key === 'Escape') { setQuery(''); resetSelection(); } }} />
-          {query && <IconButton label={t('docker.resources.clearSearch')} className="nd-field-end" onClick={() => { setQuery(''); resetSelection(); }}><X /></IconButton>}
-        </label>
+        <SearchField value={query} label={t('docker.resources.search')} onChange={value => { setQuery(value); resetSelection(); }} />
       </div>
       <CustomSelect ariaLabel={t('Statut')} value={filter} onChange={value => { setFilter(value as ResourceFilter); resetSelection(); }} options={[
         { value: 'all', label: t('docker.resources.all') }, { value: 'used', label: t('docker.resources.used') }, { value: 'unused', label: t('docker.resources.unused') },
@@ -125,7 +123,7 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
         <Button variant="danger-quiet" disabled={unavailable || deleting} onClick={() => openDelete(selectedIds)}><Trash2 />{t('Supprimer la sélection')}</Button></div>
     </div>}
     {errorNotice ? <div>{errorNotice}<Button onClick={refresh}>{t('Réessayer')}</Button></div> : loading && rows.length === 0 ? <div className="nd-docker-resource-empty" role="status"><Loader2 className="nd-spin" size={22} /><span>{t('docker.resources.loading')}</span></div> : <>
-      <div className="nd-docker-detail nd-docker-resource-list">
+      <div className="nd-docker-resource-list">
 
         <table className="nd-docker-resource-table" aria-label={t(imageMode ? 'docker.tab.images' : 'docker.tab.volumes')}>
           <colgroup><col className="nd-docker-resource-check-col" /><col /><col className="nd-docker-resource-status-col" /><col className="nd-docker-resource-meta-col" /><col className="nd-docker-resource-actions-col" /></colgroup>

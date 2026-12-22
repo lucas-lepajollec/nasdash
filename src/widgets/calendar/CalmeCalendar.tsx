@@ -124,7 +124,7 @@ export default function CalmeCalendar({ editMode, isVisible = true }: { editMode
         {(upcoming.length > 0 || editMode) && (
           <div className="ndc-cal-agenda">
             <div className="ndc-cal-agenda-head">
-              <span className="ndc-sub">{t('calendar.calme.upcoming')}</span>
+              <span className="nd-type-label">{t('calendar.calme.upcoming')}</span>
               {editMode && (
                 <IconButton label={t('Ajouter un événement')} onClick={addToday}><Plus /></IconButton>
               )}

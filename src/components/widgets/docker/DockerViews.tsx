@@ -23,6 +23,7 @@ import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { AutoScrollSwitch, type TerminalBackground } from '@/components/terminal/TerminalControls';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const fetcher = dockerJsonFetcher;
 
@@ -454,24 +455,12 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
 
         {/* Stats */}
         {detail.stats && isRunning && (
-          <div className="nd-docker-stats-grid">
-            <div className="nd-docker-stat-card">
-              <div className="nd-docker-stat-value">{detail.stats.cpuPercent}%</div>
-              <div className="nd-docker-stat-label">CPU</div>
-            </div>
-            <div className="nd-docker-stat-card">
-              <div className="nd-docker-stat-value">{detail.stats.memPercent}%</div>
-              <div className="nd-docker-stat-label">{t("RAM (")}{formatBytes(detail.stats.memUsage)} / {formatBytes(detail.stats.memLimit)})</div>
-            </div>
-            <div className="nd-docker-stat-card">
-              <div className="nd-docker-stat-value">{formatBytes(detail.stats.netInput)}</div>
-              <div className="nd-docker-stat-label">{t("↓ Réseau (IN)")}</div>
-            </div>
-            <div className="nd-docker-stat-card">
-              <div className="nd-docker-stat-value">{formatBytes(detail.stats.netOutput)}</div>
-              <div className="nd-docker-stat-label">{t("↑ Réseau (OUT)")}</div>
-            </div>
-          </div>
+          <Figures className="nd-docker-stats">
+            <Figure value={detail.stats.cpuPercent} unit="%" label="CPU" />
+            <Figure value={detail.stats.memPercent} unit="%" label={t('docker.stats.memory', { used: formatBytes(detail.stats.memUsage), limit: formatBytes(detail.stats.memLimit) })} />
+            <Figure value={formatBytes(detail.stats.netInput)} label={t("↓ Réseau (IN)")} />
+            <Figure value={formatBytes(detail.stats.netOutput)} label={t("↑ Réseau (OUT)")} />
+          </Figures>
         )}
 
         {/* Ports */}

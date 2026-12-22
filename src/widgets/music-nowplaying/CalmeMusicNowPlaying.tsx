@@ -15,6 +15,7 @@ import { Backdrop, Track } from '@/components/widgets/media/visual';
 import { AlbumCard, Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay, useMusicPlayer } from '@/components/widgets/music/player';
 import { Switch } from '@/components/ui/Checks';
+import { SearchField } from '@/components/ui/SearchField';
 
 /** Time played since the server read the sessions; bounded, so a clock gap between machines cannot run away. */
 const MAX_DRIFT = 15_000;
@@ -231,11 +232,9 @@ function MusicSearch({ widgetId }: { widgetId: string }) {
   return (
     <div className="ndw-mx-section">
       {/* NasDash's own search field, at the width of the widget. */}
-      <form className="nd-search ndw-music-searchbar" onSubmit={event => { event.preventDefault(); void run(); }}>
-        <Search size={13} className="nd-search-icon" aria-hidden="true" />
-        <input type="text" autoFocus value={query} onChange={event => { setQuery(event.target.value); if (!event.target.value) setResult(null); }} onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); setResult(null); setQuery(''); } }} placeholder={t('widgets.music.searchPlaceholder')} aria-label={t('widgets.music.search')} maxLength={80} />
-        {searching && <span className="nd-spinner ndw-music-searchbar-spin" aria-hidden="true" />}
-        <IconButton label={t('widgets.music.clearSearch')} className="nd-field-end" onClick={() => { setResult(null); setQuery(''); setOpen(false); }}><X /></IconButton>
+      <form onSubmit={event => { event.preventDefault(); void run(); }}>
+        <SearchField size="s" autoFocus value={query} busy={searching} maxLength={80} label={t('widgets.music.search')} placeholder={t('widgets.music.searchPlaceholder')}
+          onChange={value => { setQuery(value); if (!value) setResult(null); }} onClear={() => { setResult(null); setQuery(''); setOpen(false); }} />
       </form>
       {failed && <p className="ndw-note ndw-down">{t('widgets.music.error.search')}</p>}
       {empty && <p className="ndw-note">{t('widgets.music.noResult')}</p>}

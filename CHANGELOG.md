@@ -24,7 +24,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Every text of the interface follows one shared set of roles (`docs/DESIGN_SYSTEM.md`): the same kind of text now has the same font, size, weight, spacing and colour in every widget, dialog, setting, guide and on phones. One font for code and addresses, and fewer different inner corners.
 - The clock fits narrow widgets.
 - Every button comes from one set: the same action has the same look, size and place in widgets, dialogs, settings, the guide and on phones. A button that is working shows a spinner and cannot be pressed twice; one that cannot be used yet is dimmed; what is written on it is readable in every theme.
-- Tabs, choices, switches and boxes come from one set too. What is chosen looks the same in widgets, dialogs, settings, the guide and on phones, and shows even when outlines are hidden. The arrow keys move inside a group. On phones a long row of choices takes a second line instead of being cut, and a wallpaper of yours can be deleted by touch.
+- What is chosen is filled with the accent everywhere: values, chips, tabs of a page, the settings' current page, drop-down lists. The arrow keys move inside a group. On phones a long row of choices takes a second line instead of being cut, and a wallpaper of yours can be deleted by touch.
+- Widgets share the same parts: a number always sits over what it is, a state is one dot before the name, bars, chart keys, tiles, covers and tags look the same, and lists are apart by space instead of lines. Notifications show a dot instead of a coloured edge.
+- Dialogs put each setting on one line, its name on the left and what sets it on the right, without lines or full-width bars: they are shorter and read faster.
+- The containers of a Docker host are one list instead of separate cards, and the images and volumes sit on a surface with their title and search.
+- One search field and one field look in the whole interface, light themes included.
 - Red is kept for what takes something away: starting a server, updating containers or approving a request are confirmed with the main colour.
 - The icon of a machine is chosen in the icon window, like those of pages and categories.
 - Secondary text is easier to read in every theme, in the theme's own tones.
