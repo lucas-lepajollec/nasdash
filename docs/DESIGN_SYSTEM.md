@@ -6,8 +6,7 @@ widget, dialog or page takes everything from here and never sets its own values.
 | Part | State | Where |
 | --- | --- | --- |
 | Text | done | `src/app/tokens.css`, checked by `src/app/tokens.test.ts` |
-| Buttons | next | |
-| Fields, switches, menus, badges, cards, spacing | later | |
+| Everything else | to do, in the order of [DESIGN_INVENTORY.md](DESIGN_INVENTORY.md) | |
 
 Principles: quiet surfaces, one accent used sparingly, hierarchy through colour
 and weight before size, and the user's choices (theme, accent, font, corners,
