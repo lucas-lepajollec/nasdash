@@ -21,7 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- One set of text sizes across widgets, dialogs and settings (ten steps instead of about fifty values, each moved to its nearest step), one font for code and addresses, and fewer different inner corners.
+- Every text of the interface follows one shared set of roles (`docs/DESIGN_SYSTEM.md`): the same kind of text now has the same font, size, weight, spacing and colour in every widget, dialog, setting, guide and on phones. One font for code and addresses, and fewer different inner corners.
+- The clock fits narrow widgets.
 - Secondary text is easier to read in every theme, in the theme's own tones.
 - Widget and category titles take the same height, so blocks side by side start on the same line; the Fleet widget's rows start at the same distance from the edge as other widgets.
 - The Docker hosts widget picks its host from a list (edit mode keeps the chips to reorder, edit or remove hosts). A container's logs show an auto-scroll switch instead of a checkbox, in the monospace font of the terminal.

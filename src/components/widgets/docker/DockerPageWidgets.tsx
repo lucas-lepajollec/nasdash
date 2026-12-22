@@ -218,7 +218,7 @@ export function DockerContainerListWidget({ editMode, searchQuery = '', settings
           onChange={event => setLocalSearch(event.target.value)}
           placeholder={t('Filtrer les conteneurs...')}
           aria-label={t('Filtrer les conteneurs...')}
-          style={{ paddingLeft: 30, fontSize: 'var(--nd-fs-small)' }}
+          style={{ paddingLeft: 30, font: 'var(--nd-type-note)' }}
         />
       </div>
       <div
@@ -253,9 +253,9 @@ export function DockerContainerListWidget({ editMode, searchQuery = '', settings
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span className={`nd-status-dot nd-status-dot--${container.state}`} />
-                    <span style={{ fontWeight: 600, fontSize: 'var(--nd-fs-small)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+                    <span style={{ font: 'var(--nd-type-body)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
                   </div>
-                  <div style={{ fontSize: 'var(--nd-fs-micro)', color: 'var(--nd-text-dimmed)', marginTop: 2, fontFamily: 'var(--nd-font-code)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <div style={{ font: 'var(--nd-type-code-small)', color: 'var(--nd-text-dimmed)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {container.image}
                   </div>
                 </div>
@@ -281,12 +281,12 @@ export function DockerContainerListWidget({ editMode, searchQuery = '', settings
                   )}
                 </div>
               </div>
-              <div style={{ fontSize: 'var(--nd-fs-micro)', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>{container.status}</div>
+              <div style={{ font: 'var(--nd-type-detail)', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>{container.status}</div>
             </div>
           );
         })}
         {!containersError && !containersLoading && filtered.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 16, fontSize: 'var(--nd-fs-small)', color: 'var(--nd-text-dimmed)' }}>
+          <div style={{ textAlign: 'center', padding: 16, font: 'var(--nd-type-note)', color: 'var(--nd-text-muted)' }}>
             {search ? t('Aucun conteneur correspondant') : t('Aucun conteneur')}
           </div>
         )}
@@ -360,7 +360,7 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
           <div className="nd-docker-detail" style={{ minHeight: 300 }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 300, gap: 12 }}>
               <Container size={32} style={{ color: 'var(--nd-text-dimmed)', opacity: 0.3 }} />
-              <span style={{ fontSize: 'var(--nd-fs-note)', color: 'var(--nd-text-dimmed)' }}>
+              <span style={{ font: 'var(--nd-type-note)', color: 'var(--nd-text-muted)' }}>
                 {t('Sélectionnez un conteneur dans la liste pour voir ses détails')}
               </span>
             </div>

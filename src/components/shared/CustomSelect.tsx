@@ -267,13 +267,9 @@ export default function CustomSelect({ value, options, onChange, className, styl
                 <div
                   key={opt.value}
                   role="presentation"
+                  className="nd-type-label"
                   style={{
                     padding: '8px 10px 4px 10px',
-                    fontSize: 'var(--nd-fs-micro)',
-                    fontWeight: 800,
-                    letterSpacing: '0.8px',
-                    color: 'var(--nd-text-dimmed)',
-                    textTransform: 'uppercase',
                     userSelect: 'none',
                     pointerEvents: 'none'
                   }}
@@ -303,8 +299,7 @@ export default function CustomSelect({ value, options, onChange, className, styl
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  fontSize: 'var(--nd-fs-note)',
-                  fontWeight: isSelected ? 600 : 400,
+                  font: isSelected ? 'var(--nd-type-note-strong)' : 'var(--nd-type-note)',
                   color: isSelected ? 'var(--nd-accent)' : 'var(--nd-text)',
                   transition: 'all 0.15s ease'
                 }}

@@ -181,7 +181,7 @@ export default function CategoryCard({
         })}
         {filteredServices.length === 0 && !searchQuery && (
           <div style={{ gridColumn: '1 / -1', pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <p style={{ fontSize: 'var(--nd-fs-small)', textAlign: 'center', padding: '12px 0', color: 'var(--nd-text-dimmed)' }}>{t("Aucun service")}</p>
+            <p style={{ font: 'var(--nd-type-note)', textAlign: 'center', padding: '12px 0', color: 'var(--nd-text-muted)' }}>{t("Aucun service")}</p>
           </div>
         )}
       </div>

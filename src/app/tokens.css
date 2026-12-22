@@ -1,21 +1,16 @@
 /*
- * NasDash design tokens: the values every widget, dialog and page shares.
- * Colours live with the themes (design-calme.css for NasDash's own,
- * themes.css for the others); the user's choices (corners, opacity, blur,
- * accent) are set on <body> and win.
+ * NasDash design tokens: text. Every widget, dialog and page takes its text
+ * from the roles below; docs/DESIGN_SYSTEM.md says which role goes where.
+ * Colours live with the themes (design-calme.css, themes.css).
  *
- * Text sizes: pick the nearest step, never a value in between.
- *   micro    axis labels, units, badges
- *   small    second line of a row, captions
- *   note     hints, secondary controls
- *   body     rows, fields, buttons
- *   lead     emphasised row, tabs
- *   title    title of a dialog's part, small figures
- *   head-*   dialog and page titles, figures in a grid
- *   figure   the one number a widget is about (larger ones follow the
- *            widget's width with clamp())
+ *   font: var(--nd-type-body);
+ *
+ * A role sets font, size, weight and line height at once. Titles, section
+ * titles, labels and figures also take their letter spacing (--nd-track-*).
+ * tokens.test.ts refuses text sizes, weights and spacings written by hand.
  */
 :root {
+  /* Sizes. Used by the roles, and by icons and emoji drawn as text. */
   --nd-fs-micro: 0.64rem;
   --nd-fs-small: 0.7rem;
   --nd-fs-note: 0.75rem;
@@ -26,10 +21,65 @@
   --nd-fs-head-m: 1.3rem;
   --nd-fs-head-l: 1.5rem;
   --nd-fs-figure: 1.95rem;
+  /* A unit beside its figure: half of it, never smaller than the micro size. */
+  --nd-fs-unit: max(0.5em, 0.64rem);
+
+  --nd-track-label: 0.07em;
+  --nd-track-title: -0.015em;
+  --nd-track-figure: -0.03em;
+
+  /* Text on a cover or a photo, whatever the theme. */
+  --nd-on-image: #fff;
+  --nd-on-image-muted: rgb(255 255 255 / 0.76);
+  --nd-on-image-dimmed: rgb(255 255 255 / 0.58);
 }
 
-/* On <body>, where the font files are declared (layout.tsx). */
+/* On <body>, where the font files are declared (layout.tsx) and where the
+   chosen font lands (Appearance > Font; another one is set inline). */
 body {
+  --nd-font-ui: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
+  /* Titles and figures: the same in every interface font. */
+  --nd-font-figure: var(--font-geist), system-ui, sans-serif;
   /* Code, addresses, logs and the terminal. */
   --nd-font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+body[data-font="sans"] { --nd-font-ui: var(--font-outfit), system-ui, sans-serif; }
+
+body {
+  /* Titles */
+  --nd-type-large-title: 600 var(--nd-fs-figure)/1.15 var(--nd-font-figure);
+  --nd-type-page-title: 500 var(--nd-fs-head-l)/1.2 var(--nd-font-figure);
+  --nd-type-dialog-title: 500 var(--nd-fs-head-s)/1.35 var(--nd-font-figure);
+  --nd-type-part-title: 500 var(--nd-fs-title)/1.4 var(--nd-font-ui);
+  /* Upper case, with --nd-track-label */
+  --nd-type-section: 500 var(--nd-fs-small)/18px var(--nd-font-ui);
+  --nd-type-label: 500 var(--nd-fs-micro)/1.5 var(--nd-font-ui);
+
+  /* Text, from the most to the least important; -strong is the same step, stressed */
+  --nd-type-nav: 500 var(--nd-fs-lead)/1.5 var(--nd-font-ui);
+  --nd-type-body: 400 var(--nd-fs-body)/1.5 var(--nd-font-ui);
+  --nd-type-body-strong: 500 var(--nd-fs-body)/1.5 var(--nd-font-ui);
+  --nd-type-note: 400 var(--nd-fs-note)/1.5 var(--nd-font-ui);
+  --nd-type-note-strong: 500 var(--nd-fs-note)/1.5 var(--nd-font-ui);
+  --nd-type-detail: 400 var(--nd-fs-small)/1.5 var(--nd-font-ui);
+  --nd-type-detail-strong: 500 var(--nd-fs-small)/1.5 var(--nd-font-ui);
+  --nd-type-micro: 400 var(--nd-fs-micro)/1.5 var(--nd-font-ui);
+  --nd-type-micro-strong: 500 var(--nd-fs-micro)/1.5 var(--nd-font-ui);
+  /* Rows and fields on phones */
+  --nd-type-touch: 400 var(--nd-fs-title)/1.5 var(--nd-font-ui);
+
+  /* Figures, with --nd-track-figure (display follows the widget's width: add a clamp() size) */
+  --nd-type-display: 400 var(--nd-fs-figure)/1 var(--nd-font-figure);
+  --nd-type-figure-l: 500 var(--nd-fs-figure)/1 var(--nd-font-figure);
+  --nd-type-figure-m: 500 var(--nd-fs-head-m)/1 var(--nd-font-figure);
+  --nd-type-figure-s: 500 var(--nd-fs-head-s)/1.15 var(--nd-font-figure);
+  --nd-type-value: 500 var(--nd-fs-lead)/1.5 var(--nd-font-figure);
+
+  /* Code, addresses, versions */
+  --nd-type-code: 400 var(--nd-fs-small)/1.55 var(--nd-font-code);
+  --nd-type-code-small: 400 var(--nd-fs-micro)/1.5 var(--nd-font-code);
+}
+
+/* A small heading written straight in a component. */
+.nd-type-label { font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-dimmed); }
+.nd-type-section { font: var(--nd-type-section); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-muted); }

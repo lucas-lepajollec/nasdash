@@ -184,7 +184,7 @@ export default function Shell() {
               animation: 'spin 0.8s linear infinite',
             }}
           />
-          <span style={{ fontSize: 'var(--nd-fs-note)', fontWeight: 500, color: 'var(--nd-text-muted)' }}>
+          <span style={{ font: 'var(--nd-type-note-strong)', color: 'var(--nd-text-muted)' }}>
             {t("Chargement…")}
           </span>
         </div>

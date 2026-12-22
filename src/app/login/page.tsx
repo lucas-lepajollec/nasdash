@@ -21,7 +21,7 @@ function LoginFallback() {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--nd-bg)' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
         <div style={{ width: 36, height: 36, borderRadius: '50%', border: '3px solid var(--nd-card-border)', borderTopColor: 'var(--nd-accent)', animation: 'spin 0.8s linear infinite' }} />
-        <span style={{ fontSize: 'var(--nd-fs-note)', color: 'var(--nd-text-muted)' }}>{t('Chargement…')}</span>
+        <span style={{ font: 'var(--nd-type-note)', color: 'var(--nd-text-muted)' }}>{t('Chargement…')}</span>
       </div>
     </div>
   );
@@ -149,7 +149,7 @@ function LoginForm() {
     <WelcomeShell wallpaper={setup.wallpaper} mobileWallpaper={setup.mobileWallpaper} theme={setup.theme} mode={setup.mode} glass={setup.glass} font={setup.font}>
       <form className="ndw-surface ndw-card" onSubmit={handleSubmit} noValidate>
         <div>
-          <span className="ndc-settings-crumb">nasdash</span>
+          <span className="ndc-settings-crumb">NasDash</span>
           <h1 className="ndc-settings-title">{t('welcome.signIn.title')}</h1>
           <p className="ndc-settings-desc">{t('welcome.signIn.lead')}</p>
         </div>
