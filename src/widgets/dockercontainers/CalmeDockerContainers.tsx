@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { ChevronLeft, ChevronRight, Loader2, Pencil, Play, Square } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 import { useWidgetSize } from '@/components/widgets/WidgetContainer';
 import { getDockerErrorPresentation } from '@/lib/dockerErrorContract';
@@ -62,16 +63,13 @@ export default function CalmeDockerContainers({ editMode, widgetProps, onUpdateP
         </span>
         <span className="ndc-ctr-status" title={c.status}>{shortStatus(c.status)}</span>
         {allowActions && !editMode && (
-          <button
-            type="button"
-            className="ndc-icon-button ndc-ctr-action"
-            onClick={() => toggleContainer(c.id, c.state)}
-            disabled={busy}
+          <IconButton
+            label={[isRunning ? t("Stop") : t("Start"), containerName(c)].join(" ")}
             title={isRunning ? t('Stop') : t('Start')}
-            aria-label={[isRunning ? t("Stop") : t("Start"), containerName(c)].join(" ")}
-          >
-            {busy ? <Loader2 size={12} className="nd-spin" /> : isRunning ? <Square size={10} /> : <Play size={11} />}
-          </button>
+            className="ndc-ctr-action"
+            busy={busy}
+            onClick={() => toggleContainer(c.id, c.state)}
+          >{isRunning ? <Square /> : <Play />}</IconButton>
         )}
       </div>
     );
@@ -104,9 +102,9 @@ export default function CalmeDockerContainers({ editMode, widgetProps, onUpdateP
             ) : <span />}
             {!autoScroll && pages > 1 && (
               <span className="ndc-pager">
-                <button type="button" className="ndc-icon-button" disabled={current === 1} onClick={() => setPage(current - 1)} aria-label={t('calme.previousPage')}><ChevronLeft size={13} /></button>
+                <IconButton label={t('calme.previousPage')} disabled={current === 1} onClick={() => setPage(current - 1)}><ChevronLeft /></IconButton>
                 <span>{current}/{pages}</span>
-                <button type="button" className="ndc-icon-button" disabled={current === pages} onClick={() => setPage(current + 1)} aria-label={t('calme.nextPage')}><ChevronRight size={13} /></button>
+                <IconButton label={t('calme.nextPage')} disabled={current === pages} onClick={() => setPage(current + 1)}><ChevronRight /></IconButton>
               </span>
             )}
           </div>
@@ -166,9 +164,7 @@ function ContainersOptions({ widgetProps, onUpdateProps }: Required<Pick<Props, 
   };
   return (
     <>
-      <button type="button" className="nd-action-icon accent" onClick={event => { event.stopPropagation(); openDialog(); }} title={title} aria-label={title}>
-        <Pencil size={13} />
-      </button>
+      <IconButton label={title} onClick={event => { event.stopPropagation(); openDialog(); }}><Pencil /></IconButton>
       {open && (
         <DialogPortal onClose={() => setOpen(false)}>
           {ref => (
@@ -178,8 +174,8 @@ function ContainersOptions({ widgetProps, onUpdateProps }: Required<Pick<Props, 
               title={title}
               onClose={() => setOpen(false)}
               footer={<>
-                <button type="button" className="nd-btn" onClick={() => setOpen(false)}>{t('Annuler')}</button>
-                <button type="button" className="nd-btn nd-btn-accent" onClick={save}>{t('Enregistrer')}</button>
+                <Button onClick={() => setOpen(false)}>{t('Annuler')}</Button>
+                <Button variant="primary" onClick={save}>{t('Enregistrer')}</Button>
               </>}
             >
               <CalmeField label={t('ÉLÉMENTS PAR PAGE')}>

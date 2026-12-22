@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import { Emoji } from '@/components/shared/Emoji';
+import EmojiPickerModal from './EmojiPickerModal';
+import { IconPickButton } from '@/components/ui/IconPickButton';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { Device } from '@/lib/types';
 import type { SourceTarget } from '@/integrations/types';
 import { getDeviceIntegration } from '@/integrations/registry';
@@ -55,6 +59,7 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [ssh, setSsh] = useState<SshDraft | null>(() => sshDraftOf(device?.ssh));
   const server = !!source && SERVER_SOURCES.includes(source.type);
 
@@ -139,20 +144,16 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
         width={500}
         onClose={onClose}
         danger={device && onDelete && (
-          <button type="button" className="nd-btn ndc-danger-ghost" onClick={() => setShowDeleteConfirm(true)}>{t("Supprimer")}</button>
+          <Button variant="danger-quiet" onClick={() => setShowDeleteConfirm(true)}>{t("Supprimer")}</Button>
         )}
         footer={<>
-          <button type="button" onClick={onClose} className="nd-btn">{t("Annuler")}</button>
-          <button type="submit" form="nd-device-form" className="nd-btn nd-btn-accent" disabled={isSaving}>
-            {isSaving ? <Loader2 size={14} className="nd-spin" /> : t("Enregistrer")}
-          </button>
+          <Button onClick={onClose}>{t("Annuler")}</Button>
+          <Button variant="primary" busy={isSaving} type="submit" form="nd-device-form">{t("Enregistrer")}</Button>
         </>}
       >
         <form id="nd-device-form" onSubmit={handleSubmit} className="ndc-form">
           <div className="ndc-field-inline">
-            <CalmeField label={t("Icône")}>
-              <input type="text" className="nd-input ndc-emoji-input" value={icon} onChange={e => setIcon(e.target.value)} maxLength={2} required aria-label={t("Icône")} />
-            </CalmeField>
+            <IconPickButton label={t("Icône")} onClick={() => setPicking(true)}><Emoji emoji={icon} /></IconPickButton>
             <CalmeField label={t("Nom de l'appareil")} htmlFor="device-name">
               <input id="device-name" type="text" className="nd-input" value={name} onChange={e => setName(e.target.value)} placeholder={t("Ex: PC Fixe")} required />
             </CalmeField>
@@ -165,7 +166,7 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
             <div className="ndc-callout">
               <span className="ndc-callout-title">{t('integrations.noSourceTitle')}</span>
               <span className="ndc-callout-text">{t('integrations.noSourceText')}</span>
-              <button type="button" className="nd-btn nd-btn-accent" onClick={() => openIntegrations('monitoring')}>{t('integrations.openPage')}</button>
+              <Button variant="primary" onClick={() => openIntegrations('monitoring')}>{t('integrations.openPage')}</Button>
             </div>
           ) : (
             <CalmeField label={t('integrations.source')} info={t('integrations.sourceHint')}>
@@ -173,7 +174,7 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <CustomSelect value={sourceId} onChange={pickSource} options={sourceOptions} ariaLabel={t('integrations.source')} />
                 </div>
-                <button type="button" className="ndc-text-button" onClick={() => openIntegrations('monitoring')}>{t('integrations.manageSources')}</button>
+                <Button variant="link" onClick={() => openIntegrations('monitoring')}>{t('integrations.manageSources')}</Button>
               </div>
             </CalmeField>
           )}
@@ -193,9 +194,7 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
                     <span className="ndc-set-list-sub">{loadingTargets ? t('integrations.loadingMachines') : targetsError || t('integrations.typeMachine')}</span>
                   )}
                 </div>
-                <button type="button" className="ndc-icon-button" onClick={() => void loadTargets()} disabled={loadingTargets} title={t('integrations.refreshMachines')} aria-label={t('integrations.refreshMachines')}>
-                  {loadingTargets ? <Loader2 size={13} className="nd-spin" /> : <RefreshCw size={13} />}
-                </button>
+                <IconButton label={t('integrations.refreshMachines')} size="m" busy={loadingTargets} onClick={() => void loadTargets()}><RefreshCw /></IconButton>
               </div>
             </CalmeField>
           )}
@@ -204,9 +203,7 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
           )}
           {source?.type === 'proxmox' && (
             <>
-              <button type="button" className="nd-btn" disabled={testingMetrics || !values.nodeName} onClick={() => void testMetrics()}>
-                {testingMetrics ? <Loader2 size={14} className="nd-spin" /> : t('integrations.proxmox.testMetrics')}
-              </button>
+              <Button busy={testingMetrics} disabled={testingMetrics || !values.nodeName} onClick={() => void testMetrics()}>{t('integrations.proxmox.testMetrics')}</Button>
               {currentTest && <p className="ndc-dialog-hint" role="status">{t(currentTest.message, { count: currentTest.count ?? 0, ...currentTest.messageParameters })}</p>}
             </>
           )}
@@ -222,6 +219,7 @@ export default function DeviceFormModal({ device, onClose, onSave, onDelete, sho
         title={t("Supprimer l'appareil ?")}
         description={device ? t('confirm.deviceRemove', { name: device.name }) : ''}
       />
+      {picking && <EmojiPickerModal initialEmoji={icon} title={t("Icône")} allowNone={false} onSelect={setIcon} onClose={() => setPicking(false)} />}
     </div>
   );
 }

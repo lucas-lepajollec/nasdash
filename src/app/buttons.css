@@ -1,0 +1,110 @@
+/*
+ * Buttons: the only place where one is drawn (docs/DESIGN_SYSTEM.md).
+ * Components use <Button> and <IconButton> (src/components/ui/Button.tsx);
+ * other stylesheets only place them. Loaded before the other sheets, so a
+ * widget can still set the colour of a button on a cover.
+ */
+.nd-button, .nd-icon-button {
+  --icon: 14px;
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--nd-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+:is(.nd-button, .nd-icon-button) > svg { flex-shrink: 0; width: var(--icon); height: var(--icon); }
+:is(.nd-button, .nd-icon-button) > .nd-spinner { width: var(--icon); height: var(--icon); border-color: color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; }
+:is(.nd-button, .nd-icon-button):focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 2px; }
+:is(.nd-button, .nd-icon-button):disabled { opacity: 0.4; cursor: default; }
+:is(.nd-button, .nd-icon-button)[aria-busy="true"] { opacity: 1; cursor: progress; }
+
+/* ---------- With words ---------- */
+.nd-button { gap: 6px; height: 36px; padding: 0 14px; font: var(--nd-type-note-strong); }
+.nd-button--s { --icon: 12px; height: 28px; padding: 0 10px; font: var(--nd-type-detail-strong); }
+.nd-button--l { --icon: 16px; height: 40px; padding: 0 18px; font: var(--nd-type-body-strong); }
+.nd-button.is-block { display: flex; width: 100%; }
+/* The label keeps its place under the spinner, which takes its colour. */
+.nd-button.is-busy { --label: var(--nd-text-muted); color: transparent; }
+.nd-button.is-busy > .nd-spinner { position: absolute; color: var(--label); }
+
+.nd-button--secondary { border-color: color-mix(in srgb, var(--nd-text) 13%, transparent); background: var(--nd-card-bg); }
+.nd-button--secondary:hover:not(:disabled) { border-color: var(--nd-card-hover-border); background: color-mix(in srgb, var(--nd-text) 6%, var(--nd-card-bg)); color: var(--nd-text); }
+
+.nd-button--primary { background: var(--nd-accent); color: var(--nd-on-accent); }
+.nd-button--danger { background: var(--nd-red); color: var(--nd-on-danger); }
+:is(.nd-button--primary, .nd-button--danger):hover:not(:disabled) { filter: brightness(1.08); }
+.nd-button--primary.is-busy { --label: var(--nd-on-accent); }
+.nd-button--danger.is-busy { --label: var(--nd-on-danger); }
+
+.nd-button--quiet:hover:not(:disabled) { background: var(--nd-subcard-bg); color: var(--nd-text); }
+.nd-button--danger-quiet { color: var(--nd-red); }
+.nd-button--danger-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--nd-red) 10%, transparent); }
+
+.nd-button--link { gap: 4px; height: auto; padding: 0; border: none; border-radius: 2px; font: var(--nd-type-note); }
+.nd-button--link.nd-button--s { font: var(--nd-type-detail); }
+.nd-button--link:hover:not(:disabled) { color: var(--nd-accent); }
+
+/* ---------- An icon alone ---------- */
+.nd-icon-button { width: var(--side); height: var(--side); padding: 0; }
+.nd-icon-button--xs { --side: 18px; --icon: 12px; border-radius: 4px; }
+.nd-icon-button--s { --side: 24px; --icon: 13px; }
+.nd-icon-button--m { --side: 28px; --icon: 14px; }
+.nd-icon-button--l { --side: 36px; --icon: 15px; }
+.nd-icon-button--xl { --side: 44px; --icon: 18px; }
+.nd-icon-button.is-round { border-radius: 50%; }
+
+.nd-icon-button:hover:not(:disabled) { background: var(--nd-subcard-bg); color: var(--nd-text); }
+.nd-icon-button.is-danger:hover:not(:disabled) { color: var(--nd-red); }
+.nd-icon-button[aria-pressed="true"] { background: var(--nd-subcard-bg); color: var(--nd-text); }
+
+.nd-icon-button--soft { background: color-mix(in srgb, var(--nd-text) 8%, transparent); color: var(--nd-text); }
+.nd-icon-button--soft:hover:not(:disabled) { background: color-mix(in srgb, var(--nd-text) 15%, transparent); }
+
+.nd-icon-button--solid { background: var(--nd-accent); color: var(--nd-on-accent); }
+.nd-icon-button--solid > svg { fill: currentColor; }
+.nd-icon-button--solid:hover:not(:disabled) { background: var(--nd-accent); color: var(--nd-on-accent); filter: brightness(1.08); }
+
+.nd-icon-button--on-image { background: rgb(0 0 0 / 0.5); color: var(--nd-on-image); }
+.nd-icon-button--on-image:hover:not(:disabled) { background: rgb(0 0 0 / 0.72); color: var(--nd-on-image); }
+
+/* Header controls: the widgets' surface, and everything Appearance sets for
+   it (corners, opacity, blur, outlines, soft edges). */
+.nd-icon-button--surface { border-color: var(--ndc-surface-line); border-radius: var(--nd-field-radius); background: var(--ndc-surface); }
+.nd-icon-button--surface:hover:not(:disabled) { background: color-mix(in srgb, var(--nd-text) 6%, var(--ndc-surface)); }
+body[data-blur="on"] .nd-icon-button--surface { -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%); backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%); }
+body:is([data-outlines="off"], [data-soft-edges="on"]) .nd-icon-button--surface { border-color: transparent; }
+body[data-soft-edges="on"] .nd-icon-button--surface { box-shadow: 0 0 calc(var(--nd-soft-edge) * 0.5) calc(var(--nd-soft-edge) * 0.2) var(--ndc-surface); }
+.nd-icon-button--surface[aria-pressed="true"], .nd-icon-button--surface[aria-pressed="true"]:hover:not(:disabled) { border-color: transparent; background: var(--nd-accent); box-shadow: none; color: var(--nd-on-accent); }
+
+/* Fingers. */
+@media (max-width: 600px) {
+  .nd-button--m:not(.nd-button--link) { height: 40px; }
+  :is(.nd-icon-button--s, .nd-icon-button--m) { --side: 36px; }
+}
+
+/* ---------- A menu of actions (src/components/ui/Menu.tsx) ---------- */
+.nd-menu { position: fixed; z-index: 100001; box-sizing: border-box; display: flex; flex-direction: column; min-width: 160px; max-height: calc(100vh - 16px); padding: 4px; overflow-y: auto; border: 1px solid var(--nd-card-border); border-radius: var(--nd-ui-radius); background: var(--nd-bg-surface, var(--nd-bg)); box-shadow: 0 12px 32px rgb(0 0 0 / 0.32); }
+.nd-menu-title { padding: 6px 10px 4px; }
+.nd-menu-item { padding: 7px 10px; border: none; border-radius: 6px; background: transparent; color: var(--nd-text-muted); font: var(--nd-type-note); text-align: start; cursor: pointer; }
+.nd-menu-item:is(:hover, :focus-visible) { background: var(--nd-subcard-bg); color: var(--nd-text); outline: none; }
+
+/* ---------- In a field: clear it, show what is typed ---------- */
+.nd-field-end { position: absolute; z-index: 1; top: 50%; right: 5px; transform: translateY(-50%); }
+
+/* ---------- The chosen icon, which opens the icon window (IconPickButton.tsx) ---------- */
+.nd-icon-pick { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; padding: 0; border: 1px solid var(--nd-card-border); border-radius: 6px; background: color-mix(in srgb, var(--nd-text) 4%, transparent); color: var(--nd-text); font-size: var(--nd-fs-head-s); }
+button.nd-icon-pick { cursor: pointer; transition: border-color 0.15s ease; }
+button.nd-icon-pick:hover { border-color: var(--nd-accent); }
+button.nd-icon-pick:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 2px; }

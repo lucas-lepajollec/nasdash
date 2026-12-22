@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { getServiceIntegration } from '@/integrations/registry';
@@ -75,8 +75,8 @@ export function ServiceConnectionDialog({ type, instance: chosen, onClose, onSav
           onClose={onClose}
           width={480}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="submit" form="nd-service-connection" className="nd-btn nd-btn-accent" disabled={saving}>{saving ? <Loader2 size={14} className="nd-spin" /> : t('Enregistrer')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" busy={saving} type="submit" form="nd-service-connection">{t('Enregistrer')}</Button>
           </>}
         >
           <form id="nd-service-connection" className="ndc-form" onSubmit={save}>

@@ -1,6 +1,7 @@
 import { demoFetch } from '@/lib/demoTransport';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Search, ShieldAlert, CheckCircle, AlertTriangle, RefreshCw, HelpCircle, Network } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
@@ -159,15 +160,11 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
             {/* In edit mode this joins the widget's controls, on this same line. */}
             <span style={{ marginLeft: 'auto', display: 'inline-flex' }}>
               <WidgetHeaderActions>
-                <button
-                  className="nd-action-icon"
+                <IconButton
+                  label={t("Rafraîchir")}
+                  busy={loadingDocker}
                   onClick={fetchDockerPorts}
-                  disabled={loadingDocker}
-                  title={t("Rafraîchir")}
-                  style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 2 }}
-                >
-                  <RefreshCw size={11} className={loadingDocker ? 'nd-spin' : ''} style={{ color: 'var(--nd-text-muted)' }} />
-                </button>
+                ><RefreshCw /></IconButton>
               </WidgetHeaderActions>
             </span>
           </div>
@@ -305,16 +302,15 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
             </div>
             <div style={{ display: 'flex', gap: 4 }}>
               {suggestions.map((p, i) => (
-                <button
-                  key={i}
+                <Button
+                  size="s"
                   className="ndc-suggestion"
+                  key={i}
                   onClick={() => {
                     setCheckPortInput(String(p));
                     if (genIpInput) setCheckIpInput(genIpInput);
                   }}
-                >
-                  {p}
-                </button>
+                >{p}</Button>
               ))}
             </div>
           </div>

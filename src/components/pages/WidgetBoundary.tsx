@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { getWidgetCatalogEntry } from '@/lib/widgets/catalog';
 
@@ -36,7 +37,7 @@ function WidgetFailure({ type, onRetry }: { type: string; onRetry: () => void })
   return (
     <div className="ndc-box nd-widget-failure" role="alert">
       <span>{name && <strong>{t(name)}</strong>} {t('pages.widget.failed')}</span>
-      <button type="button" className="nd-btn" onClick={onRetry} data-no-widget-drag><RotateCcw size={12} aria-hidden="true" /> {t('pages.widget.failedRetry')}</button>
+      <Button onClick={onRetry} data-no-widget-drag><RotateCcw />{t('pages.widget.failedRetry')}</Button>
     </div>
   );
 }

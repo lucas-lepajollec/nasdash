@@ -158,6 +158,7 @@ export function DockerWorkspaceProvider({ enabled, summaryOnPage = false, childr
             : pendingConfirm?.action === 'restart' ? t('Redémarrer')
               : t('Supprimer')
         }
+        tone={pendingConfirm?.action === 'restart' ? 'normal' : 'danger'}
         cancelLabel={t('Annuler')}
       />
       <ConfirmModal

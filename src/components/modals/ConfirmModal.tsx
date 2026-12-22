@@ -2,7 +2,7 @@ import React, { useId, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
-import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -12,6 +12,8 @@ interface ConfirmModalProps {
   description?: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  /** `normal` when nothing is lost (start, approve, update): red is for what takes something away. */
+  tone?: 'danger' | 'normal';
   /** A second, quieter way through (delete a folder with its content…), between cancel and confirm. */
   alternative?: { label: string; onConfirm: () => void | Promise<void> };
 }
@@ -25,6 +27,7 @@ export default function ConfirmModal({
   confirmLabel,
   cancelLabel,
   alternative,
+  tone = 'danger',
 }: ConfirmModalProps) {
   const { t } = useI18n();
   const resolvedConfirmLabel = confirmLabel ?? t('Supprimer');
@@ -54,9 +57,9 @@ export default function ConfirmModal({
         {description && <p id={descriptionId} className="ndc-confirm-text">{description}</p>}
         {error && <p role="alert" className="ndc-dialog-hint" style={{ color: 'var(--nd-red)' }}>{error}</p>}
         <div className="ndc-confirm-actions">
-          <button type="button" className="nd-btn" disabled={pending} onClick={close}>{resolvedCancelLabel}</button>
-          {alternative && <button type="button" className="nd-btn" disabled={pending} onClick={() => { void confirm(alternative.onConfirm); }}>{alternative.label}</button>}
-          <button type="button" className="nd-btn ndc-btn-danger" disabled={pending} aria-busy={pending} onClick={() => { void confirm(); }}>{pending && <Loader2 size={14} className="nd-spin" aria-hidden="true" />}{resolvedConfirmLabel}</button>
+          <Button disabled={pending} onClick={close}>{resolvedCancelLabel}</Button>
+          {alternative && <Button disabled={pending} onClick={() => { void confirm(alternative.onConfirm); }}>{alternative.label}</Button>}
+          <Button variant={tone === 'danger' ? 'danger' : 'primary'} busy={pending} onClick={() => { void confirm(); }}>{resolvedConfirmLabel}</Button>
         </div>
       </div>
     </div>,

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Play, RotateCw, Square } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { GameServer, GameServersSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -76,6 +77,7 @@ function Servers({ data, tools, widgetId, settings }: { data: GameServersSummary
         title={asking ? t(`widgets.games.confirm.${asking.action}`, { name: asking.server.name }) : ''}
         description={asking?.server.players ? t('widgets.games.confirmPlayers', { count: asking.server.players }) : t('widgets.games.confirmNoPlayers')}
         confirmLabel={asking ? t(`widgets.games.action.${asking.action}`) : ''}
+        tone={asking?.action === 'stop' ? 'danger' : 'normal'}
         cancelLabel={t('Annuler')}
       />
     </div>
@@ -108,6 +110,8 @@ function Meter({ label, value, percent }: { label: string; value: string; percen
   );
 }
 
+const secondsSince = (time: number) => (Date.now() - time) / 1000;
+
 /**
  * One server: its icon, name, version, how long it has run and its world; its
  * message of the day; its players, processor and memory as bars; who is
@@ -117,7 +121,7 @@ function Meter({ label, value, percent }: { label: string; value: string; percen
 function Server({ server, settings, iconUrl, control, busy, onAction }: { server: GameServer; settings: WidgetSettings; iconUrl: (icon: string) => string; control: boolean; busy: boolean; onAction: (action: ServerAction) => void }) {
   const { t, language } = useI18n();
   const online = server.state === 'online';
-  const up = online && server.startedAt ? uptimeText((Date.now() - server.startedAt) / 1000, t) : '';
+  const up = online && server.startedAt ? uptimeText(secondsSince(server.startedAt), t) : '';
   const sub = [
     online ? '' : t(`widgets.games.state.${server.state}`),
     server.version ?? '',
@@ -129,8 +133,7 @@ function Server({ server, settings, iconUrl, control, busy, onAction }: { server
   const meters = [server.players !== undefined, server.cpuPercent !== undefined, !!memory].filter(Boolean).length;
   const names = settings.players !== false && server.playerNames?.length ? server.playerNames.join(', ') : '';
   const button = (action: ServerAction, icon: React.ReactNode) => (
-    <button type="button" className={`ndw-act ${action === 'stop' ? 'is-danger' : ''}`} disabled={busy} onClick={() => onAction(action)}
-      aria-label={t(`widgets.games.actionOf.${action}`, { name: server.name })} title={t(`widgets.games.actionOf.${action}`, { name: server.name })}>{icon}</button>
+    <IconButton label={t(`widgets.games.actionOf.${action}`, { name: server.name })} variant="soft" size="m" tone={action === 'stop' ? 'danger' : undefined} disabled={busy} onClick={() => onAction(action)}>{icon}</IconButton>
   );
   return (
     <li className={`ndw-game-server ${online ? '' : 'is-off'}`}>

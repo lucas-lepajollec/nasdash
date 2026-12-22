@@ -23,6 +23,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Every text of the interface follows one shared set of roles (`docs/DESIGN_SYSTEM.md`): the same kind of text now has the same font, size, weight, spacing and colour in every widget, dialog, setting, guide and on phones. One font for code and addresses, and fewer different inner corners.
 - The clock fits narrow widgets.
+- Every button comes from one set: the same action has the same look, size and place in widgets, dialogs, settings, the guide and on phones. A button that is working shows a spinner and cannot be pressed twice; one that cannot be used yet is dimmed; what is written on it is readable in every theme.
+- Red is kept for what takes something away: starting a server, updating containers or approving a request are confirmed with the main colour.
+- The icon of a machine is chosen in the icon window, like those of pages and categories.
 - Secondary text is easier to read in every theme, in the theme's own tones.
 - Widget and category titles take the same height, so blocks side by side start on the same line; the Fleet widget's rows start at the same distance from the edge as other widgets.
 - The Docker hosts widget picks its host from a list (edit mode keeps the chips to reorder, edit or remove hosts). A container's logs show an auto-scroll switch instead of a checkbox, in the monospace font of the terminal.
@@ -44,6 +47,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- The pause menu of the ad blocking widget no longer goes under the next widget.
+- Docker images and volumes use NasDash's own boxes.
+- Custom API: text and dates shown as gauges no longer spill out of their ring.
+- On phones, the machines of the Fleet widget show their whole name above their measures.
 - A widget that fails no longer takes the whole dashboard down: it shows a short message with "Try again" and the others stay. If the dashboard itself fails, a page in the interface language says so and offers to reload.
 - A damaged `services.json`, `topology.json` or `calendar.json` is copied next to the original (`<name>.corrupt-<date>`) before an empty one takes its place; it used to be erased by the next saved setting. A file that can be neither read nor copied is never written over. Saved files are flushed to the disk before they replace the previous ones, so a power cut does not leave a half-written file.
 - Saved passwords, keys and tokens survive a changed encryption key (`NASDASH_JWT_SECRET`, `encryption.key`): they were erased by the next saved setting; they are now kept encrypted and read again once the previous key is back. The log says how many are concerned.

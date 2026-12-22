@@ -9,13 +9,7 @@ styles, dialogs, settings, phone, sign-in and first-run guide). "Variants" count
 the classes that draw the element today.
 
 1. **Text**: done.
-
-## 2. Buttons
-
-| Element | Variants | Proposed models | Drawn by |
-| --- | --- | --- | --- |
-| Text buttons | 23 | main, secondary, quiet, danger, link | `nd-btn-accent` `nd-btn` `nd-btn-compact` `ndc-btn-danger` `ndc-danger-ghost` `nd-btn-danger` `ndc-text-button` `ndc-link` `ndc-backups-more` `ndw-upd-more` `ndc-cal-today` `ndc-suggestion` `ndw-todo-add-button` `nd-page-editor-add` `nd-page-editor-magnet` `ndw-act` `nd-hw-user` `nd-hw-logout` `ndc-action--buttons` `ndw-mx-health-toggle` `ndc-welcome-action` `nd-demo-look` `nd-demo-chip-open` |
-| Icon buttons | 31 | three sizes, plus the round play button | `ndc-icon-button` `nd-action-icon` `nd-page-icon-button` `ndc-title-eye` `ndw-terminal-action` `ndc-ctr-action` `ndc-host-tool` `ndw-mx-dl-action` `ndw-timer-main` `ndw-timer-reset` `ndw-music-play` `ndw-media-scroll` `ndw-slide-arrow` `ndw-chip-arrow` `ndw-chip-remove` `ndw-todo-remove` `ndw-notes-edit` `ndc-settings-close` `nd-settings-sidebar-close-btn` `nd-mhead-button` `nd-header-tab-rename` `nd-header-tab-delete` `ndc-action-icon` `ndw-music-search-toggle` `nd-demo-chip-reset` `nd-page-empty-plus` `ndc-color-remove` `ndc-wallpaper-remove` `ndc-clearable-button` `ndc-page-search-clear` `nd-mobile-order-eye` |
+2. **Buttons**: done.
 
 ## 3. Tabs and choices
 
@@ -109,7 +103,7 @@ Looks special but is not: latency graph (chart), DNS and certificate rings (ring
 
 ## Per widget
 
-What each widget must be checked for. `docker-summary` and `device-chart` are not in the demo: check them by hand.
+What each widget must be checked for.
 
 | Widget | Parts |
 | --- | --- |
@@ -186,7 +180,6 @@ Outside widgets: header and its menus, dock, editor bar, widget library, phone h
 
 ## Found on the way
 
-- Ad blocking widget: the pause menu goes under the next widget, whose text shows through it (part 8).
-- Docker images and volumes use the browser's own boxes (part 3).
-- The device dialog shows the raw name of the icon in a field (part 4).
-- Classes no component uses, to remove with the part they belong to: `nd-action-menu`, `nd-brand`, `nd-brand-dot`, `nd-desktop-only`, `nd-dropdown`, `nd-dropdown-item`, `nd-header-actions`, `nd-header-tab-add`, `nd-host-btn`, `nd-host-selector`, `nd-mobile-edit-toolbar`, `nd-mobile-only`, `nd-page-narrow-note`, `nd-responsive-table`, `nd-docker-resource-control`, `nd-title-anim-spotlight-silver`, `ndc-chips`, `ndc-welcome-actions`, `ndc-icon-choices`, `ndw-bookmark-folder-icon`, `ndw-more`, `ndw-muted`, `ndw-textarea`, `ndw-timer-actions`, `ndw-timer-presets`, `ndw-up`.
+- The box of a check row and the browser's boxes now share `ndc-checkbox`; the to-do, radio and library boxes do not yet (part 3).
+- The icon window draws its own search field and grid with inline styles (parts 3 and 4).
+- `docker-summary` and `device-chart` are not in the demo: check them by hand.

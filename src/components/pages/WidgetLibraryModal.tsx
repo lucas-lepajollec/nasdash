@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Plus, Search, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -117,7 +118,7 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
             <Search size={14} aria-hidden="true" />
             <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('pages.library.search')} aria-label={t('pages.library.search')} autoFocus />
           </label>
-          <button type="button" className="nd-page-icon-button" onClick={onClose} aria-label={t('Fermer')}><X size={16} /></button>
+          <IconButton label={t('Fermer')} size="m" onClick={onClose}><X /></IconButton>
         </header>
 
         <div className="nd-page-library-body">
@@ -198,8 +199,8 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
 
         <footer className="nd-page-library-footer">
           <span className="nd-page-library-footer-text">{picked.length ? t('pages.library.picked', { count: picked.length }) : t('pages.library.pickHint')}</span>
-          {picked.length > 0 && <button type="button" className="nd-btn" onClick={() => setPicked([])}>{t('pages.library.clear')}</button>}
-          <button type="button" className="nd-btn nd-btn-accent" disabled={!picked.length} onClick={addPicked}>{picked.length > 1 ? t('pages.library.addMany', { count: picked.length }) : t('pages.library.add')}</button>
+          {picked.length > 0 && <Button onClick={() => setPicked([])}>{t('pages.library.clear')}</Button>}
+          <Button variant="primary" disabled={!picked.length} onClick={addPicked}>{picked.length > 1 ? t('pages.library.addMany', { count: picked.length }) : t('pages.library.add')}</Button>
         </footer>
       </div>
     </div>,

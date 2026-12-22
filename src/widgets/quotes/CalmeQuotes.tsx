@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Copy, Check } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { Quote, QuotesResponse } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
@@ -127,9 +128,9 @@ export default function CalmeQuotes({ widgetId, settings, editMode, isVisible, o
           {showAuthor && quote.author && <span className="ndw-quote-author"><span className="ndw-quote-dash" aria-hidden="true" />{quote.author}{quote.work && <cite>{quote.work}</cite>}</span>}
           {credit && <a className="ndw-quote-credit" href={credit.url} target="_blank" rel="noopener noreferrer">{credit.label}</a>}
           <span className="ndw-quote-tools">
-            {quotes.length > 1 && <button type="button" className="ndc-icon-button" onClick={() => setOffset(offset - 1)} aria-label={t('widgets.quotes.previous')} title={t('widgets.quotes.previous')}><ChevronLeft size={14} /></button>}
-            {quotes.length > 1 && <button type="button" className="ndc-icon-button" onClick={() => setOffset(offset + 1)} aria-label={t('widgets.quotes.next')} title={t('widgets.quotes.next')}><ChevronRight size={14} /></button>}
-            <button type="button" className="ndc-icon-button" onClick={() => void copy()} aria-label={t('widgets.quotes.copy')} title={t(copied ? 'widgets.quotes.copied' : 'widgets.quotes.copy')}>{copied ? <Check size={13} /> : <Copy size={13} />}</button>
+            {quotes.length > 1 && <IconButton label={t('widgets.quotes.previous')} onClick={() => setOffset(offset - 1)}><ChevronLeft /></IconButton>}
+            {quotes.length > 1 && <IconButton label={t('widgets.quotes.next')} onClick={() => setOffset(offset + 1)}><ChevronRight /></IconButton>}
+            <IconButton label={t('widgets.quotes.copy')} title={t(copied ? 'widgets.quotes.copied' : 'widgets.quotes.copy')} onClick={() => void copy()}>{copied ? <Check /> : <Copy />}</IconButton>
           </span>
         </figcaption>
       </figure>

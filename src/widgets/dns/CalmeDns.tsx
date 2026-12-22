@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { DNS_TYPES, type DnsSummary, type DnsTopEntry } from '@/lib/widgetData/contracts';
 import { demoFetch } from '@/lib/demoTransport';
 import { ShieldCheck, ShieldOff } from 'lucide-react';
+import { Menu } from '@/components/ui/Menu';
 import { useAuth } from '@/providers/AuthProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -194,6 +195,7 @@ function DnsHead({ data, settings, widgetId, onChanged }: { data: DnsSummary; se
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState(false);
+  const control = useRef<HTMLButtonElement>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const toggle = async (blocking: boolean, durationSeconds?: number) => {
     setBusy(true); setMenu(false); setActionError(null);
@@ -225,6 +227,7 @@ function DnsHead({ data, settings, widgetId, onChanged }: { data: DnsSummary; se
         <span className="ndw-dns-control">
           {busy && <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" />}
           <button
+            ref={control}
             type="button"
             role="switch"
             aria-checked={data.blocking}
@@ -237,14 +240,16 @@ function DnsHead({ data, settings, widgetId, onChanged }: { data: DnsSummary; se
             <span className={`ndc-switch ${data.blocking ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
           </button>
           {menu && (
-            <span className="ndw-dns-menu" role="menu">
-              <span className="ndw-dns-menu-title">{t('widgets.dns.pause')}</span>
-              {PAUSES.map(seconds => (
-                <button key={seconds} type="button" role="menuitem" onClick={() => void toggle(false, seconds || undefined)}>
-                  {seconds ? t('widgets.dns.pauseFor', { minutes: seconds / 60 }) : t('widgets.dns.pauseIndefinitely')}
-                </button>
-              ))}
-            </span>
+            <Menu
+              anchor={control}
+              title={t('widgets.dns.pause')}
+              onClose={() => setMenu(false)}
+              items={PAUSES.map(seconds => ({
+                id: String(seconds),
+                label: seconds ? t('widgets.dns.pauseFor', { minutes: seconds / 60 }) : t('widgets.dns.pauseIndefinitely'),
+                onSelect: () => void toggle(false, seconds || undefined),
+              }))}
+            />
           )}
         </span>
       )}

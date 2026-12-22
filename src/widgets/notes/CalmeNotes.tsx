@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import { Pencil } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -53,9 +54,7 @@ export default function CalmeNotes({ settings, editMode, onUpdateSettings }: { s
         <div className={`ndw-notes ${admin ? 'is-editable' : ''}`}>
           {text.trim() ? <NoteText text={text} /> : <p className="ndw-media-sub is-quiet">{admin ? t('widgets.notes.empty') : t('widgets.notes.emptyViewer')}</p>}
           {admin && (
-            <button type="button" className="ndc-icon-button ndw-notes-edit" onClick={open} aria-label={t('widgets.notes.edit')} title={t('widgets.notes.edit')} data-no-widget-drag>
-              <Pencil size={12} />
-            </button>
+            <IconButton label={t('widgets.notes.edit')} className="ndw-notes-edit" onClick={open} data-no-widget-drag><Pencil /></IconButton>
           )}
         </div>
       )}

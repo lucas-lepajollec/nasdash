@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { Check, Clapperboard, Tv, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaRequestItem, MediaRequestsSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -72,9 +73,7 @@ function Requests({ data, tools, settings }: { data: MediaRequestsSummary; tools
         ? <span className="ndw-media-sub is-quiet">{pick(settings.filter, FILTERS, 'all') === 'pending' ? t('widgets.requests.nonePending') : t('widgets.requests.none')}</span>
         : <ul className="ndw-req-list">{requests.map(request => <Request key={request.id} request={request} posters={settings.posters !== false} control={data.canControl === true} tools={tools} onDecide={action => setAsking({ request, action })} />)}</ul>}
       {hidden > 0 && (
-        <button type="button" className="ndw-upd-more" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
-          {expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}
-        </button>
+        <Button variant="link" size="s" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>{expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}</Button>
       )}
       <ConfirmModal
         isOpen={asking !== null}
@@ -83,6 +82,7 @@ function Requests({ data, tools, settings }: { data: MediaRequestsSummary; tools
         title={asking ? t(asking.action === 'approve' ? 'widgets.requests.approveTitle' : 'widgets.requests.declineTitle', { title: asking.request.title }) : ''}
         description={asking ? t(asking.action === 'approve' ? 'widgets.requests.approveConfirm' : 'widgets.requests.declineConfirm', { title: asking.request.title, who: asking.request.requestedBy ?? '?' }) : ''}
         confirmLabel={asking ? t(asking.action === 'approve' ? 'widgets.requests.approveAction' : 'widgets.requests.declineAction') : ''}
+        tone={asking?.action === 'approve' ? 'normal' : 'danger'}
         cancelLabel={t('Annuler')}
       />
     </div>
@@ -108,8 +108,8 @@ function Request({ request, posters, control, tools, onDecide }: { request: Medi
       </span>
       {control && request.status === 'pending' ? (
         <span className="ndw-req-actions">
-          <button type="button" className="ndw-act" disabled={busy} onClick={() => onDecide('approve')} aria-label={t('widgets.requests.approve', { title: request.title })} title={t('widgets.requests.approve', { title: request.title })}><Check size={13} /></button>
-          <button type="button" className="ndw-act is-danger" disabled={busy} onClick={() => onDecide('decline')} aria-label={t('widgets.requests.decline', { title: request.title })} title={t('widgets.requests.decline', { title: request.title })}><X size={13} /></button>
+          <IconButton label={t('widgets.requests.approve', { title: request.title })} variant="soft" size="m" disabled={busy} onClick={() => onDecide('approve')}><Check /></IconButton>
+          <IconButton label={t('widgets.requests.decline', { title: request.title })} variant="soft" size="m" tone="danger" disabled={busy} onClick={() => onDecide('decline')}><X /></IconButton>
         </span>
       ) : <span className={`ndw-req-status is-${request.status}`}>{t(`widgets.requests.status.${request.status}`)}</span>}
     </li>

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { BookmarkPlus, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
@@ -224,13 +225,9 @@ function Timer({ widgetId, settings, style, editMode, isVisible, onUpdateSetting
       <div className="ndw-timer-head">
         <span className={`ndw-countdown-big is-clock ${over ? 'is-over' : ''}`} role="timer" aria-live="off">{clock}</span>
         <span className="ndw-timer-controls" data-no-widget-drag>
-          <button type="button" className={`ndw-timer-main ${running ? 'is-running' : ''}`} onClick={main} aria-label={mainLabel} title={mainLabel}>
-            {running ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
-          </button>
+          <IconButton label={mainLabel} variant="solid" size="l" round onClick={main}>{running ? <Pause /> : <Play />}</IconButton>
           {state && (
-            <button type="button" className="ndw-timer-reset" onClick={() => set(null)} aria-label={t('widgets.countdown.reset')} title={t('widgets.countdown.reset')}>
-              <RotateCcw size={14} />
-            </button>
+            <IconButton label={t('widgets.countdown.reset')} variant="soft" size="l" round onClick={() => set(null)}><RotateCcw /></IconButton>
           )}
         </span>
       </div>
@@ -252,11 +249,11 @@ function Timer({ widgetId, settings, style, editMode, isVisible, onUpdateSetting
         <form className="ndw-timer-custom" onSubmit={event => { event.preventDefault(); if (typed) { set(runFrom(typed, typed * 1000)); setCustom(''); } }}>
           <input value={custom} maxLength={9} inputMode="text" placeholder={t('widgets.countdown.customPlaceholder')} aria-label={t('widgets.countdown.custom')} aria-invalid={custom.trim() !== '' && !typed} onChange={event => setCustom(event.target.value)} />
           {editMode && (
-            <button type="button" className="ndc-icon-button" disabled={!typed || durations.includes(typed) || durations.length >= MAX_DURATIONS}
+            <IconButton
+              label={t('widgets.countdown.saveDuration')}
+              disabled={!typed || durations.includes(typed) || durations.length >= MAX_DURATIONS}
               onClick={() => { if (typed) { save([...durations, typed].sort((a, b) => a - b)); setCustom(''); } }}
-              aria-label={t('widgets.countdown.saveDuration')} title={t('widgets.countdown.saveDuration')}>
-              <BookmarkPlus size={12} />
-            </button>
+            ><BookmarkPlus /></IconButton>
           )}
         </form>
       </div>

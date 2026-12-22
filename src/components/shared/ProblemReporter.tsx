@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
@@ -87,8 +88,8 @@ function ProblemDialog({ capture, onClose }: { capture: ProblemCapture; onClose:
           subtitle={t('report.subtitle')}
           onClose={onClose}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="button" className="nd-btn nd-btn-accent" onClick={save}>{t('report.save')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" onClick={save}>{t('report.save')}</Button>
           </>}
         >
           <CalmeField label={t('report.note')} htmlFor="nd-report-note">
@@ -111,7 +112,7 @@ function ProblemDialog({ capture, onClose }: { capture: ProblemCapture; onClose:
               <div className="ndc-report-shot">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL, nothing to optimise */}
                 <img src={screenshot} alt={t('report.screenshot')} />
-                <button type="button" className="ndc-icon-button" onClick={() => setScreenshot(undefined)} aria-label={t('report.screenshotRemove')} title={t('report.screenshotRemove')}><X size={14} /></button>
+                <IconButton label={t('report.screenshotRemove')} size="m" onClick={() => setScreenshot(undefined)}><X /></IconButton>
               </div>
             ) : (
               <button type="button" className="ndc-report-drop" onClick={() => input.current?.click()}><ImagePlus size={15} aria-hidden="true" /> {t('report.screenshotAdd')}</button>

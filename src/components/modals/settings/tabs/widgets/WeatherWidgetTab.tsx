@@ -4,6 +4,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
 import { CalmeHeading, CalmeRow, CalmeSegmented } from '../../shared/CalmeControls';
 import { X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 
 interface WeatherSearchResult {
   latitude: number;
@@ -117,9 +118,7 @@ export function WeatherWidgetTab() {
             onChange={(e) => setWeatherSearchQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && searchWeatherCity()}
           />
-          <button type="button" className="nd-btn" onClick={searchWeatherCity} disabled={isSearchingWeather || !weatherSearchQuery.trim()}>
-            {isSearchingWeather ? '…' : t("Chercher")}
-          </button>
+          <Button onClick={searchWeatherCity} busy={isSearchingWeather} disabled={!weatherSearchQuery.trim()}>{t("Chercher")}</Button>
         </div>
         {noResultFor && (
           <p className="ndc-dialog-hint" role="status">{demoMode ? t('weather.noCityDemo', { query: noResultFor }) : t('weather.noCity', { query: noResultFor })}</p>
@@ -143,15 +142,12 @@ export function WeatherWidgetTab() {
                   <span className={`ndc-radio ${isActive ? 'is-on' : ''}`} aria-hidden="true" />
                   {loc.name}
                 </button>
-                <button
-                  type="button"
-                  className="ndc-icon-button"
-                  aria-label={t("Supprimer")}
-                  title={t("Supprimer")}
+                <IconButton
+                  label={t("Supprimer")}
+                  size="m"
+                  tone="danger"
                   onClick={() => { if (window.confirm(t('weather.confirmDeleteCity', { city: loc.name }))) removeWeatherCity(loc.id); }}
-                >
-                  <X size={14} />
-                </button>
+                ><X /></IconButton>
               </div>
             );
           })}

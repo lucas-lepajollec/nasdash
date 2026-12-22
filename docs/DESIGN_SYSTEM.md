@@ -6,6 +6,7 @@ widget, dialog or page takes everything from here and never sets its own values.
 | Part | State | Where |
 | --- | --- | --- |
 | Text | done | `src/app/tokens.css`, checked by `src/app/tokens.test.ts` |
+| Buttons, menu of actions | done | `src/components/ui/`, `src/app/buttons.css`, checked by `Button.test.tsx` |
 | Everything else | to do, in the order of [DESIGN_INVENTORY.md](DESIGN_INVENTORY.md) | |
 
 Principles: quiet surfaces, one accent used sparingly, hierarchy through colour
@@ -81,3 +82,70 @@ name, a detail, a figure.
 - In a component without a class of its own, `style={{ font: 'var(--nd-type-note)' }}` works too, and `className="nd-type-label"` or `"nd-type-section"` for a small heading.
 - Quotes are the exception: each style of the Quotes widget has a typeface of its own.
 - Fonts: `--nd-font-ui` is the user's choice (Outfit, Geist Mono or another one), `--nd-font-figure` is for titles and figures, `--nd-font-code` for code. A role already picks the right one.
+
+## Buttons
+
+Never a raw `<button>`: a component of `src/components/ui/`, chosen for what the
+button **does**.
+
+```tsx
+<Button variant="primary" busy={saving} onClick={save}>{t('Enregistrer')}</Button>
+<Button size="s" onClick={add}><Plus />{t('Ajouter')}</Button>
+<IconButton label={t('Fermer')} onClick={close}><X /></IconButton>
+```
+
+### With words: `<Button>`
+
+| `variant` | For | Where it goes |
+| --- | --- | --- |
+| `primary` | the one thing this view is for: save, add, continue | last, on the right. One per dialog or widget |
+| `secondary` (default) | another way out or a lesser action: cancel, test, refresh | before the primary one |
+| `quiet` | an action in a bar that already has its own frame | editor bar, demo bar |
+| `danger` | the last click before something is lost | confirmations only (`ConfirmModal`) |
+| `danger-quiet` | starts taking something away, and asks first | alone on the left of a dialog |
+| `link` | goes somewhere, or shows more | in a line of text, at the end of a title |
+
+| `size` | Height | For |
+| --- | --- | --- |
+| `s` | 28 | inside a widget, a row, a small toolbar |
+| `m` (default) | 36 | dialogs, settings, guide. 40 on phones |
+| `l` | 40 | a page of its own: sign in |
+
+### An icon alone: `<IconButton>`
+
+`label` is required: screen readers say it, and it is the tooltip.
+
+| `variant` | For |
+| --- | --- |
+| `plain` (default) | almost everywhere |
+| `soft` | an action that must be seen at rest, at the end of a row |
+| `surface` | the header: it follows the corners, opacity, blur and outlines of the widgets |
+| `solid` | start and pause |
+| `on-image` | over a cover or a photo, whatever the theme |
+
+| `size` | Side | For |
+| --- | --- | --- |
+| `xs` | 18 | in a line of text, or on the corner of a thumbnail |
+| `s` (default) | 24 | inside a widget |
+| `m` | 28 | dialogs, settings, rows with room |
+| `l` | 36 | the header, beside a field |
+| `xl` | 44 | phones |
+
+`tone="danger"` turns red when pointed at (delete, stop, remove). `pressed` is
+for a button that stays pressed. `round` is for players and corners of images.
+
+### Also there
+
+- `busy`: a spinner takes the place of the label or the icon, the width stays, a second press does nothing. No text such as "Saving…".
+- `href`: the same look as a real link.
+- `<FilePick>`: chooses files with any button.
+- `<IconPickButton>`: shows the chosen icon and opens the icon window.
+- `<Menu>`: a short list of actions opened by a button, drawn above the page.
+- `<ConfirmModal tone="normal">`: when nothing is lost (start, update, approve). Red is for what takes something away.
+
+### Rules
+
+- Icons inside a button have no size: the button sets it.
+- `className` on a button is for its place (margin, position, showing on hover), never for its look.
+- What is written on the accent or on red takes `--nd-on-accent` or `--nd-on-danger`: dark or white depending on the tone, in every theme.
+- A tab, a choice, a switch, a row or a card is not a button, even when it is pressed: it has a part of its own in the inventory.

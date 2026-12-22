@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { LIBRARY_ARR_TYPES, MEDIA_SERVER_TYPES, type CatalogHit, type CatalogKind, type ExternalItem, type FollowUpItem, type ReleasePhase, type UpcomingItem, type UpcomingResponse, type WatchEntry } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -394,7 +395,7 @@ function CatalogSettings({ draft, change }: { draft: WidgetSettings; change: (pa
           <form className="ndw-mx-search" onSubmit={event => { event.preventDefault(); void search(); }}>
             <Search size={14} aria-hidden="true" />
             <input className="ndc-input" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('widgets.arr.catalog.searchPlaceholder')} aria-label={t('widgets.arr.catalog.search')} maxLength={80} />
-            <button type="submit" className="nd-btn" disabled={searching || query.trim().length < 2}>{searching && <span className="nd-spinner" aria-hidden="true" />}{t(searching ? 'widgets.arr.catalog.searching' : 'widgets.arr.catalog.search')}</button>
+            <Button busy={searching} type="submit" disabled={searching || query.trim().length < 2}>{t(searching ? 'widgets.arr.catalog.searching' : 'widgets.arr.catalog.search')}</Button>
           </form>
           {failed && <p className="ndw-note ndw-down">{t('widgets.arr.catalog.failed')}</p>}
           {hits && (hits.length === 0 ? <p className="ndw-note">{t('widgets.arr.catalog.noHit')}</p> : (
@@ -408,7 +409,7 @@ function CatalogSettings({ draft, change }: { draft: WidgetSettings; change: (pa
                   </span>
                   {followed(hit)
                     ? <span className="ndw-media-time">{t('widgets.arr.catalog.followed')}</span>
-                    : <button type="button" className="ndc-icon-button" onClick={() => save([...watchlist, { provider: hit.provider, id: hit.id, kind: hit.kind, title: hit.title }])} aria-label={t('widgets.arr.catalog.follow', { title: hit.title })} title={t('widgets.arr.catalog.follow', { title: hit.title })}><Plus size={14} /></button>}
+                    : <IconButton label={t('widgets.arr.catalog.follow', { title: hit.title })} onClick={() => save([...watchlist, { provider: hit.provider, id: hit.id, kind: hit.kind, title: hit.title }])}><Plus /></IconButton>}
                 </li>
               ))}
             </ul>
@@ -422,7 +423,7 @@ function CatalogSettings({ draft, change }: { draft: WidgetSettings; change: (pa
                       <span className="ndw-media-title">{entry.title}</span>
                       <span className="ndw-media-sub">{[t(`widgets.arr.catalog.kind.${entry.kind}`), t(`widgets.arr.catalog.${entry.provider}`)].join(' · ')}</span>
                     </span>
-                    <button type="button" className="ndc-icon-button" onClick={() => save(watchlist.filter(item => item !== entry))} aria-label={t('widgets.arr.catalog.unfollow', { title: entry.title })} title={t('widgets.arr.catalog.unfollow', { title: entry.title })}><X size={13} /></button>
+                    <IconButton label={t('widgets.arr.catalog.unfollow', { title: entry.title })} tone="danger" onClick={() => save(watchlist.filter(item => item !== entry))}><X /></IconButton>
                   </li>
                 ))}
               </ul>

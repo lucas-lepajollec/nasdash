@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Check, ChevronDown, Cpu, Container, Download, Film, Globe, Image as ImageIcon, Lock, Network, Zap } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { usePages } from '@/providers/PagesProvider';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -36,18 +37,16 @@ function GuideFooter({ nav, primary, note }: { nav?: GuideNav; primary: React.Re
   const { t } = useI18n();
   return (
     <footer className="ndw-guide-actions">
-      {nav && <button type="button" className="nd-btn" onClick={nav.onBack} disabled={nav.busy}>{t('welcome.back')}</button>}
+      {nav && <Button onClick={nav.onBack} disabled={nav.busy}>{t('welcome.back')}</Button>}
       <span className="ndw-spacer">{note}</span>
-      {nav && <button type="button" className="ndc-text-button" onClick={nav.onSkip} disabled={nav.busy}>{t('welcome.skip')}</button>}
+      {nav && <Button variant="link" onClick={nav.onSkip} disabled={nav.busy}>{t('welcome.skip')}</Button>}
       {primary}
     </footer>
   );
 }
 function Primary({ busy, onClick, children, disabled, submit, form }: { busy: boolean; onClick?: () => void; children: React.ReactNode; disabled?: boolean; submit?: boolean; form?: string }) {
   return (
-    <button type={submit ? 'submit' : 'button'} form={form} className="nd-btn nd-btn-accent" onClick={onClick} disabled={busy || disabled}>
-      {busy ? <span className="ndw-spinner" aria-hidden="true" /> : children}
-    </button>
+    <Button variant="primary" busy={busy} type={submit ? 'submit' : 'button'} form={form} onClick={onClick} disabled={busy || disabled}>{children}</Button>
   );
 }
 /** The settings' heading: where you are, a large title, what the step is for. */

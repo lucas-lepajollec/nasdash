@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Clock3, Code2, Globe, Plus, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { Category, Device } from '@/lib/types';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
@@ -106,8 +107,8 @@ function Domains({ data, settings, onUpdateSettings }: { data: ProxyDomainsSumma
         </span>
         {admin && (
           <span className="ndw-pxy-actions">
-            {pending.length > 0 && <button type="button" className="nd-btn nd-btn-compact" onClick={() => setDialog('config')}><Code2 size={13} aria-hidden="true" />{t('widgets.proxy.showConfig')}</button>}
-            <button type="button" className="nd-btn nd-btn-compact" onClick={() => setDialog('add')}><Plus size={13} aria-hidden="true" />{t('widgets.proxy.add')}</button>
+            {pending.length > 0 && <Button size="s" onClick={() => setDialog('config')}><Code2 />{t('widgets.proxy.showConfig')}</Button>}
+            <Button size="s" onClick={() => setDialog('add')}><Plus />{t('widgets.proxy.add')}</Button>
           </span>
         )}
       </div>
@@ -158,7 +159,7 @@ function List({ routes, pending, paging, categories, admin, onRemove }: { routes
           </span>
           <span className="ndw-upd-side">
             <span className="ndw-pxy-wait"><Clock3 size={12} aria-hidden="true" />{t('widgets.proxy.pending')}</span>
-            <span className="ndw-pxy-slot">{admin && <button type="button" className="ndc-icon-button" onClick={() => onRemove(name.id)} aria-label={t('widgets.proxy.remove', { name: name.host })} title={t('widgets.proxy.remove', { name: name.host })}><X size={13} /></button>}</span>
+            <span className="ndw-pxy-slot">{admin && <IconButton label={t('widgets.proxy.remove', { name: name.host })} tone="danger" onClick={() => onRemove(name.id)}><X /></IconButton>}</span>
           </span>
         </li>
       );

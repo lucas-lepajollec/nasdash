@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { ImagePlus, Upload, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaCounts, MediaLibrary, MediaLibraryResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -207,7 +208,7 @@ function LibrarySettings({ draft, change }: { draft: WidgetSettings; change: (pa
                   : <ImagePlus size={15} aria-hidden="true" />}
               </button>
               <span className="ndw-media-shelf-pick-name">{t(`widgets.media.shelf.${id}`)}</span>
-              {images[id] && <button type="button" className="ndc-icon-button" onClick={() => change({ images: { ...images, [id]: null } as WidgetSettings[string] })} aria-label={t('widgets.media.autoImage')} title={t('widgets.media.autoImage')}><X size={12} /></button>}
+              {images[id] && <IconButton label={t('widgets.media.autoImage')} tone="danger" onClick={() => change({ images: { ...images, [id]: null } as WidgetSettings[string] })}><X /></IconButton>}
             </span>
           ))}
         </div>
@@ -263,8 +264,8 @@ function ImagePicker({ title, current, onClose, onPick }: { title: string; curre
       {ref => (
         <CalmeDialog dialogRef={ref} label={title} title={title} onClose={onClose} width={620}
           footer={<>
-            <button type="button" className="nd-btn" onClick={() => input.current?.click()}><Upload size={13} />{t('widgets.media.uploadImage')}</button>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
+            <Button onClick={() => input.current?.click()}><Upload />{t('widgets.media.uploadImage')}</Button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
           </>}>
           <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={event => { void upload(event.target.files?.[0]); event.target.value = ''; }} />
           {failed ? <p className="ndw-note ndw-down">{t('widgets.media.imagesFailed')}</p>

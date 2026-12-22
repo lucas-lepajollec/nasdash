@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Pencil } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
@@ -40,9 +41,7 @@ export function ContainerListOptions({ settings, onUpdate }: { settings: WidgetS
   };
   return (
     <>
-      <button type="button" className="nd-action-icon accent" onClick={event => { event.stopPropagation(); openDialog(); }} title={title} aria-label={title}>
-        <Pencil size={13} />
-      </button>
+      <IconButton label={title} onClick={event => { event.stopPropagation(); openDialog(); }}><Pencil /></IconButton>
       {open && (
         <DialogPortal onClose={() => setOpen(false)}>
           {ref => (
@@ -52,8 +51,8 @@ export function ContainerListOptions({ settings, onUpdate }: { settings: WidgetS
               title={title}
               onClose={() => setOpen(false)}
               footer={<>
-                <button type="button" className="nd-btn" onClick={() => setOpen(false)}>{t('Annuler')}</button>
-                <button type="button" className="nd-btn nd-btn-accent" onClick={save}>{t('Enregistrer')}</button>
+                <Button onClick={() => setOpen(false)}>{t('Annuler')}</Button>
+                <Button variant="primary" onClick={save}>{t('Enregistrer')}</Button>
               </>}
             >
               <CalmeField label={t('dockerList.rowsLabel')}>

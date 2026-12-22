@@ -4,6 +4,8 @@ import { copyText } from '@/lib/clipboard';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Plus, Trash2 } from 'lucide-react';
+import { FilePick } from '@/components/ui/FilePick';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import ConfirmModal from '../../ConfirmModal';
@@ -100,10 +102,9 @@ function LogoLibrary() {
         <CalmeHeading
           info={demoMode ? t('media.demoHint') : t('media.logosHint')}
           action={!demoMode && (
-            <label className="ndc-text-button" style={{ cursor: 'pointer' }}>
-              <Plus size={12} style={{ verticalAlign: -2 }} /> {t('media.upload')}
-              <input type="file" accept=".png,.svg,.jpg,.jpeg,.webp,.ico" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void upload(file); event.target.value = ''; }} />
-            </label>
+            <FilePick accept=".png,.svg,.jpg,.jpeg,.webp,.ico" onFiles={([file]) => void upload(file)}>
+              {open => <Button variant="link" onClick={open}><Plus />{t('media.upload')}</Button>}
+            </FilePick>
           )}
         >{t('media.logos')}</CalmeHeading>
         {files && files.length > 0 && (
@@ -133,13 +134,9 @@ function LogoLibrary() {
                     </span>
                   </span>
                   <span className="ndc-media-actions">
-                    <button type="button" className="ndc-icon-button" onClick={() => void copy(file)} title={t('media.copy')} aria-label={[t('media.copy'), file.name].join(' · ')}>
-                      {copied === file.url ? <Check size={13} /> : <Copy size={13} />}
-                    </button>
+                    <IconButton label={[t('media.copy'), file.name].join(' · ')} title={t('media.copy')} size="m" onClick={() => void copy(file)}>{copied === file.url ? <Check /> : <Copy />}</IconButton>
                     {!demoMode && (
-                      <button type="button" className="ndc-icon-button ndc-danger" onClick={() => setRemoving(file)} title={t('Supprimer')} aria-label={[t('Supprimer'), file.name].join(' · ')}>
-                        <Trash2 size={13} />
-                      </button>
+                      <IconButton label={[t('Supprimer'), file.name].join(' · ')} title={t('Supprimer')} size="m" tone="danger" onClick={() => setRemoving(file)}><Trash2 /></IconButton>
                     )}
                   </span>
                 </li>

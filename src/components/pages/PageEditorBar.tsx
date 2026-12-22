@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import { Check, Loader2, Plus, Redo2, Undo2, X } from 'lucide-react';
+import { Check, Plus, Redo2, Undo2, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { magnetEnabled, setMagnetEnabled, subscribeMagnet } from '@/lib/pages/magnet';
 import { useI18n } from '@/i18n/I18nProvider';
 import { usePages } from '@/providers/PagesProvider';
@@ -49,12 +50,8 @@ export function PageEditorBar({ onAddWidget }: { onAddWidget: () => void }) {
           <span className="nd-page-editor-status-text">{saving ? t('pages.editor.saving') : dirty ? t('pages.editor.unsaved') : t('pages.editor.editing')}</span>
         </span>
         <div className="nd-page-editor-group">
-          <button type="button" className="nd-page-icon-button" onClick={undo} disabled={!canUndo || saving} title={t('pages.editor.undo')} aria-label={t('pages.editor.undo')}>
-            <Undo2 size={15} />
-          </button>
-          <button type="button" className="nd-page-icon-button" onClick={redo} disabled={!canRedo || saving} title={t('pages.editor.redo')} aria-label={t('pages.editor.redo')}>
-            <Redo2 size={15} />
-          </button>
+          <IconButton label={t('pages.editor.undo')} size="m" onClick={undo} disabled={!canUndo || saving}><Undo2 /></IconButton>
+          <IconButton label={t('pages.editor.redo')} size="m" onClick={redo} disabled={!canRedo || saving}><Redo2 /></IconButton>
           {/* Only where widgets are dragged on the grid (hidden on phones and tablets by CSS). */}
           <button type="button" role="switch" className="nd-page-editor-magnet" aria-checked={magnet} onClick={() => setMagnetEnabled(!magnet)}
             title={t(magnet ? 'pages.editor.magnetOn' : 'pages.editor.magnetOff')}>
@@ -62,16 +59,10 @@ export function PageEditorBar({ onAddWidget }: { onAddWidget: () => void }) {
             <span>{t('pages.editor.magnetShort')}</span>
           </button>
         </div>
-        <button type="button" data-tour="add-widget" className="nd-btn nd-page-editor-add" onClick={onAddWidget} disabled={saving}>
-          <Plus size={14} /> <span>{t('pages.editor.addWidget')}</span>
-        </button>
+        <Button variant="quiet" className="nd-page-editor-add" data-tour="add-widget" onClick={onAddWidget} disabled={saving}><Plus /><span>{t('pages.editor.addWidget')}</span></Button>
         <div className="nd-page-editor-group">
-          <button type="button" className="nd-btn" onClick={() => (dirty ? setConfirmCancel(true) : cancelEditing())} disabled={saving} aria-label={t('Annuler')} title={t('Annuler')}>
-            <X size={14} /> <span className="nd-page-editor-label">{t('Annuler')}</span>
-          </button>
-          <button type="button" className="nd-btn nd-btn-accent" onClick={() => void finishEditing()} disabled={saving}>
-            {saving ? <Loader2 size={14} className="nd-spin" /> : <Check size={14} />} <span>{dirty ? t('pages.editor.save') : t('pages.editor.done')}</span>
-          </button>
+          <Button variant="quiet" onClick={() => (dirty ? setConfirmCancel(true) : cancelEditing())} disabled={saving} title={t('Annuler')} aria-label={t('Annuler')}><X /><span className="nd-page-editor-label">{t('Annuler')}</span></Button>
+          <Button variant="primary" busy={saving} onClick={() => void finishEditing()}><Check /><span>{dirty ? t('pages.editor.save') : t('pages.editor.done')}</span></Button>
         </div>
       </div>
       {(saveError || conflict) && (
@@ -79,8 +70,8 @@ export function PageEditorBar({ onAddWidget }: { onAddWidget: () => void }) {
           <span>{conflict ? t('pages.editor.conflict') : t('pages.editor.saveFailed', { error: t(saveError ?? '') })}</span>
           {conflict && (
             <span className="nd-page-editor-alert-actions">
-              <button type="button" className="nd-btn" onClick={() => void resolveConflict('reload')}>{t('pages.editor.conflictReload')}</button>
-              <button type="button" className="nd-btn nd-btn-accent" onClick={() => void resolveConflict('overwrite')}>{t('pages.editor.conflictKeep')}</button>
+              <Button size="s" onClick={() => void resolveConflict('reload')}>{t('pages.editor.conflictReload')}</Button>
+              <Button variant="primary" size="s" onClick={() => void resolveConflict('overwrite')}>{t('pages.editor.conflictKeep')}</Button>
             </span>
           )}
         </div>

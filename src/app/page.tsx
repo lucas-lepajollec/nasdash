@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState, useEffect, useRef } from 'react';
+import { Button } from '@/components/ui/Button';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { ShellControlsContext, type ShellControls } from '@/components/layout/ShellControls';
 import DemoExperience from '@/components/demo/DemoExperience';
@@ -170,7 +171,7 @@ export default function Shell() {
     setPageEntry({ tab: activeTab, direction: from < 0 || to < 0 || !pageEntry.tab ? 0 : Math.sign(to - from) });
   }
 
-  if (configError && !config && !loading) return <main style={{ padding: 32 }}><p role="alert">{t(configError)}</p><button type="button" onClick={() => void refresh()}>{t('Réessayer')}</button></main>;
+  if (configError && !config && !loading) return <main style={{ padding: 32 }}><p role="alert">{t(configError)}</p><Button onClick={() => void refresh()}>{t('Réessayer')}</Button></main>;
 
   if (loading || !ready || !config) {
     return (

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { TabDef, TabId } from '@/hooks/useTabs';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { Emoji } from '../shared/Emoji';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -81,14 +82,13 @@ export default function TabDock({
 
       {editMode && mobileOpen && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', paddingBottom: 4, marginTop: 8 }}>
-          <button 
-            className="nd-btn" 
+          <IconButton
+            label={t("Fermer le dock")}
+            variant="surface"
+            size="l"
             onClick={() => setMobileOpen(false)}
-            title={t("Fermer le dock")}
             style={{ padding: '6px', width: 32, height: 32, borderRadius: '8px', justifyContent: 'center' }}
-          >
-            {position === 'left' ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
-          </button>
+          >{position === 'left' ? <ChevronLeft /> : <ChevronRight />}</IconButton>
         </div>
       )}
     </nav>

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { monitoringInstances } from '@/integrations/sources';
@@ -73,7 +74,7 @@ export function SetupGuide({ kind }: { kind: SetupKind }) {
         {step.label}
       </span>
       {admin
-        ? <button type="button" className="nd-btn nd-btn-compact ndc-welcome-action" onClick={step.open}>{step.action}<ArrowRight size={12} /></button>
+        ? <Button size="s" className="ndc-welcome-action" onClick={step.open}>{step.action}<ArrowRight /></Button>
         : <span className="ndc-welcome-note">{t('setup.adminOnly')}</span>}
     </div>
   );

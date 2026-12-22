@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, Info } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 
 /**
  * Small building blocks of the Calme settings: a section heading, a row
@@ -206,12 +207,8 @@ export function CalmeOrderList({ items, onMove, moveUpLabel, moveDownLabel }: {
           {item.extra}
           {!item.fixed && (
             <span className="ndc-order-moves">
-              <button type="button" className="ndc-icon-button" disabled={index === 0} onClick={() => onMove(index, -1)} aria-label={moveUpLabel} title={moveUpLabel}>
-                <ChevronUp size={14} />
-              </button>
-              <button type="button" className="ndc-icon-button" disabled={index === items.length - 1} onClick={() => onMove(index, 1)} aria-label={moveDownLabel} title={moveDownLabel}>
-                <ChevronDown size={14} />
-              </button>
+              <IconButton label={moveUpLabel} size="m" disabled={index === 0} onClick={() => onMove(index, -1)}><ChevronUp /></IconButton>
+              <IconButton label={moveDownLabel} size="m" disabled={index === items.length - 1} onClick={() => onMove(index, 1)}><ChevronDown /></IconButton>
             </span>
           )}
           {item.onToggle && <CalmeSwitch label={String(typeof item.label === 'string' ? item.label : item.id)} checked={item.enabled !== false} onChange={item.onToggle} />}

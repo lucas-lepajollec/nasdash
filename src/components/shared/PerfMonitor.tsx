@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Activity, X, Cpu, HardDrive, Wifi, BarChart3, Clock, Layers } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 
@@ -163,23 +164,7 @@ export default function PerfMonitor() {
 
   if (!isOpen) {
     return (
-      <button
-        onClick={() => setIsOpen(true)}
-        title={t("Performance Monitor")}
-        style={{
-          position: 'fixed', bottom: 16, right: 16, zIndex: 99999,
-          width: 36, height: 36, borderRadius: '50%',
-          background: 'var(--nd-card-bg)', border: '1px solid var(--nd-card-border)',
-          color: 'var(--nd-accent)', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          backdropFilter: 'blur(12px)', transition: 'all 0.2s',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-        }}
-        onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.1)'; e.currentTarget.style.background = 'var(--nd-accent-glow)'; }}
-        onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.background = 'var(--nd-card-bg)'; }}
-      >
-        <Activity size={16} />
-      </button>
+      <IconButton label={t("Performance Monitor")} variant="surface" size="l" round style={{ position: 'fixed', bottom: 16, right: 16, zIndex: 99999 }} onClick={() => setIsOpen(true)}><Activity /></IconButton>
     );
   }
 
@@ -225,15 +210,7 @@ export default function PerfMonitor() {
             LIVE
           </span>
         </div>
-        <button
-          onClick={() => { setIsOpen(false); setHistory([]); }}
-          style={{
-            background: 'none', border: 'none', color: 'var(--nd-text-muted)',
-            cursor: 'pointer', display: 'flex', padding: 2,
-          }}
-        >
-          <X size={14} />
-        </button>
+        <IconButton label={t('Fermer')} onClick={() => { setIsOpen(false); setHistory([]); }}><X /></IconButton>
       </div>
 
       {/* Stats Grid */}

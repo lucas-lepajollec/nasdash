@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import type { IntegrationInstance } from '@/lib/types';
 import type { SourceTarget } from '@/integrations/types';
 import { getDeviceIntegration } from '@/integrations/registry';
@@ -124,13 +125,11 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
           onClose={onClose}
           width={520}
           danger={
-            <button type="button" className="nd-btn" onClick={() => void runTest()} disabled={testing || !values.ip}>
-              {testing ? <Loader2 size={14} className="nd-spin" /> : server ? t('integrations.testList') : t('integrations.test')}
-            </button>
+            <Button busy={testing} onClick={() => void runTest()} disabled={testing || !values.ip}>{server ? t('integrations.testList') : t('integrations.test')}</Button>
           }
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="submit" form="nd-connection-form" className="nd-btn nd-btn-accent" disabled={saving}>{saving ? <Loader2 size={14} className="nd-spin" /> : t('Enregistrer')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" busy={saving} type="submit" form="nd-connection-form">{t('Enregistrer')}</Button>
           </>}
         >
           <form id="nd-connection-form" className="ndc-form" onSubmit={save}>

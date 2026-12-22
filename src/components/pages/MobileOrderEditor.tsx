@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Eye, EyeOff, GripHorizontal, RotateCcw } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -51,9 +52,7 @@ export function MobileOrderEditor({ page, edit, nameOf }: {
       <div className="nd-mobile-order-head">
         <span className="nd-mobile-order-title">{t('pages.mobile.title')}<CalmeInfo text={t('pages.mobile.hint')} /></span>
         {customised && (
-          <button type="button" className="ndc-text-button" onClick={() => edit(resetMobileLayout)}>
-            <RotateCcw size={12} /> {t('pages.mobile.reset')}
-          </button>
+          <Button variant="link" onClick={() => edit(resetMobileLayout)}><RotateCcw />{t('pages.mobile.reset')}</Button>
         )}
       </div>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -99,9 +98,7 @@ function Row({ widget, name, position, hidden, onToggle }: {
         <span title={name}>{name}</span>
         {hidden && <span className="nd-mobile-order-state">{t('pages.mobile.hidden')}</span>}
       </span>
-      <button type="button" className={`nd-mobile-order-eye ${hidden ? 'is-off' : ''}`} onClick={onToggle} aria-pressed={hidden} aria-label={label(hidden ? 'pages.mobile.show' : 'pages.mobile.hide')} title={t(hidden ? 'pages.mobile.show' : 'pages.mobile.hide')}>
-        {hidden ? <EyeOff size={17} /> : <Eye size={17} />}
-      </button>
+      <IconButton label={label(hidden ? 'pages.mobile.show' : 'pages.mobile.hide')} title={t(hidden ? 'pages.mobile.show' : 'pages.mobile.hide')} size="xl" onClick={onToggle}>{hidden ? <EyeOff /> : <Eye />}</IconButton>
       <button type="button" className="nd-mobile-order-handle" {...attributes} {...listeners} aria-label={label('pages.mobile.drag')}>
         <GripHorizontal size={18} />
       </button>

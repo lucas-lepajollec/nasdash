@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import type { Device } from '@/lib/types';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { SlidersHorizontal } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { CalmeDialog, CalmeCheckRow, CalmeField } from '@/components/shared/CalmeDialog';
@@ -176,8 +177,8 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
           width={620}
           start={<WidgetSettingsLink tab="widget-devices" label={t('devices.manage')} onOpen={onClose} />}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="button" className="nd-btn nd-btn-accent" onClick={() => { onSave(draft); onClose(); }}>{t('Enregistrer')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" onClick={() => { onSave(draft); onClose(); }}>{t('Enregistrer')}</Button>
           </>}
         >
           {devices.length > 0 && (
@@ -190,9 +191,7 @@ export function DeviceWidgetDialog({ options, settings, onSave, onClose }: {
                       {device.system && <span className="ndc-dlg-note">{device.system}</span>}
                     </CalmeCheckRow>
                     {options.deviceColors && <ColorSwatch color={deviceColor(device.id, index)} label={[t('devices.look.color'), device.name].join(' · ')} onClick={() => setPicking({ kind: 'device', id: device.id, index })} />}
-                    <button type="button" className="ndc-icon-button ndc-dlg-device-edit" onClick={() => openDevice(device)} title={t('devices.look.deviceSettings', { name: device.name })} aria-label={t('devices.look.deviceSettings', { name: device.name })}>
-                      <SlidersHorizontal size={14} />
-                    </button>
+                    <IconButton label={t('devices.look.deviceSettings', { name: device.name })} size="m" className="ndc-dlg-device-edit" onClick={() => openDevice(device)}><SlidersHorizontal /></IconButton>
                   </div>
                 ))}
               </div>

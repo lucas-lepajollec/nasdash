@@ -6,6 +6,7 @@ import { useOpenSettings } from '@/components/integrations/useOpenSettings';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { ContainerListOptions, visibleRowsOf } from './ContainerListOptions';
 import { AlertCircle, Container, Database, Hash, Layers, Loader2, Pencil, Play, Plus, RefreshCw, RotateCcw, Search, SlidersHorizontal, Square, Trash2, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { SortableMetrics } from '@/widgets/devices/SortableMetrics';
 import { useI18n } from '@/i18n/I18nProvider';
 import { Emoji } from '../../shared/Emoji';
@@ -101,12 +102,8 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
         </button>
         {editMode && (
           <>
-            <button type="button" className="ndc-icon-button ndc-host-tool" disabled={removing} onClick={() => openHostForm(host)} title={t('docker.hosts.editNamed', { name: host.name })} aria-label={t('docker.hosts.editNamed', { name: host.name })}>
-              <Pencil size={12} />
-            </button>
-            <button type="button" className="ndc-icon-button ndc-host-tool is-danger" disabled={removing} onClick={() => requestHostRemoval({ id: host.id, name: host.name })} title={t("Supprimer l'hôte Docker")} aria-label={[t("Supprimer l'hôte Docker"), host.name].join(' · ')}>
-              <X size={12} />
-            </button>
+            <IconButton label={t('docker.hosts.editNamed', { name: host.name })} disabled={removing} onClick={() => openHostForm(host)}><Pencil /></IconButton>
+            <IconButton label={[t("Supprimer l'hôte Docker"), host.name].join(' · ')} title={t("Supprimer l'hôte Docker")} tone="danger" disabled={removing} onClick={() => requestHostRemoval({ id: host.id, name: host.name })}><X /></IconButton>
           </>
         )}
       </span>
@@ -119,17 +116,11 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
       {editMode && (
         <WidgetHeaderActions>
           {onUpdateSettings && !summaryOnPage && (
-            <button type="button" className={`nd-action-icon ${showCounters ? 'accent' : ''}`} aria-pressed={showCounters} onClick={() => onUpdateSettings({ ...settings, counters: showCounters ? false : null })} title={t('docker.hosts.counters')} aria-label={t('docker.hosts.counters')}>
-              <Hash size={13} />
-            </button>
+            <IconButton label={t('docker.hosts.counters')} pressed={showCounters} onClick={() => onUpdateSettings({ ...settings, counters: showCounters ? false : null })}><Hash /></IconButton>
           )}
           {/* Connections are also listed on the Integrations page, Docker section. */}
-          <button type="button" className="nd-action-icon" onClick={() => openIntegrations('docker')} title={t('docker.hosts.manage')} aria-label={t('docker.hosts.manage')}>
-            <SlidersHorizontal size={13} />
-          </button>
-          <button type="button" className="nd-action-icon success" onClick={() => openHostForm()} title={t('Ajouter un hôte Docker')} aria-label={t('Ajouter un hôte Docker')}>
-            <Plus size={13} />
-          </button>
+          <IconButton label={t('docker.hosts.manage')} onClick={() => openIntegrations('docker')}><SlidersHorizontal /></IconButton>
+          <IconButton label={t('Ajouter un hôte Docker')} onClick={() => openHostForm()}><Plus /></IconButton>
         </WidgetHeaderActions>
       )}
       {editMode ? (
@@ -166,7 +157,7 @@ export function DockerSummaryWidget({ editMode, onRemove }: Partial<DockerWidget
       {editMode && (
         <p className="ndc-merge-note">
           <span>{t('docker.hosts.countersMoved')}</span>
-          {onRemove && <button type="button" className="nd-btn" onClick={onRemove}>{t('docker.hosts.removeCounters')}</button>}
+          {onRemove && <Button onClick={onRemove}>{t('docker.hosts.removeCounters')}</Button>}
         </p>
       )}
     </CalmeWidget>
@@ -262,21 +253,13 @@ export function DockerContainerListWidget({ editMode, searchQuery = '', settings
                 <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                   {container.state === 'running' ? (
                     <>
-                      <button className="nd-action-icon accent" onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'restart', name); }} title={t('Redémarrer')} aria-label={t('docker.restartNamed', { name })} disabled={!!actionLoading}>
-                        <RotateCcw size={12} />
-                      </button>
-                      <button className="nd-action-icon danger" onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'stop', name); }} title={t('Arrêter')} aria-label={t('docker.stopNamed', { name })} disabled={!!actionLoading}>
-                        <Square size={12} />
-                      </button>
+                      <IconButton label={t('docker.restartNamed', { name })} title={t('Redémarrer')} onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'restart', name); }} disabled={!!actionLoading}><RotateCcw /></IconButton>
+                      <IconButton label={t('docker.stopNamed', { name })} title={t('Arrêter')} tone="danger" onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'stop', name); }} disabled={!!actionLoading}><Square /></IconButton>
                     </>
                   ) : (
                     <>
-                      <button className="nd-action-icon success" onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'start', name); }} title={t('Démarrer')} aria-label={t('docker.startNamed', { name })} disabled={!!actionLoading}>
-                        <Play size={12} />
-                      </button>
-                      <button className="nd-action-icon danger" onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'remove', name); }} title={t('Supprimer')} aria-label={t('docker.removeNamed', { name })} disabled={!!actionLoading}>
-                        <Trash2 size={12} />
-                      </button>
+                      <IconButton label={t('docker.startNamed', { name })} title={t('Démarrer')} onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'start', name); }} disabled={!!actionLoading}><Play /></IconButton>
+                      <IconButton label={t('docker.removeNamed', { name })} title={t('Supprimer')} tone="danger" onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'remove', name); }} disabled={!!actionLoading}><Trash2 /></IconButton>
                     </>
                   )}
                 </div>
@@ -334,15 +317,11 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
         <button role="tab" aria-selected={tab === 'volumes'} className={`nd-docker-tab ${tab === 'volumes' ? 'nd-docker-tab--active' : ''}`} onClick={() => setTab('volumes')} style={{ flexShrink: 0 }}>
           <Database size={12} /> {t('Volumes (')}{volumes.length})
         </button>
-        <button
-          className="nd-action-icon"
+        <IconButton
+          label={t('Rafraîchir')}
           onClick={() => refreshContainers()}
-          title={t('Rafraîchir')}
-          aria-label={t('Rafraîchir')}
-          style={{ background: 'transparent', border: 'none', padding: 4, flexShrink: 0, marginLeft: 'auto' }}
-        >
-          <RefreshCw size={14} style={{ color: 'var(--nd-text-muted)' }} />
-        </button>
+          style={{ marginLeft: 'auto' }}
+        ><RefreshCw /></IconButton>
       </div>
 
       {tab === 'containers' && (

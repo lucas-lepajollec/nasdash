@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeInfo } from '@/components/modals/settings/shared/CalmeControls';
 
@@ -44,7 +45,7 @@ export function CalmeDialog({ dialogRef, label, title, subtitle, onClose, childr
           <h2>{title}</h2>
           {subtitle && <p>{subtitle}</p>}
         </div>
-        <button type="button" className="ndc-icon-button" onClick={onClose} aria-label={t('Fermer')}><X size={16} /></button>
+        <IconButton label={t('Fermer')} size="m" onClick={onClose}><X /></IconButton>
       </header>
       <div className="ndc-dialog-body">{children}</div>
       <footer className="ndc-dialog-foot">

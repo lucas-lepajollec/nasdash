@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaItem, MediaRecentResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -119,8 +120,8 @@ function PosterRow({ items, now, width = 112, small = false }: { items: MediaIte
   return (
     <div className="ndw-media-row-wrap">
       <div ref={row} className={`ndw-media-poster-row ${small ? 'is-small' : ''}`} onScroll={measure}>{items.map(item => <PosterCard key={item.id} item={item} width={width} now={now} />)}</div>
-      {!ends.start && <button type="button" className="ndw-media-scroll is-prev" onClick={() => scroll(-1)} aria-label={t('widgets.grid.previous')}><ChevronLeft size={16} /></button>}
-      {!ends.end && <button type="button" className="ndw-media-scroll is-next" onClick={() => scroll(1)} aria-label={t('widgets.grid.next')}><ChevronRight size={16} /></button>}
+      {!ends.start && <IconButton label={t('widgets.grid.previous')} variant="on-image" size="m" round className="ndw-media-scroll is-prev" onClick={() => scroll(-1)}><ChevronLeft /></IconButton>}
+      {!ends.end && <IconButton label={t('widgets.grid.next')} variant="on-image" size="m" round className="ndw-media-scroll is-next" onClick={() => scroll(1)}><ChevronRight /></IconButton>}
     </div>
   );
 }

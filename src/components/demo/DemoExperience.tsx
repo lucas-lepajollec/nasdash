@@ -10,6 +10,7 @@ import { useConfig } from '@/hooks/useConfig';
 import { LIGHT_THEMES } from '@/lib/themes';
 import { requestProductTour } from '@/components/welcome/ProductTour';
 import '../../app/demo.css';
+import { Button, IconButton } from '@/components/ui/Button';
 
 const INTRO_KEY = 'lh-demo-intro-seen';
 /**
@@ -119,14 +120,9 @@ export default function DemoExperience() {
   return createPortal(
     <>
       <div className={`nd-demo-chip${isGuideOpen ? ' is-hidden' : ''}`}>
-        <button type="button" onClick={() => setGuideOpen(true)} className="nd-demo-chip-open" aria-label={t('demo.info')}>
-          <span>{t('demo.chip')}</span>
-          <CircleHelp size={14} aria-hidden="true" />
-        </button>
+        <Button variant="quiet" size="s" onClick={() => setGuideOpen(true)} aria-label={t('demo.info')}>{t('demo.chip')}<CircleHelp /></Button>
         <span className="nd-demo-chip-sep" aria-hidden="true" />
-        <button type="button" onClick={() => { void resetDemo(); }} className="nd-demo-chip-reset" aria-label={t('demo.resetAria')} title={t('demo.reset')}>
-          <RotateCcw size={14} aria-hidden="true" />
-        </button>
+        <IconButton label={t('demo.resetAria')} title={t('demo.reset')} size="m" round onClick={() => { void resetDemo(); }}><RotateCcw /></IconButton>
       </div>
 
       <p className="sr-only" aria-live="polite">{announcement}</p>
@@ -176,13 +172,13 @@ export default function DemoExperience() {
 
           <div className="nd-demo-footer">
             <nav className="nd-demo-links" aria-label={t('demo.public')}>
-              <a className="ndc-text-button" href={`${LINKS.site}${language === 'en' ? '' : `/${language}`}`} target="_blank" rel="noreferrer">{t('demo.site')}</a>
-              <a className="ndc-text-button" href={`${LINKS.docs}/${language}/docs`} target="_blank" rel="noreferrer">{t('demo.docs')}</a>
-              <a className="ndc-text-button" href={LINKS.source} target="_blank" rel="noreferrer">{t('demo.source')}</a>
+              <Button variant="link" href={`${LINKS.site}${language === 'en' ? '' : `/${language}`}`} target="_blank" rel="noreferrer">{t('demo.site')}</Button>
+              <Button variant="link" href={`${LINKS.docs}/${language}/docs`} target="_blank" rel="noreferrer">{t('demo.docs')}</Button>
+              <Button variant="link" href={LINKS.source} target="_blank" rel="noreferrer">{t('demo.source')}</Button>
             </nav>
             <div className="nd-demo-actions">
-              <button type="button" className="nd-btn" onClick={closeGuide}>{t('demo.explore')}</button>
-              <button type="button" className="nd-btn nd-btn-accent" onClick={startTour}>{t('demo.tour')}</button>
+              <Button onClick={closeGuide}>{t('demo.explore')}</Button>
+              <Button variant="primary" onClick={startTour}>{t('demo.tour')}</Button>
             </div>
           </div>
         </div>

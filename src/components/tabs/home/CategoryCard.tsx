@@ -2,6 +2,7 @@
 
 import React, { useContext } from 'react';
 import { Pencil, Trash2, Plus, GripVertical } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { Category } from '@/lib/types';
 import ServiceItem from './ServiceItem';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
@@ -107,16 +108,10 @@ export default function CategoryCard({
   // On a page, these buttons join the widget's controls in its top-right corner.
   const editActions = editMode && (
     <WidgetHeaderActions>
-      <button className="nd-action-icon success" onClick={() => onAddService(category.id)} title={t("Ajouter un service")}>
-        <Plus size={13} />
-      </button>
-      <button className="nd-action-icon accent" onClick={() => onEditCategory(category)} title={t("Modifier la catégorie")}>
-        <Pencil size={13} />
-      </button>
+      <IconButton label={t("Ajouter un service")} onClick={() => onAddService(category.id)}><Plus /></IconButton>
+      <IconButton label={t("Modifier la catégorie")} onClick={() => onEditCategory(category)}><Pencil /></IconButton>
       {!embedded && (
-        <button className="nd-action-icon danger" onClick={() => onDeleteCategory(category.id, category.title)} title={t("Supprimer la catégorie")}>
-          <Trash2 size={13} />
-        </button>
+        <IconButton label={t("Supprimer la catégorie")} tone="danger" onClick={() => onDeleteCategory(category.id, category.title)}><Trash2 /></IconButton>
       )}
     </WidgetHeaderActions>
   );

@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 
@@ -434,18 +435,16 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
               const appearance = calmeSections.find(item => item.id === 'apparence');
               return (
                 <div className="ndc-settings-head">
-                  <button type="button" className="nd-settings-back-btn ndc-settings-back" onClick={() => setIsThemeGalleryOpen(false)}>← {t('settings.calme.back')}</button>
+                  <Button variant="link" className="ndc-settings-back" onClick={() => setIsThemeGalleryOpen(false)}><ArrowLeft />{t('settings.calme.back')}</Button>
                   <div className="ndc-settings-crumb">{appearance?.group} / <button type="button" className="ndc-crumb-link" onClick={() => setIsThemeGalleryOpen(false)}>{appearance?.label}</button></div>
                   <h2 className="ndc-settings-title">{t('settings.calme.galleryTitle')}</h2>
-                  <button type="button" className="ndc-icon-button ndc-settings-close" onClick={onClose} aria-label={t('settings.calme.close')}><X size={16} /></button>
+                  <IconButton label={t('settings.calme.close')} size="m" className="ndc-settings-close" onClick={onClose}><X /></IconButton>
                 </div>
               );
             }
             return (
               <div className="ndc-settings-head">
-                <button type="button" className="nd-settings-back-btn ndc-settings-back" onClick={() => setActiveTab(null)}>
-                  ← {t('settings.calme.back')}
-                </button>
+                <Button variant="link" className="ndc-settings-back" onClick={() => setActiveTab(null)}><ArrowLeft />{t('settings.calme.back')}</Button>
                 {section && (
                   <div className="ndc-settings-crumb">
                     {section.group} /{' '}
@@ -463,9 +462,7 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
                 )}
                 <h2 className="ndc-settings-title">{section?.label}</h2>
                 {section?.description && <p className="ndc-settings-desc">{section.description}</p>}
-                <button type="button" className="ndc-icon-button ndc-settings-close" onClick={onClose} aria-label={t('settings.calme.close')}>
-                  <X size={16} />
-                </button>
+                <IconButton label={t('settings.calme.close')} size="m" className="ndc-settings-close" onClick={onClose}><X /></IconButton>
               </div>
             );
           })()}

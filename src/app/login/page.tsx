@@ -6,6 +6,7 @@ import { Copy, Check } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { normalizeSetupCode, WelcomeShell, useSetupStatus } from '@/components/welcome/WelcomeShell';
 import '../welcome.css';
+import { Button, IconButton } from '@/components/ui/Button';
 
 export default function LoginPage() {
   return (
@@ -114,9 +115,7 @@ function LoginForm() {
   if (checkingSession || !setup) return <LoginFallback />;
 
   const submit = (label: string) => (
-    <button type="submit" className="nd-btn nd-btn-accent is-block" disabled={loading}>
-      {loading ? <span className="ndw-spinner" aria-hidden="true" /> : label}
-    </button>
+    <Button variant="primary" className="is-block" busy={loading} type="submit">{label}</Button>
   );
 
   if (setup.pending) {
@@ -163,7 +162,7 @@ function LoginForm() {
         <div className="ndw-field">
           <div className="ndw-label-row">
             <label className="ndw-label" htmlFor="login-password">{t('Mot de passe')}</label>
-            <button type="button" className="ndc-text-button" aria-expanded={forgotten} onClick={() => setForgotten(open => !open)}>{t('welcome.signIn.forgotten')}</button>
+            <Button variant="link" aria-expanded={forgotten} onClick={() => setForgotten(open => !open)}>{t('welcome.signIn.forgotten')}</Button>
           </div>
           <input id="login-password" type="password" className="nd-input" value={password} onChange={e => setPassword(e.target.value)}
             autoComplete="current-password" disabled={loading} />
@@ -190,9 +189,7 @@ function CopyCommand({ command }: { command: string }) {
   return (
     <div className="ndw-command">
       <code>{command}</code>
-      <button type="button" className="ndc-icon-button" onClick={() => void copy()} aria-label={t('welcome.copyCommand')} title={t('welcome.copyCommand')}>
-        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-      </button>
+      <IconButton label={t('welcome.copyCommand')} size="m" onClick={() => void copy()}>{copied ? <Check /> : <Copy />}</IconButton>
     </div>
   );
 }

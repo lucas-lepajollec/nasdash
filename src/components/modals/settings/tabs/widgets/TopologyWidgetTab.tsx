@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import ConfirmModal from '../../../ConfirmModal';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -53,7 +54,7 @@ export function TopologyWidgetTab() {
       <section className="ndc-set-block">
         <CalmeHeading>{t('settings.calme.dangerZone')}</CalmeHeading>
         <CalmeRow label={t("Réinitialiser la carte réseau")} info={t("Cette action supprimera définitivement tous les nœuds, groupes et liaisons de votre cartographie réseau de manière irréversible.")}>
-          <button type="button" className="nd-btn ndc-danger" onClick={() => setShowResetConfirm(true)}>{t("Réinitialiser")}</button>
+          <Button variant="danger-quiet" onClick={() => setShowResetConfirm(true)}>{t("Réinitialiser")}</Button>
         </CalmeRow>
       </section>
       {resetDialog}

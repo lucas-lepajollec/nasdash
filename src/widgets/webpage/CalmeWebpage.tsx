@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
@@ -60,7 +61,7 @@ export default function CalmeWebpage({ settings, editMode, isVisible, onUpdateSe
   const height = bounded(settings.height, WEBPAGE_HEIGHT.min, WEBPAGE_HEIGHT.max, WEBPAGE_HEIGHT.default);
   const alive = useKeptAlive(isVisible);
   const title = t('widget.webpage.name');
-  const open = !problem ? <a className="ndc-icon-button" href={url} target="_blank" rel="noreferrer noopener" aria-label={t('widgets.webpage.open')} title={t('widgets.webpage.open')} data-no-widget-drag><ExternalLink size={12} /></a> : undefined;
+  const open = !problem ? <IconButton label={t('widgets.webpage.open')} href={url} target="_blank" rel="noreferrer noopener" data-no-widget-drag><ExternalLink /></IconButton> : undefined;
   return (
     <CalmeWidget title={title} editMode={editMode} flush={!problem} hideTitle={settings.title === false} aside={open}>
       {editMode && (

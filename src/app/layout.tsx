@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 import './tokens.css';
+import './buttons.css';
 import './themes.css';
 import './design-calme.css';
 import './widgets-content.css';

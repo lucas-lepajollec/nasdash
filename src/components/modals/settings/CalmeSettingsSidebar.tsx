@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WIDGET_CATALOG } from '@/lib/widgets/catalog';
 import { SETTINGS_INDEX } from './searchIndex';
@@ -151,9 +152,7 @@ export function CalmeSettingsSidebar({ sections, currentTab, setActiveTab, onClo
             aria-label={t('settings.calme.search')}
           />
         </label>
-        <button type="button" className="ndc-icon-button nd-settings-sidebar-close-btn" onClick={onClose} aria-label={t('settings.calme.close')}>
-          <X size={16} />
-        </button>
+        <IconButton label={t('settings.calme.close')} size="m" className="nd-settings-sidebar-close-btn" onClick={onClose}><X /></IconButton>
       </div>
       <div className="ndc-settings-nav-groups">
         {groups.map(group => (

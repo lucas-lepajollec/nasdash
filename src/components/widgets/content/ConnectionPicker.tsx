@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useContext } from 'react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import CustomSelect from '@/components/shared/CustomSelect';
@@ -45,7 +46,7 @@ export function ConnectionPicker({ types, section, value, onChange }: { types: r
           options={connections.map(instance => ({ value: instance.id, label: connectionLabel(instance) }))}
         />
       ) : <span className="ndw-connection-name">{current ? connectionLabel(current) : t('widgets.connectionNone')}</span>}
-      <button type="button" className="nd-btn" onClick={() => { closeDialog?.(); openIntegrations(section); }}>{t('integrations.openPage')}</button>
+      <Button onClick={() => { closeDialog?.(); openIntegrations(section); }}>{t('integrations.openPage')}</Button>
     </div>
   );
 }

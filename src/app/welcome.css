@@ -45,7 +45,6 @@ body.light .ndw-surface { border-color: rgb(255 255 255 / 0.6); }
 .ndw-label { font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-dimmed); }
 .ndw .nd-input { height: 38px; font: var(--nd-type-body); }
 .ndw .nd-input.is-code { font: var(--nd-type-touch); }
-.ndw .nd-btn.is-block { width: 100%; height: 38px; font: var(--nd-type-note-strong); }
 .ndw-alert { margin: 0; font: var(--nd-type-note); }
 .ndw-alert.is-error { color: var(--nd-red); }
 .ndw-alert.is-ok { color: var(--nd-text-muted); }
@@ -55,7 +54,6 @@ body.light .ndw-help { background: rgb(255 255 255 / 0.45); }
 .ndw-command { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ndw-command code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--nd-type-code); color: var(--nd-text-muted); }
 .ndw-small { margin: 0; font: var(--nd-type-detail); color: var(--nd-text-dimmed); }
-.ndw-spinner { width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgb(0 0 0 / 0.2); border-top-color: currentColor; animation: spin 0.6s linear infinite; }
 
 /* ---------- First-run guide: laid out like Settings (steps on the left, one step on the right) ---------- */
 .ndw-guide { width: 100%; max-width: 1000px; height: min(680px, calc(100dvh - 140px)); min-height: 520px; display: flex; overflow: hidden; }
@@ -73,7 +71,6 @@ body.light .ndw-help { background: rgb(255 255 255 / 0.45); }
 .ndw-guide-fields { display: grid; gap: 14px; max-width: 380px; }
 .ndw-guide-actions { display: flex; align-items: center; gap: 8px; padding: 14px 34px; border-top: 1px solid var(--nd-card-border); }
 .ndw-guide-actions .ndw-spacer { flex: 1; min-width: 0; margin-right: 10px; font: var(--nd-type-detail); color: var(--nd-text-dimmed); text-align: right; }
-.ndw-guide-actions .nd-btn { height: 34px; padding: 0 14px; font: var(--nd-type-note-strong); }
 
 /* Integrations: one row per family (like the rows of Settings → Integrations), its tiles under it. */
 .ndw-families { display: flex; flex-direction: column; gap: 8px; }
@@ -108,4 +105,3 @@ body.light .ndw-family { background: rgb(255 255 255 / 0.4); }
   .ndw-card { padding: 22px 20px; }
   .ndw-guide-actions .ndw-spacer { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ndw-spinner { animation: none; } }

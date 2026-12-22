@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
@@ -36,7 +37,7 @@ export function QuotesWidgetTab() {
         <form className="ndc-source-form ndc-source-form--quote" onSubmit={event => { event.preventDefault(); add(); }}>
           <textarea className="nd-input" rows={2} value={text} maxLength={1000} onChange={event => setText(event.target.value)} placeholder={t('widgets.quotes.textPlaceholder')} aria-label={t('widgets.quotes.text')} />
           <input className="nd-input" value={author} maxLength={200} onChange={event => setAuthor(event.target.value)} placeholder={t('widgets.quotes.author')} aria-label={t('widgets.quotes.author')} />
-          <button type="submit" className="nd-btn nd-btn-accent" disabled={!text.trim()}><Plus size={13} />{t('settings.add')}</button>
+          <Button variant="primary" type="submit" disabled={!text.trim()}><Plus />{t('settings.add')}</Button>
         </form>
         <SourceList<OwnQuote>
           items={quotes}

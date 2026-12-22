@@ -46,7 +46,6 @@ body.light .nd-tour-spot.is-hidden { box-shadow: 0 0 0 200vmax rgb(15 23 42 / 0.
 .nd-tour-title { margin: 0 0 6px; font: var(--nd-type-part-title); }
 .nd-tour-text { margin: 0; font: var(--nd-type-note); color: var(--nd-text-muted); }
 .nd-tour-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-.nd-tour-actions .nd-btn { height: 32px; padding: 0 14px; }
 
 @media (prefers-reduced-motion: reduce) {
   .nd-tour-spot, .nd-tour-bubble { transition: none; }

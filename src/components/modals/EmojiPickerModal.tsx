@@ -4,6 +4,8 @@ import { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Ban, ImagePlus, Search, Palette } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
+import { FilePick } from '@/components/ui/FilePick';
+import { Button, IconButton } from '@/components/ui/Button';
 import { EMOJI_CATEGORIES } from '@/lib/constants';
 import { Emoji, EMOJI_TO_LUCIDE, normalizeEmoji } from '../shared/Emoji';
 import { useConfig } from '@/hooks/useConfig';
@@ -104,9 +106,7 @@ export default function EmojiPickerModal({
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
           <h3 style={{ font: 'var(--nd-type-dialog-title)', margin: 0, color: 'var(--nd-text)' }}>{modalTitle}</h3>
-          <button aria-label={t("Fermer")} onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--nd-text-muted)', padding: 4 }}>
-            <X size={16} />
-          </button>
+          <IconButton label={t("Fermer")} size="m" onClick={onClose}><X /></IconButton>
         </div>
 
         {/* Unified Search Input */}
@@ -140,21 +140,13 @@ export default function EmojiPickerModal({
         {/* Scrollable grid area */}
         <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16, paddingLeft: 4, paddingRight: 8 }}>
           {allowLogo && !searchQuery && config?.demoMode !== true && (
-            <label className="nd-btn nd-icon-import" aria-busy={uploading || undefined}>
-              {uploading ? <span className="nd-spinner" aria-hidden="true" /> : <ImagePlus size={14} aria-hidden="true" />}
-              {t('icons.importLogo')}
-              <input type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.ico" hidden disabled={uploading} onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void importLogo(file); }} />
-            </label>
+            <FilePick accept=".png,.jpg,.jpeg,.webp,.svg,.ico" onFiles={([file]) => void importLogo(file)}>
+              {open => <Button block busy={uploading} onClick={open}><ImagePlus />{t('icons.importLogo')}</Button>}
+            </FilePick>
           )}
           {uploadError && <p role="alert" className="ndc-dialog-hint" style={{ color: 'var(--nd-red)', margin: 0 }}>{uploadError}</p>}
           {allowNone && !searchQuery && (
-            <button 
-              onClick={() => handleSelect('')}
-              className="nd-btn" 
-              style={{ width: '100%', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: emoji === '' ? 'var(--nd-accent-glow)' : 'var(--nd-subcard-bg)', border: '1px solid var(--nd-card-border)', borderRadius: '8px', font: 'var(--nd-type-body)', flexShrink: 0 }}
-            >
-              <Ban size={14} /> {t("Aucun")}
-            </button>
+            <Button block aria-pressed={emoji === ''} onClick={() => handleSelect('')}><Ban />{t("Aucun")}</Button>
           )}
 
           {/* Emojis View */}
@@ -243,31 +235,7 @@ export default function EmojiPickerModal({
           alignItems: 'center',
           flexShrink: 0
         }}>
-          <button
-            onClick={() => setShowGallery(true)}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--nd-text-muted)',
-              font: 'var(--nd-type-detail-strong)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 5,
-              opacity: 0.7,
-              transition: 'all 0.2s ease-in-out'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = 'var(--nd-accent)';
-              e.currentTarget.style.opacity = '1';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'var(--nd-text-muted)';
-              e.currentTarget.style.opacity = '0.7';
-            }}
-          >
-            <Palette size={12} /> {t("Galerie des bibliothèques d'icônes")}
-          </button>
+          <Button variant="link" size="s" onClick={() => setShowGallery(true)}><Palette />{t("Galerie des bibliothèques d'icônes")}</Button>
         </div>
 
         {showGallery && (

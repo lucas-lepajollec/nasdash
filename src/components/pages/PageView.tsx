@@ -19,6 +19,7 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { List, Plus, Settings2, SquareStack, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { WidgetTitleContext, WidgetTitleText, WidgetTitleVisibility } from '@/widgets/calme';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -91,7 +92,7 @@ const NO_WIDGET_DRAG = [
   '[aria-roledescription="draggable"]', '[aria-roledescription="sortable"]', '[data-no-widget-drag]', '.nd-anchor-plus',
 ].join(',');
 
-type InnerDrag = { kind: 'service'; service: Service } | { kind: 'device'; name: string };
+type InnerDrag = { kind: 'service'; service: Service } | { kind: 'device'; icon?: string; name: string };
 
 /** Services and devices keep their own drag-and-drop inside widgets. */
 const innerCollision: CollisionDetection = args => {
@@ -152,7 +153,7 @@ export function PageView(props: PageViewProps) {
     if (data?.type === 'service') setInnerDrag({ kind: 'service', service: data.service as Service });
     else if (data?.type === 'device') {
       const device = config?.devices?.find(candidate => candidate.id === data.deviceId);
-      setInnerDrag({ kind: 'device', name: device ? `${device.icon} ${device.name}` : '' });
+      setInnerDrag({ kind: 'device', icon: device?.icon, name: device?.name ?? '' });
     }
   };
 
@@ -197,7 +198,7 @@ export function PageView(props: PageViewProps) {
               <ServiceItem service={innerDrag.service} editMode showSensitive={props.showSensitive} />
             </div>
           )}
-          {innerDrag?.kind === 'device' && <div className="nd-page-drag-overlay"><span>{innerDrag.name}</span></div>}
+          {innerDrag?.kind === 'device' && <div className="nd-page-drag-overlay">{innerDrag.icon && <Emoji emoji={innerDrag.icon} />}<span>{innerDrag.name}</span></div>}
         </DragOverlay>
       </DndContext>
     </DockerWorkspaceProvider>
@@ -1141,15 +1142,11 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
         <div ref={actions} className="nd-page-widget-actions" data-no-widget-drag>
           <span ref={setSlot} className="nd-page-widget-actions-slot" />
           {configure && (
-            <button type="button" className="nd-action-icon accent" onClick={configure} title={t('pages.widget.configureNamed', { name })} aria-label={t('pages.widget.configureNamed', { name })}>
-              <Settings2 size={13} />
-            </button>
+            <IconButton label={t('pages.widget.configureNamed', { name })} onClick={configure}><Settings2 /></IconButton>
           )}
           {/* The last menu and the last buttons of a page stay: without them the page would be a dead end. */}
           {removable && (
-            <button type="button" className="nd-action-icon danger" onClick={() => edit(current => removeWidget(current, widget.id))} title={t('pages.widget.removeNamed', { name })} aria-label={t('pages.widget.removeNamed', { name })}>
-              <X size={13} />
-            </button>
+            <IconButton label={t('pages.widget.removeNamed', { name })} tone="danger" onClick={() => edit(current => removeWidget(current, widget.id))}><X /></IconButton>
           )}
         </div>
       )}

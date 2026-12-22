@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { ARR_TYPES, type ArrAppStatus, type ArrStatusResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -160,9 +161,8 @@ function Health({ app, tone }: { app: ArrAppStatus; tone: 'ok' | 'warn' | 'bad' 
   const [open, setOpen] = useState(false);
   return (
     <div className="ndw-mx-health">
-      <button type="button" className={`ndw-mx-health-toggle is-${tone}`} onClick={() => setOpen(!open)} aria-expanded={open}>
-        {t('widgets.arr.healthCount', { count: app.health.length })}<ChevronDown size={12} className={open ? 'is-open' : ''} />
-      </button>
+      <Button variant="link" size="s" className={`ndw-mx-health-toggle is-${tone}`} onClick={() =>setOpen(!open)} aria-expanded={open}>
+        {t('widgets.arr.healthCount', { count: app.health.length })}<ChevronDown className={open ? 'is-open' : ''} /></Button>
       {open && (
         <ul className="ndw-mx-health-list">
           {app.health.map((item, index) => <li key={index} className={`is-${item.level}`}>{item.message}</li>)}

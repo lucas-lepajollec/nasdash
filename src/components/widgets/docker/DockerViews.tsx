@@ -8,9 +8,11 @@ import { createPortal } from 'react-dom';
 import { imageResourceRows, volumeResourceRows } from '@/lib/dockerResourceList';
 import { DockerResourceBrowser } from './DockerResourceBrowser';
 import { useConfig } from '@/hooks/useConfig';
-import { Play, Square, RotateCcw, Trash2, Loader2, AlertCircle, Terminal } from 'lucide-react';
+import { Play, Square, RotateCcw, Trash2, AlertCircle, Terminal } from 'lucide-react';
+import { IconPickButton } from '@/components/ui/IconPickButton';
 import EmojiPickerModal from '../../modals/EmojiPickerModal';
 import useSWR from 'swr';
+import { Button, IconButton } from '@/components/ui/Button';
 import { Emoji } from '../../shared/Emoji';
 import { dockerJsonFetcher, getDockerErrorPresentation, readDockerResponse, dockerActionError, DockerRequestError } from '@/lib/dockerErrorContract';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
@@ -275,14 +277,12 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
         width={480}
         onClose={onClose}
         footer={<>
-          <button type="button" className="nd-btn" onClick={onClose} disabled={isSaving}>{t("Annuler")}</button>
-          <button type="button" className="nd-btn nd-btn-accent" disabled={isSaving || !name} aria-busy={isSaving} onClick={() => { void submit(); }}>{isSaving && <Loader2 size={14} className="nd-spin" aria-hidden="true" />}{isSaving ? t("Enregistrement…") : t(editing ? 'Enregistrer' : 'Ajouter')}</button>
+          <Button onClick={onClose} disabled={isSaving}>{t("Annuler")}</Button>
+          <Button variant="primary" busy={isSaving} disabled={!name} onClick={() => { void submit(); }}>{t(editing ? 'Enregistrer' : 'Ajouter')}</Button>
         </>}
       >
         <div className="ndc-field-inline">
-          <button type="button" className="ndc-icon-pick" aria-label={t("Choisir l’icône de l’hôte Docker")} title={t("Choisir l’icône de l’hôte Docker")} onClick={() => setIsPickerOpen(true)}>
-            <Emoji emoji={icon} />
-          </button>
+          <IconPickButton label={t("Choisir l’icône de l’hôte Docker")} onClick={() => setIsPickerOpen(true)}><Emoji emoji={icon} /></IconPickButton>
           <CalmeField label={t("Nom de l&apos;hôte")} htmlFor="docker-host-name">
             <input id="docker-host-name" className="nd-input" value={name} onChange={e => setName(e.target.value)} placeholder={t("Mon NAS")} />
           </CalmeField>
@@ -437,24 +437,14 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
           <div style={{ display: 'flex', gap: 6 }}>
             {isRunning ? (
               <>
-                <button className="nd-action-icon accent" onClick={() => onAction(detail.fullId, 'restart')} disabled={!!actionLoading} title={t("Redémarrer")}>
-                  <RotateCcw size={14} />
-                </button>
-                <button className="nd-action-icon danger" onClick={() => onAction(detail.fullId, 'stop')} disabled={!!actionLoading} title={t("Arrêter")}>
-                  <Square size={14} />
-                </button>
-                <button className="nd-action-icon danger" onClick={() => onAction(detail.fullId, 'remove')} disabled={!!actionLoading} title={t("Supprimer")}>
-                  <Trash2 size={14} />
-                </button>
+                <IconButton label={t("Redémarrer")} size="m" onClick={() => onAction(detail.fullId, 'restart')} disabled={!!actionLoading}><RotateCcw /></IconButton>
+                <IconButton label={t("Arrêter")} size="m" tone="danger" onClick={() => onAction(detail.fullId, 'stop')} disabled={!!actionLoading}><Square /></IconButton>
+                <IconButton label={t("Supprimer")} size="m" tone="danger" onClick={() => onAction(detail.fullId, 'remove')} disabled={!!actionLoading}><Trash2 /></IconButton>
               </>
             ) : (
               <>
-                <button className="nd-action-icon success" onClick={() => onAction(detail.fullId, 'start')} disabled={!!actionLoading} title={t("Démarrer")}>
-                  <Play size={14} />
-                </button>
-                <button className="nd-action-icon danger" onClick={() => onAction(detail.fullId, 'remove')} disabled={!!actionLoading} title={t("Supprimer")}>
-                  <Trash2 size={14} />
-                </button>
+                <IconButton label={t("Démarrer")} size="m" onClick={() => onAction(detail.fullId, 'start')} disabled={!!actionLoading}><Play /></IconButton>
+                <IconButton label={t("Supprimer")} size="m" tone="danger" onClick={() => onAction(detail.fullId, 'remove')} disabled={!!actionLoading}><Trash2 /></IconButton>
               </>
             )}
           </div>

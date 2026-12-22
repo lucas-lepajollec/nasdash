@@ -3,6 +3,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pencil, Settings2 } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { demoFetch } from '@/lib/demoTransport';
 import { useAuth } from '@/providers/AuthProvider';
@@ -105,9 +106,7 @@ export function WidgetSettingsButton({ title, settings, onSave, width = 560, sha
   const [open, setOpen] = useState(false);
   return (
     <WidgetHeaderActions>
-      <button type="button" className="nd-action-icon accent" onClick={event => { event.stopPropagation(); setOpen(true); }} title={title} aria-label={title}>
-        <Pencil size={13} />
-      </button>
+      <IconButton label={title} onClick={event => { event.stopPropagation(); setOpen(true); }}><Pencil /></IconButton>
       {open && <SettingsDialog title={title} settings={settings} width={width} onSave={onSave} shared={shared} onClose={() => setOpen(false)}>{children}</SettingsDialog>}
     </WidgetHeaderActions>
   );
@@ -132,8 +131,8 @@ function SettingsDialog({ title, settings, width, onSave, onClose, shared, child
           width={width}
           start={shared && <WidgetSettingsLink tab={shared.tab} label={shared.label} onOpen={onClose} />}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="button" className="nd-btn nd-btn-accent" onClick={() => { onSave(draft); onClose(); }}>{t('Enregistrer')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" onClick={() => { onSave(draft); onClose(); }}>{t('Enregistrer')}</Button>
           </>}
         >
           <CloseWidgetDialog.Provider value={onClose}>{children(draft, change)}</CloseWidgetDialog.Provider>
@@ -153,9 +152,7 @@ export const CloseWidgetDialog = React.createContext<(() => void) | null>(null);
 export function WidgetSettingsLink({ tab, label, onOpen }: { tab: string; label: string; onOpen?: () => void }) {
   const { openWidgetSettings } = useOpenSettings();
   return (
-    <button type="button" className="nd-btn" onClick={() => { onOpen?.(); openWidgetSettings(tab); }}>
-      <Settings2 size={13} />{label}
-    </button>
+    <Button onClick={() => { onOpen?.(); openWidgetSettings(tab); }}><Settings2 />{label}</Button>
   );
 }
 
@@ -204,7 +201,7 @@ export function DataError({ error, onRetry }: { error: WidgetDataError | Error; 
   return (
     <div className="ndc-empty ndc-empty--error" role="status">
       <span>{t(key, error instanceof WidgetDataError ? error.parameters : undefined)}</span>
-      {onRetry && <button type="button" className="nd-btn" onClick={onRetry}>{t('Réessayer')}</button>}
+      {onRetry && <Button onClick={onRetry}>{t('Réessayer')}</Button>}
     </div>
   );
 }
@@ -297,9 +294,7 @@ export function useShowMore<T>(items: readonly T[], limit: number): [readonly T[
   const [open, setOpen] = useState(false);
   const hidden = Math.max(0, items.length - limit);
   const toggle = hidden > 0 && (
-    <button type="button" className="ndw-upd-more" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-      {open ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}
-    </button>
+    <Button variant="link" size="s" aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}</Button>
   );
   return [open ? items : items.slice(0, limit), toggle];
 }
@@ -369,9 +364,7 @@ export function PagedGrid({ items, perPage, mode, minColumn, label }: {
       <div className="ndw-scroll-row" style={style} role="list" aria-label={label}>
         {items.slice(0, visible).map((item, index) => <div key={index} role="listitem" className="ndw-scroll-cell">{item}</div>)}
         {visible < items.length && (
-          <button type="button" className="nd-btn nd-btn-compact ndw-scroll-more" onClick={() => setShown(visible + perPage)}>
-            {t('widgets.grid.more', { count: Math.min(perPage, items.length - visible) })}
-          </button>
+          <Button size="s" className="ndw-scroll-more" onClick={() => setShown(visible + perPage)}>{t('widgets.grid.more', { count: Math.min(perPage, items.length - visible) })}</Button>
         )}
       </div>
     );
@@ -383,9 +376,9 @@ export function PagedGrid({ items, perPage, mode, minColumn, label }: {
       </div>
       {pages > 1 && (
         <div className="ndw-pager">
-          <button type="button" className="ndc-icon-button" disabled={current === 0} onClick={() => setPage(current - 1)} aria-label={t('widgets.grid.previous')} title={t('widgets.grid.previous')}><ChevronLeft size={14} /></button>
+          <IconButton label={t('widgets.grid.previous')} disabled={current === 0} onClick={() => setPage(current - 1)}><ChevronLeft /></IconButton>
           <span className="ndw-pager-count">{t('widgets.grid.page', { current: current + 1, total: pages })}</span>
-          <button type="button" className="ndc-icon-button" disabled={current === pages - 1} onClick={() => setPage(current + 1)} aria-label={t('widgets.grid.next')} title={t('widgets.grid.next')}><ChevronRight size={14} /></button>
+          <IconButton label={t('widgets.grid.next')} disabled={current === pages - 1} onClick={() => setPage(current + 1)}><ChevronRight /></IconButton>
         </div>
       )}
     </div>
@@ -411,8 +404,8 @@ export function OrderedChoice<T extends string>({ all, value, labelOf, onChange 
             </CalmeCheckRow>
             {on && value.length > 1 && (
               <span className="ndw-mx-order">
-                <button type="button" className="ndc-icon-button" disabled={index === 0} onClick={() => move(index, -1)} aria-label={t('widgets.arr.sources.up')} title={t('widgets.arr.sources.up')}><ArrowUp size={13} /></button>
-                <button type="button" className="ndc-icon-button" disabled={index === value.length - 1} onClick={() => move(index, 1)} aria-label={t('widgets.arr.sources.down')} title={t('widgets.arr.sources.down')}><ArrowDown size={13} /></button>
+                <IconButton label={t('widgets.arr.sources.up')} size="m" disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp /></IconButton>
+                <IconButton label={t('widgets.arr.sources.down')} size="m" disabled={index === value.length - 1} onClick={() => move(index, 1)}><ArrowDown /></IconButton>
               </span>
             )}
           </div>
@@ -428,9 +421,9 @@ export function Pager({ page, pages, onChange }: { page: number; pages: number; 
   if (pages < 2) return null;
   return (
     <div className="ndw-pager">
-      <button type="button" className="ndc-icon-button" disabled={page === 0} onClick={() => onChange(page - 1)} aria-label={t('widgets.grid.previous')} title={t('widgets.grid.previous')}><ChevronLeft size={14} /></button>
+      <IconButton label={t('widgets.grid.previous')} disabled={page === 0} onClick={() => onChange(page - 1)}><ChevronLeft /></IconButton>
       <span className="ndw-pager-count">{t('widgets.grid.page', { current: page + 1, total: pages })}</span>
-      <button type="button" className="ndc-icon-button" disabled={page === pages - 1} onClick={() => onChange(page + 1)} aria-label={t('widgets.grid.next')} title={t('widgets.grid.next')}><ChevronRight size={14} /></button>
+      <IconButton label={t('widgets.grid.next')} disabled={page === pages - 1} onClick={() => onChange(page + 1)}><ChevronRight /></IconButton>
     </div>
   );
 }
@@ -532,9 +525,9 @@ export function PagedList<T>({ items, perPage, autoScroll = false, keyOf, render
       {render(visible.map(item => ({ item, key: keyOf(item) })))}
       {pages > 1 && (
         <div className="ndw-pager ndw-list-pager">
-          <button type="button" className="ndc-icon-button" disabled={current === 0} onClick={() => setPage(current - 1)} aria-label={t('widgets.grid.previous')} title={t('widgets.grid.previous')}><ChevronLeft size={14} /></button>
+          <IconButton label={t('widgets.grid.previous')} disabled={current === 0} onClick={() => setPage(current - 1)}><ChevronLeft /></IconButton>
           <span className="ndw-pager-count">{t('widgets.grid.page', { current: current + 1, total: pages })}</span>
-          <button type="button" className="ndc-icon-button" disabled={current === pages - 1} onClick={() => setPage(current + 1)} aria-label={t('widgets.grid.next')} title={t('widgets.grid.next')}><ChevronRight size={14} /></button>
+          <IconButton label={t('widgets.grid.next')} disabled={current === pages - 1} onClick={() => setPage(current + 1)}><ChevronRight /></IconButton>
         </div>
       )}
     </>

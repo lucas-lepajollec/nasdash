@@ -34,6 +34,17 @@
   --nd-on-image-dimmed: rgb(255 255 255 / 0.58);
 }
 
+/* What is written on the accent or on red: dark on a light tone, white on a
+   deep one, whatever the theme and the accent chosen by the user. */
+body { --nd-on-accent: hsl(222 40% 8%); --nd-on-danger: hsl(222 40% 8%); }
+body.light { --nd-on-accent: #fff; --nd-on-danger: #fff; }
+@supports (color: oklch(from red l c h)) {
+  body, body.light {
+    --nd-on-accent: oklch(from var(--nd-accent) clamp(0.18, (0.61 - l) * 1000, 1) 0 0);
+    --nd-on-danger: oklch(from var(--nd-red) clamp(0.18, (0.61 - l) * 1000, 1) 0 0);
+  }
+}
+
 /* On <body>, where the font files are declared (layout.tsx) and where the
    chosen font lands (Appearance > Font; another one is set inline). */
 body {

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Folder, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { TabDef, TabId } from '@/hooks/useTabs';
 import { itemPages, menuItems, type MenuGroup, type MenuItem } from '@/lib/pages/menu';
 import { useConfig } from '@/hooks/useConfig';
@@ -199,16 +200,10 @@ function EditableTabs(props: TabsProps) {
                 <span className="nd-header-tab-name">{label}</span>
               </button>
               {canDelete && (
-                <button type="button" className="nd-header-tab-delete" onClick={() => setPendingDelete(tab)} onPointerDown={keep} onMouseDown={keep}
-                  aria-label={t('pages.settings.deleteNamed', { name: label })} title={t('pages.settings.delete')}>
-                  <Trash2 size={11} />
-                </button>
+                <IconButton label={t('pages.settings.deleteNamed', { name: label })} title={t('pages.settings.delete')} size="xs" tone="danger" className="nd-header-tab-delete" onClick={() => setPendingDelete(tab)} onPointerDown={keep} onMouseDown={keep}><Trash2 /></IconButton>
               )}
               {canRename && (
-                <button type="button" className="nd-header-tab-rename" onClick={() => setRenaming(tab.id)} onPointerDown={keep} onMouseDown={keep}
-                  aria-label={t('pages.settings.renameNamed', { name: label })} title={t('pages.settings.rename')}>
-                  <Pencil size={11} />
-                </button>
+                <IconButton label={t('pages.settings.renameNamed', { name: label })} title={t('pages.settings.rename')} size="xs" className="nd-header-tab-rename" onClick={() => setRenaming(tab.id)} onPointerDown={keep} onMouseDown={keep}><Pencil /></IconButton>
               )}
             </>
           )}
@@ -224,10 +219,7 @@ function EditableTabs(props: TabsProps) {
       </Sortable>
       {editing && last && (
         <WidgetHeaderActions>
-          <button type="button" className="nd-action-icon success" onClick={() => void create()} disabled={busy}
-            aria-label={t('pages.header.newPage')} title={t('pages.header.newPage')}>
-            {busy ? <span className="nd-spinner" aria-hidden="true" /> : <Plus size={13} />}
-          </button>
+          <IconButton label={t('pages.header.newPage')} busy={busy} onClick={() => void create()}><Plus /></IconButton>
         </WidgetHeaderActions>
       )}
       <ConfirmModal

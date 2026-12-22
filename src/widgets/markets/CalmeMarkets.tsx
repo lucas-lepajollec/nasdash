@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { MARKET_CURRENCIES, type MarketQuote, type MarketRange, type MarketsResponse } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
@@ -355,9 +356,9 @@ function ChipStrip({ label, children }: { label: string; children: React.ReactNo
   const by = (direction: number) => strip.current?.scrollBy({ left: direction * strip.current.clientWidth * 0.7, behavior: 'smooth' });
   return (
     <div className={`ndw-chip-strip ${edges.start ? 'has-start' : ''} ${edges.end ? 'has-end' : ''}`}>
-      {edges.start && <button type="button" className="ndc-icon-button ndw-chip-arrow is-start" onClick={() => by(-1)} aria-label={t('widgets.markets.scrollBack')} title={t('widgets.markets.scrollBack')}><ChevronLeft size={14} /></button>}
+      {edges.start && <IconButton label={t('widgets.markets.scrollBack')} round className="ndw-chip-arrow is-start" onClick={() => by(-1)}><ChevronLeft /></IconButton>}
       <div ref={strip} className="ndw-market-chips" role="tablist" aria-label={label} onScroll={measure}>{children}</div>
-      {edges.end && <button type="button" className="ndc-icon-button ndw-chip-arrow is-end" onClick={() => by(1)} aria-label={t('widgets.markets.scrollMore')} title={t('widgets.markets.scrollMore')}><ChevronRight size={14} /></button>}
+      {edges.end && <IconButton label={t('widgets.markets.scrollMore')} round className="ndw-chip-arrow is-end" onClick={() => by(1)}><ChevronRight /></IconButton>}
     </div>
   );
 }

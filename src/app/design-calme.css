@@ -129,41 +129,11 @@ body[data-design="calme"] .nd-section-title {
 }
 
 /* Buttons: quiet by default, the accent only for the main action. */
-body[data-design="calme"] .nd-btn {
-  border-radius: 6px;
-  box-shadow: none;
-}
-
-body[data-design="calme"] .nd-btn-accent,
-body[data-design="calme"] .nd-btn-active {
-  box-shadow: none;
-  color: hsl(222 40% 8%);
-}
 
 /* The generic .nd-btn:hover outranks .nd-btn-accent: without this, hovering the
    main action dropped its accent fill and left dark text on a dark card. */
-body[data-design="calme"] .nd-btn-accent:hover:not(:disabled),
-body[data-design="calme"] .nd-btn-accent:focus-visible {
-  background: var(--nd-accent);
-  border-color: var(--nd-accent);
-  color: hsl(222 40% 8%);
-  filter: brightness(1.08);
-}
-
-body[data-design="calme"] .nd-action-icon {
-  border-color: transparent;
-  border-radius: 6px;
-}
-
-body[data-design="calme"] .nd-action-icon:hover {
-  background: var(--nd-subcard-bg);
-  border-color: transparent;
-}
 
 /* Start, update and stop say what they do with their icon, not with a tint. */
-body[data-design="calme"] .nd-action-icon:is(.success, .accent, .danger) { color: var(--nd-text-muted); border-color: transparent; }
-body[data-design="calme"] .nd-action-icon:is(.success, .accent):hover { background: var(--nd-subcard-bg); border-color: transparent; color: var(--nd-text); }
-body[data-design="calme"] .nd-action-icon.danger:hover { background: var(--nd-subcard-bg); border-color: transparent; color: var(--nd-red); }
 
 /* Fields */
 body[data-design="calme"] .nd-input {
@@ -359,25 +329,6 @@ body[data-design="calme"] .nd-page-grid--gesture:not(.nd-page-grid--compact-edit
 
 .ndc-empty--error {
   color: var(--nd-red);
-}
-
-.ndc-icon-button {
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--nd-text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.ndc-icon-button:hover {
-  background: var(--nd-subcard-bg);
-  color: var(--nd-text);
 }
 
 /* ---------- Weather ---------- */
@@ -742,18 +693,6 @@ body[data-design="calme"] .nd-service:hover {
   text-overflow: ellipsis;
 }
 
-.ndc-cal-today {
-  border: none;
-  background: transparent;
-  color: var(--nd-accent);
-  font: var(--nd-type-detail);
-  padding: 2px 6px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.ndc-cal-today:hover { background: var(--nd-subcard-bg); }
-
 .ndc-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1018,8 +957,7 @@ body[data-design="calme"] .nd-docker-tabs {
   gap: 4px;
 }
 
-body[data-design="calme"] .nd-docker-tab,
-body[data-design="calme"] .nd-host-btn {
+body[data-design="calme"] .nd-docker-tab {
   border-radius: 6px;
 }
 
@@ -1027,15 +965,6 @@ body[data-design="calme"] .nd-host-btn {
 body[data-design="calme"] .nd-docker-tab { border-radius: var(--nd-nested-radius); }
 
 body[data-design="calme"] .nd-docker-tab--active {
-  background: var(--nd-subcard-bg);
-}
-
-body[data-design="calme"] .nd-host-btn {
-  background: transparent;
-}
-
-body[data-design="calme"] .nd-host-btn--active {
-  border-color: var(--nd-card-hover-border);
   background: var(--nd-subcard-bg);
 }
 
@@ -1208,8 +1137,6 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
   color: var(--nd-text-dimmed);
 }
 
-.ndc-icon-button:disabled { opacity: 0.35; cursor: default; background: transparent; }
-
 /* ---------- Docker containers ---------- */
 .ndc-ctrs { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
@@ -1263,7 +1190,7 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 }
 
 /* Start/stop appears with the row (always on touch screens). */
-.ndc-ctr-action { opacity: 0; transition: opacity 0.12s ease; }
+.ndc-ctr-action { opacity: 0; }
 .ndc-ctr:hover .ndc-ctr-action,
 .ndc-ctr-action:focus-visible,
 .ndc-ctr-action:disabled { opacity: 1; }
@@ -1330,7 +1257,7 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
   border-radius: 6px;
   /* Solid, like every main button: the accent behind, the button text colour on it. */
   background: var(--nd-accent);
-  color: var(--ndc-on-accent);
+  color: var(--nd-on-accent);
 }
 
 .ndc-action-grip { background: transparent; color: var(--nd-text-dimmed); cursor: grab; }
@@ -1350,14 +1277,12 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 
 /* Buttons: each action a solid button, its icon and name in the button text colour. */
 .ndc-actions--buttons { --fit-min: 170px; --fit-max: 260px; gap: 8px; margin: 0; }
-.ndc-action--buttons { justify-content: center; gap: 8px; min-height: 38px; padding: 8px 12px; border-radius: var(--nd-field-radius, 6px); background: var(--nd-accent); color: var(--ndc-on-accent); }
+.ndc-action--buttons { justify-content: center; gap: 8px; min-height: 38px; padding: 8px 12px; border-radius: var(--nd-field-radius, 6px); background: var(--nd-accent); color: var(--nd-on-accent); }
 .ndc-action--buttons:hover, .ndc-action--buttons:focus-visible { background: var(--nd-accent); filter: brightness(1.08); }
 .ndc-action--buttons .ndc-action-icon { width: auto; height: auto; background: none; color: inherit; }
 .ndc-action--buttons .ndc-action-text { flex: 0 1 auto; }
 .ndc-action--buttons .ndc-action-name { color: inherit; font-weight: 500; }
 .ndc-action--buttons.ndc-action--editing { filter: none; }
-.ndc-action--buttons .ndc-icon-button { color: inherit; opacity: 0.8; }
-.ndc-action--buttons .ndc-icon-button:hover { background: color-mix(in srgb, var(--ndc-on-accent) 14%, transparent); }
 
 /* Icons: a solid square over the action's name, like a dock. */
 .ndc-actions--icons { --fit-min: 76px; --fit-max: 104px; gap: 4px; margin: 0 -4px; }
@@ -1366,20 +1291,9 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 .ndc-action--icons .ndc-action-text { align-items: center; width: 100%; }
 .ndc-action--icons .ndc-action-name { max-width: 100%; font: var(--nd-type-detail); color: var(--nd-text-muted); }
 .ndc-action--icons:hover .ndc-action-name { color: var(--nd-text); }
-.ndc-action--icons.ndc-action--editing .ndc-icon-button { position: absolute; top: 2px; right: 2px; }
 .ndc-action--editing:is(.ndc-action--buttons, .ndc-action--icons) { cursor: grab; touch-action: none; }
-.ndc-action-icon-pick { color: var(--nd-text); }
 
 /* ---------- Small shared bits ---------- */
-.ndc-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--nd-text-muted);
-  text-decoration: none;
-}
-
-.ndc-link:hover { color: var(--nd-accent); }
 
 .ndc-tag {
   padding: 0 5px;
@@ -1465,19 +1379,7 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 .ndc-check--busy svg { color: var(--nd-red); }
 .ndc-check strong { color: var(--nd-text) !important; font-weight: 500; }
 
-.ndc-suggestion {
-  flex: 1;
-  height: 28px;
-  border: 1px solid var(--nd-card-border);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--nd-text);
-  font: var(--nd-type-note);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.ndc-suggestion:hover { border-color: var(--nd-accent); color: var(--nd-accent); }
+.ndc-suggestion { flex: 1; }
 
 /* ---------- Service ports ---------- */
 .ndc-ports {
@@ -1616,17 +1518,10 @@ body[data-design="calme"] .nd-settings-modal.ndc-settings {
 
 .ndc-settings-desc { margin: 0; font: var(--nd-type-body); color: var(--nd-text-muted); max-width: 60ch; }
 
-.ndc-settings-close { position: absolute; top: -6px; right: -12px; width: 30px; height: 30px; }
+.ndc-settings-close { position: absolute; top: -5px; right: -11px; }
 
-.ndc-settings .ndc-settings-back {
-  margin-bottom: 14px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--nd-text-muted);
-  font: var(--nd-type-note);
-  cursor: pointer;
-}
+.ndc-settings .ndc-settings-back { display: none; margin-bottom: 14px; }
+@media (max-width: 900px) { .nd-settings-modal--detail .ndc-settings-back { display: inline-flex; } }
 
 /* A settings page's search: the dashboard's field, full width, held at the top of the page while it scrolls
    (on the page's own opaque surface). */
@@ -1634,9 +1529,7 @@ body[data-design="calme"] .nd-settings-modal.ndc-settings {
 .ndc-page-search.nd-search { max-width: none; width: 100%; }
 .ndc-page-search input { height: 36px !important; padding-right: 34px !important; background: var(--nd-subcard-bg) !important; border-color: var(--nd-card-border) !important; }
 .ndc-page-search input::-webkit-search-cancel-button { display: none; }
-.ndc-page-search :is(.nd-search-icon, .ndc-page-search-clear) { z-index: 1; }
-.ndc-page-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: inline-flex; padding: 4px; border: none; border-radius: 4px; background: none; color: var(--nd-text-dimmed); cursor: pointer; }
-.ndc-page-search-clear:hover { color: var(--nd-text); }
+.ndc-page-search :is(.nd-search-icon) { z-index: 1; }
 .ndc-page-search-empty { padding: 24px 2px; font: var(--nd-type-body); color: var(--nd-text-dimmed); }
 
 /* Small screens: the historical menu → section drill-down is kept. */
@@ -1863,17 +1756,6 @@ body[data-design="calme"] .ndc-settings .nd-settings-content button[style*="var(
 .ndc-theme-cards { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 5px; }
 .ndc-theme-cards > span { height: 44px; border-radius: 3px; }
 
-.ndc-text-button {
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--nd-text-muted);
-  font: var(--nd-type-note);
-  cursor: pointer;
-}
-
-.ndc-text-button:hover { color: var(--nd-accent); }
-
 .ndc-wallpapers { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; width: 100%; }
 
 .ndc-wallpaper {
@@ -1889,21 +1771,7 @@ body[data-design="calme"] .ndc-settings .nd-settings-content button[style*="var(
 
 .ndc-wallpaper[aria-pressed="true"] { border-color: var(--nd-accent); box-shadow: 0 0 0 3px var(--nd-accent-glow); }
 
-.ndc-wallpaper-remove {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
+.ndc-wallpaper-remove { position: absolute; top: 4px; right: 4px; display: none; }
 
 .ndc-wallpaper:hover .ndc-wallpaper-remove,
 .ndc-wallpaper-remove:focus-visible { display: inline-flex; }
@@ -1912,14 +1780,6 @@ body[data-design="calme"] .ndc-settings .nd-settings-content button[style*="var(
 .ndc-field .nd-input { flex: 1; min-width: 0; }
 .ndc-clearable { position: relative; display: flex; flex: 1; min-width: 0; }
 .ndc-clearable .nd-input { padding-right: 34px; }
-.ndc-clearable-button {
-  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
-  display: grid; place-items: center; width: 22px; height: 22px; padding: 0;
-  border: none; border-radius: 50%; background: transparent; color: var(--nd-text-dimmed); cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-.ndc-clearable-button:hover { color: var(--nd-text); background: color-mix(in srgb, var(--nd-text) 10%, transparent); }
-.ndc-clearable-button:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 1px; }
 
 @media (max-width: 700px) {
   .ndc-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2092,12 +1952,8 @@ button.ndc-lib-row:hover { background: var(--nd-subcard-bg); border-radius: 6px;
 }
 
 .ndc-radio.is-on { border: 4px solid var(--nd-accent); }
-
-body[data-design="calme"] .nd-btn.ndc-danger { color: var(--nd-red); border-color: color-mix(in srgb, var(--nd-red) 40%, transparent); background: transparent; }
-body[data-design="calme"] .nd-btn.ndc-danger:hover { background: color-mix(in srgb, var(--nd-red) 10%, transparent); }
 .ndc-lib-row--actions { grid-template-columns: 26px minmax(0, 1fr) auto auto; }
 .ndc-placement + .ndc-set-block { margin-top: 18px; }
-.ndc-text-button { white-space: nowrap; }
 
 /* Ordered lists (header elements, dock tabs) */
 .ndc-order { list-style: none; margin: 0; padding: 0; }
@@ -2118,7 +1974,6 @@ body[data-design="calme"] .nd-btn.ndc-danger:hover { background: color-mix(in sr
 .ndc-order-moves { display: flex; gap: 2px; opacity: 0.55; transition: opacity 0.12s ease; }
 .ndc-order-item:hover .ndc-order-moves, .ndc-order-moves:focus-within { opacity: 1; }
 @media (hover: none) { .ndc-order-moves { opacity: 1; } }
-.ndc-order-icon { width: 28px; height: 28px; border: 1px solid var(--nd-card-border); }
 
 .ndc-code { width: 100%; min-height: 200px; resize: vertical; font: var(--nd-type-code) !important; }
 .ndc-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
@@ -2129,15 +1984,10 @@ body[data-design="calme"] .ndc-settings .nd-page-settings-card + .nd-page-settin
 body[data-design="calme"] .ndc-settings .nd-page-settings-item { border: none; border-top: 1px solid var(--nd-card-border); border-radius: 0; background: transparent; padding-left: 0; padding-right: 0; }
 
 /* Text buttons with an icon: the icon sits beside the label. */
-.ndc-text-button { display: inline-flex; align-items: center; gap: 4px; }
-.ndc-text-button svg { flex-shrink: 0; vertical-align: 0 !important; }
-body[data-design="calme"] .nd-btn { white-space: nowrap; flex-shrink: 0; }
 
 /* Users and access */
 .ndc-set-note { margin-top: 16px; padding: 8px 10px; border-radius: 6px; font: var(--nd-type-note); background: var(--nd-subcard-bg); box-shadow: inset 2px 0 0 var(--nd-green); color: var(--nd-text); }
 .ndc-set-note.is-error { box-shadow: inset 2px 0 0 var(--nd-red); }
-
-.ndc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .ndc-chip {
   display: inline-flex;
@@ -2162,7 +2012,6 @@ body[data-design="calme"] .nd-btn { white-space: nowrap; flex-shrink: 0; }
 
 .ndc-password { position: relative; display: inline-flex; }
 .ndc-password .nd-input { width: 100%; padding-right: 34px; }
-.ndc-password .ndc-icon-button { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); }
 
 .ndc-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--nd-card-border); }
 
@@ -2204,19 +2053,12 @@ body[data-design="calme"] .nd-modal:not(.nd-settings-modal) div:is([style*="rgba
 .ndc-confirm { max-width: 420px !important; text-align: left; }
 .ndc-confirm-text { margin: 8px 0 0; font: var(--nd-type-body); color: var(--nd-text-muted); }
 .ndc-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 22px; }
-.ndc-confirm-actions > .nd-btn { white-space: nowrap; }
 .ndc-confirm:has(.ndc-confirm-actions > :nth-child(3)) { max-width: 480px !important; }
-body[data-design="calme"] .nd-btn.ndc-btn-danger { background: var(--nd-red); border-color: var(--nd-red); color: #fff; }
-body[data-design="calme"] .nd-btn.ndc-btn-danger:hover { filter: brightness(1.08); }
 
 body[data-design="calme"] .nd-modal:not(.nd-settings-modal) :is(h2, h3) { text-transform: none !important; }
 
 /* Footers: buttons keep their natural width, grouped on the right; a
    destructive action stands apart on the left. */
-body[data-design="calme"] .nd-modal:not(.nd-settings-modal) div:has(> .nd-btn[style*="flex: 1"]) { justify-content: flex-end; }
-body[data-design="calme"] .nd-modal:not(.nd-settings-modal) .nd-btn[style*="flex: 1"] { flex: 0 0 auto !important; min-width: 88px; }
-body[data-design="calme"] .nd-modal:not(.nd-settings-modal) .nd-btn-danger[style*="flex: 1"] { margin-right: auto; }
-body[data-design="calme"] .nd-modal .nd-btn-danger { background: transparent !important; }
 
 /* Lists drawn as separate boxes inside dialogs (services of a category,
    containers of an action): hairline rows. */
@@ -2399,6 +2241,8 @@ body[data-blur="on"] .nd-page-widget .nd-sidebar-card:not(.nd-sidebar-card .nd-s
 }
 
 .ndc-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 4px; }
+/* The cross lines up with the content's edge: its margin gives back the button's own. */
+.ndc-dialog-head > .nd-icon-button { margin: -4px -7px 0 0; }
 .ndc-dialog-head h2 { margin: 0; font: var(--nd-type-dialog-title) !important; letter-spacing: var(--nd-track-title) !important; color: var(--nd-text); }
 .ndc-dialog-head p { margin: 4px 0 0; font: var(--nd-type-note); color: var(--nd-text-muted); }
 
@@ -2431,22 +2275,6 @@ body[data-design="calme"] .nd-modal-overlay:has(> .ndc-report) { --nd-overlay-bl
 
 .ndc-dialog .nd-input { height: 36px; background: var(--nd-bg); }
 
-.ndc-icon-pick {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--nd-card-border);
-  border-radius: 6px;
-  background: var(--nd-bg);
-  font-size: var(--nd-fs-head-s);
-  cursor: pointer;
-}
-
-.ndc-icon-pick:hover { border-color: var(--nd-accent); }
-
 .ndc-dialog .ndc-seg { width: 100%; display: flex; }
 .ndc-dialog .ndc-seg > button { flex: 1; padding: 0 8px; }
 
@@ -2477,10 +2305,15 @@ body[data-design="calme"] .nd-modal-overlay:has(> .ndc-report) { --nd-overlay-bl
   border: 1px solid var(--nd-card-hover-border);
 }
 
-.ndc-checkbox.is-on {
+.ndc-checkbox.is-on, input.ndc-checkbox:checked {
   border-color: var(--nd-accent);
   background: var(--nd-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 10px no-repeat;
 }
+/* The browser's own box, drawn like the others. */
+input.ndc-checkbox { appearance: none; margin: 0; cursor: inherit; }
+input.ndc-checkbox:indeterminate { border-color: var(--nd-accent); background: var(--nd-accent) linear-gradient(var(--nd-on-accent), var(--nd-on-accent)) center / 8px 2px no-repeat; }
+input.ndc-checkbox:disabled { opacity: 0.35; }
+input.ndc-checkbox:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 2px; }
 
 .ndc-flow {
   display: flex;
@@ -2497,9 +2330,6 @@ body[data-design="calme"] .nd-modal-overlay:has(> .ndc-report) { --nd-overlay-bl
 .ndc-flow-empty { color: var(--nd-text-dimmed); }
 
 .ndc-dialog-hint { margin: 0; font: var(--nd-type-note); color: var(--nd-text-muted); }
-
-.nd-btn.ndc-danger-ghost { color: var(--nd-red); border-color: transparent; background: transparent; }
-.nd-btn.ndc-danger-ghost:hover { background: color-mix(in srgb, var(--nd-red) 10%, transparent); }
 
 /* The entry animation must not stay applied once finished: a held opacity/
    transform animation isolates widgets from the page, and the background
@@ -2563,30 +2393,7 @@ body[data-design="calme"] .nd-page-editor-bar > * + *::before {
   background: var(--nd-card-border);
 }
 
-body[data-design="calme"] .nd-page-editor-bar .nd-btn:not(.nd-btn-accent) {
-  border-color: transparent;
-  background: transparent;
-  color: var(--nd-text-muted);
-}
-
-body[data-design="calme"] .nd-page-editor-bar .nd-btn:not(.nd-btn-accent):hover:not(:disabled) {
-  background: var(--nd-subcard-bg);
-  color: var(--nd-text);
-}
-
 body[data-design="calme"] .nd-page-editor-bar .nd-page-editor-add { color: var(--nd-text) !important; }
-
-body[data-design="calme"] .nd-page-editor-bar .nd-page-icon-button {
-  width: 32px;
-  height: 32px;
-  border-color: transparent;
-  background: transparent;
-  border-radius: 6px;
-}
-
-body[data-design="calme"] .nd-page-editor-bar .nd-page-icon-button:hover:not(:disabled) { background: var(--nd-subcard-bg); }
-
-body[data-design="calme"] .nd-page-editor-bar .nd-btn { border-radius: 8px; }
 
 body[data-design="calme"] .nd-page-editor-alert {
   border-radius: 8px;
@@ -2599,7 +2406,6 @@ body[data-design="calme"] .nd-page-editor-alert {
 .ndc-logo-field .nd-input { flex: 1; min-width: 0; }
 .ndc-logo-preview { cursor: default; color: var(--nd-text-dimmed); overflow: hidden; }
 .ndc-logo-preview img { width: 22px; height: 22px; object-fit: contain; }
-.ndc-icon-button.ndc-icon-danger { color: var(--nd-red); }
 
 /* Expandable sub-list inside a dialog (services of a category) */
 .ndc-sub-list { display: flex; flex-direction: column; border-top: 1px solid var(--nd-card-border); }
@@ -2614,11 +2420,6 @@ body[data-design="calme"] .nd-page-editor-alert {
 .ndc-form { display: flex; flex-direction: column; gap: 16px; }
 .ndc-form-row { display: flex; gap: 14px; }
 .ndc-form-panel { display: flex; flex-direction: column; gap: 14px; padding-top: 14px; border-top: 1px solid var(--nd-card-border); }
-.ndc-emoji-input { width: 52px !important; text-align: center; }
-.ndc-field-inline > .ndc-field-block:has(.ndc-emoji-input) { flex: 0 0 auto; }
-
-.ndc-icon-choices { display: flex; gap: 6px; flex-wrap: wrap; }
-.ndc-icon-choices .ndc-icon-pick[aria-checked="true"] { border-color: var(--nd-accent); color: var(--nd-accent); background: color-mix(in srgb, var(--nd-accent) 10%, transparent); }
 .ndc-field-count { margin-left: 8px; padding: 0 6px; border-radius: 8px; background: var(--nd-subcard-bg); color: var(--nd-text); font: var(--nd-type-detail); }
 .ndc-check-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .ndc-check-row .ndc-dot { margin-left: auto; }
@@ -2684,8 +2485,7 @@ body[data-design="calme"] .nd-docker-tabs { background: var(--ndc-surface); bord
 body[data-design="calme"] .nd-docker-tab--active { background: color-mix(in srgb, var(--nd-text) 7%, transparent); }
 
 /* Header controls (the header widgets too): the same surface as the widgets. */
-body[data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-btn:not(.nd-btn-active):not(.nd-btn-accent), .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu),
-body[data-design="calme"] .nd-header .nd-header-actions div[style*="backdrop-filter"] {
+body[data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
   background: var(--ndc-surface) !important;
   border-color: var(--ndc-surface-line) !important;
   box-shadow: none !important;
@@ -2701,24 +2501,20 @@ body[data-design="calme"] .nd-page-editor-bar {
 
 /* Blur: every surface (header controls and edit bar included). */
 body[data-blur="on"][data-design="calme"] :is(.nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-container-card, .nd-page-editor-bar, .nd-docker-tabs),
-body[data-blur="on"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-btn, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu),
-body[data-blur="on"][data-design="calme"] .nd-header .nd-header-actions div[style*="backdrop-filter"] {
+body[data-blur="on"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
   -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
   backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
 }
 
 /* No outlines: everywhere, header controls and edit bar included. */
 body[data-outlines="off"] :is(.nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-container-card, .nd-page-editor-bar, .nd-docker-tabs, .nd-page-editor-alert, .ndc-dialog),
-body[data-outlines="off"] :is(.nd-header, .nd-hw) :is(.nd-btn, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu),
-body[data-outlines="off"] .nd-header .nd-header-actions div[style*="backdrop-filter"] {
+body[data-outlines="off"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
   border-color: transparent !important;
 }
 
 body[data-outlines="off"] .nd-container-card--selected { box-shadow: inset 2px 0 0 var(--nd-accent) !important; }
 
 body[data-outlines="off"] .ndc-seg { border-color: transparent; background: color-mix(in srgb, var(--nd-text) 4%, transparent); }
-body[data-outlines="off"] .nd-host-btn--active,
-body[data-outlines="off"] .ndc-icon-choices .ndc-icon-pick[aria-checked="true"] { background: color-mix(in srgb, var(--nd-accent) 14%, transparent) !important; }
 
 /* Network map groups (dashed frames drawn inline). */
 body[data-outlines="off"] .nd-topology-canvas div[style*="1px dashed"] {
@@ -2835,8 +2631,6 @@ body[data-design="calme"] .nd-page-widget-actions {
 }
 
 body[data-outlines="off"] .nd-page-widget-actions { border-color: transparent; }
-
-body[data-design="calme"] .nd-page-widget-actions .nd-action-icon { width: 26px; height: 24px; }
 
 /* The top resize edge stops before the edit controls. */
 .nd-page-resize--n { right: calc(var(--nd-page-actions-width, 0px) + 14px); }
@@ -3053,8 +2847,6 @@ body[data-design="calme"] .ndc-slider input[type="range"]::-webkit-slider-thumb 
 @media (hover: none) { .ndc-map.is-editing .ndc-map-handle { opacity: 1; } }
 
 body[data-outlines="off"] :is(.ndc-map-node, .ndc-map-group, .ndc-map-tools, .ndc-map-label) { border-color: transparent; }
-
-.ndc-map-tools .ndc-icon-button.is-on { background: var(--nd-subcard-bg); color: var(--nd-text); }
 .ndc-map-tools-sep { width: 1px; margin: 4px 3px; background: var(--ndc-surface-line, var(--nd-card-border)); }
 .ndc-map-viewport { cursor: grab; }
 .ndc-map-viewport.is-panning { cursor: grabbing; user-select: none; }
@@ -3088,8 +2880,7 @@ body[data-soft-edges="on"] .nd-page-widget .nd-sidebar-card:not(.nd-sidebar-card
 }
 
 /* Header controls: the same fade, half as wide (they are small). */
-body[data-soft-edges="on"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-btn:not(.nd-btn-active):not(.nd-btn-accent), .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu),
-body[data-soft-edges="on"][data-design="calme"] .nd-header .nd-header-actions div[style*="backdrop-filter"] {
+body[data-soft-edges="on"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
   border-color: transparent !important;
   box-shadow: 0 0 calc(var(--nd-soft-edge) * 0.5) calc(var(--nd-soft-edge) * 0.2) var(--ndc-surface) !important;
 }
@@ -3198,8 +2989,6 @@ body.light {
 .ndc-dot.ndc-dev-state--alert { background: var(--ndc-kind-alert); }
 .ndc-dev-error { font: var(--nd-type-detail); color: var(--nd-text-muted); }
 
-.ndc-dev-top { display: flex; align-items: center; gap: 22px; min-width: 0; }
-
 .ndc-dev-chart { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
 .is-alert { color: var(--ndc-kind-alert) !important; }
@@ -3228,9 +3017,6 @@ body.light {
 .ndc-fleet.is-dense .ndc-fleet-sub { display: none; }
 
 /* A narrow detailed layout: the gauges above the figures. */
-@container (max-width: 520px) {
-  .ndc-dev--wide .ndc-dev-top { flex-wrap: wrap; gap: 16px; }
-}
 
 /* ======================================================================
    Device widgets, second pass: every measure in its display (figure, bar,
@@ -3284,8 +3070,6 @@ body.light {
 .is-danger { font-weight: 500; }
 
 /* Device: groups of measures */
-.ndc-dev-top { display: flex; align-items: center; gap: 20px; min-width: 0; flex-wrap: wrap; }
-.ndc-dev-top.has-both > .ndc-dev-group--value { flex: 1; min-width: 160px; }
 .ndc-dev-group { min-width: 0; }
 .ndc-dev-group--ring { display: flex; flex-wrap: wrap; gap: 12px 16px; }
 .ndc-dev--small .ndc-dev-group--ring { gap: 10px; }
@@ -3360,7 +3144,7 @@ body.light {
 .ndc-color-choice { position: relative; }
 .ndc-color-dot { width: 26px; height: 26px; padding: 0; border: 2px solid transparent; border-radius: 8px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
 .ndc-color-dot.is-on { border-color: var(--nd-text); }
-.ndc-color-remove { position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; display: none; align-items: center; justify-content: center; padding: 0; border: none; border-radius: 50%; background: var(--nd-bg-surface); color: var(--nd-text); box-shadow: 0 0 0 1px var(--nd-card-border); cursor: pointer; }
+.ndc-color-remove { position: absolute; top: -6px; right: -6px; display: none; }
 .ndc-color-choice:hover .ndc-color-remove, .ndc-color-remove:focus-visible { display: inline-flex; }
 .ndc-color-empty { font: var(--nd-type-note); color: var(--nd-text-dimmed); }
 .ndc-color-custom { display: flex; gap: 10px; align-items: center; }
@@ -3398,8 +3182,6 @@ body.light {
 .ndc-dlg-metric { grid-template-columns: minmax(110px, 1fr) minmax(112px, 136px) 32px minmax(176px, 186px); }
 .ndc-dlg-danger .nd-input { width: 58px; }
 .ndc-dlg-unit { min-width: 32px; }
-.ndc-dlg-device-edit { flex-shrink: 0; color: var(--nd-text-dimmed); }
-.ndc-dlg-device-edit:hover { color: var(--nd-accent); }
 
 /* ======================================================================
    Integrations page, connection dialogs and first steps in the widgets
@@ -3410,10 +3192,6 @@ body.light {
 .ndc-setup-number { width: 22px; height: 22px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--nd-subcard-bg); color: var(--nd-text); font: var(--nd-type-detail); font-variant-numeric: tabular-nums; }
 .is-done > .ndc-setup-number { background: transparent; color: var(--nd-green); }
 .ndc-setup-label { flex: 1; min-width: 0; font: var(--nd-type-body); color: var(--nd-text); }
-.ndc-setup-step .ndc-text-button { white-space: nowrap; }
-
-.ndc-int { border: 1px solid var(--nd-card-border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
-.ndc-int.is-set { border-color: color-mix(in srgb, var(--nd-accent) 28%, var(--nd-card-border)); }
 
 .ndc-test { display: flex; align-items: flex-start; gap: 8px; font: var(--nd-type-note); }
 .ndc-test.is-ok { color: var(--nd-text-muted); }
@@ -3487,7 +3265,7 @@ body[data-design="calme"] .nd-terminal { color: var(--nd-text); }
 body[data-design="calme"] .nd-docker-stat-label { color: var(--nd-text-muted); }
 
 /* Header controls follow the corner setting like the cards (6 px by default). */
-body[data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-btn, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
+body[data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
   border-radius: var(--nd-field-radius) !important;
 }
 
@@ -3529,7 +3307,6 @@ body[data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-btn, .nd-search input,
    well as the Docker logs and stats instead of the theme's near-black base
    (dialogs keep their own field background). */
 body[data-design="calme"] .nd-input,
-body[data-design="calme"] .nd-host-btn--active,
 body[data-design="calme"] .ndc-map-node {
   background: var(--ndc-well);
 }
@@ -3538,8 +3315,7 @@ body[data-design="calme"] .nd-modal .nd-input,
 
 /* No outlines, header too: as specific as the header surface rule above
    (its :not() chain otherwise wins and keeps the border). */
-body[data-outlines="off"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-btn:not(.nd-btn-active):not(.nd-btn-accent), .nd-btn, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu),
-body[data-outlines="off"][data-design="calme"] .nd-header .nd-header-actions div[style*="backdrop-filter"] {
+body[data-outlines="off"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
   border-color: transparent !important;
 }
 
@@ -3555,9 +3331,6 @@ body[data-outlines="off"][data-design="calme"] .nd-header .nd-header-actions div
 .ndc-host-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-host-error { color: var(--nd-red); flex-shrink: 0; }
 .ndc-host .nd-spin { color: var(--nd-text-dimmed); flex-shrink: 0; }
-.ndc-host-tool { width: 26px; height: 26px; flex-shrink: 0; color: var(--nd-text-dimmed); }
-.ndc-host-tool:hover:not(:disabled) { color: var(--nd-accent); }
-.ndc-host-tool.is-danger:hover:not(:disabled) { color: var(--nd-red); }
 .ndc-hosts .nd-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Counters under the hosts, in the same widget. */
 .ndc-hosts ~ .ndc-counters { margin-top: 18px; }
@@ -3632,7 +3405,6 @@ body[data-design="calme"] .nd-service-tooltip-arrow { color: var(--nd-text-dimme
 .ndc-media-use { font: var(--nd-type-micro); color: var(--nd-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-media-use.is-unused { color: var(--nd-text-dimmed); font-style: italic; }
 .ndc-media-actions { display: inline-flex; gap: 2px; flex-shrink: 0; }
-.ndc-icon-button.ndc-danger:hover { color: var(--nd-red); }
 
 /* Settings → Tasks and backups: setting rows like the rest of the settings, no icons. */
 .ndc-task-line > span { white-space: nowrap; }
@@ -3640,14 +3412,13 @@ body[data-design="calme"] .nd-service-tooltip-arrow { color: var(--nd-text-dimme
 .ndc-set-row.ndc-task-row { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; row-gap: 10px; }
 .ndc-task-row > .ndc-set-row-text { flex: 1 1 220px; min-width: 0; }
 .ndc-task-row > .ndc-set-row-control { flex: 0 1 auto; max-width: 100%; }
-.ndc-backups-more { margin-top: 8px; padding: 4px 0; border: none; background: none; font: var(--nd-type-note); cursor: pointer; }
+.ndc-backups-more { align-self: flex-start; margin-top: 12px; }
 .ndc-task-problem { color: var(--nd-red); }
 .ndc-task-rhythm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; }
 .ndc-task-select { display: inline-flex; align-items: center; gap: 8px; font: var(--nd-type-note); color: var(--nd-text-muted); }
 .ndc-task-select > span { white-space: nowrap; }
 .ndc-task-select-box { display: block; flex: none; width: 104px; }
 .ndc-task-fixed { font: var(--nd-type-note); color: var(--nd-text-muted); }
-.ndc-backup-now { height: 30px; gap: 6px; }
 .ndc-backup-keep { display: block; width: 210px; max-width: 100%; }
 .ndc-backups { list-style: none; margin: 0; padding: 0; }
 .ndc-backup { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--nd-card-border); }
@@ -3658,7 +3429,6 @@ body[data-design="calme"] .nd-service-tooltip-arrow { color: var(--nd-text-dimme
 .ndc-restore { padding: 14px 16px; border-radius: 6px; background: var(--ndc-well); }
 .ndc-restore-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .ndc-restore-title { font: var(--nd-type-body); color: var(--nd-text); }
-.ndc-restore-head .ndc-link { font: var(--nd-type-note); }
 .ndc-restore-steps { margin: 0; padding-left: 18px; list-style: decimal; display: flex; flex-direction: column; gap: 6px; font: var(--nd-type-note); color: var(--nd-text-muted); }
 .ndc-restore-steps code { display: block; width: fit-content; max-width: 100%; margin-top: 6px; padding: 4px 8px; border-radius: 6px; background: color-mix(in srgb, var(--nd-text) 7%, transparent); color: var(--nd-text); font: var(--nd-type-code); overflow-wrap: anywhere; }
 /* Phones: the rhythms go under the task, from the left. */
@@ -3694,9 +3464,7 @@ body[data-outlines="off"] .nd-mobile-order-list { border-color: transparent; }
 .nd-mobile-order-row.is-dragging { position: relative; z-index: 2; border-radius: var(--nd-nested-radius); background: color-mix(in srgb, var(--nd-text) 6%, var(--nd-bg-surface)); }
 .nd-mobile-order-row.is-hidden .nd-mobile-order-icon, .nd-mobile-order-row.is-hidden .nd-mobile-order-name > span:first-child { opacity: 0.4; }
 .nd-mobile-order-handle { all: unset; display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--nd-text-dimmed); cursor: grab; touch-action: none; }
-.nd-mobile-order-handle:focus-visible, .nd-mobile-order-eye:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: -4px; border-radius: 8px; }
-.nd-mobile-order-eye { all: unset; display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--nd-text-muted); cursor: pointer; }
-.nd-mobile-order-eye.is-off { color: var(--nd-text-dimmed); }
+.nd-mobile-order-handle:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: -4px; border-radius: 8px; }
 .nd-mobile-order-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: min(var(--nd-field-radius), 9px); background: var(--nd-icon-bg); flex-shrink: 0; font-size: var(--nd-fs-title); }
 .nd-mobile-order-name { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; font: var(--nd-type-touch); color: var(--nd-text); }
 .nd-mobile-order-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3741,9 +3509,6 @@ body[data-outlines="off"] .nd-mobile-order-list { border-color: transparent; }
     border-radius: 2px;
     background: color-mix(in srgb, var(--nd-text) 22%, transparent);
   }
-  body[data-design="calme"] .ndc-dialog .nd-btn,
-  body[data-design="calme"] .ndc-confirm .nd-btn { min-height: 40px; }
-  body[data-design="calme"] .ndc-icon-button { min-width: 36px; min-height: 36px; }
 }
 @keyframes ndc-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
@@ -3778,20 +3543,18 @@ body[data-soft-edges="on"] .nd-page-mobile-switch { border-color: transparent; b
 }
 .nd-page-grid > .grid-stack-item.nd-page-item--mobile-dimmed .nd-page-widget > :not(.nd-page-widget-actions) { opacity: 0.4; }
 .nd-page-grid--compact-editing .nd-page-widget-actions { opacity: 1 !important; visibility: visible !important; }
-.nd-page-grid--compact-editing .nd-page-widget-actions .nd-action-icon { width: 34px; height: 34px; }
 /* Phones and tablets: a widget's tools are separate buttons on the widgets'
    surface (following Appearance), not a dark box. */
 body[data-design="calme"] .nd-page-grid--compact-editing .nd-page-widget-actions { gap: 6px; padding: 0; background: transparent; border: none; }
-body[data-design="calme"] .nd-page-grid--compact-editing .nd-page-widget-actions .nd-action-icon {
-  border-radius: var(--nd-nested-radius); background: var(--ndc-surface); border: 1px solid var(--ndc-surface-line);
-}
-body[data-blur="on"][data-design="calme"] .nd-page-grid--compact-editing .nd-page-widget-actions .nd-action-icon { -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%); backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%); }
-body[data-outlines="off"][data-design="calme"] .nd-page-grid--compact-editing .nd-page-widget-actions .nd-action-icon { border-color: transparent; }
 /* Phones and tablets (controls always shown): on the title's line, against
    the right edge, with the title's note just before them, while the line
    holds them all (measured in WidgetFrame); otherwise on their own line
    above, and the title and its note wrap as needed. */
 .nd-page-grid--compact-editing .nd-page-widget { display: flex; flex-direction: column; }
+/* Phones and tablets: the widget's buttons, on their own surface and wide enough for a finger. */
+.nd-page-grid--compact-editing .nd-page-widget-actions .nd-icon-button { --side: 34px; border-color: var(--ndc-surface-line); border-radius: var(--nd-nested-radius); background: var(--ndc-surface); }
+body[data-blur="on"] .nd-page-grid--compact-editing .nd-page-widget-actions .nd-icon-button { -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%); backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%); }
+body[data-outlines="off"] .nd-page-grid--compact-editing .nd-page-widget-actions .nd-icon-button { border-color: transparent; }
 body[data-design="calme"] .nd-page-grid--compact-editing .nd-page-widget-actions { top: 0; right: 0; height: 36px; flex-wrap: nowrap; justify-content: flex-end; max-width: 100%; }
 body[data-design="calme"] .nd-page-grid--compact-editing .nd-page-widget:not(.is-actions-above) :is(.ndc-title, .nd-category-title-above, .nd-page-widget-edit-title) {
   box-sizing: border-box; min-height: 36px; padding-top: 0; align-items: center; padding-right: calc(var(--nd-page-actions-width, 0px) + 12px) !important;
@@ -3857,17 +3620,8 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-docker-resource-search > svg { position: absolute; left: 12px; top: 12px; color: var(--nd-text-dimmed); pointer-events: none; }
 .nd-docker-resource-search .nd-input { padding-left: 36px; padding-right: 38px; }
 .nd-docker-resource-search input::-webkit-search-cancel-button { display: none; }
-.nd-docker-resource-search > button { position: absolute; right: 4px; top: 3px; width: 32px; height: 32px; }
-.nd-docker-resource-control { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.nd-docker-resource-control > span { font: var(--nd-type-detail); color: var(--nd-text-muted); }
 .nd-docker-resource-sort { display: flex; align-items: end; gap: 6px; min-width: 0; }
 .nd-docker-resource-sort > .nd-custom-select { flex: 1; min-width: 0; }
-.nd-docker-resources .nd-btn { min-height: 38px; font: var(--nd-type-note-strong); border-radius: 6px; }
-.nd-docker-resources .nd-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.nd-docker-resources .nd-btn:disabled:hover { transform: none; background: transparent; }
-.nd-docker-resources .nd-btn.ndc-danger-ghost { color: var(--nd-red) !important; }
-.nd-docker-resource-actions .nd-btn:disabled { color: var(--nd-text-dimmed) !important; }
-.nd-docker-resource-sort > button { width: 38px; padding: 0; justify-content: center; }
 .nd-docker-resource-selection { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 12px; margin-bottom: 12px; border-radius: 6px; background: color-mix(in srgb, var(--nd-accent) 8%, var(--nd-bg)); border: 1px solid var(--nd-card-border); font: var(--nd-type-note); }
 .nd-docker-resource-selection > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .nd-docker-resource-list.nd-docker-detail { padding: 0; min-width: 0; overflow: hidden; }
@@ -3896,8 +3650,6 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-docker-resource-status > small, .nd-docker-resource-meta > small { display: block; margin-top: 6px; font: var(--nd-type-micro); color: var(--nd-text-dimmed); }
 .nd-docker-resource-meta { font-variant-numeric: tabular-nums; color: var(--nd-text-muted); }
 .nd-docker-resource-actions { white-space: nowrap; }
-.nd-docker-resource-actions .nd-btn { display: inline-flex; padding: 0; width: 36px; min-height: 36px; justify-content: center; }
-.nd-docker-resource-actions .nd-btn + .nd-btn { margin-left: 6px; }
 .nd-docker-resource-actions svg.is-open { transform: rotate(180deg); }
 .nd-docker-resource-details-row > td { padding: 0; }
 .nd-docker-resource-details { padding: 18px 24px 18px 58px; border-top: 1px solid var(--nd-card-border); background: var(--nd-bg); }
@@ -3914,7 +3666,6 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-docker-resource-page-size { display: flex; align-items: center; gap: 8px; }
 .nd-docker-resource-page-size > .nd-custom-select { width: 70px !important; }
 .nd-docker-resource-pagination nav { display: flex; align-items: center; gap: 8px; }
-.nd-docker-resource-pagination nav .nd-btn { width: 36px; min-height: 36px; padding: 0; justify-content: center; }
 .nd-docker-resource-targets { list-style: none; padding: 0; margin: 0; border: 1px solid var(--nd-card-border); border-radius: 6px; }
 .nd-docker-resource-targets li { display: flex; align-items: flex-start; gap: 10px; padding: 12px; font: var(--nd-type-note); overflow-wrap: anywhere; }
 .nd-docker-resource-targets li + li { border-top: 1px solid var(--nd-card-border); }
@@ -3923,8 +3674,6 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-docker-resource-error { display: flex; align-items: flex-start; gap: 8px; color: var(--nd-red); font: var(--nd-type-note); overflow-wrap: anywhere; margin: 0; }
 .nd-docker-resource-error > svg { flex-shrink: 0; margin-top: 4px; }
 .nd-docker-resource-error p { margin: 0 0 10px; }
-.nd-docker-resource-confirm .nd-btn { min-height: 40px; }
-.nd-docker-resource-confirm .nd-btn.ndc-btn-danger { background: var(--nd-red) !important; border-color: var(--nd-red) !important; color: #fff !important; }
 .nd-docker-resource-confirm .ndc-dialog-body { min-width: 0; }
 @container (max-width: 760px) {
   .nd-docker-resource-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -3948,8 +3697,6 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
   .nd-docker-resource-meta { grid-column: 3; grid-row: 2; display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: center; font: var(--nd-type-detail); }
   .nd-docker-resource-meta > small, .nd-docker-resource-status > small { margin: 0; }
   .nd-docker-resource-actions { grid-column: 4; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 4px; align-self: center; }
-  .nd-docker-resource-actions .nd-btn { width: 34px; min-height: 34px; }
-  .nd-docker-resource-actions .nd-btn + .nd-btn { margin-left: 0; }
   .nd-docker-resource-details-row, .nd-docker-resource-details-row > td { display: block; width: 100%; }
   .nd-docker-resource-details { padding: 14px 16px; }
   .nd-docker-resource-details dl { gap: 10px; }
@@ -3960,10 +3707,8 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
   .nd-docker-resource-sort > button { flex-shrink: 0; }
   .nd-docker-resource-status > small, .nd-docker-resource-meta > small { display: none; }
   .nd-docker-resource-pagination nav { width: 100%; justify-content: space-between; }
-  .nd-docker-resource-pagination nav .nd-btn { width: 42px; min-height: 42px; }
   .nd-docker-resource-details dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .nd-docker-resource-selection > div { width: 100%; }
-  .nd-docker-resource-selection .nd-btn { white-space: normal !important; }
 }
 
 /* All value dropdowns share the existing NasDash menu, including Classic. */
@@ -3987,8 +3732,6 @@ body[data-design="calme"] .nd-custom-select > .nd-input:focus:not(:focus-visible
   .nd-docker-resource-tools > .nd-custom-select,
   .nd-docker-resource-sort { grid-column: 1 / -1; }
 }
-.nd-action-menu { max-width: calc(100vw - 16px); }
-.nd-action-menu .nd-dropdown-item:focus-visible { outline: 1px solid var(--nd-accent); outline-offset: -2px; }
 
 .ndc-ctrs-bar > .nd-custom-select { flex: 1; min-width: 0; }
 
@@ -4001,7 +3744,6 @@ body[data-design="calme"] .nd-custom-select > .nd-input:focus:not(:focus-visible
 .ndc-welcome-text { max-width: 36ch; color: var(--nd-text-dimmed); font: var(--nd-type-detail); text-wrap: balance; }
 .ndc-welcome-step { margin-right: 6px; color: var(--nd-text-muted); font-variant-numeric: tabular-nums; }
 .ndc-welcome-action { margin-top: 6px; }
-.ndc-welcome-actions { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ndc-welcome-note { margin-top: 2px; color: var(--nd-text-dimmed); font: var(--nd-type-micro); }
 .ndc-topology-welcome { position: absolute; inset: 0; z-index: 1; padding: 16px; pointer-events: none; }
 /* Map edit tools: a quiet row above the map, which moves down for it instead of hiding under it. */
@@ -4045,11 +3787,7 @@ body[data-design="calme"][data-blur="on"].light {
 .nd-hw-search { position: relative; flex: 1; max-width: none; min-width: 0; }
 .nd-hw-search input::-webkit-search-cancel-button { display: none; }
 /* Above the field, whose blurred surface would otherwise cover them. */
-.nd-hw-search :is(.nd-search-icon, .nd-hw-search-clear) { z-index: 1; }
-.nd-hw-search-clear {
-  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-  display: inline-flex; padding: 2px; border: none; background: none; color: var(--nd-text-dimmed); cursor: pointer;
-}
+.nd-hw-search :is(.nd-search-icon) { z-index: 1; }
 /* The widget takes the grid columns its buttons need (WidgetFit); the
    buttons keep their size and the account (or the sign-in button) stretches
    to fill the columns exactly, like the edges of any widget. When even that
@@ -4057,9 +3795,8 @@ body[data-design="calme"][data-blur="on"].light {
 .nd-hw-actions-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
 .nd-hw-actions-row > * { flex: 0 0 auto; }
 .nd-hw-actions-row > .nd-hw-account, .nd-hw-actions-row > .nd-hw-login { flex: 1 1 auto; }
-.nd-hw-actions-row .nd-btn { justify-content: center; }
 /* The buttons are this widget's own surfaces: they follow the corners setting. */
-body[data-design="calme"] .nd-hw .nd-btn { border-radius: var(--nd-field-radius); }
+/* The header's buttons (IconButton, surface) keep their side; the account takes the room left. */
 .nd-hw-account .nd-hw-user { flex: 1 1 auto; justify-content: center; }
 .nd-hw-account .nd-hw-logout { flex: 0 0 auto; }
 .nd-hw-actions-row.is-measuring { width: max-content; }
@@ -4075,14 +3812,10 @@ body[data-design="calme"] .nd-hw .nd-btn { border-radius: var(--nd-field-radius)
 .nd-hw-user-name { min-width: 0; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Too narrow for the whole name: the icon alone (the name stays measured, see useShortName). */
 .nd-hw-user.is-short .nd-hw-user-name { flex: 0 0 0; width: 0; margin-left: -6px; }
-.nd-hw-logout, .nd-hw-login { min-width: 0; padding: 6px; justify-content: center; text-decoration: none; }
 
 /* Edit mode: the eye next to a title shows or hides it outside edit mode, for that widget. */
-.ndc-title-eye {
-  display: inline-flex; align-items: center; padding: 2px; border: none; border-radius: 3px;
-  background: none; color: var(--nd-text-dimmed); cursor: pointer; flex-shrink: 0;
-}
-.ndc-title-eye:hover, .ndc-title-eye:focus-visible { color: var(--nd-text); }
+/* One pair per widget in edit mode: they stay in the background. */
+.ndc-title-eye:not(:hover) { color: var(--nd-text-dimmed); }
 .ndc-title.is-hidden-title > :not(.ndc-title-eye),
 .is-hidden-title > :not(.ndc-title-eye):not(.nd-category-edit-actions) { opacity: 0.45; }
 
@@ -4119,9 +3852,7 @@ body[data-design="calme"] .nd-hw .nd-btn { border-radius: var(--nd-field-radius)
 }
 .nd-header-more-panel .nd-header-tab-link:hover { color: var(--nd-text); background: color-mix(in srgb, var(--nd-text) 6%, transparent); }
 /* The current page: a solid accent fill with contrasting text, like the main buttons. */
-:root { --ndc-on-accent: hsl(222 40% 8%); }
-body.light { --ndc-on-accent: #fff; }
-.nd-header-more-panel .nd-header-tab-link.is-active { color: var(--ndc-on-accent); background: var(--nd-accent); font-weight: 500; }
+.nd-header-more-panel .nd-header-tab-link.is-active { color: var(--nd-on-accent); background: var(--nd-accent); font-weight: 500; }
 .nd-header-more-panel .nd-header-tab-rename { top: 50%; right: 6px; transform: translateY(-50%); }
 .nd-header-more-panel .nd-header-tab-delete { top: 50%; left: auto; right: 26px; transform: translateY(-50%); }
 .nd-header-more-panel .nd-header-tab-input { flex: 1; margin: 4px 10px; }
@@ -4149,7 +3880,7 @@ body[data-design="calme"] .nd-hw-menu.has-per-row .nd-header-menu { column-gap: 
 body[data-design="calme"] .nd-hw-menu--pill .nd-header-menu { gap: 4px !important; }
 .nd-hw-menu--pill .nd-header-tab-link { margin: 0; padding: 7px 14px; border-bottom: none; border-radius: var(--nd-field-radius); transition: background 0.15s ease, color 0.15s ease; }
 .nd-hw-menu--pill .nd-header-tab-link:hover { color: var(--nd-text); background: color-mix(in srgb, var(--nd-text) 6%, transparent); }
-.nd-hw-menu--pill .nd-header-tab-link.is-active { color: var(--ndc-on-accent); background: var(--nd-accent); font-weight: 500; }
+.nd-hw-menu--pill .nd-header-tab-link.is-active { color: var(--nd-on-accent); background: var(--nd-accent); font-weight: 500; }
 
 /* Segmented: one quiet track holding the pages, the page shown raised in it. */
 body[data-design="calme"] .nd-hw-menu--segmented .nd-header-menu {
@@ -4158,7 +3889,7 @@ body[data-design="calme"] .nd-hw-menu--segmented .nd-header-menu {
 }
 .nd-hw-menu--segmented .nd-header-tab-link { margin: 0; padding: 6px 14px; border-bottom: none; border-radius: max(2px, calc(var(--nd-field-radius) - 3px)); transition: background 0.15s ease, color 0.15s ease; }
 .nd-hw-menu--segmented .nd-header-tab-link:hover { color: var(--nd-text); }
-.nd-hw-menu--segmented .nd-header-tab-link.is-active { color: var(--ndc-on-accent); background: var(--nd-accent); font-weight: 500; }
+.nd-hw-menu--segmented .nd-header-tab-link.is-active { color: var(--nd-on-accent); background: var(--nd-accent); font-weight: 500; }
 
 /* Icons: each page an icon over its name, like a dock. */
 body[data-design="calme"] .nd-hw-menu--icons .nd-header-menu { gap: 4px !important; }
@@ -4172,7 +3903,7 @@ body[data-design="calme"] .nd-hw-menu--icons .nd-header-menu { gap: 4px !importa
 body[data-design="calme"] .nd-hw-menu--icons .nd-header-tab-name { font: var(--nd-type-detail) !important; }
 .nd-hw-menu--icons .nd-header-tab-link:hover .nd-header-tab-icon { background: color-mix(in srgb, var(--nd-text) 12%, transparent); }
 .nd-hw-menu--icons .nd-header-tab-link.is-active { color: var(--nd-text); }
-.nd-hw-menu--icons .nd-header-tab-link.is-active .nd-header-tab-icon { color: var(--ndc-on-accent); background: var(--nd-accent); }
+.nd-hw-menu--icons .nd-header-tab-link.is-active .nd-header-tab-icon { color: var(--nd-on-accent); background: var(--nd-accent); }
 .nd-hw-menu--icons .nd-header-tab-more-chevron { display: none; }
 
 /* The style picker of the menu dialog: each look drawn small. */
@@ -4358,9 +4089,6 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 @keyframes ndw-terminal-wait { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .ndw-terminal-dot.is-connecting { animation: none; opacity: 0.5; } }
 .ndw-terminal-spacer { flex: 1; }
-.ndw-terminal-action { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: none; border-radius: var(--nd-field-radius, 6px); background: transparent; color: var(--nd-text-muted); cursor: pointer; }
-.ndw-terminal-action:hover { background: var(--nd-subcard-bg); color: var(--nd-text); }
-.ndw-terminal-action:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: 1px; }
 /* The shell sits inset in the card, its corners following the card's. */
 .ndw-terminal-body { position: relative; height: var(--ndw-terminal-height, 380px); margin: 0 6px 6px; padding: 8px 6px 6px 10px; border-radius: max(calc(var(--nd-card-radius) - 4px), 4px); overflow: hidden; }
 .ndw-terminal.is-dark .ndw-terminal-body { background: var(--ndc-terminal-dark); }

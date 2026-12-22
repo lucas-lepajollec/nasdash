@@ -66,6 +66,18 @@ describe('themes', () => {
   const hex = (value: string) => [1, 3, 5].map(index => parseInt(value.slice(index, index + 2), 16));
   const themes = [...read(path.join(directory, 'themes.css')).matchAll(/\.theme-([\w-]+)\s*\{([^}]*--nd-text-dimmed[^}]*)\}/g)];
 
+  it.each(themes.map(match => [match[1], match[2]] as const))('%s: words stay readable on a main and on a delete button', (_name, block) => {
+    // tokens.css: white under this lightness (OKLCH), near black above it.
+    const limit = Number(/--nd-on-accent: oklch\(from var\(--nd-accent\) clamp\(0\.18, \(([\d.]+) - l\)/.exec(read(path.join(directory, 'tokens.css')))?.[1]);
+    for (const name of ['accent', 'red']) {
+      const value = new RegExp(`--nd-${name}:\\s*(#[\\da-f]{6})`, 'i').exec(block)?.[1];
+      if (!value) continue;
+      const [r, g, b] = hex(value).map(part => channel(part / 255));
+      const lightness = 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) + 0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) - 0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      expect(contrast(hex(value), lightness < limit ? [255, 255, 255] : [18, 18, 18])).toBeGreaterThanOrEqual(3.9);
+    }
+  });
+
   it.each(themes.map(match => [match[1], match[2]] as const))('%s: secondary text stays readable on its cards', (_name, block) => {
     const value = (name: string) => new RegExp(`--nd-${name}:\\s*([^;]+);`).exec(block)?.[1].trim() ?? '';
     const card = value('card-bg-rgb').split(',').map(Number);

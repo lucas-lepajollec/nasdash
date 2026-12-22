@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react';
 import { applySoftEdges, applyWallpaperDim } from '@/lib/appearance';
-import { Plus, X } from 'lucide-react';
+import { ArrowRight, Plus, X } from 'lucide-react';
+import { FilePick } from '@/components/ui/FilePick';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { AppearanceProfile } from '@/lib/types';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -81,9 +83,7 @@ function Appearance(props: CalmeAppearanceProps) {
     <div className="ndc-appearance">
       <section className="ndc-set-block">
         <CalmeHeading action={props.onOpenThemeGallery && (
-          <button type="button" className="ndc-text-button" onClick={() => props.onOpenThemeGallery?.('themes')}>
-            {t('settings.calme.allThemes', { count: THEME_GALLERY.length })} →
-          </button>
+          <Button variant="link" onClick={() => props.onOpenThemeGallery?.('themes')}>{t('settings.calme.allThemes', { count: THEME_GALLERY.length })}<ArrowRight /></Button>
         )}>{t('settings.calme.theme')}</CalmeHeading>
         <div className="ndc-themes" role="radiogroup" aria-label={t('settings.calme.theme')}>
           {themes.map(theme => (
@@ -185,7 +185,7 @@ function Appearance(props: CalmeAppearanceProps) {
         <CalmeHeading
           info={t('settings.calme.profilesHint')}
           action={newProfile === null && (
-            <button type="button" className="ndc-text-button" onClick={() => setNewProfile('')}><Plus size={12} style={{ verticalAlign: -2 }} /> {t('settings.calme.saveCurrent')}</button>
+            <Button variant="link" onClick={() => setNewProfile('')}><Plus />{t('settings.calme.saveCurrent')}</Button>
           )}
         >{t('settings.calme.profiles')}</CalmeHeading>
         {newProfile !== null && (
@@ -203,17 +203,15 @@ function Appearance(props: CalmeAppearanceProps) {
                 if (event.key === 'Escape') setNewProfile(null);
               }}
             />
-            <button type="button" className="nd-btn nd-btn-accent" disabled={!newProfile.trim()} onClick={() => { props.onSaveProfile(newProfile); setNewProfile(null); }}>{t('Sauvegarder')}</button>
-            <button type="button" className="ndc-icon-button" aria-label={t('Annuler')} onClick={() => setNewProfile(null)}><X size={14} /></button>
+            <Button variant="primary" disabled={!newProfile.trim()} onClick={() => { props.onSaveProfile(newProfile); setNewProfile(null); }}>{t('Sauvegarder')}</Button>
+            <IconButton label={t('Annuler')} size="m" onClick={() => setNewProfile(null)}><X /></IconButton>
           </div>
         )}
         {props.profiles.length === 0 && newProfile === null && <div className="ndc-set-empty">{t('settings.calme.noProfile')}</div>}
         {props.profiles.map(profile => (
           <CalmeRow key={profile.id} label={profile.name} value={profile.settings.theme}>
-            <button type="button" className="nd-btn" onClick={() => props.onApplyProfile(profile)}>{t('Appliquer')}</button>
-            <button type="button" className="ndc-icon-button" aria-label={t('Supprimer le profil')} title={t('Supprimer le profil')} onClick={() => props.onRequestProfileDelete(profile.id)}>
-              <X size={14} />
-            </button>
+            <Button onClick={() => props.onApplyProfile(profile)}>{t('Appliquer')}</Button>
+            <IconButton label={t('Supprimer le profil')} size="m" tone="danger" onClick={() => props.onRequestProfileDelete(profile.id)}><X /></IconButton>
           </CalmeRow>
         ))}
       </section>
@@ -314,9 +312,9 @@ function Wallpaper(props: CalmeAppearanceProps) {
               onKeyDown={event => { if (event.key === 'Enter') props.onSaveBackground(); }}
               aria-label={t('settings.calme.wallpaperImage')}
             />
-            {props.backgroundImage && <button type="button" className="ndc-clearable-button" aria-label={t('Effacer')} title={t('Effacer')} onClick={props.onClearBackground}><X size={13} /></button>}
+            {props.backgroundImage && <IconButton label={t('Effacer')} className="nd-field-end" onClick={props.onClearBackground}><X /></IconButton>}
           </span>
-          <button type="button" className="nd-btn" onClick={props.onSaveBackground}>{t('Enregistrer')}</button>
+          <Button onClick={props.onSaveBackground}>{t('Enregistrer')}</Button>
         </div>
       </section>
 
@@ -343,10 +341,9 @@ function Wallpaper(props: CalmeAppearanceProps) {
 
       <section className="ndc-set-block">
         <CalmeHeading action={!demoMode && (
-          <label className="ndc-text-button" style={{ cursor: 'pointer' }}>
-            <Plus size={12} style={{ verticalAlign: -2 }} /> {t('settings.calme.importImage')}
-            <input type="file" accept="image/*" hidden onChange={event => { const file = event.target.files?.[0]; if (file) props.onUploadBackground(file); event.target.value = ''; }} />
-          </label>
+          <FilePick accept="image/*" onFiles={([file]) => props.onUploadBackground(file)}>
+            {open => <Button variant="link" onClick={open}><Plus />{t('settings.calme.importImage')}</Button>}
+          </FilePick>
         )}>{t('settings.calme.gallery')}</CalmeHeading>
         {props.uploadedBgs.length === 0 ? <div className="ndc-set-empty">{t('settings.calme.noWallpaper')}</div> : (
           <div className="ndc-wallpapers">
@@ -362,9 +359,7 @@ function Wallpaper(props: CalmeAppearanceProps) {
                 onClick={() => props.onPickBackground(bg.url)}
                 onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); props.onPickBackground(bg.url); } }}
               >
-                <button type="button" className="ndc-wallpaper-remove" aria-label={t("Supprimer l'image de fond")} onClick={event => { event.stopPropagation(); props.onRequestBackgroundDelete(bg.url); }}>
-                  <X size={11} />
-                </button>
+                <IconButton label={t("Supprimer l'image de fond")} variant="on-image" size="xs" tone="danger" round className="ndc-wallpaper-remove" onClick={event => { event.stopPropagation(); props.onRequestBackgroundDelete(bg.url); }}><X /></IconButton>
               </div>
             ))}
           </div>

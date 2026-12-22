@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronRight, Plus, RefreshCw, SlidersHorizontal, Table2, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { CUSTOM_API_TYPES, type CustomApiField, type CustomApiFormat, type CustomApiSample } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
@@ -98,7 +99,7 @@ export function CustomApiSettings({ draft, change }: { draft: WidgetSettings; ch
         {display === 'table' && (
           <CalmeField label={t('widgets.customapi.listPath')} info={t('widgets.customapi.listPathHint')}>
             {listPath
-              ? <span className="ndw-api-path-chip"><Table2 size={12} />{listPath}<button type="button" className="ndc-icon-button" onClick={() => change({ listPath: null, fields: [] })} aria-label={t('widgets.list.remove', { name: listPath })}><X size={12} /></button></span>
+              ? <span className="ndw-api-path-chip"><Table2 size={12} />{listPath}<IconButton label={t('widgets.list.remove', { name: listPath })} size="xs" tone="danger" onClick={() => change({ listPath: null, fields: [] })}><X /></IconButton></span>
               : <p className="ndw-note">{t('widgets.customapi.listPathPick')}</p>}
           </CalmeField>
         )}
@@ -111,7 +112,7 @@ export function CustomApiSettings({ draft, change }: { draft: WidgetSettings; ch
           <>
             <CalmeField label={t('widgets.customapi.okPath')} info={t('widgets.customapi.okPathHint')}>
               {okPath
-                ? <span className="ndw-api-path-chip">{okPath}<button type="button" className="ndc-icon-button" onClick={() => change({ okPath: null })} aria-label={t('widgets.list.remove', { name: okPath })}><X size={12} /></button></span>
+                ? <span className="ndw-api-path-chip">{okPath}<IconButton label={t('widgets.list.remove', { name: okPath })} size="xs" tone="danger" onClick={() => change({ okPath: null })}><X /></IconButton></span>
                 : <p className="ndw-note">{t('widgets.customapi.okPathPick')}</p>}
             </CalmeField>
             <div className="ndw-api-two">
@@ -144,7 +145,7 @@ export function CustomApiSettings({ draft, change }: { draft: WidgetSettings; ch
       <aside className="ndw-api-explorer" aria-label={t('widgets.customapi.answer')}>
         <div className="ndw-api-explorer-head">
           <span>{display === 'table' && listPath ? t('widgets.customapi.answerRow') : t('widgets.customapi.answer')}</span>
-          {connection && <button type="button" className="ndc-icon-button" onClick={sample.reload} disabled={sample.loading} aria-label={t('widgets.customapi.reload')} title={t('widgets.customapi.reload')}><RefreshCw size={13} className={sample.loading ? 'nd-spin' : undefined} /></button>}
+          {connection && <IconButton label={t('widgets.customapi.reload')} size="m" busy={sample.loading} onClick={sample.reload}><RefreshCw /></IconButton>}
         </div>
         {!connection ? <p className="ndw-note">{t('widgets.customapi.chooseConnection')}</p>
           : 'failure' in sample && sample.failure ? <p className="ndw-note ndw-down">{t(sample.failure)}</p>
@@ -204,7 +205,7 @@ function JsonNode({ value, path, name, depth, picked, onPick, onList, full }: {
             <span className="ndw-api-kind">{t(Array.isArray(value) ? 'widgets.customapi.items' : 'widgets.customapi.keys', { count: Array.isArray(value) ? value.length : entries.length })}</span>
           </button>
           {Array.isArray(value) && path && <PickButton path={stepOf(path, 'length') } value={value.length} picked={picked} onPick={onPick} full={full} title={t('widgets.customapi.pickCount', { path: stepOf(path, 'length') ?? '' })} />}
-          {listable && <button type="button" className="nd-btn nd-btn-compact ndw-api-use-list" onClick={() => onList!(path)}><Table2 size={12} />{t('widgets.customapi.useList')}</button>}
+          {listable && <Button size="s" className="ndw-api-use-list" onClick={() => onList!(path)}><Table2 />{t('widgets.customapi.useList')}</Button>}
         </div>
         {open && (
           <div className="ndw-api-children">
@@ -233,9 +234,7 @@ function PickButton({ path, value, picked, onPick, full, title }: { path: string
   if (!path) return null;
   const chosen = picked.has(path);
   return (
-    <button type="button" className={`ndw-api-pick ${chosen ? 'is-picked' : ''}`} disabled={chosen || full} onClick={() => onPick(path, value)} aria-label={title} title={title}>
-      <Plus size={12} />
-    </button>
+    <IconButton label={title} size="xs" variant="soft" className={`ndw-api-pick ${chosen ? 'is-picked' : ''}`} disabled={chosen || full} onClick={() => onPick(path, value)}><Plus /></IconButton>
   );
 }
 
@@ -255,10 +254,10 @@ function FieldRow({ field, display, first, last, onChange, onMove, onRemove }: {
         <CustomSelect ariaLabel={t('widgets.customapi.format')} value={field.format ?? 'auto'} onChange={value => set({ format: value as CustomApiFormat })} options={FORMATS.map(value => ({ value, label: t(`widgets.customapi.format.${value}`) }))} />
         <input className="nd-input ndw-api-unit-input" value={field.unit ?? ''} maxLength={12} placeholder={t('widgets.customapi.unit')} onChange={event => set({ unit: event.target.value || undefined })} aria-label={t('widgets.customapi.unit')} />
         <span className="ndw-api-field-tools">
-          <button type="button" className={`ndc-icon-button ${more ? 'is-active' : ''}`} onClick={() => setMore(!more)} aria-expanded={more} aria-label={t('widgets.customapi.more')} title={t('widgets.customapi.more')}><SlidersHorizontal size={13} /></button>
-          <button type="button" className="ndc-icon-button" disabled={first} onClick={() => onMove(-1)} aria-label={t('widgets.list.moveUp', { name: field.label })}><ArrowUp size={13} /></button>
-          <button type="button" className="ndc-icon-button" disabled={last} onClick={() => onMove(1)} aria-label={t('widgets.list.moveDown', { name: field.label })}><ArrowDown size={13} /></button>
-          <button type="button" className="ndc-icon-button is-danger" onClick={onRemove} aria-label={t('widgets.list.remove', { name: field.label })}><X size={13} /></button>
+          <IconButton label={t('widgets.customapi.more')} size="m" pressed={more} aria-expanded={more} onClick={() => setMore(!more)}><SlidersHorizontal /></IconButton>
+          <IconButton label={t('widgets.list.moveUp', { name: field.label })} size="m" disabled={first} onClick={() => onMove(-1)}><ArrowUp /></IconButton>
+          <IconButton label={t('widgets.list.moveDown', { name: field.label })} size="m" disabled={last} onClick={() => onMove(1)}><ArrowDown /></IconButton>
+          <IconButton label={t('widgets.list.remove', { name: field.label })} size="m" tone="danger" onClick={onRemove}><X /></IconButton>
         </span>
       </div>
       <span className="ndw-api-field-path">{field.path}</span>

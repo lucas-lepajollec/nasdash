@@ -1,6 +1,7 @@
 'use client';
 
 import { Search, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useShellControls } from '@/components/layout/ShellControls';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeWidget } from '../calme';
@@ -28,9 +29,7 @@ export default function PageSearchView({ editMode }: WidgetViewProps) {
             placeholder={t('Rechercher…')}
           />
           {searchQuery && (
-            <button type="button" className="nd-hw-search-clear" aria-label={t('Effacer la recherche')} onClick={() => setSearchQuery('')}>
-              <X size={12} aria-hidden="true" />
-            </button>
+            <IconButton label={t('Effacer la recherche')} className="nd-field-end" onClick={() => setSearchQuery('')}><X /></IconButton>
           )}
         </div>
       </div>

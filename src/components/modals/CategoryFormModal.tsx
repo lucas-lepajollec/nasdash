@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { Category, Service } from '@/lib/types';
 import { Trash2, ChevronDown, ChevronRight, Upload, Ban } from 'lucide-react';
+import { IconPickButton } from '@/components/ui/IconPickButton';
+import { FilePick } from '@/components/ui/FilePick';
+import { Button, IconButton } from '@/components/ui/Button';
 import ConfirmModal from './ConfirmModal';
 import CustomSelect from '../shared/CustomSelect';
 import { Emoji } from '../shared/Emoji';
@@ -117,19 +120,17 @@ export default function CategoryFormModal({ category, onClose, onSave, onDelete,
         width={500}
         onClose={onClose}
         danger={category && onDelete && (
-          <button type="button" className="nd-btn ndc-danger-ghost" onClick={() => setDeleteCategoryConfirm(true)}><Trash2 size={12} /> {t("Supprimer")}</button>
+          <Button variant="danger-quiet" onClick={() => setDeleteCategoryConfirm(true)}><Trash2 />{t("Supprimer")}</Button>
         )}
         footer={<>
-          <button type="button" className="nd-btn" onClick={onClose}>{t("Annuler")}</button>
-          <button type="button" className="nd-btn nd-btn-accent" onClick={handleSubmit} disabled={isSaving || !title.trim()}>
-            {isSaving ? t("Enregistrement…") : category ? t("Enregistrer") : t("Ajouter")}
-          </button>
+          <Button onClick={onClose}>{t("Annuler")}</Button>
+          <Button variant="primary" onClick={handleSubmit} busy={isSaving} disabled={!title.trim()}>{category ? t("Enregistrer") : t("Ajouter")}</Button>
         </>}
       >
         <div className="ndc-field-inline">
-          <button type="button" className="ndc-icon-pick" onClick={() => setIsPickerOpen(true)} title={t("Sélectionner l'icône de la catégorie")} aria-label={t("Sélectionner l'icône de la catégorie")}>
+          <IconPickButton label={t("Sélectionner l'icône de la catégorie")} onClick={() => setIsPickerOpen(true)}>
             {emoji ? <Emoji emoji={emoji} /> : <Ban size={16} />}
-          </button>
+          </IconPickButton>
           <CalmeField label={t("Nom de la catégorie")} htmlFor="category-name">
             <input id="category-name" className="nd-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Ex: Médias")} />
           </CalmeField>
@@ -193,13 +194,12 @@ export default function CategoryFormModal({ category, onClose, onSave, onDelete,
                           <div className="ndc-logo-field">
                             <input className="nd-input" value={svc.logo} onChange={(e) => updateServiceField(svc.id, 'logo', e.target.value)} placeholder={t("https://... ou emoji")} />
                             {!demoMode && (
-                              <label className="ndc-icon-button" title={t("Upload")} style={{ cursor: 'pointer' }}>
-                                <Upload size={14} />
-                                <input type="file" accept=".png,.svg,.jpg,.jpeg,.webp,.ico" hidden onChange={(e) => { if (e.target.files?.[0]) handleUploadLogo(svc.id, e.target.files[0]); }} />
-                              </label>
+                              <FilePick accept=".png,.svg,.jpg,.jpeg,.webp,.ico" onFiles={([file]) => void handleUploadLogo(svc.id, file)}>
+                                {open => <IconButton label={t("Upload")} size="m" onClick={open}><Upload /></IconButton>}
+                              </FilePick>
                             )}
                             {svc.logo?.startsWith('/api/logos/') && (
-                              <button type="button" className="ndc-icon-button ndc-icon-danger" onClick={() => setDeleteLogoConfirm(svc.id)} title={t("Supprimer le logo local")} aria-label={t("Supprimer le logo local")}><Trash2 size={13} /></button>
+                              <IconButton label={t("Supprimer le logo local")} size="m" tone="danger" onClick={() => setDeleteLogoConfirm(svc.id)}><Trash2 /></IconButton>
                             )}
                           </div>
                         </CalmeField>
@@ -207,27 +207,23 @@ export default function CategoryFormModal({ category, onClose, onSave, onDelete,
                           <div className="ndc-logo-field">
                             <input className="nd-input" value={svc.secondaryLogo || ''} onChange={(e) => updateServiceField(svc.id, 'secondaryLogo', e.target.value)} placeholder={t("https://... ou fichier")} />
                             {!demoMode && (
-                              <label className="ndc-icon-button" title={t("Upload")} style={{ cursor: 'pointer' }}>
-                                <Upload size={14} />
-                                <input type="file" accept=".png,.svg,.jpg,.jpeg,.webp,.ico" hidden onChange={async (e) => {
-                                  if (!e.target.files?.[0]) return;
-                                  const formData = new FormData();
-                                  formData.append('file', e.target.files[0]);
-                                  const res = await fetch('/api/upload', { method: 'POST', body: formData });
-                                  const data = await res.json();
-                                  updateServiceField(svc.id, 'secondaryLogo', data.url);
-                                }} />
-                              </label>
+                              <FilePick accept=".png,.svg,.jpg,.jpeg,.webp,.ico" onFiles={async ([file]) => {
+                                const formData = new FormData();
+                                formData.append('file', file);
+                                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                                const data = await res.json();
+                                updateServiceField(svc.id, 'secondaryLogo', data.url);
+                              }}>
+                                {open => <IconButton label={t("Upload")} size="m" onClick={open}><Upload /></IconButton>}
+                              </FilePick>
                             )}
                             {svc.secondaryLogo?.startsWith('/api/logos/') && (
-                              <button type="button" className="ndc-icon-button ndc-icon-danger" onClick={() => updateServiceField(svc.id, 'secondaryLogo', '')} title={t("Supprimer le logo secondaire")} aria-label={t("Supprimer le logo secondaire")}><Trash2 size={13} /></button>
+                              <IconButton label={t("Supprimer le logo secondaire")} size="m" tone="danger" onClick={() => updateServiceField(svc.id, 'secondaryLogo', '')}><Trash2 /></IconButton>
                             )}
                           </div>
                         </CalmeField>
                         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                          <button type="button" className="nd-btn ndc-danger-ghost" onClick={(e) => { e.stopPropagation(); setDeleteServiceConfirm(svc.id); }}>
-                            <Trash2 size={12} /> {t("Supprimer le service")}
-                          </button>
+                          <Button variant="danger-quiet" onClick={(e) => { e.stopPropagation(); setDeleteServiceConfirm(svc.id); }}><Trash2 />{t("Supprimer le service")}</Button>
                         </div>
                       </div>
                     )}

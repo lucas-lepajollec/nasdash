@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { HeaderAlign } from '@/lib/pages/header';
 import { MENU_LIMITS, MENU_STYLES, menuItems, type MenuGroup, type MenuSettings, type MenuStyle } from '@/lib/pages/menu';
@@ -42,9 +43,7 @@ export function MenuWidgetSettings({ title, settings, resolved, tabs, onSave }: 
   const label = t('pages.header.settingsOf', { name: title });
   return (
     <WidgetHeaderActions>
-      <button type="button" className="nd-action-icon accent" onClick={event => { event.stopPropagation(); setOpen(true); }} title={label} aria-label={label}>
-        <Pencil size={13} />
-      </button>
+      <IconButton label={label} onClick={event => { event.stopPropagation(); setOpen(true); }}><Pencil /></IconButton>
       {open && <Dialog label={label} own={settings.ownSettings === true} resolved={resolved} tabs={tabs} onSave={onSave} onClose={() => setOpen(false)} />}
     </WidgetHeaderActions>
   );
@@ -93,8 +92,8 @@ function Dialog({ label, own: initiallyOwn, resolved, tabs, onSave, onClose }: {
           title={label}
           onClose={onClose}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="button" className="nd-btn nd-btn-accent" onClick={save}>{t('Enregistrer')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" onClick={save}>{t('Enregistrer')}</Button>
           </>}
         >
           <CalmeRow label={t('pages.header.ownSettings')} info={t('pages.header.ownSettingsInfo')}>
@@ -170,7 +169,7 @@ function GroupsEditor({ tabs, groups, onChange }: { tabs: TabDef[]; groups: Menu
       <div className="nd-menu-groups-head">
         <span className="nd-menu-groups-title">{t('pages.header.groups')}</span>
         {groups.length < MENU_LIMITS.groups && (
-          <button type="button" className="ndc-text-button" onClick={add}><Plus size={12} aria-hidden="true" /> {t('pages.header.groupAdd')}</button>
+          <Button variant="link" onClick={add}><Plus />{t('pages.header.groupAdd')}</Button>
         )}
       </div>
       {groups.length === 0 && <p className="nd-menu-groups-empty">{t('pages.header.groupsInfo')}</p>}
@@ -185,10 +184,12 @@ function GroupsEditor({ tabs, groups, onChange }: { tabs: TabDef[]; groups: Menu
               aria-label={t('pages.header.groupName')}
               onChange={event => update(group.id, { name: event.target.value })}
             />
-            <button type="button" className="ndc-icon-button" onClick={() => onChange(groups.filter(candidate => candidate.id !== group.id))}
-              aria-label={t('pages.header.groupRemove')} title={t('pages.header.groupRemove')}>
-              <Trash2 size={13} />
-            </button>
+            <IconButton
+              label={t('pages.header.groupRemove')}
+              size="m"
+              tone="danger"
+              onClick={() => onChange(groups.filter(candidate => candidate.id !== group.id))}
+            ><Trash2 /></IconButton>
           </div>
           <div className="nd-menu-group-pages" role="group" aria-label={group.name || t('pages.header.groupName')}>
             {tabs.map(tab => (

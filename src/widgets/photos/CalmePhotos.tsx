@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Play, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { PHOTO_TYPES, type Photo, type PhotosResponse } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
@@ -148,9 +149,9 @@ function PhotosBody({ photos, display, settings, width, visible, onOpen }: {
   );
   const pager = photos.length > perView && !auto && (
     <div className="ndw-pager">
-      <button type="button" className="ndc-icon-button" onClick={() => cycle.move(-1)} aria-label={t('widgets.photos.previous')} title={t('widgets.photos.previous')}><ChevronLeft size={14} /></button>
+      <IconButton label={t('widgets.photos.previous')} onClick={() => cycle.move(-1)}><ChevronLeft /></IconButton>
       <span className="ndw-pager-count">{t('widgets.grid.page', { current: Math.floor(cycle.start / perView) + 1, total: Math.ceil(photos.length / perView) })}</span>
-      <button type="button" className="ndc-icon-button" onClick={() => cycle.move(1)} aria-label={t('widgets.photos.next')} title={t('widgets.photos.next')}><ChevronRight size={14} /></button>
+      <IconButton label={t('widgets.photos.next')} onClick={() => cycle.move(1)}><ChevronRight /></IconButton>
     </div>
   );
 
@@ -222,8 +223,8 @@ function Slideshow({ photos, current, onMove, hover, captions, height, onOpen }:
       {captions && text && <span className="ndw-slide-caption">{text}</span>}
       {photos.length > 1 && (
         <>
-          <button type="button" className="ndw-slide-arrow is-prev" onClick={() => onMove(-1)} aria-label={t('widgets.photos.previous')} title={t('widgets.photos.previous')}><ChevronLeft size={16} /></button>
-          <button type="button" className="ndw-slide-arrow is-next" onClick={() => onMove(1)} aria-label={t('widgets.photos.next')} title={t('widgets.photos.next')}><ChevronRight size={16} /></button>
+          <IconButton label={t('widgets.photos.previous')} variant="on-image" size="m" round className="ndw-slide-arrow is-prev" onClick={() => onMove(-1)}><ChevronLeft /></IconButton>
+          <IconButton label={t('widgets.photos.next')} variant="on-image" size="m" round className="ndw-slide-arrow is-next" onClick={() => onMove(1)}><ChevronRight /></IconButton>
         </>
       )}
     </div>
@@ -258,10 +259,10 @@ function PhotoViewer({ photos, index, onIndex, onClose, provider }: { photos: Ph
           <div className="ndw-viewer-bar">
             <span className="ndw-viewer-text">{caption(photo)}<span className="ndw-viewer-count">{index + 1} / {photos.length}</span></span>
             <span className="ndw-viewer-tools">
-              {photo.link && <a className="nd-btn nd-btn-compact" href={photo.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} />{t('widgets.photos.openIn', { name: provider === 'photoprism' ? 'PhotoPrism' : 'Immich' })}</a>}
-              {photos.length > 1 && <button type="button" className="ndc-icon-button" onClick={() => move(-1)} aria-label={t('widgets.photos.previous')} title={t('widgets.photos.previous')}><ChevronLeft size={16} /></button>}
-              {photos.length > 1 && <button type="button" className="ndc-icon-button" onClick={() => move(1)} aria-label={t('widgets.photos.next')} title={t('widgets.photos.next')}><ChevronRight size={16} /></button>}
-              <button type="button" className="ndc-icon-button" onClick={onClose} aria-label={t('Fermer')} title={t('Fermer')}><X size={16} /></button>
+              {photo.link && <Button size="s" href={photo.link} target="_blank" rel="noopener noreferrer"><ExternalLink />{t('widgets.photos.openIn', { name: provider === 'photoprism' ? 'PhotoPrism' : 'Immich' })}</Button>}
+              {photos.length > 1 && <IconButton label={t('widgets.photos.previous')} size="m" onClick={() => move(-1)}><ChevronLeft /></IconButton>}
+              {photos.length > 1 && <IconButton label={t('widgets.photos.next')} size="m" onClick={() => move(1)}><ChevronRight /></IconButton>}
+              <IconButton label={t('Fermer')} size="m" onClick={onClose}><X /></IconButton>
             </span>
           </div>
         </div>

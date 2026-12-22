@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
@@ -35,7 +36,7 @@ export function RssWidgetTab() {
         <form className="ndc-source-form" onSubmit={event => { event.preventDefault(); add(); }}>
           <input className="nd-input" type="url" inputMode="url" value={url} onChange={event => setUrl(event.target.value)} placeholder="https://example.org/feed.xml" aria-label={t('widgets.rss.feedUrl')} />
           <input className="nd-input ndc-source-short" value={title} maxLength={80} onChange={event => setTitle(event.target.value)} placeholder={t('settings.rss.titleOptional')} aria-label={t('widgets.rss.feedTitle')} />
-          <button type="submit" className="nd-btn nd-btn-accent" disabled={!valid}><Plus size={13} />{t('settings.add')}</button>
+          <Button variant="primary" type="submit" disabled={!valid}><Plus />{t('settings.add')}</Button>
         </form>
         <SourceList<Feed>
           items={feeds}

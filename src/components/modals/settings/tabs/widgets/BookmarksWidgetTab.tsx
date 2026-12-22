@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronRight, FolderPlus, GripVertical, Pencil, Plus, Upload, X } from 'lucide-react';
+import { IconPickButton } from '@/components/ui/IconPickButton';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { BookmarkItem } from '@/lib/widgetData/contracts';
@@ -73,9 +75,9 @@ export function BookmarksWidgetTab() {
           info={t('settings.bookmarks.hint')}
           action={(
             <span className="ndc-bookmark-toolbar">
-              <button type="button" className="nd-btn" onClick={() => file.current?.click()} title={t('settings.bookmarks.importHint')}><Upload size={13} />{t('settings.bookmarks.import')}</button>
-              <button type="button" className="nd-btn" onClick={() => setEditing({ kind: 'folder' })}><FolderPlus size={13} />{t('settings.bookmarks.folder')}</button>
-              <button type="button" className="nd-btn nd-btn-accent" onClick={() => setEditing({ kind: 'link' })}><Plus size={13} />{t('settings.bookmarks.link')}</button>
+              <Button onClick={() => file.current?.click()} title={t('settings.bookmarks.importHint')}><Upload />{t('settings.bookmarks.import')}</Button>
+              <Button onClick={() => setEditing({ kind: 'folder' })}><FolderPlus />{t('settings.bookmarks.folder')}</Button>
+              <Button variant="primary" onClick={() => setEditing({ kind: 'link' })}><Plus />{t('settings.bookmarks.link')}</Button>
             </span>
           )}
         >
@@ -130,9 +132,9 @@ function LibraryRow({ item, depth, folder, onEdit, onAdd, onRemove }: { item: Bo
         </span>
       </span>
       <span className="ndc-source-tools">
-        {onAdd && <button type="button" className="ndc-icon-button" onClick={onAdd} aria-label={t('settings.bookmarks.addIn', { name: item.title })} title={t('settings.bookmarks.addIn', { name: item.title })}><Plus size={13} /></button>}
-        <button type="button" className="ndc-icon-button" onClick={onEdit} aria-label={t('settings.bookmarks.edit', { name: item.title })} title={t('settings.bookmarks.edit', { name: item.title })}><Pencil size={13} /></button>
-        <button type="button" className="ndc-icon-button is-danger" onClick={onRemove} aria-label={t('widgets.list.remove', { name: item.title })} title={t('widgets.list.remove', { name: item.title })}><X size={13} /></button>
+        {onAdd && <IconButton label={t('settings.bookmarks.addIn', { name: item.title })} size="m" onClick={onAdd}><Plus /></IconButton>}
+        <IconButton label={t('settings.bookmarks.edit', { name: item.title })} size="m" onClick={onEdit}><Pencil /></IconButton>
+        <IconButton label={t('widgets.list.remove', { name: item.title })} size="m" tone="danger" onClick={onRemove}><X /></IconButton>
       </span>
     </li>
   );
@@ -180,8 +182,8 @@ function BookmarkDialog({ items, editing, onClose, onSave }: { items: BookmarkIt
           onClose={onClose}
           width={480}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="button" className="nd-btn nd-btn-accent" disabled={!valid} onClick={submit}>{t('Enregistrer')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" disabled={!valid} onClick={submit}>{t('Enregistrer')}</Button>
           </>}
         >
           <form className="ndc-bookmark-dialog" onSubmit={event => { event.preventDefault(); submit(); }}>
@@ -189,10 +191,8 @@ function BookmarkDialog({ items, editing, onClose, onSave }: { items: BookmarkIt
               <span className="ndc-bookmark-title-row">
                 {/* A folder shows what it holds (or the folder symbol): no icon to choose. */}
                 {kind === 'link' ? (
-                  <button type="button" className="ndc-bookmark-icon-pick" onClick={() => setPicking(true)} aria-label={t('settings.bookmarks.icon')} title={t(icon ? 'settings.bookmarks.icon' : 'settings.bookmarks.iconAuto')}>
-                    <BookmarkIcon item={preview} size={20} />
-                  </button>
-                ) : <span className="ndc-bookmark-icon-pick" aria-hidden="true"><BookmarkIcon item={preview} size={20} /></span>}
+                  <IconPickButton label={t('settings.bookmarks.icon')} title={t(icon ? 'settings.bookmarks.icon' : 'settings.bookmarks.iconAuto')} onClick={() => setPicking(true)}><BookmarkIcon item={preview} size={20} /></IconPickButton>
+                ) : <span className="nd-icon-pick" aria-hidden="true"><BookmarkIcon item={preview} size={20} /></span>}
                 <input className="nd-input" value={title} maxLength={120} autoFocus onChange={event => setTitle(event.target.value)} aria-label={t(kind === 'folder' ? 'settings.bookmarks.folderName' : 'settings.bookmarks.title')} />
               </span>
             </CalmeField>

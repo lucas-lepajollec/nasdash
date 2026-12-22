@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useConfig } from '@/hooks/useConfig';
 import { User, Plus, Trash2, Eye, EyeOff, Pencil, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { permissionSelection, savedPermissions } from '@/lib/permissions';
 import { ACCESS_PERMISSIONS } from '@/lib/accessPermissions';
 import { CalmeCheckRow } from '@/components/shared/CalmeDialog';
@@ -227,7 +228,7 @@ export function SecurityTab() {
         <CalmeHeading
           info={demoMode ? t("Une installation NasDash complète permet de créer des administrateurs et observateurs, puis de limiter leurs onglets et widgets. La création de comptes, les mots de passe, la suppression et le test d&apos;une session viewer sont désactivés ici afin de ne jamais recueillir de véritables identifiants.") : undefined}
           action={!demoMode && !editorOpen && (
-            <button type="button" className="ndc-text-button" onClick={() => { resetForm(); setEditorOpen(true); }}><Plus size={12} /> {t('settings.calme.addUser')}</button>
+            <Button variant="link" onClick={() => { resetForm(); setEditorOpen(true); }}><Plus />{t('settings.calme.addUser')}</Button>
           )}
         >{t('settings.calme.users')}</CalmeHeading>
         {!demoMode && (loadingUsers ? <div className="ndc-set-empty">{t("Chargement…")}</div> : users.map(u => {
@@ -241,17 +242,15 @@ export function SecurityTab() {
                 <span className="ndc-set-list-sub">{u.role === 'admin' ? t('settings.calme.admin') : t('settings.calme.viewer')}</span>
               </span>
               {u.username.toLowerCase() === 'viewer' && currentUser?.role === 'admin' ? (
-                <button type="button" className="nd-btn" onClick={handleSwitchToViewer} title={t("Se connecter en tant que spectateur")}>{t("Tester")}</button>
+                <Button onClick={handleSwitchToViewer} title={t("Se connecter en tant que spectateur")}>{t("Tester")}</Button>
               ) : <span />}
               <span style={{ display: 'flex', gap: 2 }}>
-                <button
-                  type="button"
-                  className="ndc-icon-button"
-                  title={t('security.editUserPermissions', { name: u.username })}
-                  aria-label={t('security.editUserPermissions', { name: u.username })}
+                <IconButton
+                  label={t('security.editUserPermissions', { name: u.username })}
+                  size="m"
                   onClick={() => { setUsername(u.username); setRole(u.role); setPassword(''); setSelectedTabs(permissionSelection(u.allowedTabs, pageIds)); setSelectedWidgets(permissionSelection(u.allowedWidgets, permissionIds)); setActionError(null); setActionSuccess(null); setEditorOpen(true); }}
-                ><Pencil size={13} /></button>
-                <button type="button" className="ndc-icon-button" disabled={isCurrent || isSystemUser} onClick={() => handleDeleteUser(u.username)} title={t("Supprimer l'utilisateur")} aria-label={t("Supprimer l'utilisateur")}><Trash2 size={13} /></button>
+                ><Pencil /></IconButton>
+                <IconButton label={t("Supprimer l'utilisateur")} size="m" tone="danger" disabled={isCurrent || isSystemUser} onClick={() => handleDeleteUser(u.username)}><Trash2 /></IconButton>
               </span>
             </div>
           );
@@ -260,7 +259,7 @@ export function SecurityTab() {
 
       {!demoMode && editorOpen && (
         <form className="ndc-set-block" onSubmit={async event => { await handleAddUser(event); }}>
-          <CalmeHeading action={<button type="button" className="ndc-icon-button" aria-label={t("Annuler")} onClick={() => { resetForm(); setEditorOpen(false); }}><X size={14} /></button>}>
+          <CalmeHeading action={<IconButton label={t("Annuler")} size="m" onClick={() => { resetForm(); setEditorOpen(false); }}><X /></IconButton>}>
             {editing ? t('security.editAccess', { name: username }).replace(/^[^\p{L}]+/u, '') : t('settings.calme.newUser')}
           </CalmeHeading>
           <CalmeRow label={t("Nom d'utilisateur")}>
@@ -269,7 +268,7 @@ export function SecurityTab() {
           <CalmeRow label={t("Mot de passe")} info={isDefaultAccount || editing ? t("Laisser vide si inchangé") : undefined}>
             <span className="ndc-password" style={{ width: 240 }}>
               <input id="security-password" aria-label={t("Mot de passe")} type={showPassword ? 'text' : 'password'} className="nd-input" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" />
-              <button type="button" className="ndc-icon-button" onClick={() => setShowPassword(!showPassword)} aria-label={t("settings.calme.showPassword")}>{showPassword ? <EyeOff size={14} /> : <Eye size={14} />}</button>
+              <IconButton label={t("settings.calme.showPassword")} className="nd-field-end" onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff /> : <Eye />}</IconButton>
             </span>
           </CalmeRow>
           <CalmeRow label={t("Rôle")}>
@@ -305,8 +304,8 @@ export function SecurityTab() {
             </>
           )}
           <div className="ndc-form-actions">
-            <button type="button" className="nd-btn" onClick={() => { resetForm(); setEditorOpen(false); }}>{t("Annuler")}</button>
-            <button type="submit" className="nd-btn nd-btn-accent" disabled={addingUser}>{addingUser ? '…' : t("Sauvegarder")}</button>
+            <Button onClick={() => { resetForm(); setEditorOpen(false); }}>{t("Annuler")}</Button>
+            <Button variant="primary" type="submit" busy={addingUser}>{t("Sauvegarder")}</Button>
           </div>
         </form>
       )}
@@ -340,8 +339,8 @@ function AccessList({ title, info, options, selected, onChange, searchable = fal
         info={info}
         action={(
           <span className="ndc-chip-actions">
-            <button type="button" className="ndc-text-button" onClick={() => onChange(options.map(option => option.id))}>{t('settings.calme.all')}</button>
-            <button type="button" className="ndc-text-button" onClick={() => onChange([])}>{t('settings.calme.none')}</button>
+            <Button variant="link" onClick={() => onChange(options.map(option => option.id))}>{t('settings.calme.all')}</Button>
+            <Button variant="link" onClick={() => onChange([])}>{t('settings.calme.none')}</Button>
           </span>
         )}
       >{title} <span className="ndc-access-count">{t('access.count', { count, total: options.length })}</span></CalmeHeading>

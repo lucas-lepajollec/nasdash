@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
@@ -101,9 +102,9 @@ export default function CalmeWeather({ editMode, isVisible = true, settings = {}
         </div>
 
         <div className="ndc-weather-line">
-          {many && <button type="button" className="ndc-icon-button" onClick={previous} aria-label={t('weather.calme.previousPlace')}><ChevronLeft size={13} /></button>}
+          {many && <IconButton label={t('weather.calme.previousPlace')} onClick={previous}><ChevronLeft /></IconButton>}
           <span className="ndc-weather-place" title={location.name}>{location.name}</span>
-          {many && <button type="button" className="ndc-icon-button" onClick={next} aria-label={t('weather.calme.nextPlace')}><ChevronRight size={13} /></button>}
+          {many && <IconButton label={t('weather.calme.nextPlace')} onClick={next}><ChevronRight /></IconButton>}
         </div>
 
         {(style === 'currentOnly' || style === 'extended') && (

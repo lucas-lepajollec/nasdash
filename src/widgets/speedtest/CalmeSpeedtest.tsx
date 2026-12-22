@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ArrowDown, ArrowUp, Gauge, Play } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { SpeedtestResult, SpeedtestSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -91,9 +92,7 @@ function Speedtest({ data, tools, settings }: { data: SpeedtestSummary; tools: K
   const history = data.history.slice(-count);
   const series = (pickValue: (result: SpeedtestResult) => number) => history.map(pickValue);
   const run = data.canControl && (
-    <button type="button" className="ndc-icon-button" disabled={running} onClick={() => void tools.run('run')} aria-label={t('widgets.speedtest.run')} title={t('widgets.speedtest.run')}>
-      {running ? <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" /> : <Play size={12} />}
-    </button>
+    <IconButton label={t('widgets.speedtest.run')} busy={running} onClick={() => void tools.run('run')}><Play /></IconButton>
   );
   const state = (
     <span className={`ndw-kit-state ${latest?.failed ? 'is-bad' : running ? 'is-pending' : ''}`}>

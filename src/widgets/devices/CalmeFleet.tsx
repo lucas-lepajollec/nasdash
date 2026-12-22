@@ -3,6 +3,7 @@
 import React from 'react';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { GripVertical, Plus } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { Device } from '@/lib/types';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -71,7 +72,7 @@ export default function CalmeFleet({ devices, settings, editMode, isVisible, onU
     >
       {editMode && (
         <WidgetHeaderActions>
-          <button type="button" className="nd-action-icon accent" onClick={() => setDeviceModal({ open: true })} title={t('devices.calme.add')} aria-label={t('devices.calme.add')}><Plus size={13} /></button>
+          <IconButton label={t('devices.calme.add')} onClick={() => setDeviceModal({ open: true })}><Plus /></IconButton>
         </WidgetHeaderActions>
       )}
       {editMode && (

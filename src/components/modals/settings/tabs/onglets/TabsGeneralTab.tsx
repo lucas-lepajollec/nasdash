@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Ban } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useTabs } from '@/hooks/useTabs';
 import { usePages } from '@/providers/PagesProvider';
@@ -77,9 +78,7 @@ export function TabsGeneralTab() {
               enabled: !hiddenTabs.includes(tab.id),
               onToggle: () => { void handleToggleTabHidden(tab.id); },
               extra: (
-                <button type="button" className="ndc-icon-button ndc-order-icon" onClick={() => setIconPickerTabId(tab.id)} aria-label={t('tabs.chooseIcon', { name: t(tab.name) })} title={t('tabs.chooseIcon', { name: t(tab.name) })}>
-                  {icon ? <Emoji emoji={icon} /> : <Ban size={13} />}
-                </button>
+                <IconButton label={t('tabs.chooseIcon', { name: t(tab.name) })} size="m" className="ndc-order-icon" onClick={() => setIconPickerTabId(tab.id)}>{icon ? <Emoji emoji={icon} /> : <Ban />}</IconButton>
               ),
             };
           })}

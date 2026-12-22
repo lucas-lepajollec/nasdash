@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { useConfig } from '@/hooks/useConfig';
 import { DockerActionConfig, DockerContainer } from '@/lib/types';
 import { Plus, Pencil, GripVertical, Power, Play, RefreshCw, Layers, Loader2, type LucideIcon } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -61,9 +62,7 @@ function SortableActionItem({ action, display, editMode, onEdit, onExecute, isLo
         {display === 'list' && <span className="ndc-action-sub">{action.targets.length === 1 ? t('docker.calme.target') : t('docker.calme.targets', { count: action.targets.length })}</span>}
       </span>
       {editMode && (
-        <button type="button" className="ndc-icon-button" onClick={(e) => { e.stopPropagation(); onEdit(); }} aria-label={t('Modifier')}>
-          <Pencil size={12} />
-        </button>
+        <IconButton label={t('Modifier')} onClick={(e) => { e.stopPropagation(); onEdit(); }}><Pencil /></IconButton>
       )}
     </div>
   );
@@ -148,14 +147,7 @@ export default function DockerWidget({ editMode, settings = {}, onUpdateSettings
 
   const addButton = editMode && (
     <WidgetHeaderActions>
-      <button
-        className="nd-action-icon success"
-        onClick={() => setDockerActionModal({ open: true })}
-        style={{ marginLeft: 'auto' }}
-        title={t("Ajouter une action")}
-      >
-        <Plus size={13} />
-      </button>
+      <IconButton label={t("Ajouter une action")} onClick={() => setDockerActionModal({ open: true })} style={{ marginLeft: 'auto' }}><Plus /></IconButton>
     </WidgetHeaderActions>
   );
 

@@ -91,7 +91,7 @@ for (const file of walk(sourceRoot).filter((path) => path.endsWith('.ts') || pat
   }
 }
 
-for (const file of walk(sourceRoot).filter((path) => path.endsWith('.tsx'))) {
+for (const file of walk(sourceRoot).filter((path) => path.endsWith('.tsx') && !path.endsWith('.test.tsx'))) {
   const text = readFileSync(file, 'utf8');
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   visit(source);

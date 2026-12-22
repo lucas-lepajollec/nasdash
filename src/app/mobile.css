@@ -44,22 +44,7 @@
   flex: 0 0 auto;
 }
 
-.nd-mhead-button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: var(--nd-phone-control-radius);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--nd-text);
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.nd-mhead-button:active {
-  transform: scale(0.94);
-}
+.nd-mhead-button { border-radius: var(--nd-phone-control-radius); color: var(--nd-text); }
 
 .nd-mhead-button[aria-expanded="true"] {
   color: var(--nd-accent);
@@ -80,32 +65,7 @@
   padding-right: 40px;
 }
 
-.nd-mhead-clear {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: none;
-  color: var(--nd-text-dimmed);
-  cursor: pointer;
-}
-
-.nd-mhead-cancel {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 4px;
-  border: none;
-  background: none;
-  color: var(--nd-accent);
-  font: var(--nd-type-touch);
-  cursor: pointer;
-}
+.nd-mhead-cancel { height: 44px; padding: 0 6px; color: var(--nd-text); font: var(--nd-type-touch); }
 
 /* ---- Menu sheet ---- */
 .nd-sheet-layer {
@@ -233,7 +193,7 @@
 .nd-sheet-page[aria-current="page"] {
   background: var(--nd-accent);
   border-color: var(--nd-accent);
-  color: var(--ndc-on-accent);
+  color: var(--nd-on-accent);
 }
 
 .nd-sheet-page-icon {
@@ -437,10 +397,7 @@ body[data-design="calme"] .nd-page-editor-bar > * + * { margin-left: 0; padding-
 body[data-design="calme"] .nd-page-editor-bar > * + *::before { display: none; }
 body[data-design="calme"] .nd-page-editor-status { padding: 0 10px 0 12px; }
 body[data-design="calme"] .nd-page-editor-group { display: inline-flex; gap: 2px; }
-body[data-design="calme"] .nd-page-editor-bar .nd-page-icon-button,
-body[data-design="calme"] .nd-page-editor-bar .nd-btn { height: 36px; min-width: 36px; border-radius: var(--nd-field-radius); justify-content: center; }
-body[data-design="calme"] .nd-page-editor-bar .nd-btn:not(.nd-btn-accent) { padding: 0 14px; }
-body[data-design="calme"] .nd-page-editor-bar .nd-btn-accent { padding: 0 18px; }
+.nd-page-editor-bar :is(.nd-button, .nd-icon-button) { height: 36px; min-width: 36px; border-radius: var(--nd-field-radius); }
 body[data-design="calme"] .nd-page-editor-dot { width: 7px; height: 7px; }
 
 @media (max-width: 960px) {
@@ -456,10 +413,8 @@ body[data-design="calme"] .nd-page-editor-dot { width: 7px; height: 7px; }
   .nd-page-editor-status-text, .nd-page-editor-label {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
-  body[data-design="calme"] .nd-page-editor-bar .nd-page-icon-button,
-  body[data-design="calme"] .nd-page-editor-bar .nd-btn { height: 40px; min-width: 40px; }
-  body[data-design="calme"] .nd-page-editor-bar .nd-btn:not(.nd-btn-accent) { padding: 0; }
-  body[data-design="calme"] .nd-page-editor-bar .nd-btn-accent { padding: 0 16px; }
+  .nd-page-editor-bar :is(.nd-button, .nd-icon-button) { height: 40px; min-width: 40px; }
+  .nd-page-editor-bar .nd-button--quiet { padding: 0; }
   body[data-design="calme"] .nd-page-editor-dot { width: 8px; height: 8px; }
   .nd-page-editor-add span { display: none; }
   .nd-page-editor-alert { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px); }
@@ -511,13 +466,10 @@ body[data-design="calme"] .nd-mhead .nd-search input {
 }
 body[data-design="calme"] .nd-mhead .nd-search input:focus { border-color: color-mix(in srgb, var(--nd-text) 22%, transparent) !important; }
 .nd-mhead .nd-search .nd-search-icon { left: 16px; width: 17px; height: 17px; color: var(--nd-text-muted); }
-.nd-mhead-clear { right: 4px; border-radius: max(0px, calc(var(--nd-phone-control-radius) - 4px)); color: var(--nd-text-muted); }
-.nd-mhead-cancel { padding: 0 6px; color: var(--nd-text); font: var(--nd-type-touch); }
 
 /* Phone header: its search and menu buttons and its search field are header
    controls like the header widgets: the widgets' surface, and everything
    Appearance sets for it (opacity, blur, outlines, soft edges). */
-body[data-design="calme"] .nd-mhead-button,
 body[data-design="calme"] .nd-mhead .nd-search input {
   background: var(--ndc-surface) !important;
   border: 1px solid var(--ndc-surface-line) !important;
@@ -525,22 +477,20 @@ body[data-design="calme"] .nd-mhead .nd-search input {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-body[data-blur="on"][data-design="calme"] .nd-mhead-button,
 body[data-blur="on"][data-design="calme"] .nd-mhead .nd-search input {
   -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
   backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
 }
-body[data-outlines="off"][data-design="calme"] :is(.nd-mhead-button, .nd-page-dots),
+body[data-outlines="off"][data-design="calme"] .nd-page-dots,
 body[data-outlines="off"][data-design="calme"] .nd-mhead .nd-search input {
   border-color: transparent !important;
 }
-body[data-soft-edges="on"][data-design="calme"] .nd-mhead-button,
 body[data-soft-edges="on"][data-design="calme"] .nd-mhead .nd-search input {
   border-color: transparent !important;
   box-shadow: 0 0 calc(var(--nd-soft-edge) * 0.5) calc(var(--nd-soft-edge) * 0.2) var(--ndc-surface) !important;
 }
 /* The field's blurred surface must not cover its icon and clear button. */
-.nd-mhead .nd-search :is(.nd-search-icon, .nd-mhead-clear) { z-index: 1; }
+.nd-mhead .nd-search-icon { z-index: 1; }
 
 /* Settings on a phone: full screen, sections as grouped rows, controls at
    finger size, fields at 16 px (smaller ones make iOS zoom in). */
@@ -615,15 +565,7 @@ body[data-soft-edges="on"][data-design="calme"] .nd-mhead .nd-search input {
   /* The page's search held under the notch. */
   .ndc-page-search-bar { top: env(safe-area-inset-top, 0px); }
   .ndc-page-search input { height: 44px !important; font-size: 16px !important; }
-  .ndc-settings .ndc-settings-back {
-    display: inline-flex !important;
-    align-items: center;
-    height: 44px;
-    margin: 0 0 4px -4px;
-    padding: 0 8px 0 4px;
-    color: var(--nd-accent);
-    font: var(--nd-type-touch);
-  }
+  .ndc-settings .ndc-settings-back { height: 44px; margin: 0 0 4px; color: var(--nd-accent); font: var(--nd-type-touch); }
   .ndc-settings-crumb { display: none; }
   .ndc-settings-close { top: 0; right: -6px; }
   .ndc-settings-title { margin-top: 2px; }

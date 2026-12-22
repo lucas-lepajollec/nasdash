@@ -46,7 +46,6 @@ body.light .nd-demo-dialog::backdrop { background: rgb(15 23 42 / 0.22); }
 .nd-demo-links a { font: var(--nd-type-note); text-decoration: none; color: var(--nd-text-dimmed); }
 .nd-demo-links a:hover { color: var(--nd-text); }
 .nd-demo-actions { display: flex; gap: 8px; margin-left: auto; }
-.nd-demo-actions .nd-btn { height: 38px; padding: 0 16px; font: var(--nd-type-body-strong); border-radius: 8px; }
 
 /* The chip that reopens the welcome or resets the demo. */
 .nd-demo-chip {
@@ -60,9 +59,7 @@ body.light .nd-demo-dialog::backdrop { background: rgb(15 23 42 / 0.22); }
 }
 body.light .nd-demo-chip { border-color: rgb(255 255 255 / 0.6); box-shadow: 0 10px 32px rgb(15 23 42 / 0.12); }
 .nd-demo-chip.is-hidden { visibility: hidden; }
-.nd-demo-chip button { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border: none; border-radius: 999px; background: none; color: var(--nd-text-muted); font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; cursor: pointer; }
-.nd-demo-chip button:hover { color: var(--nd-text); background: var(--nd-subcard-bg); }
-.nd-demo-chip .nd-demo-chip-reset { width: 30px; padding: 0; justify-content: center; }
+.nd-demo-chip .nd-button { border-radius: 999px; }
 .nd-demo-chip-sep { width: 1px; height: 16px; background: var(--nd-card-border); }
 
 @media (max-width: 560px) {
@@ -71,7 +68,6 @@ body.light .nd-demo-chip { border-color: rgb(255 255 255 / 0.6); box-shadow: 0 1
   .nd-demo-footer { flex-direction: column-reverse; align-items: stretch; }
   .nd-demo-links { justify-content: center; }
   .nd-demo-actions { width: 100%; margin-left: 0; }
-  .nd-demo-actions .nd-btn { flex: 1; }
 }
 
 /* Phones and tablets: the chip would cover the page dots and the edit bar;

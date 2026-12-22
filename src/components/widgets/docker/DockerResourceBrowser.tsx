@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, ArrowDownWideNarrow, ArrowUpWideNarrow, Box, ChevronDown, ChevronLeft, ChevronRight, HardDrive, Loader2, RotateCcw, Search, Trash2, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -101,14 +102,14 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
           <span>{t('docker.resources.usedCount', { count: rows.filter(row => row.used).length })}</span>
           <span>{t('docker.resources.unusedCount', { count: rows.filter(row => !row.used).length })}</span>
         </p>
-        <button type="button" className="nd-btn" onClick={refresh} disabled={loading || deleting}><RotateCcw size={14} aria-hidden="true" />{t('docker.resources.refresh')}</button>
+        <Button onClick={refresh} disabled={loading || deleting}><RotateCcw />{t('docker.resources.refresh')}</Button>
       </div>
     </div>
     <div className="nd-docker-resource-tools">
       <div className="nd-docker-resource-query">
         <label className="nd-docker-resource-search"><span className="nd-sr-only">{t('docker.resources.search')}</span><Search size={15} aria-hidden="true" />
           <input className="nd-input" type="search" value={query} placeholder={t('docker.resources.search')} onChange={event => { setQuery(event.target.value); resetSelection(); }} onKeyDown={event => { if (event.key === 'Escape') { setQuery(''); resetSelection(); } }} />
-          {query && <button type="button" className="ndc-icon-button" aria-label={t('docker.resources.clearSearch')} onClick={() => { setQuery(''); resetSelection(); }}><X size={14} /></button>}
+          {query && <IconButton label={t('docker.resources.clearSearch')} className="nd-field-end" onClick={() => { setQuery(''); resetSelection(); }}><X /></IconButton>}
         </label>
       </div>
       <CustomSelect ariaLabel={t('Statut')} value={filter} onChange={value => { setFilter(value as ResourceFilter); resetSelection(); }} options={[
@@ -117,14 +118,14 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
       ]} />
       <div className="nd-docker-resource-sort"><CustomSelect ariaLabel={t('docker.resources.sort')} value={sort} onChange={value => { setSort(value as ResourceSort); setPage(1); }} options={[
         { value: 'name', label: t('Nom') }, { value: 'created', label: t('Créé') }, { value: 'size', label: t('Taille') }, ...(!imageMode ? [{ value: 'driver', label: t('Driver') }] : []),
-      ]} /><button type="button" className="nd-btn" aria-label={t(descending ? 'docker.resources.descending' : 'docker.resources.ascending')} title={t(descending ? 'docker.resources.descending' : 'docker.resources.ascending')} onClick={() => { setDescending(!descending); setPage(1); }}>{descending ? <ArrowDownWideNarrow size={16} /> : <ArrowUpWideNarrow size={16} />}</button></div>
+      ]} /><IconButton label={t(descending ? 'docker.resources.descending' : 'docker.resources.ascending')} variant="soft" size="l" onClick={() => { setDescending(!descending); setPage(1); }}>{descending ? <ArrowDownWideNarrow /> : <ArrowUpWideNarrow />}</IconButton></div>
     </div>
     {selectedIds.length > 0 && <div className="nd-docker-resource-selection">
       <span>{t('docker.resources.selected', { count: selectedIds.length })}</span>
-      <div><button type="button" className="nd-btn" onClick={() => setSelected([])} disabled={deleting}>{t('docker.resources.clearSelection')}</button>
-        <button type="button" className="nd-btn ndc-danger-ghost" disabled={unavailable || deleting} onClick={() => openDelete(selectedIds)}><Trash2 size={14} />{t('Supprimer la sélection')}</button></div>
+      <div><Button onClick={() => setSelected([])} disabled={deleting}>{t('docker.resources.clearSelection')}</Button>
+        <Button variant="danger-quiet" disabled={unavailable || deleting} onClick={() => openDelete(selectedIds)}><Trash2 />{t('Supprimer la sélection')}</Button></div>
     </div>}
-    {errorNotice ? <div>{errorNotice}<button type="button" className="nd-btn" onClick={refresh}>{t('Réessayer')}</button></div> : loading && rows.length === 0 ? <div className="nd-docker-resource-empty" role="status"><Loader2 className="nd-spin" size={22} /><span>{t('docker.resources.loading')}</span></div> : <>
+    {errorNotice ? <div>{errorNotice}<Button onClick={refresh}>{t('Réessayer')}</Button></div> : loading && rows.length === 0 ? <div className="nd-docker-resource-empty" role="status"><Loader2 className="nd-spin" size={22} /><span>{t('docker.resources.loading')}</span></div> : <>
       <div className="nd-docker-detail nd-docker-resource-list">
 
         <table className="nd-docker-resource-table" aria-label={t(imageMode ? 'Images' : 'Volumes')}>
@@ -132,7 +133,7 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
           <thead><tr>
             <th scope="col" className="nd-docker-resource-check">
               <label className="nd-docker-resource-checkbox" title={t('docker.resources.selectPage')}>
-                <input ref={allCheckbox} type="checkbox" checked={allSelected} disabled={!pageIds.length || unavailable || deleting} onChange={() => setSelected(allSelected ? selectedIds.filter(value => !pageIds.includes(value)) : [...new Set([...selectedIds, ...pageIds])])} />
+                <input ref={allCheckbox} type="checkbox" className="ndc-checkbox" checked={allSelected} disabled={!pageIds.length || unavailable || deleting} onChange={() => setSelected(allSelected ? selectedIds.filter(value => !pageIds.includes(value)) : [...new Set([...selectedIds, ...pageIds])])} />
                 <span className="nd-sr-only">{t('docker.resources.selectPage')}</span>
               </label>
             </th>
@@ -143,12 +144,12 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
             const detailsId = `${id}-details-${index}`;
             return <Fragment key={row.id}>
               <tr data-resource-id={row.id} className={`nd-docker-resource-row${selectedIds.includes(row.id) ? ' is-selected' : ''}${row.highlighted ? ' is-highlighted' : ''}`}>
-                <td className="nd-docker-resource-check"><label className="nd-docker-resource-checkbox"><input type="checkbox" aria-label={t('docker.resources.selectNamed', { name: row.name })} checked={selectedIds.includes(row.id)} disabled={row.used || unavailable || deleting} onChange={() => setSelected(selectedIds.includes(row.id) ? selectedIds.filter(value => value !== row.id) : [...selectedIds, row.id])} /></label></td>
+                <td className="nd-docker-resource-check"><label className="nd-docker-resource-checkbox"><input type="checkbox" className="ndc-checkbox" aria-label={t('docker.resources.selectNamed', { name: row.name })} checked={selectedIds.includes(row.id)} disabled={row.used || unavailable || deleting} onChange={() => setSelected(selectedIds.includes(row.id) ? selectedIds.filter(value => value !== row.id) : [...selectedIds, row.id])} /></label></td>
                 <td className="nd-docker-resource-name"><strong>{row.name}</strong><div className="nd-docker-resource-subline">{imageMode ? <><code>{row.id.replace(/^sha256:/, '').slice(0, 12)}</code>{!row.tags.length && <span>{t('docker.image.untagged')}</span>}{row.tags.length > 1 && <span>{t('docker.resources.moreTags', { count: row.tags.length - 1 })}</span>}</> : <span>{row.consumers.length ? row.consumers.join(', ') : t('docker.resources.noKnownContainer')}</span>}</div></td>
                 <td className="nd-docker-resource-status"><span className={`nd-docker-resource-badge${row.used ? ' is-used' : ''}`} title={t(row.used ? 'docker.resources.usedHint' : 'docker.resources.unusedHint')}><span aria-hidden="true" />{t(row.used ? 'docker.resources.used' : 'docker.resources.unused')}</span>{row.highlighted && <small>{t('docker.resources.linked')}</small>}</td>
                 <td className="nd-docker-resource-meta"><span>{imageMode ? row.size === undefined ? t('docker.resources.notReported') : formatSize(row.size) : row.driver || t('docker.resources.notReported')}</span><small>{timestamp(row.created)}</small></td>
-                <td className="nd-docker-resource-actions"><button type="button" className="nd-btn" aria-label={t('docker.resources.detailsNamed', { name: row.name })} title={t('docker.resources.details')} aria-expanded={isExpanded} aria-controls={detailsId} onClick={() => setExpanded(isExpanded ? expanded.filter(value => value !== row.id) : [...expanded, row.id])}><ChevronDown size={16} className={isExpanded ? 'is-open' : ''} /></button>
-                  <button type="button" className="nd-btn ndc-danger-ghost" aria-label={t('Supprimer')} title={t(row.used ? 'docker.resources.usedHint' : 'Supprimer')} disabled={row.used || unavailable || deleting} onClick={() => openDelete([row.id])}><Trash2 size={15} /></button></td>
+                <td className="nd-docker-resource-actions"><IconButton label={t('docker.resources.detailsNamed', { name: row.name })} title={t('docker.resources.details')} size="m" aria-expanded={isExpanded} aria-controls={detailsId} onClick={() => setExpanded(isExpanded ? expanded.filter(value => value !== row.id) : [...expanded, row.id])}><ChevronDown size={16} className={isExpanded ? 'is-open' : ''} /></IconButton>
+                  <IconButton label={t('Supprimer')} title={t(row.used ? 'docker.resources.usedHint' : 'Supprimer')} size="m" tone="danger" disabled={row.used || unavailable || deleting} onClick={() => openDelete([row.id])}><Trash2 /></IconButton></td>
               </tr>
               {isExpanded && <tr className="nd-docker-resource-details-row"><td colSpan={5}><div id={detailsId} className="nd-docker-resource-details">
                 <dl><div><dt>{t(imageMode ? 'docker.resources.identifier' : 'Volume')}</dt><dd><code>{row.id}</code></dd></div>
@@ -161,17 +162,17 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
             </Fragment>;
           })}</tbody>
         </table>
-        {!current.rows.length && <div className="nd-docker-resource-empty"><Icon size={24} /><strong>{t(rows.length ? 'docker.resources.noMatches' : imageMode ? 'Aucune image' : 'Aucun volume')}</strong>{rows.length > 0 && <button type="button" className="nd-btn" onClick={() => { setQuery(''); setFilter('all'); resetSelection(); }}>{t('docker.resources.resetFilters')}</button>}</div>}
+        {!current.rows.length && <div className="nd-docker-resource-empty"><Icon size={24} /><strong>{t(rows.length ? 'docker.resources.noMatches' : imageMode ? 'Aucune image' : 'Aucun volume')}</strong>{rows.length > 0 && <Button onClick={() => { setQuery(''); setFilter('all'); resetSelection(); }}>{t('docker.resources.resetFilters')}</Button>}</div>}
       </div>
       <div className="nd-docker-resource-pagination">
         <span role="status">{t('docker.resources.range', { start: current.start, end: current.end, total: filtered.length })}</span>
         <div className="nd-docker-resource-page-size"><span>{t('docker.resources.perPage')}</span><CustomSelect ariaLabel={t('docker.resources.perPage')} value={String(pageSize)} onChange={value => { setPageSize(Number(value)); setPage(1); }} options={[5, 10, 25, 50].map(size => ({ value: String(size), label: String(size) }))} /></div>
-        <nav aria-label={t('docker.resources.pagination')}><button type="button" className="nd-btn" aria-label={t('docker.resources.previous')} disabled={current.page === 1} onClick={() => setPage(current.page - 1)}><ChevronLeft size={16} /></button><span>{t('docker.resources.page', { page: current.page, total: current.pageCount })}</span><button type="button" className="nd-btn" aria-label={t('docker.resources.next')} disabled={current.page === current.pageCount} onClick={() => setPage(current.page + 1)}><ChevronRight size={16} /></button></nav>
+        <nav aria-label={t('docker.resources.pagination')}><IconButton label={t('docker.resources.previous')} size="m" disabled={current.page === 1} onClick={() => setPage(current.page - 1)}><ChevronLeft /></IconButton><span>{t('docker.resources.page', { page: current.page, total: current.pageCount })}</span><IconButton label={t('docker.resources.next')} size="m" disabled={current.page === current.pageCount} onClick={() => setPage(current.page + 1)}><ChevronRight /></IconButton></nav>
       </div>
     </>}
     {targets && typeof document !== 'undefined' && createPortal(<div className="nd-modal-overlay" onMouseDown={event => { if (event.target === event.currentTarget && !deleting) setTargets(null); }}>
       <CalmeDialog dialogRef={dialogRef} label={t(imageMode ? targets.length > 1 ? 'docker.deleteImagesTitle' : 'docker.deleteImageTitle' : targets.length > 1 ? 'docker.deleteVolumesTitle' : 'docker.deleteVolumeTitle')} title={t(imageMode ? targets.length > 1 ? 'docker.deleteImagesTitle' : 'docker.deleteImageTitle' : targets.length > 1 ? 'docker.deleteVolumesTitle' : 'docker.deleteVolumeTitle')} onClose={() => { if (!deleting) setTargets(null); }} className="nd-docker-resource-confirm" footer={<>
-        <button type="button" className="nd-btn" disabled={deleting} onClick={() => setTargets(null)}>{t('Annuler')}</button><button type="button" className="nd-btn ndc-btn-danger" disabled={deleting || blocked} aria-busy={deleting} onClick={() => { void handleDelete(); }}>{deleting ? <Loader2 size={14} className="nd-spin" /> : <Trash2 size={14} />}{t('Supprimer')}</button>
+        <Button disabled={deleting} onClick={() => setTargets(null)}>{t('Annuler')}</Button><Button variant="danger" busy={deleting} disabled={deleting || blocked} onClick={() => { void handleDelete(); }}><Trash2 />{t('Supprimer')}</Button>
       </>}>
         <p className="ndc-dialog-hint">{demoMode ? t(imageMode ? 'Cette action est simulée et temporaire.' : 'Cette suppression est simulée et réversible en réinitialisant la démo. Aucun volume ni fichier réel ne sera touché.') : t(imageMode ? 'docker.confirmImageDelete' : 'docker.confirmVolumeDelete', { target: t(imageMode ? 'docker.imagesCount' : 'docker.volumesCount', { count: targets.length }) })}</p>
         <ul className="nd-docker-resource-targets">{targets.map(target => <li key={target.id}><Icon size={16} /><span>{target.name}</span></li>)}</ul>

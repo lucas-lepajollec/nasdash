@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { RotateCw, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { VPN_TUNNEL_TYPES, type VpnTunnelSummary } from '@/lib/widgetData/contracts';
 import { demoFetch } from '@/lib/demoTransport';
@@ -45,9 +46,7 @@ export default function CalmeVpn({ widgetId, settings, editMode, isVisible, onUp
   };
 
   const action = data?.canControl ? (
-    <button type="button" className="ndc-icon-button" disabled={busy} onClick={() => setConfirm(true)} aria-label={t('widgets.vpn.restart')} title={t('widgets.vpn.restart')}>
-      {busy ? <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" /> : <RotateCw size={12} />}
-    </button>
+    <IconButton label={t('widgets.vpn.restart')} busy={busy} onClick={() => setConfirm(true)}><RotateCw /></IconButton>
   ) : undefined;
 
   return (
@@ -80,7 +79,7 @@ export default function CalmeVpn({ widgetId, settings, editMode, isVisible, onUp
         {failed && <p className="ndw-note ndw-down" role="alert">{t(failed)}</p>}
       </div>
       <ConfirmModal isOpen={confirm} onClose={() => setConfirm(false)} onConfirm={() => { setConfirm(false); void restart(); }}
-        title={t('widgets.vpn.restart')} description={t('widgets.vpn.restartConfirm', { name: data?.name ?? '' })} confirmLabel={t('widgets.vpn.restartAction')} cancelLabel={t('Annuler')} />
+        title={t('widgets.vpn.restart')} description={t('widgets.vpn.restartConfirm', { name: data?.name ?? '' })} confirmLabel={t('widgets.vpn.restartAction')} tone="normal" cancelLabel={t('Annuler')} />
     </CalmeWidget>
   );
 }

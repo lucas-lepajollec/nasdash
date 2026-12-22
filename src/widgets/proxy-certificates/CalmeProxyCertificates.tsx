@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { CircleCheck } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -104,9 +105,7 @@ function List({ rows, limit }: { rows: CertificateRow[]; limit: number }) {
         ))}
       </ul>
       {hidden > 0 && (
-        <button type="button" className="ndw-upd-more" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
-          {expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}
-        </button>
+        <Button variant="link" size="s" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>{expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}</Button>
       )}
     </div>
   );

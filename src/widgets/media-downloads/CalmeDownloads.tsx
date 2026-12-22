@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { demoFetch } from '@/lib/demoTransport';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { DOWNLOAD_CLIENT_TYPES, type DownloadClientStatus, type DownloadsResponse } from '@/lib/widgetData/contracts';
@@ -79,10 +80,12 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
                         ? <CalmeSegmented label={t('widgets.arr.client')} value={client.id} options={clients.map(item => ({ value: item.id, label: item.name }))} onChange={setChosen} />
                         : <span className="ndw-mx-meta is-quiet">{state(client, t)}</span>}
                       {client.canControl && (
-                        <button type="button" className="ndc-icon-button" disabled={busy !== null} onClick={() => void act(client.id, client.clientPaused ? 'resume' : 'pause')}
-                          aria-label={t(client.clientPaused ? 'widgets.arr.resumeAll' : 'widgets.arr.pauseAll')} title={t(client.clientPaused ? 'widgets.arr.resumeAll' : 'widgets.arr.pauseAll')}>
-                          {busy === client.id ? <span className="nd-spinner" style={{ width: 12, height: 12 }} aria-hidden="true" /> : client.clientPaused ? <Play size={13} /> : <Pause size={13} />}
-                        </button>
+                        <IconButton
+                          label={t(client.clientPaused ? 'widgets.arr.resumeAll' : 'widgets.arr.pauseAll')}
+                          busy={busy === client.id}
+                          disabled={busy !== null}
+                          onClick={() => void act(client.id, client.clientPaused ? 'resume' : 'pause')}
+                        >{client.clientPaused ? <Play /> : <Pause />}</IconButton>
                       )}
                     </header>
                     {failed && <p className="ndw-note ndw-down">{t(failed)}</p>}
@@ -164,10 +167,12 @@ function Client({ client, samples, chart, count, busy, onAct }: { client: Downlo
               </span>
               <span className="ndw-media-time">{item.state === 'downloading' ? eta(item.etaMs) : t(`widgets.arr.state.${item.state}`)}</span>
               {itemControl && (
-                <button type="button" className="ndc-icon-button ndw-mx-dl-action" disabled={busy !== null} onClick={() => onAct(item.state === 'paused' ? 'resume' : 'pause', item.id)}
-                  aria-label={t(item.state === 'paused' ? 'widgets.arr.resumeOne' : 'widgets.arr.pauseOne', { name: item.name })} title={t(item.state === 'paused' ? 'widgets.arr.resumeOne' : 'widgets.arr.pauseOne', { name: item.name })}>
-                  {busy === item.id ? <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" /> : item.state === 'paused' ? <Play size={12} /> : <Pause size={12} />}
-                </button>
+                <IconButton
+                  label={t(item.state === 'paused' ? 'widgets.arr.resumeOne' : 'widgets.arr.pauseOne', { name: item.name })}
+                  busy={busy === item.id}
+                  disabled={busy !== null}
+                  onClick={() => onAct(item.state === 'paused' ? 'resume' : 'pause', item.id)}
+                >{item.state === 'paused' ? <Play /> : <Pause />}</IconButton>
               )}
             </li>
           ))}

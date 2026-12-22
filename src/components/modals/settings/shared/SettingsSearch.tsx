@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Search, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 
 /** Lower case, without accents: "Mémoire" matches "memoire". */
@@ -35,9 +36,7 @@ export function SettingsSearch({ value, onChange, label, placeholder, sticky = t
           placeholder={placeholder}
         />
         {value && (
-          <button type="button" className="ndc-page-search-clear" aria-label={t('Effacer la recherche')} onClick={() => onChange('')}>
-            <X size={12} aria-hidden="true" />
-          </button>
+          <IconButton label={t('Effacer la recherche')} className="nd-field-end" onClick={() => onChange('')}><X /></IconButton>
         )}
       </div>
     </div>

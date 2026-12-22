@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ArrowRight, ArrowUpCircle, Box, Check, CircleAlert, CircleCheck, ExternalLink } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ContainerUpdate, ContainerUpdatesSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -92,7 +93,7 @@ function Updates({ data, tools, perPage, settings }: { data: ContainerUpdatesSum
           </span>
         </span>
         {control && ready.length > 1 && (
-          <button type="button" className="nd-btn nd-btn-compact" disabled={tools.busy !== null} onClick={() => start('all')}>{t('widgets.updates.updateAll')}</button>
+          <Button size="s" disabled={tools.busy !== null} onClick={() => start('all')}>{t('widgets.updates.updateAll')}</Button>
         )}
       </div>
       {updates.length > 0 && (
@@ -109,6 +110,7 @@ function Updates({ data, tools, perPage, settings }: { data: ContainerUpdatesSum
           (asking === 'all' ? majors > 0 : asking?.level === 'major') ? t('widgets.updates.majorWarning') : '',
         ].filter(Boolean).join(' ')}
         confirmLabel={t('widgets.updates.update')}
+        tone="normal"
         cancelLabel={t('Annuler')}
       />
     </div>
@@ -157,11 +159,11 @@ function Row({ update, icons, control, busy, onUpdate }: { update: ContainerUpda
             : update.status === 'failed' ? (
               <span className="ndw-upd-state is-bad" title={update.error ? t(update.error) : undefined}>
                 <CircleAlert size={12} aria-hidden="true" />{t('widgets.updates.failed')}
-                {control && update.updatable && <button type="button" className="ndc-icon-button" onClick={onUpdate} aria-label={t('widgets.updates.retry', { name: update.name })} title={t('widgets.updates.retry', { name: update.name })}><ArrowUpCircle size={13} /></button>}
+                {control && update.updatable && <IconButton label={t('widgets.updates.retry', { name: update.name })} onClick={onUpdate}><ArrowUpCircle /></IconButton>}
               </span>
             )
               : control && update.updatable && update.id
-                ? <button type="button" className="ndw-act" onClick={onUpdate} aria-label={t('widgets.updates.updateOne', { name: update.name })} title={t('widgets.updates.updateOne', { name: update.name })}><ArrowUpCircle size={14} /></button>
+                ? <IconButton label={t('widgets.updates.updateOne', { name: update.name })} variant="soft" size="m" onClick={onUpdate}><ArrowUpCircle /></IconButton>
                 : null}
       </span>
     </li>

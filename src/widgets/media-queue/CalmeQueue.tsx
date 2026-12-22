@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { demoFetch } from '@/lib/demoTransport';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { LIBRARY_ARR_TYPES, type ImportedItem, type QueueItem, type QueueResponse } from '@/lib/widgetData/contracts';
@@ -134,10 +135,12 @@ function QueueRow({ item, busy, onAct }: { item: QueueItem; busy: string | null;
         <span className={`ndw-mx-state ${problem ? 'is-warn' : ''}`}>{item.status === 'downloading' && item.etaMs ? eta(item.etaMs) : t(`widgets.arr.status.${item.status}`)}</span>
       </span>
       {item.canControl && !done && (
-        <button type="button" className="ndc-icon-button ndw-mx-dl-action" disabled={busy !== null} onClick={() => onAct(item)}
-          aria-label={t(item.status === 'paused' ? 'widgets.arr.resumeOne' : 'widgets.arr.pauseOne', { name: item.title })} title={t(item.status === 'paused' ? 'widgets.arr.resumeOne' : 'widgets.arr.pauseOne', { name: item.title })}>
-          {busy === item.id ? <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" /> : item.status === 'paused' ? <Play size={12} /> : <Pause size={12} />}
-        </button>
+        <IconButton
+          label={t(item.status === 'paused' ? 'widgets.arr.resumeOne' : 'widgets.arr.pauseOne', { name: item.title })}
+          busy={busy === item.id}
+          disabled={busy !== null}
+          onClick={() => onAct(item)}
+        >{item.status === 'paused' ? <Play /> : <Pause />}</IconButton>
       )}
     </div>
   );

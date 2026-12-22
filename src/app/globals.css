@@ -195,33 +195,6 @@
   text-shadow: none !important;
 }
 
-.light .nd-dropdown {
-  background: var(--nd-bg-surface, var(--nd-card-bg)) !important;
-  border-color: var(--nd-card-border, rgba(0, 0, 0, 0.12)) !important;
-  box-shadow: none !important;
-  color: var(--nd-text) !important;
-}
-
-.light .nd-btn {
-  background: var(--nd-card-bg) !important;
-  border-color: var(--nd-card-border) !important;
-  color: var(--nd-text-muted) !important;
-  box-shadow: none !important;
-}
-
-.light .nd-btn:hover {
-  background: var(--nd-subcard-bg) !important;
-  border-color: var(--nd-card-hover-border) !important;
-  color: var(--nd-text) !important;
-}
-
-.light .nd-btn-active,
-.light .nd-btn-accent {
-  background: var(--nd-accent) !important;
-  border-color: var(--nd-accent) !important;
-  color: #ffffff !important;
-}
-
 /* ==================== BASE ==================== */
 * {
   box-sizing: border-box;
@@ -282,33 +255,7 @@ body {
   flex-shrink: 0;
 }
 
-.nd-header-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.nd-brand {
-  font: var(--nd-type-nav);
-  color: var(--nd-text-muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
 /* Operational LED Indicator Dot */
-.nd-brand-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--nd-green);
-  box-shadow: 0 0 6px var(--nd-green);
-  animation: nd-pulse-dot 2.5s ease-in-out infinite;
-  display: inline-block;
-  flex-shrink: 0;
-}
 
 /* Opacity and scale only (the glow stays put): the compositor runs it without repainting. */
 @keyframes nd-pulse-dot {
@@ -320,11 +267,6 @@ body {
     opacity: 0.4;
     transform: scale(0.9);
   }
-}
-
-.nd-brand strong {
-  color: var(--nd-text);
-  font-weight: 500;
 }
 
 .nd-search {
@@ -372,89 +314,15 @@ body {
   }
 }
 
-.nd-btn {
-  padding: 0 12px;
-  border-radius: 6px;
-  border: 1px solid var(--nd-card-border);
-  background: var(--nd-card-bg);
-  color: var(--nd-text-muted);
-  cursor: pointer;
-  transition: background var(--nd-transition), color var(--nd-transition), border-color var(--nd-transition), transform var(--nd-transition);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  font: var(--nd-type-detail-strong);
-  height: 36px;
-  box-sizing: border-box;
-}
-
-.nd-btn:hover {
-  color: var(--nd-text);
-  background: var(--nd-card-bg);
-  border-color: var(--nd-card-hover-border);
-  filter: brightness(1.1);
-}
-
-.nd-btn-active {
-  background: var(--nd-accent) !important;
-  border-color: var(--nd-accent) !important;
-  color: #000 !important;
-}
-
-.nd-btn-accent {
-  background: var(--nd-accent);
-  border-color: var(--nd-accent);
-  color: #000;
-  font: var(--nd-type-detail-strong);
-}
-
-.nd-btn-accent:hover {
-  opacity: 0.9;
-}
-
 /* Inside widgets and on maps: the same button, smaller (one size for every widget). */
-.nd-btn.nd-btn-compact {
-  height: 28px;
-  padding: 0 10px;
-  font: var(--nd-type-detail-strong);
-  gap: 6px;
-}
 
 /* Enhanced Distinct Hitboxes for Edit Icons */
-.nd-action-icon {
-  background: transparent;
-  border: 1px solid var(--nd-card-border);
-  color: var(--nd-text-muted);
-  cursor: pointer;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  margin: 0;
-  border-radius: 6px;
-  transition: all var(--nd-transition);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nd-action-icon:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--nd-text-muted);
-  color: var(--nd-text);
-}
 
 /* + Add buttons → GREEN */
-.nd-action-icon.success { color: var(--nd-green); border-color: color-mix(in srgb, var(--nd-green) 30%, transparent); }
-.nd-action-icon.success:hover { background: color-mix(in srgb, var(--nd-green) 15%, transparent); border-color: var(--nd-green); color: var(--nd-green); }
 
 /* Pencil/Edit buttons → BLUE */
-.nd-action-icon.accent { color: var(--nd-blue); border-color: color-mix(in srgb, var(--nd-blue) 30%, transparent); }
-.nd-action-icon.accent:hover { background: color-mix(in srgb, var(--nd-blue) 15%, transparent); border-color: var(--nd-blue); color: var(--nd-blue); }
 
 /* Trash/Delete buttons → RED */
-.nd-action-icon.danger { color: var(--nd-red); border-color: color-mix(in srgb, var(--nd-red) 30%, transparent); }
-.nd-action-icon.danger:hover { background: color-mix(in srgb, var(--nd-red) 15%, transparent); border-color: var(--nd-red); color: var(--nd-red); }
 
 /* ==================== SECRET BANNER ==================== */
 
@@ -1412,36 +1280,6 @@ body {
 }
 
 /* Host selector */
-.nd-host-selector {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.nd-host-btn {
-  padding: 6px 12px;
-  border-radius: 6px;
-  font: var(--nd-type-detail-strong);
-  color: var(--nd-text-muted);
-  background: var(--nd-card-bg);
-  border: 1px solid var(--nd-card-border);
-  cursor: pointer;
-  transition: all var(--nd-transition);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.nd-host-btn:hover {
-  border-color: var(--nd-card-hover-border);
-  color: var(--nd-text);
-}
-
-.nd-host-btn--active {
-  border-color: var(--nd-accent);
-  color: var(--nd-text);
-  background: rgba(0, 229, 255, 0.06);
-}
 
 /* Docker detail panel */
 .nd-docker-detail {
@@ -1499,18 +1337,8 @@ body {
   margin-top: 2px;
 }
 
-.nd-mobile-only {
-  display: none !important;
-}
-
 /* Responsive Docker */
 @media (max-width: 960px) {
-
-  .nd-mobile-only {
-    display: inline-flex !important;
-    gap: 8px;
-    align-items: center;
-  }
 
   .nd-docker-tabs {
     width: 100% !important;
@@ -1524,58 +1352,9 @@ body {
     justify-content: center;
   }
 
-  .nd-desktop-only {
-    display: none !important;
-  }
-
   .nd-mobile-scroll {
     max-height: 55svh !important;
     overflow-y: auto !important;
-  }
-
-  .nd-responsive-table, .nd-responsive-table tbody, .nd-responsive-table tr, .nd-responsive-table td {
-    display: block;
-    width: 100%;
-  }
-
-  .nd-responsive-table thead {
-    display: none;
-  }
-
-  .nd-responsive-table tr {
-    margin-bottom: 8px;
-    padding: 10px;
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 6px;
-    border: 1px solid var(--nd-card-border) !important;
-    position: relative;
-  }
-
-  .nd-responsive-table td {
-    padding: 4px 0 !important;
-    text-align: left !important;
-    border: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: 28px;
-  }
-
-  .nd-responsive-table td:has(input[type="checkbox"]) {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    width: auto;
-    padding: 0 !important;
-    flex-direction: column;
-    gap: 6px;
-    align-items: center;
-  }
-
-  .nd-responsive-table input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
-    cursor: pointer;
   }
 }
 
@@ -1634,7 +1413,7 @@ body {
 }
 
 /* Default button behaviors for drilldown */
-.nd-settings-back-btn,
+
 .nd-settings-sidebar-close-btn {
   display: none !important;
 }
@@ -1675,9 +1454,6 @@ body {
     display: flex !important;
     width: 100% !important;
     height: 100% !important;
-  }
-  .nd-settings-modal--detail .nd-settings-back-btn {
-    display: flex !important;
   }
 
   .nd-settings-content {
@@ -1940,19 +1716,6 @@ body {
 }
 
 /* Spotlight Silver: Métallique Premium */
-.nd-title-anim-spotlight-silver strong {
-  background: linear-gradient(
-    110deg,
-    var(--nd-text-muted) 35%,
-    var(--nd-text) 50%,
-    var(--nd-text-muted) 65%
-  );
-  background-size: 200% auto;
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: spotlightSweep 3.5s linear infinite;
-}
 
 /* ============================================================
    WEATHER ANIMATIONS
@@ -2121,22 +1884,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
 }
 
 /* Mobile Edit Actions Toolbar */
-.nd-mobile-edit-toolbar {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .nd-mobile-edit-toolbar {
-    display: flex;
-    padding: 0 12px;
-    background: transparent;
-    border: none;
-    width: 100%;
-    box-sizing: border-box;
-    z-index: 10;
-    margin-bottom: 16px;
-  }
-}
 
 /* ==================== UNIVERSAL PAGES ====================
    Every page is one free grid (GridStack): 24 columns, 16 px rows, 16 px
@@ -2261,13 +2008,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
 .nd-page-empty-hint { max-width: 34ch; font: var(--nd-type-note); color: var(--nd-text-dimmed); }
 .nd-page-empty-viewer { margin: 14vh 0 0; text-align: center; font: var(--nd-type-body); color: var(--nd-text-muted); }
 
-.nd-page-narrow-note {
-  margin: 0 0 12px;
-  font: var(--nd-type-detail);
-  color: var(--nd-text-muted);
-  text-align: center;
-}
-
 .nd-page-load-error {
   margin: 0 20px 16px;
   padding: 10px 14px;
@@ -2280,40 +2020,11 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
 /* ---- Editing ----
    The page stays as it is; widgets get a discreet outline, can be grabbed
    anywhere and resized from their sides. */
-.nd-page-icon-button {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--nd-text-muted);
-  cursor: pointer;
-  transition: background var(--nd-transition), color var(--nd-transition);
-}
 
-.nd-page-icon-button:hover:not(:disabled) {
-  color: var(--nd-text);
-  background: color-mix(in srgb, var(--nd-text) 10%, transparent);
-}
 
-.nd-page-icon-button:focus-visible,
 .nd-page-library-card:focus-visible {
   outline: 2px solid var(--nd-accent);
   outline-offset: 2px;
-}
-
-.nd-page-icon-button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.nd-page-icon-button--danger:hover:not(:disabled) {
-  color: var(--nd-red);
-  background: color-mix(in srgb, var(--nd-red) 14%, transparent);
 }
 
 .nd-page-grid--editing > .grid-stack-item > .grid-stack-item-content {
@@ -2466,10 +2177,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   display: contents;
 }
 
-.nd-page-widget-actions .nd-action-icon {
-  margin: 0 !important;
-}
-
 /* Keep titles clear of the controls (their width is measured). */
 .nd-page-widget--editing .nd-section-title,
 .nd-page-widget--editing .nd-category-title,
@@ -2557,10 +2264,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
 }
 
-.nd-page-editor-bar .nd-btn {
-  height: 32px;
-}
-
 .nd-page-editor-status {
   display: inline-flex;
   align-items: center;
@@ -2609,10 +2312,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
 .nd-page-editor-alert-actions {
   display: flex;
   gap: 6px;
-}
-
-.nd-page-editor-alert-actions .nd-btn {
-  height: 28px;
 }
 
 /* ---- Widget library ---- */
@@ -2749,7 +2448,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   color: var(--nd-text-muted);
   font: var(--nd-type-note);
 }
-.nd-page-library-footer .nd-btn { height: 34px; }
 .nd-page-library-card--new {
   border-style: dashed;
   background: transparent;
@@ -2895,26 +2593,6 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   align-items: center;
 }
 .nd-page-settings-create-row .nd-input { flex: 1 1 200px; min-width: 0; }
-.nd-page-settings-create { flex: none; height: 38px; gap: 6px; }
-
-.nd-page-settings-icon {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  border: 1px solid var(--nd-card-border);
-  background: var(--nd-subcard-bg, rgba(255, 255, 255, 0.03));
-  font-size: var(--nd-fs-head-s);
-  cursor: pointer;
-}
-
-.nd-page-settings-icon:focus-visible {
-  outline: 2px solid var(--nd-accent);
-  outline-offset: 2px;
-}
 
 .nd-page-settings-list {
   list-style: none;
@@ -3059,39 +2737,13 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
 .nd-header-tab-icon { display: flex; align-items: center; }
 .nd-header-tab-name { font: var(--nd-type-nav); }
 .nd-header-tab-link.is-active .nd-header-tab-name { font: var(--nd-type-body-strong); }
-.nd-header-tab-rename {
-  position: absolute;
-  top: -6px;
-  right: -2px;
-  display: inline-flex;
-  padding: 3px;
-  border: none;
-  color: var(--nd-text-dimmed);
-  background: none;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s ease, color 0.15s ease;
-}
+.nd-header-tab-rename { position: absolute; top: -7px; right: -4px; opacity: 0; }
 /* The bin mirrors the pencil, on the other side of the name. */
-.nd-header-tab-delete {
-  position: absolute;
-  top: -6px;
-  left: -2px;
-  display: inline-flex;
-  padding: 3px;
-  border: none;
-  color: var(--nd-text-dimmed);
-  background: none;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s ease, color 0.15s ease;
-}
+.nd-header-tab-delete { position: absolute; top: -7px; left: -4px; opacity: 0; }
 /* Hidden, they take no clicks: a neighbour's invisible bin never catches the pencil's click. */
 .nd-header-tab-rename, .nd-header-tab-delete { pointer-events: none; }
 .nd-header-tab:hover .nd-header-tab-rename, .nd-header-tab-rename:focus-visible,
 .nd-header-tab:hover .nd-header-tab-delete, .nd-header-tab-delete:focus-visible { opacity: 1; pointer-events: auto; }
-.nd-header-tab-rename:hover { color: var(--nd-text); }
-.nd-header-tab-delete:hover { color: var(--nd-red); }
 @media (hover: none) { .nd-header-tab-rename, .nd-header-tab-delete { opacity: 1; pointer-events: auto; } }
 .nd-header-tab-input {
   margin: 0 12px;
@@ -3103,23 +2755,7 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   background: transparent;
   font: var(--nd-type-nav);
 }
-.nd-header-tab-add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  color: var(--nd-text-dimmed);
-  background: none;
-  cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
-}
-.nd-header-tab-add:hover:not(:disabled) { color: var(--nd-text); background: color-mix(in srgb, var(--nd-text) 8%, transparent); }
 
 /* Icons chosen in the icon window (emoji, symbol or imported logo). */
 .nd-icon-glyph { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; line-height: 1; }
 img.nd-icon-glyph { border-radius: 4px; }
-.nd-icon-import { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 38px; flex-shrink: 0; cursor: pointer; }

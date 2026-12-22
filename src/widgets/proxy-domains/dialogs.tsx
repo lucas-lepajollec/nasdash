@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check, Copy, Plus, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { Category } from '@/lib/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
 import { copyText } from '@/lib/clipboard';
@@ -65,8 +66,8 @@ export function AddNamesDialog({ domain, routes, pending, categories, onChange, 
           onClose={onClose}
           width={560}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Fermer')}</button>
-            <button type="button" className="nd-btn nd-btn-accent" disabled={pending.length === 0} onClick={onShowConfig}>{t('widgets.proxy.showConfigCount', { count: pending.length })}</button>
+            <Button onClick={onClose}>{t('Fermer')}</Button>
+            <Button variant="primary" disabled={pending.length === 0} onClick={onShowConfig}>{t('widgets.proxy.showConfigCount', { count: pending.length })}</Button>
           </>}
         >
           <form className="ndc-form" onSubmit={event => { event.preventDefault(); add(); }}>
@@ -91,7 +92,7 @@ export function AddNamesDialog({ domain, routes, pending, categories, onChange, 
               <span className="ndw-pxy-preview-text">
                 <span>https://{label || '…'}.{domain}</span><ArrowRight size={12} aria-hidden="true" /><span>{url ?? '…'}</span>
               </span>
-              <button type="submit" className="nd-btn" disabled={!!problem}><Plus size={13} aria-hidden="true" />{t('widgets.proxy.addToList')}</button>
+              <Button type="submit" disabled={!!problem}><Plus />{t('widgets.proxy.addToList')}</Button>
             </div>
             {(tried || taken) && problem && <p className="ndw-note ndw-down" role="alert">{t(problem, { name: host })}</p>}
           </form>
@@ -103,7 +104,7 @@ export function AddNamesDialog({ domain, routes, pending, categories, onChange, 
                   <li key={name.id}>
                     <span className="ndw-pxy-waiting-name">{name.host}</span>
                     <span className="ndw-pxy-waiting-target">{name.target}</span>
-                    <button type="button" className="ndc-icon-button" onClick={() => onChange(pending.filter(item => item.id !== name.id))} aria-label={t('widgets.proxy.remove', { name: name.host })} title={t('widgets.proxy.remove', { name: name.host })}><X size={13} /></button>
+                    <IconButton label={t('widgets.proxy.remove', { name: name.host })} size="m" tone="danger" onClick={() => onChange(pending.filter(item => item.id !== name.id))}><X /></IconButton>
                   </li>
                 ))}
               </ul>
@@ -135,8 +136,8 @@ export function ConfigDialog({ provider, names, onClose }: { provider: ProxyDoma
           onClose={onClose}
           width={620}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Fermer')}</button>
-            <button type="button" className="nd-btn nd-btn-accent" onClick={() => void copy()}>{copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}{copied ? t('widgets.proxy.copied') : t('widgets.proxy.copy')}</button>
+            <Button onClick={onClose}>{t('Fermer')}</Button>
+            <Button variant="primary" onClick={() => void copy()}>{copied ? <Check /> : <Copy />}{copied ? t('widgets.proxy.copied') : t('widgets.proxy.copy')}</Button>
           </>}
         >
           {provider === 'npm' ? (

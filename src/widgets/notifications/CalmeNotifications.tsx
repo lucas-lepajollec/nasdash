@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { NotificationItem, NotificationsSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -148,9 +149,7 @@ function Notifications({ data, settings, widgetId }: { data: NotificationsSummar
         </div>
       ))}
       {hidden > 0 && (
-        <button type="button" className="ndw-upd-more" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
-          {expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}
-        </button>
+        <Button variant="link" size="s" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>{expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}</Button>
       )}
     </div>
   );
