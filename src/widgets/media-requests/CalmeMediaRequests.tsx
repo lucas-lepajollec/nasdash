@@ -73,7 +73,7 @@ function Requests({ data, tools, settings }: { data: MediaRequestsSummary; tools
         </Figures>
       )}
       {requests.length === 0
-        ? <WidgetState small title={pick(settings.filter, FILTERS, 'all') === 'pending' ? t('widgets.requests.nonePending') : t('widgets.requests.none')} />
+        ? <WidgetState title={pick(settings.filter, FILTERS, 'all') === 'pending' ? t('widgets.requests.nonePending') : t('widgets.requests.none')} />
         : <ul className="ndw-req-list">{requests.map(request => <Request key={request.id} request={request} posters={settings.posters !== false} control={data.canControl === true} tools={tools} onDecide={action => setAsking({ request, action })} />)}</ul>}
       {hidden > 0 && (
         <Button variant="link" size="s" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>{expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}</Button>

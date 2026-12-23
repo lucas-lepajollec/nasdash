@@ -33,7 +33,7 @@ export default function CalmePhotoStats({ widgetId, settings, editMode, isVisibl
   const { config } = useConfig();
   const { user } = useAuth();
   const connection = chosenConnection(config?.integrations, PHOTO_STATS_TYPES, settings.integrationId);
-  const { data, error, mutate, stale } = useWidgetData<PhotoStatsResponse>('/api/widgets/photos/stats', widgetId, settings, { refreshMs: 10 * 60_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<PhotoStatsResponse>('/api/widgets/photos/stats', widgetId, settings, { refreshMs: 10 * 60_000, isVisible, method: 'GET', enabled: !!connection });
   const number = useMemo(() => new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }), [locale]);
   const bytes = useByteFormat();
   const title = t('widget.photos-stats.name');
@@ -64,7 +64,8 @@ export default function CalmePhotoStats({ widgetId, settings, editMode, isVisibl
           )}
         </WidgetSettingsButton>
       )}
-      <div className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <SetupGuide kind="photos" />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 56 }} /><span className="ndw-skeleton-row" style={{ height: 80 }} /></div>

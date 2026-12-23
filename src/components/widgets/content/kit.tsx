@@ -2,7 +2,7 @@
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pencil, RotateCcw, Settings2, Unplug } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pencil, RotateCcw, Settings2 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { demoFetch } from '@/lib/demoTransport';
@@ -16,7 +16,8 @@ import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Chip, Chips, Choices, Segmented } from '@/components/ui/Choices';
-import { WidgetState } from '@/components/ui/WidgetState';
+import { OfflineLine, WidgetState } from '@/components/ui/WidgetState';
+export { useRelativeTime } from './relativeTime';
 
 /**
  * Shared pieces of the content widgets (RSS, markets, quotes, DNS, photos,
@@ -46,6 +47,7 @@ async function readJson<T>(response: Response): Promise<T> {
  */
 export function useWidgetData<T>(route: string, widgetId: string, settings: WidgetSettings, options: { refreshMs: number | ((data: T | undefined) => number); isVisible?: boolean; method?: 'GET' | 'POST'; params?: Record<string, string>; body?: Record<string, unknown>; enabled?: boolean }) {
   const { user } = useAuth();
+  const { t } = useI18n();
   const admin = user?.role === 'admin';
   const method = options.method ?? 'POST';
   const draft = admin ? settings : undefined;
@@ -75,25 +77,27 @@ export function useWidgetData<T>(route: string, widgetId: string, settings: Widg
     dedupingInterval: 5_000,
     errorRetryCount: 2,
   });
-  // A setting changed and the new answer is on its way: the shown data is the previous one's.
-  return Object.assign(result, { stale: result.isLoading && result.data !== undefined });
-}
-
-/** "3 min", "2 h", "5 d": the age of a date, short, in the interface language. */
-export function useRelativeTime() {
-  const { locale } = useI18n();
-  const format = useMemo(() => new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' }), [locale]);
-  return (time: number | undefined, now = Date.now()) => {
-    if (!time) return '';
-    const seconds = Math.round((time - now) / 1000);
-    const abs = Math.abs(seconds);
-    if (abs < 60) return format.format(Math.round(seconds), 'second');
-    if (abs < 3600) return format.format(Math.round(seconds / 60), 'minute');
-    if (abs < 86_400) return format.format(Math.round(seconds / 3600), 'hour');
-    if (abs < 86_400 * 30) return format.format(Math.round(seconds / 86_400), 'day');
-    if (abs < 86_400 * 365) return format.format(Math.round(seconds / (86_400 * 30)), 'month');
-    return format.format(Math.round(seconds / (86_400 * 365)), 'year');
-  };
+  // `is-stale`: a setting changed and the new answer is on its way, the shown data is the previous one's.
+  // `is-offline`: the source stopped answering, the shown data is the last it gave (with an <OfflineLine />).
+  const shown = result.data !== undefined;
+  // The server says the same when it answers with what it had kept.
+  const kept = (result.data as { offline?: { error: string; parameters?: Record<string, string | number> } } | undefined)?.offline;
+  const failed = !!result.error;
+  const offline = shown && !result.isLoading && (failed || !!kept);
+  const reason = result.error instanceof WidgetDataError ? { error: result.error.key, parameters: result.error.parameters } : failed ? undefined : kept;
+  // SWR stops its rhythm at the first error: ask again until the source is back.
+  const { mutate } = result;
+  useEffect(() => {
+    if (!failed || key === null || options.isVisible === false) return;
+    const timer = window.setInterval(() => void mutate(), 30_000);
+    return () => window.clearInterval(timer);
+  }, [failed, key === null, options.isVisible, mutate]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fetchedAt = (result.data as { fetchedAt?: unknown } | undefined)?.fetchedAt;
+  return Object.assign(result, {
+    stale: result.isLoading && shown,
+    boxClass: offline ? 'is-offline' : result.isLoading && shown ? 'is-stale' : '',
+    offlineLine: offline ? <OfflineLine since={typeof fetchedAt === 'number' ? fetchedAt : undefined} reason={reason && t(reason.error, reason.parameters)} /> : null,
+  });
 }
 
 /** The ✎ of a content widget in edit mode, and its dialog (nothing saved until "Save"). */
@@ -202,7 +206,7 @@ export function DataError({ error, onRetry }: { error: WidgetDataError | Error; 
   const { t } = useI18n();
   const key = error instanceof WidgetDataError ? error.key : 'widgets.error.network';
   return (
-    <WidgetState error icon={<Unplug />} title={t(key, error instanceof WidgetDataError ? error.parameters : undefined)}>
+    <WidgetState error title={t(key, error instanceof WidgetDataError ? error.parameters : undefined)}>
       {onRetry && <Button size="s" onClick={onRetry}><RotateCcw />{t('Réessayer')}</Button>}
     </WidgetState>
   );
@@ -479,6 +483,7 @@ export function PagedList<T>({ items, perPage, autoScroll = false, keyOf, render
   const [page, setPage] = useState(0);
   const loop = autoScroll && items.length > perPage;
   const track = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ height: number; shift: number } | null>(null);
   const pages = Math.max(1, Math.ceil(items.length / perPage));
   const current = Math.min(page, pages - 1);
@@ -494,6 +499,9 @@ export function PagedList<T>({ items, perPage, autoScroll = false, keyOf, render
       const top = children[0].offsetTop;
       const height = (children[Math.min(perPage, children.length - 1)]?.offsetTop ?? top) - top;
       const shift = children[looped.length].offsetTop - top;
+      // At once too: the page may measure this widget before React draws the new size, and
+      // would keep the height of the whole list unrolled.
+      if (frame.current && height > 0) frame.current.style.height = `${height}px`;
       setSize(previous => previous && previous.height === height && previous.shift === shift ? previous : { height, shift });
     };
     measure();
@@ -507,7 +515,7 @@ export function PagedList<T>({ items, perPage, autoScroll = false, keyOf, render
   if (loop) {
     const rows = [...looped, ...looped].map((item, index) => ({ item, key: `${index}:${keyOf(item)}` }));
     return (
-      <div className="ndw-loop" style={{ height: size?.height || undefined, '--ndw-loop-shift': `${size?.shift ?? 0}px`, '--ndw-loop-time': `${Math.max(8, (size?.shift ?? 0) / 26)}s` } as React.CSSProperties}>
+      <div ref={frame} className="ndw-loop" style={{ height: size?.height || undefined, '--ndw-loop-shift': `${size?.shift ?? 0}px`, '--ndw-loop-time': `${Math.max(8, (size?.shift ?? 0) / 26)}s` } as React.CSSProperties}>
         <div ref={track} className={`ndw-loop-track ${size ? 'is-running' : ''}`}>{render(rows)}</div>
       </div>
     );

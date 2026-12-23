@@ -8,10 +8,10 @@ import { readConfig } from '@/lib/config';
 import type { IntegrationInstance } from '@/lib/types';
 import { TtlCache } from '@/lib/widgetData/cache';
 import type { VpnTunnelSummary } from '@/lib/widgetData/contracts';
-import { boundedJson, demoVpn, queryDraft, resolveServiceWidget, serviceFailure, serviceIdentity, ServiceError } from '@/lib/widgetData/services';
+import { boundedJson, demoVpn, queryDraft, resolveServiceWidget, offlineNote, serviceFailure, serviceIdentity, ServiceError } from '@/lib/widgetData/services';
 export const dynamic = 'force-dynamic';
 const headers = { 'Cache-Control': 'private, no-store' };
-const summaries = new TtlCache<VpnTunnelSummary>(10_000, 200, 120_000);
+const summaries = new TtlCache<VpnTunnelSummary>(10_000, 200, 86_400_000);
 // Containers change rarely: read the Docker hosts at most twice a minute, shared by every VPN widget.
 const services = new TtlCache<Pick<VpnTunnelSummary, 'services' | 'detached'> | null>(30_000, 50, 300_000);
 /** Only for viewers who may read the containers themselves; never fails the widget. */
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
     const { instance, principal } = resolved;
     const canControl = principal.role === 'admin' || isDemoMode();
     const summary = isDemoMode() ? demoVpn(instance) : await withServices(await summaries.get(key(serviceIdentity(instance)), () => collectGluetun(instance)), instance, principal);
-    return NextResponse.json({ ...summary, canControl }, { headers });
+    return NextResponse.json({ ...summary, ...offlineNote(isDemoMode() ? undefined : summaries.failure(key(serviceIdentity(instance)))), canControl }, { headers });
   } catch (error) { const response = serviceFailure(error); response.headers.set('Cache-Control', headers['Cache-Control']); return response; }
 }
 /** Restart the tunnel: administrators only, same origin and CSRF checks as the other widget actions. */

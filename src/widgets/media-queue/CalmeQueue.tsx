@@ -15,7 +15,6 @@ import { Track } from '@/components/widgets/media/visual';
 import { ArrSetup, chosenSources, FailuresNote, SourcesField, useByteFormat, useConnections, useEta } from '@/components/widgets/media/arr';
 import { Switch } from '@/components/ui/Checks';
 import { Figure, Figures } from '@/components/ui/Parts';
-import { WidgetState } from '@/components/ui/WidgetState';
 
 const PROBLEMS = new Set<QueueItem['status']>(['warning', 'failed']);
 const posterOf = (item: { id: string; kind: QueueItem['kind']; title: string; subtitle?: string; poster?: string }) =>
@@ -39,7 +38,7 @@ export default function CalmeQueue({ widgetId, settings, editMode, isVisible, on
   const { t } = useI18n();
   const connections = useConnections(LIBRARY_ARR_TYPES);
   const sources = chosenSources(connections, settings);
-  const { data, error, mutate, stale } = useWidgetData<QueueResponse>('/api/widgets/arr/queue', widgetId, settings, { refreshMs: 10_000, isVisible, method: 'GET', enabled: sources.length > 0 });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<QueueResponse>('/api/widgets/arr/queue', widgetId, settings, { refreshMs: 10_000, isVisible, method: 'GET', enabled: sources.length > 0 });
   const [box, width] = useBoxWidth<HTMLDivElement>();
   const title = t('widget.media-queue.name');
   const items = data?.items ?? [];
@@ -80,7 +79,8 @@ export default function CalmeQueue({ widgetId, settings, editMode, isVisible, on
           )}
         </WidgetSettingsButton>
       )}
-      <div ref={box} className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div ref={box} className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connections.length ? <ArrSetup kind="arr" />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true">{[0, 1, 2].map(row => <span key={row} className="ndw-skeleton-row" />)}</div>
@@ -156,7 +156,10 @@ function Arrived({ recent, width, columns }: { recent: ImportedItem[]; width: nu
   const code = useCode();
   return (
     <div className="ndw-mx-stack">
-      <WidgetState title={t('widgets.arr.allArrived')} text={t('widgets.arr.queueEmpty')} />
+      <div className="ndw-mx-empty">
+        <span className="ndw-mx-calm">{t('widgets.arr.allArrived')}</span>
+        <span className="ndw-mx-meta">{t('widgets.arr.queueEmpty')}</span>
+      </div>
       {recent.length > 0 && (
         <div className="ndw-mx-section">
           <span className="ndw-mx-label">{t('widgets.arr.lastImports')}</span>

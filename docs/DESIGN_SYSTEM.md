@@ -237,15 +237,21 @@ Before a change is done, look at it **under the pointer and in edit mode** too, 
 
 ## Empty, unreachable, waiting
 
+A widget keeps its own shape first. What it says about what is missing takes one
+or two lines inside it, aligned like its content: never a screen of its own, an
+icon or centred text.
+
 | | How |
 | --- | --- |
-| nothing connected yet | `<SetupGuide kind />`: what it will show, what to connect, a small button that opens the right settings |
-| nothing to show | `<WidgetState title text />`: the widget's own icon (its page gives it), one sentence, and what to do when there is something to do |
-| unreachable, connection removed | `<DataError />`, `<ConnectionGone />` or `<WidgetState error icon={<Unplug />} />`: the icon in red, the sentence in the text colour, "Try again" |
-| nothing found by a search, nothing in one part of a widget | `<WidgetState small />`: one quiet line |
+| something you write (notes, to-do, countdown) | the widget as usual, with a quiet line where the text will be |
+| a list with nothing in it | the widget as usual (its search, its figures), and `<WidgetState title />` where the rows would be |
+| nothing connected yet | `<SetupGuide kind />`: what it will show, what to connect, a small button at the end of the line that opens the right settings |
+| the source stops answering, its data is on screen | **the data stays**, without colour: `boxClass` and `offlineLine` of `useWidgetData` (a red dot and since when) |
+| a machine that is off | its measures stay at their last values (kept by the server too), greyed; its dot turns red and its line says since when. Never answered: the same measures, with a dash |
+| unreachable, and nothing was ever read | `<DataError />`: a red dot, the reason, "Try again" at the end of the line |
 | loading for the first time | `<WidgetLoading rows />`: the outline of what comes, never a spinner alone |
 
-A widget never disappears because it is empty, and never shows a search field or figures at 0 over an error. The icon of a widget is a `lucide:` symbol in its definition, drawn by `<WidgetIcon type />`.
+A widget never disappears because it is empty. The icon of a widget in the library is a `lucide:` symbol in its definition, drawn by `<WidgetIcon type />`.
 
 ## Fields
 

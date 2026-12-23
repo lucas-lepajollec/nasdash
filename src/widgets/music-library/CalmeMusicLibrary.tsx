@@ -19,7 +19,7 @@ export default function CalmeMusicLibrary({ widgetId, settings = {}, editMode, i
 }) {
   const { t, locale } = useI18n();
   const connection = useMusicConnection(settings);
-  const { data, error, mutate, stale } = useWidgetData<MusicLibraryResponse>('/api/widgets/music/library', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<MusicLibraryResponse>('/api/widgets/music/library', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: !!connection });
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const title = t('widget.music-library.name');
   const show = (part: typeof PARTS[number]) => settings[part] !== false;
@@ -43,7 +43,8 @@ export default function CalmeMusicLibrary({ widgetId, settings = {}, editMode, i
           )}
         </WidgetSettingsButton>
       )}
-      <div className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <MusicSetup settings={settings} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 56 }} /><span className="ndw-skeleton-row" style={{ height: 100 }} /></div>

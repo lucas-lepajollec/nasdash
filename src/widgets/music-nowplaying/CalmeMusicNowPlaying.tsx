@@ -42,7 +42,7 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
 }) {
   const { t } = useI18n();
   const connection = useMusicConnection(settings);
-  const { data, error, mutate, stale } = useWidgetData<MusicNowPlayingResponse>('/api/widgets/music/now-playing', widgetId, settings, { refreshMs: 10_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<MusicNowPlayingResponse>('/api/widgets/music/now-playing', widgetId, settings, { refreshMs: 10_000, isVisible, method: 'GET', enabled: !!connection });
   const [box, width] = useBoxWidth<HTMLDivElement>();
   const sessions = data?.sessions ?? [];
   const now = useNow(isVisible && sessions.some(session => session.state === 'playing'));
@@ -85,7 +85,8 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
           )}
         </WidgetSettingsButton>
       )}
-      <div ref={box} className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div ref={box} className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <MusicSetup settings={settings} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 150 }} /></div>

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, Unplug } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { WidgetState } from '@/components/ui/WidgetState';
 import { useConfig } from '@/hooks/useConfig';
@@ -70,7 +70,7 @@ export function SetupGuide({ kind }: { kind: SetupKind }) {
   return (
     <WidgetState
       title={t(`setup.${kind}.title`)}
-      text={<>{step.label}{admin && steps.length > 1 && <small>{t('setup.step', { current: index + 1, total: steps.length })}</small>}{!admin && <small>{t('setup.adminOnly')}</small>}</>}
+      text={[step.label, !admin ? t('setup.adminOnly') : steps.length > 1 ? t('setup.step', { current: index + 1, total: steps.length }) : ''].filter(Boolean).join(' · ')}
     >
       {admin && <Button size="s" onClick={step.open}>{step.action}<ArrowRight /></Button>}
     </WidgetState>
@@ -80,5 +80,5 @@ export function SetupGuide({ kind }: { kind: SetupKind }) {
 /** The connection a widget had chosen was removed since. */
 export function ConnectionGone() {
   const { t } = useI18n();
-  return <WidgetState error icon={<Unplug />} title={t('widgets.connectionGone.title')} text={t('widgets.connectionGone.text')} />;
+  return <WidgetState error title={t('widgets.connectionGone.title')} text={t('widgets.connectionGone.text')} />;
 }

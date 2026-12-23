@@ -49,7 +49,7 @@ export function KitWidget<T extends KitSummaryBase>({ widget, widgetId, settings
   const admin = user?.role === 'admin';
   const family = kitFamilyOfWidget(widget)!;
   const connection = chosenConnection(config?.integrations, family.types, settings.integrationId);
-  const { data, error, mutate, stale } = useWidgetData<T>('/api/widgets/kit', widgetId, settings, { refreshMs, isVisible, method: 'GET', params: { widget }, enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<T>('/api/widgets/kit', widgetId, settings, { refreshMs, isVisible, method: 'GET', params: { widget }, enabled: !!connection });
   const [busy, setBusy] = useState<string | null>(null);
   // A pace that depends on the data (an update running) is followed answer by answer: the interval SWR already
   // planned would otherwise keep its old pace until it fires.
@@ -86,7 +86,8 @@ export function KitWidget<T extends KitSummaryBase>({ widget, widgetId, settings
           )}
         </WidgetSettingsButton>
       )}
-      <div className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <SetupGuide kind={family.section as SetupKind} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true">{skeleton.map((height, index) => <span key={index} className="ndw-skeleton-row" style={{ height }} />)}</div>

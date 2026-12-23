@@ -207,3 +207,13 @@ export function withFacets(reading: Reading, snapshot: DeviceSnapshot | undefine
   const parts = [detail, ...extra].filter(Boolean);
   return { ...reading, text, detail: parts.length ? parts.join(' · ') : undefined };
 }
+
+/**
+ * A machine that is off and never answered yet: its usual measures, without a
+ * value, so its widget keeps its shape. GPUs are left out: it may have none.
+ */
+export function unknownReadings(metric: MetricId, t: Translate): Reading[] {
+  const label = metric === 'cpu' ? 'CPU' : metric === 'memory' ? 'RAM' : metric === 'temperature' ? t('devices.calme.cpuTemperature')
+    : metric === 'load' ? t('devices.calme.load') : metric === 'network' ? t('devices.calme.network') : metric === 'disk' ? t('devices.calme.disk') : '';
+  return label ? [{ metric, key: `${metric}@unknown`, label, kindLabel: label, text: '–', points: [] }] : [];
+}

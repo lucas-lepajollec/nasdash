@@ -8,6 +8,9 @@ import { DockerHost } from '@/lib/types';
 import { dockerJsonFetcher, readDockerResponse, dockerActionError } from '@/lib/dockerErrorContract';
 import { useI18n } from '@/i18n/I18nProvider';
 
+/** An engine that stopped answering is asked again at a steady pace: its widgets come back by themselves. */
+const RETRY = { onErrorRetry: (_error: unknown, _key: string, _config: unknown, revalidate: (options: { retryCount: number }) => unknown, { retryCount }: { retryCount: number }) => { setTimeout(() => void revalidate({ retryCount }), 10_000); } };
+
 export function getDockerRequestKeys(
   activeHostId: string | null,
   selectedContainerId: string | null,
@@ -36,28 +39,28 @@ export function useDocker(hosts: DockerHost[], enabled = true) {
   const { data: containers, error: containersError, isLoading: containersLoading, mutate: refreshContainers } = useSWR(
     requestKeys.containers,
     dockerJsonFetcher,
-    { refreshInterval: 5000 }
+    { ...RETRY, refreshInterval: 5000 }
   );
 
   // Container detail (only when one is selected)
   const { data: containerDetail, error: detailError, mutate: refreshDetail } = useSWR(
     requestKeys.detail,
     dockerJsonFetcher,
-    { refreshInterval: 3000 }
+    { ...RETRY, refreshInterval: 3000 }
   );
 
   // Images
   const { data: images, error: imagesError, isLoading: imagesLoading, mutate: refreshImages } = useSWR(
     requestKeys.images,
     dockerJsonFetcher,
-    { refreshInterval: 30000 } // Refresh every 30s — images don't change often
+    { ...RETRY, refreshInterval: 30000 } // Refresh every 30s — images don't change often
   );
 
   // Volumes
   const { data: volumes, error: volumesError, isLoading: volumesLoading, mutate: refreshVolumes } = useSWR(
     requestKeys.volumes,
     dockerJsonFetcher,
-    { refreshInterval: 30000 }
+    { ...RETRY, refreshInterval: 30000 }
   );
 
   // Container action

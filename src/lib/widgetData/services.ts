@@ -18,10 +18,19 @@ export class ServiceError extends Error {
     super(key);
   }
 }
-export function serviceFailure(error: unknown): NextResponse {
-  const failure = error instanceof ServiceError ? error : isCertificateError(error)
+function failureOf(error: unknown): ServiceError {
+  return error instanceof ServiceError ? error : isCertificateError(error)
     ? new ServiceError('integrations.error.certificate')
     : new ServiceError('widgets.error.network');
+}
+/** Added to an answer kept from before its source stopped answering: the widget greys it and says why. */
+export function offlineNote(error: unknown): { offline?: { error: string; parameters?: Record<string, string | number> } } {
+  if (error === undefined) return {};
+  const failure = failureOf(error);
+  return { offline: { error: failure.key, ...(failure.parameters ? { parameters: failure.parameters } : {}) } };
+}
+export function serviceFailure(error: unknown): NextResponse {
+  const failure = failureOf(error);
   return NextResponse.json({ error: failure.key, ...(failure.parameters ? { parameters: failure.parameters } : {}) }, { status: failure.status });
 }
 export function serviceUrl(instance: IntegrationInstance, path = ''): string {

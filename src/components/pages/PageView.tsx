@@ -21,7 +21,7 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { List, Plus, Settings2, SquareStack, X } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { WidgetTitleContext, WidgetTitleText, WidgetTitleVisibility } from '@/widgets/calme';
-import { WidgetIcon, WidgetTypeContext } from '@/components/shared/WidgetIcon';
+import { WidgetIcon } from '@/components/shared/WidgetIcon';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { applyPlacements, isHiddenOnMobile, mobileOrder, pushOverlaps, reflowHeights, removeWidget, settleBelow, snapToEdges, snapWidth, widthFormats } from '@/lib/pages/operations';
@@ -834,9 +834,10 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
   useLayoutEffect(() => {
     const el = root.current;
     if (!ready || !el || narrowRef.current) return;
+    const nodes = () => el.querySelectorAll<HTMLElement>('.nd-page-widget[data-widget-id]');
     const next = { ...heightsRef.current };
     let changed = false;
-    el.querySelectorAll<HTMLElement>('.nd-page-widget[data-widget-id]').forEach(node => {
+    nodes().forEach(node => {
       const px = node.getBoundingClientRect().height;
       const id = node.dataset.widgetId;
       if (!id || px < 1) return;
@@ -844,6 +845,11 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       if (next[id] !== rows) { next[id] = rows; changed = true; }
     });
     if (changed) setHeights(next);
+    // Once drawn, again: a widget that settles back to the size it had before the switch
+    // tells no observer, and the ones below would stay where its first size pushed them.
+    let second = 0;
+    const first = requestAnimationFrame(() => { second = requestAnimationFrame(() => nodes().forEach(node => { if (node.dataset.widgetId) measure(node.dataset.widgetId, node.getBoundingClientRect().height); })); });
+    return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
   }, [editable]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Entering or leaving edit mode shows or hides titles, so heights change and
@@ -1107,7 +1113,6 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
       style={editMode ? { '--nd-page-actions-width': `${actionsWidth}px` } as React.CSSProperties : undefined}
     >
       <WidgetActionsSlotContext.Provider value={editMode ? slot : undefined}>
-        <WidgetTypeContext.Provider value={widget.type}>
         <WidgetTitleContext.Provider value={titleContext}>
         {/* Widgets without a title of their own: their name, shown in edit
             mode (dimmed) and outside it only when its eye says so; renamed in place. */}
@@ -1132,7 +1137,6 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
         />
         </WidgetFitContext.Provider>
         </WidgetTitleContext.Provider>
-        </WidgetTypeContext.Provider>
       </WidgetActionsSlotContext.Provider>
       {editMode && onResizeStart && canResizeWidth && (
         <>

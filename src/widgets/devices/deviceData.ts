@@ -20,6 +20,8 @@ export interface DeviceSnapshot {
   error?: string;
   errorParameters?: Record<string, string | number>;
   updatedAt: number;
+  /** The machine is off: when it gave the values below. */
+  lastSeen?: number;
   metrics: Metric[];
   stats?: DeviceStat[];
   vitals: DeviceVitals;
@@ -140,8 +142,8 @@ export function useDevicesData(ids: readonly string[], range: HistoryRange, enab
   const result: Record<string, { data?: DeviceSnapshot; failed?: boolean }> = {};
   for (const id of ids) {
     const entry = entries.get(keyOf(id, range));
-    // Keep history internally for incremental recovery, never present stale readings as live.
-    result[id] = { data: entry?.failed ? undefined : entry?.data, failed: entry?.failed };
+    // Unreachable: the last readings stay, and the widgets draw them as such (greyed, see `stateOf`).
+    result[id] = { data: entry?.data, failed: entry?.failed };
   }
   return result;
 }

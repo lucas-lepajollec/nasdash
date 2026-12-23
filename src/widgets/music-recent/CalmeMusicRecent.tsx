@@ -11,7 +11,6 @@ import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, OrderedChoic
 import { AlbumCard, Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay } from '@/components/widgets/music/player';
 import { Segmented, Tabs } from '@/components/ui/Choices';
-import { WidgetState } from '@/components/ui/WidgetState';
 
 const DISPLAYS = ['grid', 'list'] as const;
 type Page = 'added' | 'albums' | 'tracks';
@@ -34,7 +33,7 @@ export default function CalmeMusicRecent({ widgetId, settings = {}, editMode, is
 }) {
   const { t } = useI18n();
   const connection = useMusicConnection(settings);
-  const { data, error, mutate, stale } = useWidgetData<MusicRecentResponse>('/api/widgets/music/recent', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<MusicRecentResponse>('/api/widgets/music/recent', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: !!connection });
   const [box, width] = useBoxWidth<HTMLDivElement>();
   const title = t('widget.music-recent.name');
   const content = pick(settings.content, CONTENTS, 'added');
@@ -51,7 +50,8 @@ export default function CalmeMusicRecent({ widgetId, settings = {}, editMode, is
           {(draft, change) => <RecentSettings draft={draft} change={change} />}
         </WidgetSettingsButton>
       )}
-      <div ref={box} className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div ref={box} className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <MusicSetup settings={settings} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 140 }} /></div>
@@ -73,7 +73,7 @@ export default function CalmeMusicRecent({ widgetId, settings = {}, editMode, is
 function Albums({ albums, played, widgetId, display, width, columns, canPlay }: { albums: MusicAlbum[]; played: boolean; widgetId: string; display: typeof DISPLAYS[number]; width: number; columns: number; canPlay: boolean }) {
   const { t } = useI18n();
   const relative = useRelativeTime();
-  if (!albums.length) return <WidgetState title={t(played ? 'widgets.music.noPlays' : 'widgets.music.noAlbum')} />;
+  if (!albums.length) return <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t(played ? 'widgets.music.noPlays' : 'widgets.music.noAlbum')}</span></div>;
   const when = (album: MusicAlbum) => (played ? album.playedAt : album.addedAt);
   if (display === 'list') return (
     <ColumnRows columns={columns} className="ndw-mx-lines">
@@ -99,7 +99,7 @@ function Albums({ albums, played, widgetId, display, width, columns, canPlay }: 
 function Tracks({ tracks, widgetId, display, width, columns, canPlay }: { tracks: MusicTrack[]; widgetId: string; display: typeof DISPLAYS[number]; width: number; columns: number; canPlay: boolean }) {
   const { t } = useI18n();
   const relative = useRelativeTime();
-  if (!tracks.length) return <WidgetState title={t('widgets.music.noPlays')} />;
+  if (!tracks.length) return <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t('widgets.music.noPlays')}</span></div>;
   // Covers, like the albums: the track's album art, its title, artist and when it played.
   if (display === 'grid') return (
     <div className="ndw-mx-rail" style={{ '--ndw-cols': Math.max(2, Math.min(8, Math.floor((width + 14) / 124))) } as React.CSSProperties}>

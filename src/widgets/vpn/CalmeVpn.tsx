@@ -29,7 +29,7 @@ export default function CalmeVpn({ widgetId, settings, editMode, isVisible, onUp
   const { t } = useI18n();
   const { config } = useConfig();
   const connection = chosenConnection(config?.integrations, VPN_TUNNEL_TYPES, settings.integrationId);
-  const { data, error, mutate, stale } = useWidgetData<VpnTunnelSummary>('/api/widgets/vpn', widgetId, settings, { refreshMs: 15_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<VpnTunnelSummary>('/api/widgets/vpn', widgetId, settings, { refreshMs: 15_000, isVisible, method: 'GET', enabled: !!connection });
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -72,7 +72,8 @@ export default function CalmeVpn({ widgetId, settings, editMode, isVisible, onUp
           )}
         </WidgetSettingsButton>
       )}
-      <div className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <SetupGuide kind="tunnel" />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 40 }} /><span className="ndw-skeleton-row" style={{ height: 36 }} /></div>

@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     }
     if (!server.image) throw new ServiceError('widgets.error.notFound', 404);
     const image = await server.image(instance, id);
-    if (!/^image\/(png|jpe?g|webp|gif|avif)$/.test(image.contentType)) throw new ServiceError('widgets.error.parse');
-    return new NextResponse(new Uint8Array(image.bytes), { headers: { 'Content-Type': image.contentType, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' } });
+    if (!/^image\/(png|jpe?g|webp|gif|avif|svg\+xml|x-icon)$/.test(image.contentType)) throw new ServiceError('widgets.error.parse');
+    return new NextResponse(new Uint8Array(image.bytes), { headers: { 'Content-Type': image.contentType, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', ...(image.contentType === 'image/svg+xml' ? { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" } : {}) } });
   } catch (error) { return serviceFailure(error); }
 }

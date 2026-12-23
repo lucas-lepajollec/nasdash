@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { imageResourceRows, volumeResourceRows } from '@/lib/dockerResourceList';
 import { DockerResourceBrowser } from './DockerResourceBrowser';
 import { useConfig } from '@/hooks/useConfig';
-import { Play, Square, RotateCcw, Trash2, Terminal, Unplug } from 'lucide-react';
+import { Play, Square, RotateCcw, Trash2, Terminal } from 'lucide-react';
 import { IconPickButton } from '@/components/ui/IconPickButton';
 import EmojiPickerModal from '../../modals/EmojiPickerModal';
 import useSWR from 'swr';
@@ -33,11 +33,11 @@ const fetcher = dockerJsonFetcher;
  * Behaviour and markup are unchanged; only their placement became modular.
  */
 
-export function DockerErrorNotice({ error, compact = false, brief = false }: { error: unknown; compact?: boolean; /** Without the explanation, beside a widget that gives it. */ brief?: boolean }) {
+export function DockerErrorNotice({ error, compact = false }: { error: unknown; compact?: boolean }) {
   const { t } = useI18n();
   const presentation = getDockerErrorPresentation(error);
   return (
-    <div className={compact ? undefined : 'nd-docker-detail'}><WidgetState error icon={<Unplug />} title={t(presentation.title)} text={brief ? undefined : t(presentation.hint)} /></div>
+    <div className={compact ? undefined : 'nd-docker-detail'}><WidgetState error title={t(presentation.title)} text={t(presentation.hint)} /></div>
   );
 }
 

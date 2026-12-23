@@ -11,7 +11,6 @@ import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, OrderedChoic
 import { Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay } from '@/components/widgets/music/player';
 import { Segmented, Tabs } from '@/components/ui/Choices';
-import { WidgetState } from '@/components/ui/WidgetState';
 
 type Page = 'albums' | 'tracks';
 const PAGES: readonly Page[] = ['albums', 'tracks'];
@@ -32,7 +31,7 @@ export default function CalmeMusicTop({ widgetId, settings = {}, editMode, isVis
 }) {
   const { t, locale } = useI18n();
   const connection = useMusicConnection(settings);
-  const { data, error, mutate, stale } = useWidgetData<MusicTopResponse>('/api/widgets/music/top', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<MusicTopResponse>('/api/widgets/music/top', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: !!connection });
   const [box, width] = useBoxWidth<HTMLDivElement>();
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const canPlay = useCanPlay(settings);
@@ -50,7 +49,8 @@ export default function CalmeMusicTop({ widgetId, settings = {}, editMode, isVis
           {(draft, change) => <TopSettings draft={draft} change={change} />}
         </WidgetSettingsButton>
       )}
-      <div ref={box} className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div ref={box} className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <MusicSetup settings={settings} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true">{[0, 1, 2].map(row => <span key={row} className="ndw-skeleton-row" />)}</div>
@@ -80,7 +80,7 @@ interface Row { id: string; cover: React.ReactNode; title: string; sub: string; 
 /** A ranked list: rank, cover, title and line, play, number of plays. */
 function Ranked<T>({ items, columns, number, render }: { items: T[]; columns: number; number: Intl.NumberFormat; render: (item: T, index: number) => Row }) {
   const { t } = useI18n();
-  if (!items.length) return <WidgetState title={t('widgets.music.noPlays')} />;
+  if (!items.length) return <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t('widgets.music.noPlays')}</span></div>;
   return (
     <ColumnRows columns={columns} className="ndw-mx-lines">
       {items.map((item, index) => {

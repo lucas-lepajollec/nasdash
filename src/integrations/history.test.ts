@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { pruneHistory, readHistory, recordSamples, resetHistory, samplesOf, saveHistory, setHistoryFile } from './history';
+import { forgetReading, lastReading, pruneHistory, readHistory, rememberReading, recordSamples, resetHistory, samplesOf, saveHistory, setHistoryFile } from './history';
+import type { Metric } from './types';
 import { demoDeviceHistory } from '@/lib/demoDevices';
 
 const MINUTE = 60_000;
@@ -67,5 +68,21 @@ describe('device history', () => {
     expect(new Set(first['cpu.usage'].map(point => point[1])).size).toBeGreaterThan(20);
     expect(demoDeviceHistory('demo-device-1', '1h', 0, now)).toEqual(first);
     expect(demoDeviceHistory('demo-device-1', '24h', 0, now)['net.rx'].every(point => point[1] >= 0)).toBe(true);
+  });
+
+  it('keeps the last reading of a machine over a restart, and forgets removed machines', () => {
+    const file = path.join(os.tmpdir(), `nasdash-readings-${process.pid}`, 'metrics-history.json');
+    setHistoryFile(file);
+    rememberReading('nas', { metrics: [{ kind: 'cpu', key: 'cpu', percent: 12 } as Metric], at: 1000 });
+    rememberReading('old', { at: 1000 });
+    pruneHistory(['nas']);
+    expect(saveHistory(true)).toBe(true);
+    resetHistory();
+    setHistoryFile(file);
+    expect(lastReading('nas')).toMatchObject({ at: 1000, metrics: [{ key: 'cpu', percent: 12 }] });
+    expect(lastReading('old')).toBeUndefined();
+    forgetReading('nas');
+    expect(lastReading('nas')).toBeUndefined();
+    fs.rmSync(path.dirname(file), { recursive: true, force: true });
   });
 });

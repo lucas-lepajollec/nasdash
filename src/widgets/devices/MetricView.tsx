@@ -16,7 +16,7 @@ export interface Window { start: number; end: number; withSeconds: boolean }
  * chart (values under the pointer, danger threshold dashed). Past its
  * threshold the measure takes the widget's danger colour.
  */
-export function MetricView({ reading, look, display, window, size = 'medium', hideLabel, inline, color: base, chart }: {
+export function MetricView({ reading, look, display, window, size = 'medium', hideLabel, inline, color: base, chart, offline }: {
   reading: Reading;
   look: WidgetLook;
   display: Display;
@@ -30,10 +30,13 @@ export function MetricView({ reading, look, display, window, size = 'medium', hi
   color?: string;
   /** Chart type and height (the measure's by default). */
   chart?: ChartLook;
+  /** The machine is off: its last values, without colour. */
+  offline?: boolean;
 }) {
   const { language, locale } = useI18n();
-  const danger = isDanger(look, reading.metric, reading.value, reading.cores);
-  const color = colorOf(look, reading.metric, reading.value, reading.cores, base);
+  const danger = !offline && isDanger(look, reading.metric, reading.value, reading.cores);
+  const color = offline ? 'var(--nd-text-dimmed)' : colorOf(look, reading.metric, reading.value, reading.cores, base);
+  const off = offline ? ' is-offline' : '';
   const chartLook = chart ?? look.metrics[reading.metric].chart;
   const fill = fillOf(reading.metric, reading.value, reading.cores);
   const threshold = thresholdOf(look, reading.metric);
@@ -49,7 +52,7 @@ export function MetricView({ reading, look, display, window, size = 'medium', hi
 
   if (inline && display === 'ring') {
     return (
-      <div className="ndc-m ndc-m--inline-ring" title={tooltip}>
+      <div className={`ndc-m${off} ndc-m--inline-ring`} title={tooltip}>
         <RingGauge percent={fill} color={color} label={fullName} size={30} text="" unit="" />
         <span className="ndc-m-head">
           {!hideLabel && label()}
@@ -61,7 +64,7 @@ export function MetricView({ reading, look, display, window, size = 'medium', hi
 
   if (inline && display === 'chart') {
     return (
-      <div className="ndc-m ndc-m--inline-chart" title={tooltip}>
+      <div className={`ndc-m${off} ndc-m--inline-chart`} title={tooltip}>
         <span className="ndc-m-head">
           {!hideLabel && label()}
           <span className={`ndc-m-value ${danger ? 'is-danger' : ''}`} style={danger ? { color } : undefined}>{reading.text}</span>
@@ -78,7 +81,7 @@ export function MetricView({ reading, look, display, window, size = 'medium', hi
     // Short names (CPU, RAM) sit in the ring; a machine or disk name goes under it.
     const inside = !reading.owner && reading.label.length <= 5 && ringSize >= 64;
     return (
-      <div className="ndc-m ndc-m--ring" title={tooltip}>
+      <div className={`ndc-m${off} ndc-m--ring`} title={tooltip}>
         <RingGauge percent={fill} color={color} label={inside ? reading.label : ''} size={ringSize} {...(custom ? { text: number, unit: unit.join(' ') } : {})} />
         {!inside && !hideLabel && label('ndc-m-label ndc-m-ring-name')}
         {reading.detail && size !== 'small' && <span className="ndc-m-detail">{reading.detail}</span>}
@@ -101,7 +104,7 @@ export function MetricView({ reading, look, display, window, size = 'medium', hi
 
   if (display === 'bar') {
     return (
-      <div className="ndc-m ndc-m--bar">
+      <div className={`ndc-m${off} ndc-m--bar`}>
         {head}
         <UsageBar percent={fill} color={color} height={4} />
       </div>
@@ -111,12 +114,12 @@ export function MetricView({ reading, look, display, window, size = 'medium', hi
   if (display === 'chart') {
     const percentScale = reading.metric !== 'network' && reading.metric !== 'load';
     return (
-      <div className="ndc-m ndc-m--chart">
+      <div className={`ndc-m${off} ndc-m--chart`}>
         {head}
         <TimeChart
           series={[
             { id: reading.key, label: fullName, color, points: reading.points, area: true },
-            ...(reading.second ? [{ id: `${reading.key}-second`, label: reading.second.label, color: 'var(--ndc-kind-memory)', points: reading.second.points }] : []),
+            ...(reading.second ? [{ id: `${reading.key}-second`, label: reading.second.label, color: offline ? color : 'var(--ndc-kind-memory)', points: reading.second.points }] : []),
           ]}
           start={window.start}
           end={window.end}
@@ -133,9 +136,9 @@ export function MetricView({ reading, look, display, window, size = 'medium', hi
   }
 
   // Figure only (in a row: as small as the other cells).
-  if (inline) return <div className="ndc-m ndc-m--inline-value">{head}</div>;
+  if (inline) return <div className={`ndc-m${off} ndc-m--inline-value`}>{head}</div>;
   return (
-    <div className={`ndc-m ndc-m--value ndc-m--${reading.metric}`} title={tooltip}>
+    <div className={`ndc-m${off} ndc-m--value ndc-m--${reading.metric}`} title={tooltip}>
       {!hideLabel && label()}
       <span className={`ndc-m-big ${danger ? 'is-danger' : ''}`} style={danger ? { color } : undefined}>{reading.text}</span>
       {reading.detail && <span className="ndc-m-detail">{reading.detail}</span>}

@@ -27,18 +27,19 @@ export async function GET(request: NextRequest) {
       ? new NextResponse(null, { status: 307, headers: { ...headers, Location: bundled } })
       : new NextResponse(null, { status: 404, headers });
   }
-  let requested: string;
-  try { requested = httpUrl(params.get('url') ?? '').origin; }
-  catch { return NextResponse.json({ error: 'widgets.error.parse' }, { status: 400, headers }); }
-  // Only the sites of sources an admin saved, for everyone: the address fetched is the
+  // Only the links of sources an admin saved, for everyone: the address fetched is the
   // saved one, read from the config, never the text of this request.
-  const savedUrls = type === 'rss'
-    ? widgetFeeds(resolved?.ok ? resolved.settings : {}, readConfig()).map(feed => feed.url)
-    : (readConfig().settings?.bookmarks ?? []).flatMap(item => item.kind === 'link' && typeof item.url === 'string' ? [item.url] : []);
-  const origin = savedUrls.map(url => { try { return httpUrl(url).origin; } catch { return undefined; } }).find(saved => saved === requested);
-  if (!origin) return NextResponse.json({ error: 'widgets.error.notFound' }, { status: 404, headers });
+  let requested: string, origin: string;
+  try { const url = httpUrl(params.get('url') ?? ''); requested = `${url.origin}${url.pathname}`; origin = url.origin; }
+  catch { return NextResponse.json({ error: 'widgets.error.parse' }, { status: 400, headers }); }
+  const saved = (type === 'rss'
+    ? widgetFeeds(resolved?.ok ? resolved.settings : {}, readConfig()).map(feed => ({ url: feed.url, title: undefined as string | undefined }))
+    : (readConfig().settings?.bookmarks ?? []).flatMap(item => item.kind === 'link' && typeof item.url === 'string' ? [{ url: item.url, title: item.title }] : []))
+    .flatMap(link => { try { const url = httpUrl(link.url); return [{ ...link, origin: url.origin, page: `${url.origin}${url.pathname}` }]; } catch { return []; } });
+  const link = saved.find(candidate => candidate.page === requested) ?? saved.find(candidate => candidate.origin === origin);
+  if (!link) return NextResponse.json({ error: 'widgets.error.notFound' }, { status: 404, headers });
   try {
-    const icon = await loadFavicon(origin);
+    const icon = await (type === 'rss' ? loadFavicon(link.origin) : loadFavicon(link.page, link.title));
     if (!icon) return new NextResponse(null, { status: 404, headers });
     return new NextResponse(new Uint8Array(icon.bytes), { headers: {
       'Cache-Control': 'private, max-age=604800, immutable', 'Content-Type': icon.contentType, 'X-Content-Type-Options': 'nosniff',

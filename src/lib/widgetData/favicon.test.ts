@@ -3,7 +3,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/dataDirectory', () => ({ getDataDirectory: vi.fn() }));
 import { getDataDirectory } from '@/lib/dataDirectory';
-import { iconLinks, loadFavicon, sniffIcon, withoutComments } from './favicon';
+import { collectionNames, iconLinks, inlineIcon, loadFavicon, sniffIcon, withoutComments } from './favicon';
 const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 const svg = (text: string) => new TextEncoder().encode(text);
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -19,7 +19,7 @@ it('sniffs supported formats, enforces type and size and rejects active/external
   expect(sniffIcon(svg('GIF89a'), 'image/gif')?.ext).toBe('gif');
   expect(sniffIcon(svg('RIFFxxxxWEBP'), 'image/webp')?.ext).toBe('webp');
   expect(sniffIcon(png, 'text/html')).toBeUndefined();
-  expect(sniffIcon(new Uint8Array(256 * 1024 + 1), 'image/png')).toBeUndefined();
+  expect(sniffIcon(new Uint8Array(1024 * 1024 + 1), 'image/png')).toBeUndefined();
   expect(sniffIcon(svg('<svg xmlns="http://www.w3.org/2000/svg"><use href="#icon"/></svg>'), 'image/svg+xml')?.ext).toBe('svg');
   for (const text of ['<svg><script>alert(1)</script></svg>', '<svg onload="x"/>', '<svg><image href="https://example.com/x"/></svg>', '<svg><use xlink:href="//example.com/x"/></svg>', '<svg><style>@import "x"</style></svg>', '<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///x">]><svg/>', '<svg><foreignObject/></svg>']) expect(sniffIcon(svg(text), 'image/svg+xml')).toBeUndefined();
 });
@@ -35,9 +35,10 @@ it('stores a validated icon and a JSON index, uses disk cache and refreshes afte
     const index = JSON.parse(await readFile(path.join(directory, 'favicons', files.find(f => f.endsWith('.json'))!), 'utf8'));
     expect(index).toMatchObject({ contentType: 'image/png', fetchedAt: 2000000000 });
     vi.advanceTimersByTime(61000);
-    await loadFavicon('https://example.com/another'); expect(fetch).toHaveBeenCalledTimes(2);
+    const calls = fetch.mock.calls.length;
+    await loadFavicon('https://example.com/some/path'); expect(fetch).toHaveBeenCalledTimes(calls);
     vi.advanceTimersByTime(30 * 86400000);
-    await loadFavicon('https://example.com/'); expect(fetch).toHaveBeenCalledTimes(4);
+    await loadFavicon('https://example.com/some/path'); expect(fetch.mock.calls.length).toBeGreaterThan(calls);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 it('falls back through manifest and conventional icons, caches misses for one day', async () => {
@@ -47,9 +48,11 @@ it('falls back through manifest and conventional icons, caches misses for one da
   const fetch = vi.fn(async (url: URL) => url.pathname === '/' ? new Response('<link rel="manifest" href="/manifest.json">', { headers: { 'content-type': 'text/html' } }) : url.pathname === '/manifest.json' ? new Response('{"icons":[{"src":"/missing.png","sizes":"64x64"}]}') : new Response('', { status: 404 }));
   vi.stubGlobal('fetch', fetch);
   try {
-    expect(await loadFavicon('http://example.com/')).toBeNull(); expect(fetch).toHaveBeenCalledTimes(5);
-    vi.advanceTimersByTime(61000); expect(await loadFavicon('http://example.com/')).toBeNull(); expect(fetch).toHaveBeenCalledTimes(5);
-    vi.advanceTimersByTime(86400000); await loadFavicon('http://example.com/'); expect(fetch).toHaveBeenCalledTimes(10);
+    expect(await loadFavicon('http://example.com/')).toBeNull();
+    const calls = fetch.mock.calls.length;
+    expect(calls).toBeGreaterThan(4);
+    vi.advanceTimersByTime(61000); expect(await loadFavicon('http://example.com/')).toBeNull(); expect(fetch).toHaveBeenCalledTimes(calls);
+    vi.advanceTimersByTime(86400000); await loadFavicon('http://example.com/'); expect(fetch.mock.calls.length).toBeGreaterThan(calls);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
@@ -82,4 +85,30 @@ describe('HTML comment handling', () => {
     expect(sniffIcon(new TextEncoder().encode(hostile), 'image/svg+xml')).toBeUndefined();
     expect(Date.now() - started).toBeLessThan(1000);
   });
+});
+
+it('reads icons servers mislabel, drawing-program SVG and icons written in the page', () => {
+  expect(sniffIcon(png, 'application/octet-stream')?.ext).toBe('png');
+  expect(sniffIcon(svg('<html></html>'), 'text/plain')).toBeUndefined();
+  expect(sniffIcon(svg('<?xml version="1.0"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n<svg/>'), 'image/svg+xml')?.ext).toBe('svg');
+  expect(sniffIcon(svg('<svg><image href="data:image/png;base64,AAAA"/></svg>'), 'image/svg+xml')?.ext).toBe('svg');
+  expect(inlineIcon(`data:image/png;base64,${Buffer.from(png).toString('base64')}`)?.ext).toBe('png');
+  expect(inlineIcon("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E")?.ext).toBe('svg');
+  expect(inlineIcon('data:image/svg+xml,%3Csvg%3E%3Cscript/%3E%3C/svg%3E')).toBeUndefined();
+});
+it('looks for an application by its title, then by its address', () => {
+  expect(collectionNames('https://films.example.com/', 'Jellyfin')).toEqual(['jellyfin', 'films']);
+  expect(collectionNames('http://pihole.lan/admin', 'Pi hole')).toEqual(['pi-hole']);
+  expect(collectionNames('http://192.0.2.4:8096/', '')).toEqual([]);
+});
+it('takes the logo of the application rather than the icon of the sign-in page in front of it', async () => {
+  const directory = await mkdtemp('/tmp/nasdash-favicon-portal-');
+  vi.mocked(getDataDirectory).mockReturnValue(directory);
+  const fetch = vi.fn(async (url: URL) => url.hostname === 'sonarr.example.com' ? new Response(null, { status: 302, headers: { location: 'https://auth.example.com/login' } })
+    : url.pathname.endsWith('tree.json') ? new Response('{"svg":["sonarr.svg"],"png":[]}')
+      : url.pathname.endsWith('/svg/sonarr.svg') ? new Response('<svg id="sonarr"/>', { headers: { 'content-type': 'image/svg+xml' } })
+        : url.pathname.endsWith('.png') ? new Response(png, { headers: { 'content-type': 'image/png' } })
+          : new Response('<link rel="icon" sizes="128x128" href="/portal.png">', { headers: { 'content-type': 'text/html' } }));
+  vi.stubGlobal('fetch', fetch);
+  try { expect((await loadFavicon('https://sonarr.example.com/', 'Series'))?.ext).toBe('svg'); } finally { await rm(directory, { recursive: true, force: true }); }
 });

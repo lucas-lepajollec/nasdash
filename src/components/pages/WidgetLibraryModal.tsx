@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, SearchX, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
@@ -217,7 +217,7 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
           ))}
 
           {!showCategories && shownGroups.length === 0 && hidden.length === 0 && (
-            <WidgetState icon={<SearchX />} title={t('pages.library.noResult')}><Button size="s" onClick={() => setQuery('')}>{t('Effacer la recherche')}</Button></WidgetState>
+            <WidgetState title={t('pages.library.noResult')}><Button size="s" onClick={() => setQuery('')}>{t('Effacer la recherche')}</Button></WidgetState>
           )}
         </div>
 

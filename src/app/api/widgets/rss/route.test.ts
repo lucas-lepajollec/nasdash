@@ -93,7 +93,7 @@ it.each(['viewer', 'admin'] as const)('serves bookmarks favicons only for saved 
   }
   expect(loadFavicon).not.toHaveBeenCalled();
   const response = await favicon(iconRequest('https://BOOKMARKS.example/elsewhere?untrusted=request#fragment'));
-  expect(response.status).toBe(200); expect(loadFavicon).toHaveBeenCalledWith('https://bookmarks.example');
+  expect(response.status).toBe(200); expect(loadFavicon).toHaveBeenCalledWith('https://bookmarks.example/service', 'Saved');
   expect(response.headers.get('content-type')).toBe('image/svg+xml'); expect(response.headers.get('x-content-type-options')).toBe('nosniff');
   expect(response.headers.get('content-security-policy')).toContain("default-src 'none'");
   expect(loadFavicon).toHaveBeenCalledTimes(1);

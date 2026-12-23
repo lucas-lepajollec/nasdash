@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronLeft, ChevronRight, Unplug } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -57,7 +57,7 @@ export default function CalmeWeather({ editMode, isVisible = true, settings = {}
     return (
       <CalmeWidget title={t('widget.weather.name')} editMode={editMode}>
         {error
-          ? <WidgetState error icon={<Unplug />} title={t('Erreur de chargement de la météo')} />
+          ? <WidgetState error title={t('Erreur de chargement de la météo')} />
           : <WidgetLoading rows={[56, 34, 90]} />}
       </CalmeWidget>
     );

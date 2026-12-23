@@ -37,7 +37,7 @@ export default function CalmeUps({ widgetId, settings, editMode, isVisible, onUp
   const { config } = useConfig();
   const connection = chosenConnection(config?.integrations, UPS_TYPES, settings.integrationId);
   // On battery every second counts: the widget follows the UPS closely while it is shown.
-  const { data, error, mutate, stale } = useWidgetData<UpsSummary>('/api/widgets/ups', widgetId, settings, { refreshMs: 10_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<UpsSummary>('/api/widgets/ups', widgetId, settings, { refreshMs: 10_000, isVisible, method: 'GET', enabled: !!connection });
   const title = t('widget.ups.name');
 
   return (
@@ -74,7 +74,8 @@ export default function CalmeUps({ widgetId, settings, editMode, isVisible, onUp
           )}
         </WidgetSettingsButton>
       )}
-      <div className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <SetupGuide kind="ups" />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 52 }} /><span className="ndw-skeleton-row" style={{ height: 36 }} /></div>

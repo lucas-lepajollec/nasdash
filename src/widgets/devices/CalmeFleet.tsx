@@ -16,8 +16,8 @@ import { latestTime, useDevicesData, type DeviceSnapshot } from './deviceData';
 import { uptimeText } from './format';
 import { isDanger, readLook, type LookDefaults, type MetricId, type WidgetLook } from './look';
 import { MetricView } from './MetricView';
-import { gpuKind, readingsOf, type Reading } from './readings';
-import { stateOf, type DeviceState } from './parts';
+import { gpuKind, readingsOf, unknownReadings, type Reading } from './readings';
+import { stateOf, useOfflineText, type DeviceState } from './parts';
 import { SettingsButton } from './SettingsButton';
 import { WidgetState } from '@/components/ui/WidgetState';
 
@@ -114,8 +114,8 @@ export default function CalmeFleet({ devices, settings, editMode, isVisible, onU
  * One reading per measure in a row, named by its kind only (`Disk`, `GPU`):
  * the fullest disk, the dedicated GPU before integrated graphics.
  */
-function rowReading(snapshot: DeviceSnapshot | undefined, metric: MetricId, t: (key: string, variables?: Record<string, string | number>) => string, language: Parameters<typeof readingsOf>[3]): Reading | undefined {
-  const readings = readingsOf(snapshot, metric, t, language);
+function rowReading(snapshot: DeviceSnapshot | undefined, metric: MetricId, t: (key: string, variables?: Record<string, string | number>) => string, language: Parameters<typeof readingsOf>[3], unknown = false): Reading | undefined {
+  const readings = unknown ? unknownReadings(metric, t) : readingsOf(snapshot, metric, t, language);
   const reading = metric === 'disk' ? [...readings].sort((a, b) => (b.value ?? 0) - (a.value ?? 0))[0]
     : metric === 'gpu' || metric === 'gpuTemperature' ? readings.find(item => gpuKind(item.source?.name) === 'gpu') ?? readings[0]
       : readings[0];
@@ -128,9 +128,13 @@ function rowReading(snapshot: DeviceSnapshot | undefined, metric: MetricId, t: (
 function FleetRow({ device, snapshot, state, look, metrics, stacked, grip }: { device: Device; snapshot?: DeviceSnapshot; state: DeviceState; look: WidgetLook; metrics: MetricId[]; stacked: boolean; grip: boolean }) {
   const { t, language } = useI18n();
   const uptime = uptimeText(snapshot?.vitals.uptimeSeconds, t);
-  const sub = state === 'offline' ? t('devices.calme.offline') : [device.system, uptime].filter(Boolean).join(' · ');
-  const readings = state === 'online' ? metrics.map(id => ({ id, reading: rowReading(snapshot, id, t, language) })) : [];
-  const alarm = readings.some(({ id, reading }) => reading && isDanger(look, id, reading.value, reading.cores));
+  const offline = state === 'offline';
+  const seen = useOfflineText();
+  const sub = offline ? seen(snapshot) : [device.system, uptime].filter(Boolean).join(' · ');
+  // Off: the last values, or its usual measures empty; the row keeps its shape.
+  const known = !!snapshot?.metrics.length;
+  const readings = state === 'waiting' ? [] : metrics.map(id => ({ id, reading: rowReading(offline && !known ? undefined : snapshot, id, t, language, offline && !known) }));
+  const alarm = !offline && readings.some(({ id, reading }) => reading && isDanger(look, id, reading.value, reading.cores));
   const end = latestTime(snapshot);
   const window = { start: end - 3_600_000, end, withSeconds: true };
   return (
@@ -148,7 +152,7 @@ function FleetRow({ device, snapshot, state, look, metrics, stacked, grip }: { d
         {metrics.map(id => {
           const reading = readings.find(item => item.id === id)?.reading;
           return reading
-            ? <MetricView key={id} reading={reading} look={look} display={look.metrics[id].display} window={window} size="small" inline />
+            ? <MetricView key={id} reading={reading} look={look} display={look.metrics[id].display} window={window} size="small" inline offline={offline} />
             : <span key={id} className="ndc-m ndc-m--empty" aria-hidden="true" />;
         })}
       </span>
