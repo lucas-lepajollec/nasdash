@@ -17,7 +17,8 @@ body {
 }
 
 /* ---------- Numbers (Figure, Figures) ---------- */
-.nd-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr)); align-items: end; gap: 16px 18px; min-width: 0; }
+.nd-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr)); align-items: end; gap: 16px 18px; min-width: 0; max-width: calc(var(--nd-figures, 12) * 150px); }
+.nd-figures:is(.is-stack, .is-tiles) { max-width: none; }
 .nd-figures.is-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; }
 .nd-figure { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .nd-figure-value { overflow: hidden; color: var(--nd-text); font: var(--nd-type-figure-m); letter-spacing: var(--nd-track-figure); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }

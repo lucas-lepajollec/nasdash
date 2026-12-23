@@ -161,7 +161,7 @@ const en: Dictionary = {
   "tasks.hint.service-pings": "Checks that each service answers while a dashboard is open (paused in background tabs).",
   "tasks.hint.history-save": "Keeps the device charts across restarts.",
   "tasks.note.device-monitoring": "{value} machines answered",
-  "tasks.note.service-pings": "{value} services answered",
+  'tasks.note.service-pings': "{value} addresses answered",
   "tasks.note.history-save": "{value}",
   "backups.next": "Next backup",
   "backups.nextOff": "None planned",
@@ -2883,6 +2883,7 @@ const en: Dictionary = {
   'ports.sort': "Order",
   'ports.sort.port': "Number",
   'ports.sort.name': "Service",
+  'widgets.retro.sizeUnit': "on disk",
 };
 
 const fr: Dictionary = {
@@ -3030,7 +3031,7 @@ const fr: Dictionary = {
   "tasks.hint.service-pings": "Vérifie que chaque service répond tant qu’un tableau de bord est ouvert (en pause dans les onglets en arrière-plan).",
   "tasks.hint.history-save": "Garde les graphiques des appareils d’un redémarrage à l’autre.",
   "tasks.note.device-monitoring": "{value} machines ont répondu",
-  "tasks.note.service-pings": "{value} services ont répondu",
+  'tasks.note.service-pings': "{value} adresses ont répondu",
   "tasks.note.history-save": "{value}",
   "backups.next": "Prochaine sauvegarde",
   "backups.nextOff": "Aucune prévue",
@@ -5752,6 +5753,7 @@ const fr: Dictionary = {
   'ports.sort': "Ordre",
   'ports.sort.port': "Numéro",
   'ports.sort.name': "Service",
+  'widgets.retro.sizeUnit': "sur le disque",
 };
 
 const es: Dictionary = {
@@ -5899,7 +5901,7 @@ const es: Dictionary = {
   "tasks.hint.service-pings": "Comprueba que cada servicio responde mientras hay un panel abierto (en pausa en pestañas en segundo plano).",
   "tasks.hint.history-save": "Conserva los gráficos de los dispositivos entre reinicios.",
   "tasks.note.device-monitoring": "{value} máquinas respondieron",
-  "tasks.note.service-pings": "{value} servicios respondieron",
+  'tasks.note.service-pings': "{value} direcciones respondieron",
   "tasks.note.history-save": "{value}",
   "backups.next": "Próxima copia",
   "backups.nextOff": "Ninguna prevista",
@@ -8621,6 +8623,7 @@ const es: Dictionary = {
   'ports.sort': "Orden",
   'ports.sort.port': "Número",
   'ports.sort.name': "Servicio",
+  'widgets.retro.sizeUnit': "en disco",
 };
 
 const de: Dictionary = {
@@ -8768,7 +8771,7 @@ const de: Dictionary = {
   "tasks.hint.service-pings": "Prüft bei geöffnetem Dashboard, ob jeder Dienst antwortet (pausiert in Hintergrund-Tabs).",
   "tasks.hint.history-save": "Erhält die Gerätediagramme über Neustarts hinweg.",
   "tasks.note.device-monitoring": "{value} Rechner haben geantwortet",
-  "tasks.note.service-pings": "{value} Dienste haben geantwortet",
+  'tasks.note.service-pings': "{value} Adressen haben geantwortet",
   "tasks.note.history-save": "{value}",
   "backups.next": "Nächste Sicherung",
   "backups.nextOff": "Keine geplant",
@@ -11490,6 +11493,7 @@ const de: Dictionary = {
   'ports.sort': "Reihenfolge",
   'ports.sort.port': "Nummer",
   'ports.sort.name': "Dienst",
+  'widgets.retro.sizeUnit': "auf dem Datenträger",
 };
 
 const it: Dictionary = {
@@ -11637,7 +11641,7 @@ const it: Dictionary = {
   "tasks.hint.service-pings": "Verifica che ogni servizio risponda mentre una dashboard è aperta (in pausa nelle schede in background).",
   "tasks.hint.history-save": "Mantiene i grafici dei dispositivi tra un riavvio e l'altro.",
   "tasks.note.device-monitoring": "{value} macchine hanno risposto",
-  "tasks.note.service-pings": "{value} servizi hanno risposto",
+  'tasks.note.service-pings': "{value} indirizzi hanno risposto",
   "tasks.note.history-save": "{value}",
   "backups.next": "Prossimo backup",
   "backups.nextOff": "Nessuno pianificato",
@@ -14358,6 +14362,7 @@ const it: Dictionary = {
   'ports.sort': "Ordine",
   'ports.sort.port': "Numero",
   'ports.sort.name': "Servizio",
+  'widgets.retro.sizeUnit': "su disco",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

@@ -215,6 +215,7 @@ A row that is open beside its details (a container) takes `--nd-fill-strong`.
 | What | How | Never |
 | --- | --- | --- |
 | a number | `<Figures><Figure value unit label /></Figures>`: the number, and what it is **under** it | the label above, beside, or lines between numbers |
+| numbers in a wide widget | together on the left, 150 px each at most (`Figures` does it) | spread over the whole width; a size or a total written apart from them |
 | the one number the widget is about | `<Figure size="l">` | two of them side by side, unless they are a pair (download, upload) |
 | fine, wrong, waiting | `<StatusDot state />`, **before** the name; at the end of the line when the row starts with a logo | an edge, an icon or a coloured background |
 | a share of something | name on the left, detail and value on the right, a 4 px bar under them | a bar beside its name |

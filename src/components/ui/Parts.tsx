@@ -25,9 +25,12 @@ export function Figure({ value, unit, label, tone, size = 'm', title }: {
   );
 }
 
-/** Numbers side by side, in equal columns. */
+/** How many figures there are, those in fragments included. */
+const countOf = (children: React.ReactNode): number => React.Children.toArray(children).reduce<number>((sum, child) => sum + (React.isValidElement<{ children?: React.ReactNode }>(child) && child.type === React.Fragment ? countOf(child.props.children) : 1), 0);
+
+/** Numbers side by side, in equal columns; in a wide widget they stay together on the left. */
 export function Figures({ children, className, ref }: { children: React.ReactNode; className?: string; ref?: React.Ref<HTMLDivElement> }) {
-  return <div ref={ref} className={classes('nd-figures', className)}>{children}</div>;
+  return <div ref={ref} className={classes('nd-figures', className)} style={{ '--nd-figures': countOf(children) } as React.CSSProperties}>{children}</div>;
 }
 
 /** Fine, wrong, waiting: one flat dot, always before the name. */

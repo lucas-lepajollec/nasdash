@@ -132,7 +132,7 @@ export function TasksTab() {
               className="ndc-task-row"
               label={t(`tasks.name.${row.id}`)}
               info={t(`tasks.hint.${row.id}`)}
-              value={<TaskLine run={last} note={last?.note && last.ok ? t(`tasks.note.${row.id}`, { value: last.note }) : undefined} when={last ? t('tasks.lastRun', { when: relative(last.at) }) : t('tasks.neverRun')} />}
+              value={<TaskLine run={last} note={last?.note && last.ok ? t(`tasks.note.${row.id}`, { value: last.note }) : undefined} when={!last ? t('tasks.neverRun') : last.note && last.ok ? relative(last.at) : t('tasks.lastRun', { when: relative(last.at) })} />}
             >
               <span className="ndc-task-rhythm">{row.rhythm}</span>
             </CalmeRow>
@@ -218,16 +218,14 @@ export function TasksTab() {
   );
 }
 
-/** How a task went: a word only when it needs attention (red for a problem), then when it last ran. */
+/** How a task went ("3/4 machines answered", or a word when it says nothing itself), then when. */
 function TaskLine({ run, when, note }: { run: TaskRun | null | undefined; when: string; note?: string }) {
   const { t } = useI18n();
-  const state = !run || (run.ok && !run.partial) ? null : !run.ok ? t('tasks.failed') : t('tasks.partial');
+  const state = !run || (run.ok && (!run.partial || note)) ? null : !run.ok ? t('tasks.failed') : t('tasks.partial');
   return (
-    // Each part stays whole; a line breaks only after a separator.
-    <span className="ndc-task-line" title={run && !run.ok ? run.note : undefined}>
+    <span title={run && !run.ok ? run.note : undefined}>
       {state && <><span className={run && !run.ok ? 'ndc-task-problem' : undefined}>{state}</span>{' · '}</>}
-      <span>{when}</span>
-      {note && <>{' · '}<span>{note}</span></>}
+      {[note, when].filter(Boolean).join(' · ')}
     </span>
   );
 }
