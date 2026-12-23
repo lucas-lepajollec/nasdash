@@ -6,8 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Upgrading
+## [0.5.0] - 2026-12-23
 
+### Upgrading from 0.4.5
+
+- Pull and recreate NasDash with the same data mount; pages, widgets and settings are kept as they are. Roll back by recreating the recorded `0.4.5` image with the backup made before the upgrade.
 - The number of backups kept now counts backups made by hand too, and is 3 unless you chose another number: the next backup (by hand or automatic) removes the oldest ones past it. Download any backup you want to keep before upgrading.
 
 ### Added
@@ -50,19 +53,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Widget and category titles take the same height, so blocks side by side start on the same line; the Fleet widget's rows start at the same distance from the edge as other widgets.
 - The Docker hosts widget picks its host from a list, in edit mode too, where the one shown can be moved, edited or removed. The terminal's machine and the download client are chosen the same way. A container's logs show an auto-scroll switch instead of a checkbox, in the monospace font of the terminal.
 - Lists no longer light up their border when clicked; the keyboard still shows where focus is. Every switch has the same size (the edit bar's magnet was smaller).
-
 - Settings → Users and access: what a viewer may see is ticked in two lists instead of bubbles. Pages are the dashboard's real pages, in menu order with their icons; widgets are grouped by kind, searchable, with a count, and shared permissions say which widgets they open. Everything ticked is saved as no restriction, so pages and widgets added later are open too.
-
 - Each widget chooses where its title sits: an arrow beside the title's eye in edit mode puts it inside the widget's block or back above it (categories included). Inside, the edit controls show in the block on the title's line, and a hidden title shows there on hover with the block reaching up behind it. The two appearance settings for titles (widget titles, category titles and their position) are gone; widgets without their own choice keep what those settings said.
-
 - Bookmark folders show the icons of the first four sites they hold, in every display, instead of a folder symbol or their own icon.
-
 - Settings → Tasks and backups uses plain setting rows like the rest of the settings: no icon per task or backup, a status word only when a task needs attention (red for a problem), rhythms placed under the task when the line is too short. The number of backups kept (1 to 10, 3 recommended) is always shown, and the list shows the last 3 with "Show all".
 - Creating a page from Settings → Pages takes a name and an icon only, then opens the page in edit mode on the widget library. The layout choices are gone (the API still accepts them).
 - The Docker action window uses the dashboard's search field and puts the icon beside the name.
-- Docker actions in the list style show their icon on a solid accent square, and the page shown in the phone page sheet is solid accent too.
+- The page shown in the phone page sheet is solid accent.
 - The clear button of the wallpaper addresses (computer and phone) sits inside the field, and the settings search text is centred in its field.
-
 - Edit mode no longer moves the page: a hidden title takes no room. While its widget is hovered, the widget (and the widgets it would then overlap) slides down by a title row for display only, and the title shows there dimmed with its crossed eye, the controls on its line, as for a shown title; it slides back when the pointer leaves and never moves during a drag or a resize. The grid itself is the same in both modes. In desktop edit mode a widget's width is changed from its sides and bottom corners only, below its title and controls. When the title and the controls do not fit on one line, the controls show on a row of their own above the title while the widget is hovered (the widget slides by that row too).
 
 ### Fixed
@@ -90,13 +88,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Changing a widget's width is smoother: the widgets pushed around are no longer moved inside the page at every step (which made the browser lay the whole grid out again), only once when the handle is released, and starting or ending the change no longer restyles every element of the page.
 - Starting a width change or a drag in edit mode no longer scrolls the page back to the top: a button left focused (often "Edit mode") made the browser scroll to it.
 - A hidden title shown on hover keeps its name on one line: category titles kept room for the controls inside the title row, which left no room for the name, and the eye and arrow could wrap.
-
 - Jellyfin widgets no longer fail with an authentication error when Jellyfin's legacy authorization is turned off: the key is sent in the standard `Authorization: MediaBrowser Token="…"` header, with `X-Emby-Token` kept for Emby and older servers (#203).
 - Showing or hiding a title with its eye while the widget is hovered in edit mode swaps the hover slide for the real place in one frame, without a bounce.
-
 - Opening a dialog no longer flashes the page behind it: the overlay fades in by its colour, and its blur fades on its own layer.
 - A sub-menu of the page menu opened in edit mode closes when one of its pages is chosen, instead of staying in the window's corner.
-
 - Renaming a page in edit mode: a double click on a page other than the one shown now opens its name instead of only showing the page, and the name field of a page just created or switched to gets the keyboard focus. The pencil and bin above a page no longer catch clicks while hidden, so a neighbour's bin cannot take the pencil's click.
 
 ## [0.4.5] - 2026-12-12
@@ -1009,7 +1004,8 @@ The first release of the new NasDash: every page is a free grid of widgets, the 
 
 Earlier development remains available in Git history; this changelog does not invent releases that were never deliberately published.
 
-[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.5...HEAD
+[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.5...v0.5.0
 [0.4.5]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.2...v0.4.3
