@@ -104,6 +104,11 @@ async function stopServer() {
 }
 
 function installCaptureHooks(page) {
+  // The browser drops requests when the machine's network changes (a container starting is enough): say so.
+  page.on('requestfailed', request => {
+    const error = request.failure()?.errorText;
+    if (error !== 'net::ERR_ABORTED') console.warn(`[NASDASH] Request failed: ${error} ${request.url().slice(0, 100)}`);
+  });
   return page.addInitScript(({ timestamp }) => {
     try {
       sessionStorage.setItem('lh-demo-intro-seen', '1');

@@ -48,6 +48,10 @@ The demo has one page per part of a homelab:
 | --- | --- | --- |
 | <img src="docs/assets/screenshots/nasdash-demo-game-servers.jpg" alt="Crafty game servers with player counts and controls" width="420" /> | <img src="docs/assets/screenshots/nasdash-demo-retro-library.jpg" alt="RomM library with platforms and game covers" width="420" /> | <img src="docs/assets/screenshots/nasdash-demo-repositories.jpg" alt="Forgejo repository activity, checks and releases" width="420" /> |
 
+| Terminal | Overview |
+| --- | --- |
+| <img src="docs/assets/screenshots/nasdash-demo-terminal.jpg" alt="Terminal widget with the demo's simulated session" width="860" /> | <img src="docs/assets/screenshots/nasdash-demo-overview.jpg" alt="Overview widget with one service to check and the dashboard's figures" width="420" /> |
+
 First start: a setup code, then a short guide and a tour of the dashboard.
 
 | Setup code | First-run guide |
