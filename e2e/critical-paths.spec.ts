@@ -66,7 +66,9 @@ test.describe.serial('critical self-hosted paths', () => {
     await expect(page.getByText('Serveur Principal', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Service Exemple 1', { exact: true })).toHaveCount(0);
     await page.waitForTimeout(750);
-    expect(dockerRequests).toEqual([]);
+    // The home page's overview counts the containers (once: every 20 s). The Docker page, out of sight, asks for nothing.
+    expect(dockerRequests.filter(path => !path.endsWith('/containers'))).toEqual([]);
+    expect(dockerRequests.length).toBeLessThanOrEqual(1);
 
     const visibleDockerRequest = page.waitForRequest(request => (
       new URL(request.url()).pathname.startsWith('/api/docker/')

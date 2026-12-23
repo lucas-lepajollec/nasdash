@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowUpRight, Globe, GripVertical, CheckCircle2, XCircle
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { Service } from '@/lib/types';
 import { useConfig } from '@/hooks/useConfig';
+import { serviceAddress } from '@/lib/serviceAddress';
 import { useI18n } from '@/i18n/I18nProvider';
 
 const actionLabel = (translatedAction: string, name: string) => `${translatedAction} ${name}`;
@@ -41,12 +42,7 @@ export default function ServiceItem({ service, categoryId, dndScope, editMode, s
   const pressRef = useRef<{ timer: number; x: number; y: number } | null>(null);
   const longPressedRef = useRef(false);
   const { config, pingResults } = useConfig();
-  // Through the reverse proxy first, when asked: while its address does not
-  // answer, the local address is used instead, with a warning.
-  const proxyUrl = service.proxyUrl || undefined;
-  const proxyDown = Boolean(service.proxyFirst && proxyUrl && service.localUrl && pingResults[proxyUrl]?.status === 'offline');
-  const viaProxy = Boolean(proxyUrl && ((service.proxyFirst && !proxyDown) || !service.localUrl));
-  const mainUrl = viaProxy ? proxyUrl : service.localUrl;
+  const { url: mainUrl, viaProxy, proxyDown } = serviceAddress(service, pingResults);
   // The second way in (another address or a linked service, or a Tailscale link), offered on hover
   // (a long press on touch screens).
   // The proxy address is another road to the same service: it never gets a bubble.

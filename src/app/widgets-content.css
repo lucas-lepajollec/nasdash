@@ -1142,7 +1142,8 @@ a.ndw-media-hero:hover .ndw-media-hero-art { transform: scale(1.03); }
 .ndc-int-logo.is-bare img { width: 100%; height: 100%; }
 
 /* The art: a wide picture under a scrim, the poster and the text over it. */
-.ndw-mx-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
+/* `max-width`: pictures are capped at 100% everywhere, which cut this one short of the edge it reaches past. */
+.ndw-mx-backdrop { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
 .ndw-mx-backdrop.is-loaded { opacity: 1; }
 .ndw-mx-backdrop.is-blurred { inset: -10%; width: 120%; height: 120%; filter: blur(22px) saturate(1.15) brightness(0.6); }
 /* clip-path rather than overflow + radius: a scaled or fading picture never leaves light corners. */

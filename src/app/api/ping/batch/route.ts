@@ -4,12 +4,14 @@ import { checkReadAccess, READ_ACCESS } from '@/lib/access';
 import { RequestValidationError, readJsonObject, readStringArray } from '@/lib/requestValidation';
 import { isDemoMode } from '@/lib/demoMode';
 import { collectConfiguredPingTargets, resolveConfiguredPingTarget } from '@/lib/pingTargets';
-import { recordTaskRun } from '@/lib/tasks';
+import { PingRound } from '@/lib/pingRound';
+import { recordTaskRun, taskSettings } from '@/lib/tasks';
 import { pingUrl, type PingResult } from '@/lib/ping';
 import { servedBy, servedNames, type ServedName } from '@/integrations/proxy/served';
 
 export const dynamic = 'force-dynamic';
 const MAX_PING_BODY_BYTES = 128 * 1024;
+const round = new PingRound();
 
 type PingStatus = Omit<PingResult, 'status'> & { status: string };
 
@@ -83,8 +85,8 @@ export async function POST(request: Request) {
       acc[key] = result;
       return acc;
     }, {} as Record<string, PingStatus>);
-    const online = results.filter(result => result.status === 'online').length;
-    recordTaskRun('service-pings', { ok: true, partial: online < results.length, note: `${online}/${results.length}`, durationMs: Date.now() - started });
+    const { online, total } = round.add(results, taskSettings(config).pingSeconds * 1500);
+    recordTaskRun('service-pings', { ok: true, partial: online < total, note: `${online}/${total}`, durationMs: Date.now() - started });
 
     return NextResponse.json(withProxy(resultMap, names));
   } catch (err: unknown) {

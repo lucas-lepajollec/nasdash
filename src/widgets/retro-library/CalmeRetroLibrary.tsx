@@ -104,6 +104,7 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
   const { user } = useConfig();
   const [box, width] = useBoxWidth<HTMLDivElement>();
   const number = new Intl.NumberFormat(language);
+  const size = data.totals.sizeBytes ? formatBytes(data.totals.sizeBytes, language).split(/\s/) : undefined;
   const show = pick(settings.show, SHOWS, 'both');
   const covers = pick(settings.display, DISPLAYS, 'covers') === 'covers';
   const recent = data.recent.slice(0, bounded(settings.recent, RECENT.min, RECENT.max, RECENT.default));
@@ -124,7 +125,7 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
         <Figure size="l" value={number.format(data.totals.games)} label={t('widgets.retro.games')} />
         <Figure size="l" value={number.format(data.totals.platforms)} label={t('widgets.retro.platformsUnit')} />
         {data.totals.saves ? <Figure size="l" value={number.format(data.totals.saves)} label={t('widgets.retro.savesUnit')} /> : null}
-        {data.totals.sizeBytes ? <span className="ndw-mx-figures-end"><span className="ndw-mx-meta">{formatBytes(data.totals.sizeBytes, language)}</span></span> : null}
+        {size && <Figure size="l" tone="muted" value={size[0]} unit={size[1]} label={t('widgets.retro.sizeUnit')} />}
       </Figures>
       {show !== 'recent' && pictured.length > 0 && (
         <div className="ndw-mx-shelves is-small is-fill" style={{ '--ndw-cols': columns } as React.CSSProperties}>
