@@ -180,12 +180,12 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
         value={tab}
         onChange={setTab}
         options={[
-          { value: 'containers', label: t('docker.tab.containers'), icon: <Container />, count: visibleContainers.length },
-          { value: 'images', label: t('docker.tab.images'), icon: <Layers />, count: images.length },
-          { value: 'volumes', label: t('docker.tab.volumes'), icon: <Database />, count: volumes.length },
+          { value: 'containers', label: `${t('docker.tab.containers')} (${visibleContainers.length})`, icon: <Container /> },
+          { value: 'images', label: `${t('docker.tab.images')} (${images.length})`, icon: <Layers /> },
+          { value: 'volumes', label: `${t('docker.tab.volumes')} (${volumes.length})`, icon: <Database /> },
         ]}
         // Images and volumes have their own, with the state of the list.
-        end={tab === 'containers' && <IconButton label={t('Rafraîchir')} variant="surface" size="l" onClick={() => refreshContainers()}><RefreshCw /></IconButton>}
+        end={tab === 'containers' && <IconButton label={t('Rafraîchir')} onClick={() => refreshContainers()}><RefreshCw /></IconButton>}
       />
 
       {tab === 'containers' && (

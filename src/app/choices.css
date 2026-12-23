@@ -41,9 +41,10 @@
 /* On the page itself: the surface of the widgets, and everything Appearance
    sets for it (corners, opacity, blur, outlines, soft edges). */
 .nd-tabs--surface { --radius: min(var(--nd-card-radius), 18px); gap: 2px; box-sizing: border-box; width: fit-content; max-width: 100%; padding: 3px; border: 1px solid var(--ndc-surface-line, var(--nd-card-border)); border-radius: var(--radius); background: var(--ndc-surface, var(--nd-card-bg)); }
-.nd-tabs--surface > .nd-tab { justify-content: center; height: 30px; padding: 0 14px; border-radius: max(2px, calc(var(--radius) - 3px)); font: var(--nd-type-note-strong); }
-.nd-tabs--surface > .nd-tab[aria-selected="true"], .nd-tabs--surface > .nd-tab[aria-selected="true"]:hover:not(:disabled) { background: var(--nd-current); color: var(--nd-on-current); }
-.nd-tabs--surface > .nd-tab[aria-selected="true"] > .nd-tab-count { color: inherit; opacity: 0.7; }
+/* With a button at the end, the surface holds both. */
+.nd-tabs--surface > .nd-tabs { gap: 2px; }
+.nd-tabs--surface .nd-tab { justify-content: center; height: 30px; padding: 0 14px; border-radius: max(2px, calc(var(--radius) - 3px)); font: var(--nd-type-note-strong); }
+.nd-tabs--surface .nd-tab[aria-selected="true"], .nd-tabs--surface .nd-tab[aria-selected="true"]:hover:not(:disabled) { background: var(--nd-current); color: var(--nd-on-current); }
 .nd-tabs.is-block { flex: 1; width: auto; }
 .nd-tabs.is-block > .nd-tab { flex: 1; }
 body[data-blur="on"] .nd-tabs--surface { -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%); backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%); }
@@ -145,7 +146,7 @@ body[data-outlines="off"] .nd-option-card:not(.is-dashed) { border-color: transp
 @media (max-width: 700px) {
   .nd-segmented--m > button { height: 36px; font: var(--nd-type-body); }
   .nd-tabs--line.nd-tabs--m > .nd-tab { padding-top: 4px; }
-  .nd-tabs--surface > .nd-tab { height: 34px; }
+  .nd-tabs--surface .nd-tab { height: 34px; }
   .nd-chip { height: 34px; padding: 0 13px; }
   .nd-chip.has-remove { padding-right: 30px; }
   .nd-chip-remove { top: 8px; }

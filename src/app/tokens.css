@@ -47,7 +47,7 @@ body.light { --nd-on-accent: #fff; --nd-on-danger: #fff; }
 
 /* Where the accent goes (Appearance > Accent presence). Always: the main button,
    switches and boxes, links, charts, the page shown. The rest depends:
-   discreet: nothing else; balanced: the settings, dialogs and tabs of a page;
+   discreet: nothing else; balanced: the settings, the guide and dialogs;
    strong: the widgets, the play buttons and the field being typed in too. */
 body {
   --nd-quiet: color-mix(in srgb, var(--nd-text) 17%, transparent);
@@ -59,7 +59,7 @@ body {
 body.light { --nd-play: var(--nd-text); --nd-on-play: var(--nd-bg-surface, #fff); }
 body[data-accent="discreet"] { --nd-chosen: var(--nd-quiet); --nd-on-chosen: var(--nd-text); --nd-current: var(--nd-quiet); --nd-on-current: var(--nd-text); }
 body[data-accent="strong"] { --nd-focus: var(--nd-accent); --nd-play: var(--nd-accent); --nd-on-play: var(--nd-on-accent); }
-body:not([data-accent="strong"]) .nd-page-widget { --nd-chosen: var(--nd-quiet); --nd-on-chosen: var(--nd-text); }
+body:not([data-accent="strong"]) .nd-page-widget { --nd-chosen: var(--nd-quiet); --nd-on-chosen: var(--nd-text); --nd-current: var(--nd-quiet); --nd-on-current: var(--nd-text); }
 /* On a cover, always dark: white whatever the theme. */
 body.light:not([data-accent="strong"]) :is(.ndw-mx-hero, .ndw-music-now.is-large) { --nd-play: #fff; --nd-on-play: #0b0c0e; }
 

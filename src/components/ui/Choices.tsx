@@ -63,8 +63,9 @@ export function Tabs<T extends string>({ label, value, options, onChange, size =
   className?: string;
 }) {
   const chosen = options.findIndex(option => option.value === value);
+  const inSurface = variant === 'surface' && !!end;
   const list = (
-    <div role="tablist" aria-label={label} className={classes('nd-tabs', `nd-tabs--${variant}`, `nd-tabs--${size}`, block && 'is-block', !end && className)} onKeyDown={event => moveChoice(event)}>
+    <div role="tablist" aria-label={label} className={classes('nd-tabs', !inSurface && `nd-tabs--${variant}`, `nd-tabs--${size}`, block && 'is-block', !end && className)} onKeyDown={event => moveChoice(event)}>
       {options.map((option, index) => (
         <button key={option.value} type="button" role="tab" aria-selected={index === chosen} tabIndex={reachable(index, chosen)} className="nd-tab"
           onClick={event => { intoView(event.currentTarget); onChange(option.value); }}>
@@ -75,7 +76,7 @@ export function Tabs<T extends string>({ label, value, options, onChange, size =
       ))}
     </div>
   );
-  return end ? <div className={classes('nd-tabs-line', className)}>{list}{end}</div> : list;
+  return end ? <div className={classes('nd-tabs-line', inSurface && 'nd-tabs--surface', className)}>{list}{end}</div> : list;
 }
 
 /** One value out of a few short ones, all in sight. */
