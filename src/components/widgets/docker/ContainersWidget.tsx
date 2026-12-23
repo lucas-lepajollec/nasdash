@@ -96,7 +96,10 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
     return () => observer.disconnect();
   }, [lines]);
 
-  if (hosts.length === 0) return compactByDefault ? <NoHostCallToAction /> : null;
+  // Beside the hosts widget, which already says what to connect, only its own quiet line.
+  if (hosts.length === 0) return hostsOnPage
+    ? <CalmeWidget title={t('widget.dockerContainerList.name')} editMode={editMode}><WidgetState title={t('Aucun conteneur')} /></CalmeWidget>
+    : <NoHostCallToAction />;
 
   const cut = lines !== 'all' && shape.height !== null;
   const autoScroll = settings.autoScroll === true && lines !== 'all' && !editMode;
