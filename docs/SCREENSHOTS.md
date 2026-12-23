@@ -21,10 +21,11 @@ Use `NASDASH_CAPTURE_PORT` if port `2511` is unavailable. The generated runtime 
 ## Captured views
 
 - Desktop Home in the default NasDash theme, with the intro dialog closed.
-- Desktop Docker, Networks, Widgets, Machines, Calendar, appearance settings and the theme gallery.
+- Every themed page of the demo, a few widgets on their own (Overview, terminal, game servers, retro library, repositories), appearance settings and the theme gallery.
 - The free-grid page editor and its searchable widget library.
-- Theme and layout variants of Home: GitHub Light, Apple Dark, Dracula, Nord, Cyberpunk, and a dock/titles variant.
+- Theme and layout variants of Home: GitHub Light, Apple Dark, Dracula, Nord and Cyberpunk.
 - Mobile Home and Docker views at a fixed phone viewport.
+- The first start on a throwaway installation: setup code, the guide's steps, the tour.
 
 Review every image before committing it. Confirm that it contains only `.demo.invalid` links, fictional names and simulated infrastructure, English interface copy, and no open intro dialog. Regenerate the complete set after a layout or fixture change so documentation never combines incompatible UI states.
 
@@ -36,6 +37,6 @@ After reviewing the complete set, copy it into the landing and documentation clo
 node scripts/sync-demo-screenshots.mjs --landing ../../sites/nasdash --docs ../../docs/nasdash
 ```
 
-Use the paths of your own clones. Both arguments are optional individually. The command verifies the version and every image hash before writing. It gives the landing image a content-hash filename to bypass stale browser, image-optimizer and social-card caches, updates the shared landing hero/social-preview dimensions and its legacy PNG, then copies the full set and manifest to the documentation's `public/screenshots/`. All five site/documentation languages share English demo screenshots and localized descriptions.
+Use the paths of your own clones. Both arguments are optional individually. The command verifies the version and every image hash before writing. It gives the landing's social-card picture a content-hash filename to bypass stale caches, updates its dimensions and the legacy PNG, then copies the full set and manifest to the documentation's `public/screenshots/`. All five site/documentation languages share English demo screenshots and localized descriptions.
 
-Home/theme/layout captures include the complete page; Docker and other views use 1920 × 1080, and phones use 390 × 844. The clock and calendar use 10 October 2026 at noon in Paris. Machine readings remain simulated and vary with server time. Screenshots must be refreshed after each visible product change. Publishing the three repositories remains a separate step.
+Home/theme/layout captures include the complete page; Docker and other views use 1920 × 1080, and phones use 390 × 844. The clock and calendar show the moment of the capture. Machine readings remain simulated and vary with server time. Screenshots must be refreshed after each visible product change. Publishing the three repositories remains a separate step.

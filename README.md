@@ -20,7 +20,7 @@
 
 ## Overview
 
-NasDash brings services, machines, Docker, the network, media, downloads, music and photos into one calm, self-hosted dashboard. Each page is a free grid with 65 selectable widget types (68 registered), from service categories and machine telemetry to Jellyfin, the *arr apps, DNS blocking, VPN and UPS.
+NasDash brings services, machines, Docker, the network, media, downloads, music and photos into one calm, self-hosted dashboard. An Overview widget says at a glance whether all is well, and what needs attention when it is not. Each page is a free grid with 66 selectable widget types, from service categories and machine telemetry to Jellyfin, the *arr apps, DNS blocking, VPN and UPS.
 
 The page header is made of widgets too: Search, Page menu and Buttons sit on each page, moved and resized in edit mode like the others. Page menus share four styles (tabs, capsule, segmented and icons), alignment, pages per line, an “Others” limit and sub-menus, with an optional override for one menu. Search looks through every widget on the page, and each widget can show or hide its own title.
 
@@ -28,7 +28,7 @@ Configuration stays on your own server in a persistent Docker volume or bind-mou
 
 ## Product preview
 
-Screenshots show NasDash **0.4.3** with the English interface. They use fictional demo data and an isolated fresh installation for the first-start screens. [Capture provenance](docs/assets/screenshots/manifest.json) records the source revision, dimensions, and image hashes.
+Screenshots show NasDash **0.5.0** with the English interface. They use fictional demo data and an isolated fresh installation for the first-start screens. [Capture provenance](docs/assets/screenshots/manifest.json) records the source revision, dimensions, and image hashes.
 
 The demo has one page per part of a homelab:
 
@@ -47,6 +47,10 @@ The demo has one page per part of a homelab:
 | Game servers | Retro library | Repositories |
 | --- | --- | --- |
 | <img src="docs/assets/screenshots/nasdash-demo-game-servers.jpg" alt="Crafty game servers with player counts and controls" width="420" /> | <img src="docs/assets/screenshots/nasdash-demo-retro-library.jpg" alt="RomM library with platforms and game covers" width="420" /> | <img src="docs/assets/screenshots/nasdash-demo-repositories.jpg" alt="Forgejo repository activity, checks and releases" width="420" /> |
+
+| Terminal | Overview |
+| --- | --- |
+| <img src="docs/assets/screenshots/nasdash-demo-terminal.jpg" alt="Terminal widget with the demo's simulated session" width="860" /> | <img src="docs/assets/screenshots/nasdash-demo-overview.jpg" alt="Overview widget with one service to check and the dashboard's figures" width="420" /> |
 
 First start: a setup code, then a short guide and a tour of the dashboard.
 
@@ -95,14 +99,18 @@ The wallpaper can follow the active theme. In Settings, search Integrations or W
 
 ## Highlights
 
+- An Overview of the whole dashboard: all is well or the list of what needs attention, then the figures you choose (services that answer, machines on, containers running, free space, updates, the hottest processor…).
 - Service categories with local and secondary URLs, live availability for each address, and drag-and-drop ordering. Secondary-link bubbles follow the ping-details setting and close after navigation.
 - Hardware metrics from Glances, Netdata, Beszel, Prometheus/node_exporter, Proxmox VE, and Libre Hardware Monitor. Separate CPU and GPU temperature readings when the source reports them, with independent widget presentation and alerts.
 - Storage volumes grouped by host by default, with optional fullest-first or manual order. Reorder metric readings with handles in page edit mode, then save the page.
-- Docker containers, logs, images, volumes, and guarded actions through Portainer, Dockhand, an optional socket proxy, or a Docker-compatible API/socket. Search, filter and sort resource lists, paginate them, inspect tags and linked containers, and confirm selected unused resources before removal. Page selection stays in the table header on desktop and mobile; usage counts sit beside Refresh.
+- Docker containers, logs, images, volumes, and guarded actions through Portainer, Dockhand, an optional socket proxy, or a Docker-compatible API/socket. Search, filter and sort resource lists, inspect tags and linked containers, and remove selected unused images and volumes, or all of them with Prune, after a confirmation. Docker actions show whether their containers run and start or stop them in one click.
 - Network topology editor with groups, links, and service/device associations.
 - A terminal on your machines over SSH, for administrators: NasDash signs in with its own key (no password stored), trusts each machine's fingerprint on the first connection and refuses it if it changes, and keeps each machine's shell while you switch between them.
 - Game servers (Crafty Controller with start, stop and restart, or a Minecraft server pinged directly), a RomM retro library, and repositories from Forgejo, Gitea, GitHub or GitLab with their CI state, releases, and the reviews and issues waiting for you.
-- Composable pages: every page is a free grid of widgets you can move, resize and add from a library, with ready-made official pages and appearance profiles.
+- Composable pages: every page is a free grid of widgets you can move, resize and add from a library sorted by family, with ready-made official pages, a magnet that lines widgets up, and appearance profiles.
+- Widgets that keep their shape: a service that stops answering or a machine that is off keeps its last data, greyed, with a red dot and since when.
+- Themes, wallpapers, fonts and an accent presence (discreet, balanced or strong) that goes for the whole interface.
+- Problem reports: `Ctrl + Alt + B` prepares a file about a bug that comes and goes, saved on your computer and sent nowhere.
 - Phone navigation: a large page name, round search and ⋯ buttons, a menu sheet, swiping between pages and page dots. Settings fill the screen with grouped rows; the Order list in edit mode changes widget order and visibility for phones and tablets.
 - Custom API connections for JSON endpoints, fetched on the server with configurable authentication; widgets receive selected values while connection addresses and credentials stay private.
 - Sonarr, Radarr and Lidarr calendars and queues, *arr health, Prowlarr indexers, and qBittorrent, Transmission, Deluge, SABnzbd and NZBGet download status. Administrators can pause or resume an item or a whole client; demo controls stay offline. *arr disk readings come from media root folders, with only folder names returned. Multiple saved sources share a widget; credentials stay on the server.

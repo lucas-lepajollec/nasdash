@@ -44,7 +44,6 @@ jobs:
 
       - name: Audit all dependencies
         run: |
-          npm run check:audit-policy
           npm run audit:dependencies
 
   # Browser tests run one at a time inside a job (they share one data

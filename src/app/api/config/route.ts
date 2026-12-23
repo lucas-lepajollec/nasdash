@@ -5,7 +5,7 @@ import { isDemoMode } from '@/lib/demoMode';
 import { resolveAccessPrincipal } from '@/lib/access';
 import { buildConfigForPrincipal } from '@/lib/configAccess';
 import { sanitizeCustomCss } from '@/lib/sanitizeCss';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { Category, Service, Device, type DeviceApiConfig, type DockerHost } from '@/lib/types';
 import { validateConfigMutationBody } from '@/lib/configEntityValidation';
 import {
@@ -123,7 +123,7 @@ async function handlePOST(req: NextRequest) {
 
   if (type === 'category') {
     const newCategory: Category = {
-      id: uuidv4(),
+      id: randomUUID(),
       title: body.title || 'Nouvelle catégorie',
       emoji: body.emoji || '📁',
       order: config.categories.length,
@@ -149,7 +149,7 @@ async function handlePOST(req: NextRequest) {
     if (catIndex === -1) return NextResponse.json({ error: 'Category not found' }, { status: 404 });
 
     const newService: Service = {
-      id: uuidv4(),
+      id: randomUUID(),
       name: body.name || 'Nouveau',
       logo: body.logo || '',
       localUrl: body.localUrl || '',
@@ -168,7 +168,7 @@ async function handlePOST(req: NextRequest) {
   if (type === 'device') {
     if (!config.devices) config.devices = [];
 
-    const newId = uuidv4();
+    const newId = randomUUID();
     const newDevice: Device = {
       id: newId,
       name: body.name || 'Nouvel appareil',
@@ -216,7 +216,7 @@ async function handlePOST(req: NextRequest) {
 
   if (type === 'dockerHost') {
     if (!config.dockerHosts) config.dockerHosts = [];
-    const newHost = dockerHostOf(body, uuidv4());
+    const newHost = dockerHostOf(body, randomUUID());
     config.dockerHosts.push(newHost);
     if (!writeConfig(config)) return persistenceError();
     return NextResponse.json({ ...newHost, ...(newHost.token ? { token: '********' } : {}) }, { status: 201 });
@@ -224,7 +224,7 @@ async function handlePOST(req: NextRequest) {
   if (type === 'dockerAction') {
     if (!config.dockerActions) config.dockerActions = [];
     const newAction = {
-      id: uuidv4(),
+      id: randomUUID(),
       name: body.name || 'New Action',
       icon: body.icon || 'Play',
       actionType: body.actionType || 'start',
@@ -237,7 +237,7 @@ async function handlePOST(req: NextRequest) {
   if (type === 'localEvent') {
     if (!config.localEvents) config.localEvents = [];
     const newEvent = {
-      id: uuidv4(),
+      id: randomUUID(),
       title: body.title || 'Nouvel événement',
       start: body.start,
       end: body.end,
@@ -269,7 +269,7 @@ async function handlePUT(req: NextRequest) {
     // One saved connection; secrets sent masked or empty are kept. A new
     // monitoring connection gets its own id (several per type are allowed).
     const update = body.integration;
-    if (!update.id && isMonitoringType(update.type)) update.id = `${update.type}-${uuidv4().slice(0, 8)}`;
+    if (!update.id && isMonitoringType(update.type)) update.id = `${update.type}-${randomUUID().slice(0, 8)}`;
     let instance;
     try {
       instance = upsertInstance(config, update);

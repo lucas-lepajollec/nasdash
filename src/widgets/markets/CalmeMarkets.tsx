@@ -19,6 +19,7 @@ import { chartHeight, DataError, GRID_MODES, type GridMode, PagedGrid, PagedGrid
 import { Switch } from '@/components/ui/Checks';
 import { Chip, Segmented } from '@/components/ui/Choices';
 import { WidgetState } from '@/components/ui/WidgetState';
+import { Ticker } from '@/components/widgets/content/Ticker';
 
 export type MarketsDisplay = 'list' | 'bars' | 'chart' | 'tiles' | 'ticker';
 const DISPLAYS: readonly MarketsDisplay[] = ['list', 'bars', 'chart', 'tiles', 'ticker'];
@@ -145,23 +146,15 @@ function MarketsBody({ quotes, display, labels, showName, spark, width, range, a
   const curve = (quote: MarketQuote, height: number) => <Sparkline points={shape(quote.points)} color={color(quote)} height={height} filled />;
 
   if (display === 'ticker') {
-    // Few symbols in a wide block: repeat them so the tape is never half empty.
-    const repeat = Math.max(1, Math.ceil(width / Math.max(1, quotes.length * 170)));
-    const items = Array.from({ length: repeat }, () => quotes).flat().map((quote, index) => (
-      <span key={`${quote.symbol}-${index}`} className={`ndw-ticker-item ${direction(quote)}`} title={label(quote)}>
-        <strong>{labels[quote.symbol] || quote.symbol}</strong>
-        <span className="ndw-market-price">{format.price(quote.price, quote.currency)}</span>
-        {change(quote)}
-      </span>
-    ));
-    // Two copies make the loop seamless; the second is hidden from assistive technology.
     return (
-      <div className="ndw-ticker" aria-label={quotes.map(label).join(', ')} role="marquee">
-        <div className="ndw-ticker-track" style={{ animationDuration: `${Math.max(18, quotes.length * repeat * 6)}s` }}>
-          <div className="ndw-ticker-run">{items}</div>
-          <div className="ndw-ticker-run" aria-hidden="true">{items}</div>
-        </div>
-      </div>
+      <Ticker items={quotes} keyOf={quote => quote.symbol} label={quotes.map(label).join(', ')}
+        render={quote => (
+          <span className={`ndw-ticker-item ${direction(quote)}`} title={label(quote)}>
+            <strong>{labels[quote.symbol] || quote.symbol}</strong>
+            <span className="ndw-market-price">{format.price(quote.price, quote.currency)}</span>
+            {change(quote)}
+          </span>
+        )} />
     );
   }
 

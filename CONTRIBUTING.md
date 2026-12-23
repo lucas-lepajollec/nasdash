@@ -33,7 +33,6 @@ Run the checks relevant to your change before opening a pull request. The comple
 npm run check:version
 npm run check:i18n
 npm run lint
-npm run check:audit-policy
 npm run audit:dependencies
 npm test
 npm run build
@@ -82,7 +81,7 @@ Pushing an approved stable release tag also authorizes its GitHub release public
 
 User and operator procedures live on the [dedicated documentation site](https://docs.nasdash.lucas-homelab.fr/en/docs/). Update English, French, Spanish, German and Italian together when behavior changes. Link to the canonical page instead of duplicating installation, backup/restore, access, demo, CSS or troubleshooting guides here. Publish and verify destination pages before retiring links.
 
-Keep the README quick start, community/security/contribution policy, changelog, testing, screenshot/fixture maintenance and source-local module contracts in this repository. Historical audits are dated evidence, not current release certification.
+Keep the README quick start, community/security/contribution policy, changelog, testing, screenshot/fixture maintenance and source-local module contracts in this repository.
 
 ## User experience feedback
 

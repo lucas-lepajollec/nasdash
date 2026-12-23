@@ -29,7 +29,9 @@ export interface DeviceSnapshot {
 }
 
 const POLL_MS = 10_000;
-const SPAN: Record<HistoryRange, number> = { '1h': 3_600_000, '24h': 86_400_000 };
+/** `now`: the current reading alone, without its history. */
+export type ReadingRange = HistoryRange | 'now';
+const SPAN: Record<ReadingRange, number> = { now: 0, '1h': 3_600_000, '24h': 86_400_000 };
 
 interface Entry {
   data?: DeviceSnapshot;
@@ -44,7 +46,7 @@ const listeners = new Set<() => void>();
 let version = 0;
 const notify = () => { version += 1; listeners.forEach(listener => listener()); };
 
-const keyOf = (id: string, range: HistoryRange) => `${id}|${range}`;
+const keyOf = (id: string, range: ReadingRange) => `${id}|${range}`;
 
 /** Adds newer points; points of the minute still being averaged are replaced. */
 export function mergeSeries(current: Record<string, HistoryPoint[]>, update: Record<string, HistoryPoint[]>, windowStart: number) {
@@ -57,19 +59,19 @@ export function mergeSeries(current: Record<string, HistoryPoint[]>, update: Rec
   return merged;
 }
 
-async function request(id: string, range: HistoryRange) {
+async function request(id: string, range: ReadingRange) {
   const key = keyOf(id, range);
   const entry = entries.get(key);
   if (!entry) return;
   const previous = entry.data;
-  let since = 0;
-  if (previous) {
+  let since = range === 'now' ? Date.now() : 0;
+  if (previous && range !== 'now') {
     for (const points of Object.values(previous.series)) if (points.length) since = Math.max(since, points[points.length - 1][0]);
     // The 24 h series end on the minute being averaged: ask for it again.
     if (range === '24h' && since) since -= 60_000;
   }
   try {
-    const response = await demoFetch(`/api/devices/${encodeURIComponent(id)}/history?range=${range}${since ? `&since=${since}` : ''}`, { cache: 'no-store' });
+    const response = await demoFetch(`/api/devices/${encodeURIComponent(id)}/history?range=${range === 'now' ? '1h' : range}${since ? `&since=${since}` : ''}`, { cache: 'no-store' });
     if (!response.ok) throw new Error(String(response.status));
     const answer = await response.json() as DeviceSnapshot;
     const windowStart = Date.now() - SPAN[range];
@@ -82,7 +84,7 @@ async function request(id: string, range: HistoryRange) {
 }
 
 /** Timer, initial load and tab visibility share one in-flight request. */
-function load(id: string, range: HistoryRange): Promise<void> {
+function load(id: string, range: ReadingRange): Promise<void> {
   const entry = entries.get(keyOf(id, range));
   if (!entry) return Promise.resolve();
   if (entry.loading) return entry.loading;
@@ -90,7 +92,7 @@ function load(id: string, range: HistoryRange): Promise<void> {
   return entry.loading;
 }
 
-function schedule(id: string, range: HistoryRange) {
+function schedule(id: string, range: ReadingRange) {
   const entry = entries.get(keyOf(id, range));
   if (!entry || entry.users <= 0) return;
   clearTimeout(entry.timer);
@@ -100,7 +102,7 @@ function schedule(id: string, range: HistoryRange) {
   }, POLL_MS);
 }
 
-function start(id: string, range: HistoryRange) {
+function start(id: string, range: ReadingRange) {
   const key = keyOf(id, range);
   const entry = entries.get(key) ?? { users: 0 };
   entries.set(key, entry);
@@ -121,7 +123,7 @@ if (typeof document !== 'undefined') {
     if (document.visibilityState !== 'visible') return;
     for (const [key, entry] of entries) {
       if (entry.users <= 0) continue;
-      const [id, range] = key.split('|') as [string, HistoryRange];
+      const [id, range] = key.split('|') as [string, ReadingRange];
       void load(id, range);
     }
   });
@@ -131,7 +133,7 @@ const subscribe = (listener: () => void) => { listeners.add(listener); return ()
 const readVersion = () => version;
 
 /** Current reading and history of several devices (missing ids are skipped). */
-export function useDevicesData(ids: readonly string[], range: HistoryRange, enabled = true): Record<string, { data?: DeviceSnapshot; failed?: boolean }> {
+export function useDevicesData(ids: readonly string[], range: ReadingRange, enabled = true): Record<string, { data?: DeviceSnapshot; failed?: boolean }> {
   useSyncExternalStore(subscribe, readVersion, readVersion);
   const signature = ids.join(',');
   useEffect(() => {
@@ -148,7 +150,7 @@ export function useDevicesData(ids: readonly string[], range: HistoryRange, enab
   return result;
 }
 
-export function useDeviceData(id: string | undefined, range: HistoryRange, enabled = true) {
+export function useDeviceData(id: string | undefined, range: ReadingRange, enabled = true) {
   const all = useDevicesData(id ? [id] : [], range, enabled);
   return id ? all[id] : {};
 }

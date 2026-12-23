@@ -1196,13 +1196,6 @@ body {
 }
 
 /* Responsive Docker */
-@media (max-width: 960px) {
-
-  .nd-mobile-scroll {
-    max-height: 55svh !important;
-    overflow-y: auto !important;
-  }
-}
 
 /* Recharts overrides */
 .recharts-cartesian-grid-horizontal line,

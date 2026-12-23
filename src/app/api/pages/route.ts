@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { checkAdmin } from '@/lib/auth';
 import { resolveAccessPrincipal } from '@/lib/access';
 import { readConfig } from '@/lib/config';
@@ -78,7 +78,7 @@ async function handlePOST(req: NextRequest) {
       const name = readString(body, 'name', { maxLength: PAGE_LIMITS.nameLength })?.trim() || 'Nouvelle page';
       const icon = readString(body, 'icon', { maxLength: PAGE_LIMITS.iconLength }) || '📄';
       const description = readString(body, 'description', { maxLength: PAGE_LIMITS.descriptionLength });
-      const id = `page_${uuidv4()}`;
+      const id = `page_${randomUUID()}`;
       const built = buildTemplate(template, id, { categories, deviceCount, document });
       // A copied preset is an ordinary page: it does not claim to be the official one.
       const { preset: _preset, ...structure } = built;
@@ -98,7 +98,7 @@ async function handlePOST(req: NextRequest) {
 
     if (action === 'duplicate') {
       if (document.pages.length >= PAGE_LIMITS.pages) throw new RequestValidationError('Nombre maximal de pages atteint.', 413);
-      const copyId = `page_${uuidv4()}`;
+      const copyId = `page_${randomUUID()}`;
       const copy: Page = { ...structuredClone(current), id: copyId, revision: 1, name: `${current.name} (2)`.slice(0, PAGE_LIMITS.nameLength) };
       delete copy.preset;
       // Single-instance widgets stay on the original page.

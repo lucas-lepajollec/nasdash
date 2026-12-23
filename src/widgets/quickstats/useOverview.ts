@@ -23,7 +23,7 @@ export function useOverview(needs: { items: ReadonlySet<OverviewItem>; problems:
 
   const devices = config?.devices ?? [];
   const readsDevices = needs.problems || (['machines', 'storage', 'temperature'] as const).some(id => needs.items.has(id));
-  const readings = useDevicesData(devices.map(device => device.id), '1h', isVisible && readsDevices);
+  const readings = useDevicesData(devices.map(device => device.id), 'now', isVisible && readsDevices);
   const machines: OverviewMachine[] = devices.map(device => ({ id: device.id, name: device.name, state: stateOf(readings[device.id] ?? {}), data: readings[device.id]?.data }));
 
   const dockerHosts = config?.dockerHosts ?? [];

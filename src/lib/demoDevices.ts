@@ -43,13 +43,13 @@ const PROFILES: Record<string, DemoProfile> = {
   // Atlas NAS (Glances): a quiet storage box with big disks.
   'demo-device-1': {
     cores: 8, cpu: [22, 9], cpuTemp: [46, 4], memoryGiB: 16, memory: [39, 2],
-    disks: [{ key: 'data', name: 'Données', percent: 63, totalGiB: 12_000 }, { key: 'system', name: 'Système', percent: 28, totalGiB: 128 }],
+    disks: [{ key: 'data', name: 'Data', percent: 63, totalGiB: 12_000 }, { key: 'system', name: 'System', percent: 28, totalGiB: 128 }],
     net: [2.4 * MB, 0.9 * MB], load: [0.9, 0.4],
   },
   // Orion Compute (Proxmox): the virtualisation host, with a GPU for transcoding.
   'demo-device-2': {
     cores: 16, cpu: [31, 14], cpuTemp: [58, 7], memoryGiB: 64, memory: [64, 4],
-    disks: [{ key: 'storage', name: 'Stockage', percent: 58, totalGiB: 10_000 }, { key: 'local', name: 'local-lvm', percent: 44, totalGiB: 1_000 }],
+    disks: [{ key: 'storage', name: 'Storage', percent: 58, totalGiB: 10_000 }, { key: 'local', name: 'local-lvm', percent: 44, totalGiB: 1_000 }],
     gpu: { name: 'GPU', usage: [24, 16], temp: [52, 8], memoryGiB: 16, usedGiB: 3.8 },
     net: [6.5 * MB, 3.1 * MB], load: [2.1, 1.1],
   },
@@ -63,7 +63,7 @@ const PROFILES: Record<string, DemoProfile> = {
   // crosses the danger threshold, to show the alert colour.
   'demo-device-4': {
     cores: 12, cpu: [14, 10], cpuTemp: [49, 9], memoryGiB: 32, memory: [47, 5],
-    disks: [{ key: 'nvme', name: 'NVMe', percent: 71, totalGiB: 2_000 }, { key: 'games', name: 'Jeux', percent: 83, totalGiB: 4_000 }],
+    disks: [{ key: 'nvme', name: 'NVMe', percent: 71, totalGiB: 2_000 }, { key: 'games', name: 'Games', percent: 83, totalGiB: 4_000 }],
     gpu: { name: 'RTX 4070', usage: [52, 40], temp: [63, 12], memoryGiB: 12, usedGiB: 7.4 },
     igpu: { name: 'Intel UHD Graphics 770', usage: [6, 4], temp: [44, 5] },
     net: [1.2 * MB, 0.4 * MB], load: [1.4, 0.8],

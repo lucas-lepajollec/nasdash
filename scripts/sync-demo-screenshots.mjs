@@ -33,39 +33,20 @@ for (const [kind, target] of Object.entries(targets)) {
   }
 }
 if (targets.landing) {
+  // The site shows frozen widgets of its own; it takes from here its social-card picture and the two names other pages link to.
   const publicDir = path.join(targets.landing, 'public');
   const home = manifest.shots.find(shot => shot.file === 'nasdash-demo-home.jpg');
   const publicFilename = `nasdash-demo-home-${home.sha256.slice(0, 12)}.jpg`;
+  for (const file of await fs.readdir(publicDir)) if (/^nasdash-demo-home-[a-f0-9]{12}\.jpg$/.test(file)) await fs.rm(path.join(publicDir, file));
   await fs.writeFile(path.join(publicDir, publicFilename), buffers.get('nasdash-demo-home.jpg'));
   await fs.writeFile(path.join(publicDir, 'nasdash-demo-home.jpg'), buffers.get('nasdash-demo-home.jpg'));
   await fs.copyFile('public/nasdash.png', path.join(publicDir, 'nasdash-dashboard.png'));
-  // Every locale shares the hero image and its actual intrinsic dimensions.
-  for (const file of ['src/app/page.tsx', 'src/app/layout.tsx', 'src/lib/i18n.ts']) {
+  for (const file of ['src/app/layout.tsx', 'src/lib/i18n.ts', 'README.md']) {
     const destination = path.join(targets.landing, file);
     const content = (await fs.readFile(destination, 'utf8')).replace(/nasdash-demo-home(?:-[a-f0-9]{12})?\.jpg/g, publicFilename);
-    const updated = file.endsWith('page.tsx')
-      ? content.replace(/(src="\/nasdash-demo-home-[a-f0-9]{12}\.jpg"[^>]*width=\{)\d+(\} height=\{)\d+(\})/, (match, beforeWidth, beforeHeight, end) => `${beforeWidth}${home.width}${beforeHeight}${home.height}${end}`)
-      : content.replace(/(url: ['"]\/nasdash-demo-home-[a-f0-9]{12}\.jpg['"], width: )\d+(, height: )\d+/, (match, beforeWidth, beforeHeight) => `${beforeWidth}${home.width}${beforeHeight}${home.height}`);
-    await fs.writeFile(destination, updated);
+    await fs.writeFile(destination, content.replace(/(url: ['"]\/nasdash-demo-home-[a-f0-9]{12}\.jpg['"], width: )\d+(, height: )\d+/, (match, beforeWidth, beforeHeight) => `${beforeWidth}${home.width}${beforeHeight}${home.height}`));
   }
-  const readmePath = path.join(targets.landing, 'README.md');
-  const readme = await fs.readFile(readmePath, 'utf8');
-  await fs.writeFile(readmePath, readme.replace(/nasdash-demo-home(?:-[a-f0-9]{12})?\.jpg/g, publicFilename));
-  // The gallery of themed pages, named after their content so a new capture is never served from cache.
-  const screens = path.join(publicDir, 'screens');
-  await fs.rm(screens, { recursive: true, force: true });
-  await fs.mkdir(screens, { recursive: true });
-  const gallery = {};
-  for (const name of ['media', 'machines', 'docker', 'networks', 'music', 'downloads', 'game-servers', 'retro-library', 'repositories']) {
-    const file = `nasdash-demo-${name}.jpg`;
-    const shot = manifest.shots.find(item => item.file === file);
-    if (!shot) throw new Error(`Missing gallery capture: ${file}`);
-    const published = `${name}-${shot.sha256.slice(0, 12)}.jpg`;
-    await fs.writeFile(path.join(screens, published), buffers.get(file));
-    gallery[name] = { src: `/screens/${published}`, width: shot.width, height: shot.height };
-  }
-  await fs.writeFile(path.join(targets.landing, 'src', 'lib', 'screens.json'), `${JSON.stringify(gallery, null, 2)}\n`);
-  console.log('[NASDASH] Synced landing hero, gallery, social previews and legacy PNG.');
+  console.log('[NASDASH] Synced the site\'s social-card picture and the legacy PNG.');
 }
 if (targets.docs) {
   const destination = path.join(targets.docs, 'public', 'screenshots');

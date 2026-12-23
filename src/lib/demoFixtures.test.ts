@@ -67,13 +67,13 @@ describe('public demo fixtures', () => {
       statStyle: 'vertical',
       colsDesktop: 2,
       colsMobile: 2,
-      visibleStats: ['CPU', 'RAM', 'Disque (Données)', 'Disque (Système)'],
+      visibleStats: ['CPU', 'RAM', 'Disque (Data)', 'Disque (System)'],
     });
     expect(widgetConfigs['demo-device-2']).toMatchObject({
       statStyle: 'graph',
       colsDesktop: 2,
       colsMobile: 2,
-      visibleStats: ['CPU', 'RAM', 'Disque (Stockage)', 'GPU'],
+      visibleStats: ['CPU', 'RAM', 'Disque (Storage)', 'GPU'],
     });
   });
 
