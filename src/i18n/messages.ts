@@ -2821,7 +2821,7 @@ const en: Dictionary = {
   'docker.tab.volumes': "Volumes",
   'docker.resources.image': "Image",
   'docker.resources.volume': "Volume",
-  'docker.stats.memory': "RAM ({used} / {limit})",
+  'docker.stats.memory': "Memory · {used} of {limit}",
   'dockerList.style.standard': "Standard",
   'dockerList.style.compact': "Compact",
   'dockerList.search': "Search field",
@@ -2829,7 +2829,7 @@ const en: Dictionary = {
   'settings.calme.accentPresence.discreet': "Discreet",
   'settings.calme.accentPresence.balanced': "Balanced",
   'settings.calme.accentPresence.strong': "Strong",
-  'settings.calme.accentPresenceHint': "Discreet: only the main buttons, switches, links and charts. Balanced: also what is chosen in settings and windows. Strong: also in widgets, play buttons and the field you type in.",
+  'settings.calme.accentPresenceHint': "Discreet: only the main buttons, switches, links and charts. Balanced: also what is chosen in settings and windows, and the tabs of a page. Strong: also in widgets, play buttons and the field you type in.",
 };
 
 const fr: Dictionary = {
@@ -5637,7 +5637,7 @@ const fr: Dictionary = {
   'docker.tab.volumes': "Volumes",
   'docker.resources.image': "Image",
   'docker.resources.volume': "Volume",
-  'docker.stats.memory': "RAM ({used} / {limit})",
+  'docker.stats.memory': "Mémoire · {used} sur {limit}",
   'dockerList.style.standard': "Standard",
   'dockerList.style.compact': "Compact",
   'dockerList.search': "Champ de recherche",
@@ -5645,7 +5645,7 @@ const fr: Dictionary = {
   'settings.calme.accentPresence.discreet': "Discrète",
   'settings.calme.accentPresence.balanced': "Équilibrée",
   'settings.calme.accentPresence.strong': "Forte",
-  'settings.calme.accentPresenceHint': "Discrète : seulement les boutons principaux, interrupteurs, liens et graphiques. Équilibrée : aussi ce qui est choisi dans les réglages et les fenêtres. Forte : aussi dans les widgets, les boutons de lecture et le champ où l’on écrit.",
+  'settings.calme.accentPresenceHint': "Discrète : seulement les boutons principaux, interrupteurs, liens et graphiques. Équilibrée : aussi ce qui est choisi dans les réglages et les fenêtres, et les onglets d’une page. Forte : aussi dans les widgets, les boutons de lecture et le champ où l’on écrit.",
 };
 
 const es: Dictionary = {
@@ -8453,7 +8453,7 @@ const es: Dictionary = {
   'docker.tab.volumes': "Volúmenes",
   'docker.resources.image': "Imagen",
   'docker.resources.volume': "Volumen",
-  'docker.stats.memory': "RAM ({used} / {limit})",
+  'docker.stats.memory': "Memoria · {used} de {limit}",
   'dockerList.style.standard': "Estándar",
   'dockerList.style.compact': "Compacto",
   'dockerList.search': "Campo de búsqueda",
@@ -8461,7 +8461,7 @@ const es: Dictionary = {
   'settings.calme.accentPresence.discreet': "Discreta",
   'settings.calme.accentPresence.balanced': "Equilibrada",
   'settings.calme.accentPresence.strong': "Fuerte",
-  'settings.calme.accentPresenceHint': "Discreta: solo los botones principales, interruptores, enlaces y gráficos. Equilibrada: también lo elegido en los ajustes y ventanas. Fuerte: también en los widgets, los botones de reproducción y el campo en el que escribes.",
+  'settings.calme.accentPresenceHint': "Discreta: solo los botones principales, interruptores, enlaces y gráficos. Equilibrada: también lo elegido en los ajustes y ventanas, y las pestañas de una página. Fuerte: también en los widgets, los botones de reproducción y el campo en el que escribes.",
 };
 
 const de: Dictionary = {
@@ -11269,7 +11269,7 @@ const de: Dictionary = {
   'docker.tab.volumes': "Volumes",
   'docker.resources.image': "Image",
   'docker.resources.volume': "Volume",
-  'docker.stats.memory': "RAM ({used} / {limit})",
+  'docker.stats.memory': "Speicher · {used} von {limit}",
   'dockerList.style.standard': "Standard",
   'dockerList.style.compact': "Kompakt",
   'dockerList.search': "Suchfeld",
@@ -11277,7 +11277,7 @@ const de: Dictionary = {
   'settings.calme.accentPresence.discreet': "Dezent",
   'settings.calme.accentPresence.balanced': "Ausgewogen",
   'settings.calme.accentPresence.strong': "Kräftig",
-  'settings.calme.accentPresenceHint': "Dezent: nur Hauptschaltflächen, Schalter, Links und Diagramme. Ausgewogen: auch die Auswahl in Einstellungen und Fenstern. Kräftig: auch in Widgets, bei Wiedergabetasten und im aktiven Eingabefeld.",
+  'settings.calme.accentPresenceHint': "Dezent: nur Hauptschaltflächen, Schalter, Links und Diagramme. Ausgewogen: auch die Auswahl in Einstellungen und Fenstern sowie die Tabs einer Seite. Kräftig: auch in Widgets, bei Wiedergabetasten und im aktiven Eingabefeld.",
 };
 
 const it: Dictionary = {
@@ -14084,7 +14084,7 @@ const it: Dictionary = {
   'docker.tab.volumes': "Volumi",
   'docker.resources.image': "Immagine",
   'docker.resources.volume': "Volume",
-  'docker.stats.memory': "RAM ({used} / {limit})",
+  'docker.stats.memory': "Memoria · {used} di {limit}",
   'dockerList.style.standard': "Standard",
   'dockerList.style.compact': "Compatto",
   'dockerList.search': "Campo di ricerca",
@@ -14092,7 +14092,7 @@ const it: Dictionary = {
   'settings.calme.accentPresence.discreet': "Discreta",
   'settings.calme.accentPresence.balanced': "Equilibrata",
   'settings.calme.accentPresence.strong': "Forte",
-  'settings.calme.accentPresenceHint': "Discreta: solo i pulsanti principali, interruttori, link e grafici. Equilibrata: anche ciò che è scelto nelle impostazioni e nelle finestre. Forte: anche nei widget, nei pulsanti di riproduzione e nel campo in cui scrivi.",
+  'settings.calme.accentPresenceHint': "Discreta: solo i pulsanti principali, interruttori, link e grafici. Equilibrata: anche ciò che è scelto nelle impostazioni e nelle finestre, e le schede di una pagina. Forte: anche nei widget, nei pulsanti di riproduzione e nel campo in cui scrivi.",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

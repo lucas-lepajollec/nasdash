@@ -3494,13 +3494,12 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .ndc-access-list .nd-check-row { min-width: 0; }
 .nd-check-row > .ndc-dot { margin-left: auto; }
 .ndc-wallpapers { gap: 8px; }
-.nd-docker-tabs { margin-bottom: 12px; }
+.nd-docker-tabs { justify-content: space-between; margin-bottom: 12px; }
 /* The note sits inside the second tab (beside it in the page: a tab holds no other control). */
 .nd-page-mobile-switch { position: relative; flex: 1; }
 .nd-page-mobile-switch > .ndc-info { position: absolute; top: 50%; right: 6px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; color: var(--nd-text-dimmed); transform: translateY(-50%); }
 /* Phones: a lone switch stays on its label's line (other controls go below). */
 @media (max-width: 700px) {
-  .nd-docker-tabs { width: 100%; }
   .nd-docker-tabs > .nd-tabs { flex: 1; }
   .nd-docker-tabs .nd-tab { flex: 1; gap: 5px; padding: 0 8px; }
   .nd-docker-tabs .nd-tab > svg { display: none; }

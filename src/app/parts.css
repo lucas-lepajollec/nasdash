@@ -22,10 +22,10 @@ body {
 .nd-figure--l .nd-figure-value { font: var(--nd-type-figure-l); letter-spacing: var(--nd-track-figure); font-variant-numeric: tabular-nums; }
 .nd-figure-value > small { margin-left: 3px; color: var(--nd-text-dimmed); font-size: var(--nd-fs-unit); font-weight: 400; letter-spacing: 0; }
 .nd-figure-label { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--nd-text-dimmed); font: var(--nd-type-detail); text-overflow: ellipsis; white-space: nowrap; }
-/* Each centred in its own tile, two by two, when they are read one by one. */
-.nd-figures.is-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 10px; }
-.nd-figures.is-tiles > .nd-figure { align-items: center; padding: 14px 10px; border-radius: var(--nd-tile-radius); background: var(--nd-fill); text-align: center; }
-.nd-figures.is-tiles .nd-figure-label { font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; white-space: normal; }
+/* Each centred in its own tile, when they are read one by one. */
+.nd-figures.is-tiles { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.nd-figures.is-tiles > .nd-figure { align-items: center; padding: 13px 14px; text-align: center; border-radius: var(--nd-tile-radius); background: var(--nd-fill); }
+.nd-figures.is-tiles > .nd-figure > * { max-width: 100%; }
 .nd-figure.is-muted .nd-figure-value { color: var(--nd-text-muted); }
 .nd-figure.is-warn .nd-figure-value { color: var(--nd-yellow); }
 .nd-figure.is-bad .nd-figure-value { color: var(--nd-red); }

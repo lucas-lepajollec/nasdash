@@ -197,8 +197,8 @@ The accent is the user's colour, and how far it goes is their choice too
 | --- | --- | --- | --- | --- |
 | Main button, switches, ticked boxes, links, charts, underline of the current tab, ring around a chosen picture | `--nd-accent` | accent | accent | accent |
 | A value chosen in a dialog or the settings, an entry of a list | `--nd-chosen`, `--nd-on-chosen` | grey | accent | accent |
-| The same inside a widget (a period, a symbol, the tabs of the Docker explorer) | the same, reset by `.nd-page-widget` | grey | grey | accent |
-| Where you are, outside a widget: page of the settings, step of the guide | `--nd-current`, `--nd-on-current` | grey | accent | accent |
+| The same inside a widget (a period, a symbol) | the same, reset by `.nd-page-widget` | grey | grey | accent |
+| Where you are: page of the settings, step of the guide, tabs of a page | `--nd-current`, `--nd-on-current` | grey | accent | accent |
 | Play and pause of a content or a timer | `--nd-play`, `--nd-on-play` | white (dark in light themes) | white | accent |
 | The field being typed in | `--nd-focus` | grey | grey | accent |
 
@@ -215,7 +215,6 @@ A row that is open beside its details (a container) takes `--nd-fill-strong`.
 | What | How | Never |
 | --- | --- | --- |
 | a number | `<Figures><Figure value unit label /></Figures>`: the number, and what it is **under** it | the label above, beside, or lines between numbers |
-| numbers read one by one (a container's use) | `<Figures className="is-tiles">`: centred tiles, two by two, the unit stuck to the number | a single row of small tiles |
 | the one number the widget is about | `<Figure size="l">` | two of them side by side, unless they are a pair (download, upload) |
 | fine, wrong, waiting | `<StatusDot state />`, **before** the name; at the end of the line when the row starts with a logo | an edge, an icon or a coloured background |
 | a share of something | name on the left, detail and value on the right, a 4 px bar under them | a bar beside its name |
