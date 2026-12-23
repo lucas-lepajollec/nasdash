@@ -864,7 +864,7 @@
       "targets": [
         {
           "hostId": "mock-host-1",
-          "containerName": "web-server"
+          "containerName": "nginx-proxy-manager"
         }
       ]
     },
@@ -876,7 +876,7 @@
       "targets": [
         {
           "hostId": "mock-host-1",
-          "containerName": "prometheus"
+          "containerName": "uptime-kuma"
         },
         {
           "hostId": "mock-host-1",
@@ -892,7 +892,11 @@
       "targets": [
         {
           "hostId": "mock-host-1",
-          "containerName": "jellyfin-media"
+          "containerName": "jellyfin"
+        },
+        {
+          "hostId": "mock-host-1",
+          "containerName": "navidrome"
         }
       ]
     }

@@ -61,18 +61,18 @@ body {
    No line between them: they are apart by their space. What is under the
    pointer lights up a little wider than its text, which stays aligned with
    the rest of the widget. */
-:is(.ndw-upd-row, .nd-port-row, .ndc-cal-event, .ndw-rss-row, .ndw-rss-headline, .ndw-bookmark-list > li > .ndw-bookmark) { margin-inline: -8px; padding: 6px 8px; border: 0; border-radius: 6px; }
+:is(.ndw-upd-row, .ndc-cal-event, .ndw-rss-row, .ndw-rss-headline, .ndw-bookmark-list > li > .ndw-bookmark) { margin-inline: -8px; padding: 6px 8px; border: 0; border-radius: 6px; }
 :is(.ndw-upd-row, .nd-port-row, .ndc-cal-event, a.ndw-rss-row, a.ndw-rss-headline, .ndw-bookmark):hover { background: var(--nd-fill); }
 :is(.ndc-cal-event, .ndw-bookmark-list > li > .ndw-bookmark) { box-sizing: border-box; width: calc(100% + 16px); }
 
 /* What cuts its content leaves that room too, or the lit row is cut at its edges. */
-:is(.nd-ports-list, .ndw-loop, .ndw-columns-clip, .nd-docker-container-list-scroll) { margin-inline: -8px; padding-inline: 8px; }
+:is(.ndw-loop, .ndw-columns-clip) { margin-inline: -8px; padding-inline: 8px; }
 
 /* ---------- Containers (Docker) ---------- */
 .nd-containers { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .nd-containers-grid { position: relative; display: grid; gap: 2px 18px; }
 .nd-containers-grid.is-compact { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
-.nd-container-card { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-width: 0; margin-inline: -8px; padding: 8px; border-radius: 6px; transition: background 0.15s ease; }
+.nd-container-card { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-width: 0; padding: 8px 11px; border-radius: 6px; transition: background 0.15s ease; }
 .nd-container-card[role="button"] { cursor: pointer; }
 .nd-container-card:hover { background: var(--nd-fill); }
 .nd-container-card.is-selected { background: var(--nd-fill-strong); }
@@ -89,9 +89,17 @@ body {
   .nd-container-card.is-compact:not(:hover, :focus-within) .nd-container-actions { display: none; }
   .nd-container-card.is-compact:is(:hover, :focus-within):has(.nd-container-actions) .nd-container-status { display: none; }
 }
-/* A thin bar against the edge of the block, out of the way of the rows. */
-:is(.nd-docker-container-list-scroll, .nd-ports-list) { overflow-y: auto; margin-right: -14px; padding-right: 14px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: transparent transparent; }
-:is(.nd-docker-container-list-scroll, .nd-ports-list):hover { scrollbar-color: color-mix(in srgb, var(--nd-text) 22%, transparent) transparent; }
+/* Under a search field, rows are as wide as the field, their text under its icon. */
+.nd-port-row { padding: 6px 11px; border-radius: 6px; }
+/* No scrollbar over the rows: a fade says there is more, on the side where there is
+   (browsers without scroll timelines keep a thin bar, beside the rows). */
+:is(.nd-docker-container-list-scroll, .nd-ports-list) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nd-text) 18%, transparent) transparent; }
+@property --nd-fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --nd-fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll(self)) {
+  :is(.nd-docker-container-list-scroll, .nd-ports-list) { scrollbar-width: none; mask-image: linear-gradient(transparent, #000 var(--nd-fade-top), #000 calc(100% - var(--nd-fade-bottom)), transparent); animation: nd-scroll-fade linear both; animation-timeline: scroll(self); }
+  @keyframes nd-scroll-fade { 0% { --nd-fade-top: 0px; --nd-fade-bottom: 28px; } 10%, 90% { --nd-fade-top: 28px; --nd-fade-bottom: 28px; } 100% { --nd-fade-top: 28px; --nd-fade-bottom: 0px; } }
+}
 .nd-docker-container-list-scroll.is-unbounded { max-height: none; }
 
 /* ---------- A drop-down list inside a widget: words and a chevron ---------- */

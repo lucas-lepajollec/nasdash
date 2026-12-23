@@ -227,7 +227,9 @@ A row that is open beside its details (a container) takes `--nd-fill-strong`.
 | a word in a box (a page, a port, "demo") | a tag, `ndc-tag` | upper case, a coloured word or ground |
 | playing something | `IconButton variant="solid" round`, in a list as in the player | another colour per place |
 | a choice of host, machine or client at the top of a widget | `<CustomSelect inline />`: the name and a chevron | a field, a ground, even under the pointer |
-| a list that scrolls or loops | its container goes 8 px past the text on both sides (`parts.css`, "Rows"), so the lit row is never cut | a scrollbar over the rows |
+| a list that loops | its container goes 8 px past the text on both sides (`parts.css`, "Rows"), so the lit row is never cut | |
+| a list that scrolls under a search field (containers, ports) | rows as wide as the field, their text under its icon; a fade where there is more | a scrollbar over the rows, a lit row wider than the field |
+| something to start or stop (a Docker action) | a tile: icon, name, state under it, and its control at the end (`Switch` when it goes both ways, a round soft button otherwise) | a square of accent behind the icon |
 
 The category reachability marks (tick and cross) and the Overview (one number, the others on a line) are chosen exceptions.
 

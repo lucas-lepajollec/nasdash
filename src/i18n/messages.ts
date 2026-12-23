@@ -2830,6 +2830,9 @@ const en: Dictionary = {
   'settings.calme.accentPresence.balanced': "Balanced",
   'settings.calme.accentPresence.strong': "Strong",
   'settings.calme.accentPresenceHint': "Discreet: only the main buttons, switches, links and charts. Balanced: also what is chosen in settings and windows, and the tabs of a page. Strong: also in widgets, play buttons and the field you type in.",
+  'docker.calme.running': "Running",
+  'docker.calme.stopped': "Stopped",
+  'docker.calme.runningOf': "{running} of {total} running",
 };
 
 const fr: Dictionary = {
@@ -5646,6 +5649,9 @@ const fr: Dictionary = {
   'settings.calme.accentPresence.balanced': "Équilibrée",
   'settings.calme.accentPresence.strong': "Forte",
   'settings.calme.accentPresenceHint': "Discrète : seulement les boutons principaux, interrupteurs, liens et graphiques. Équilibrée : aussi ce qui est choisi dans les réglages et les fenêtres, et les onglets d’une page. Forte : aussi dans les widgets, les boutons de lecture et le champ où l’on écrit.",
+  'docker.calme.running': "En marche",
+  'docker.calme.stopped': "À l’arrêt",
+  'docker.calme.runningOf': "{running} sur {total} en marche",
 };
 
 const es: Dictionary = {
@@ -8462,6 +8468,9 @@ const es: Dictionary = {
   'settings.calme.accentPresence.balanced': "Equilibrada",
   'settings.calme.accentPresence.strong': "Fuerte",
   'settings.calme.accentPresenceHint': "Discreta: solo los botones principales, interruptores, enlaces y gráficos. Equilibrada: también lo elegido en los ajustes y ventanas, y las pestañas de una página. Fuerte: también en los widgets, los botones de reproducción y el campo en el que escribes.",
+  'docker.calme.running': "En marcha",
+  'docker.calme.stopped': "Parado",
+  'docker.calme.runningOf': "{running} de {total} en marcha",
 };
 
 const de: Dictionary = {
@@ -11278,6 +11287,9 @@ const de: Dictionary = {
   'settings.calme.accentPresence.balanced': "Ausgewogen",
   'settings.calme.accentPresence.strong': "Kräftig",
   'settings.calme.accentPresenceHint': "Dezent: nur Hauptschaltflächen, Schalter, Links und Diagramme. Ausgewogen: auch die Auswahl in Einstellungen und Fenstern sowie die Tabs einer Seite. Kräftig: auch in Widgets, bei Wiedergabetasten und im aktiven Eingabefeld.",
+  'docker.calme.running': "Läuft",
+  'docker.calme.stopped': "Gestoppt",
+  'docker.calme.runningOf': "{running} von {total} laufen",
 };
 
 const it: Dictionary = {
@@ -14093,6 +14105,9 @@ const it: Dictionary = {
   'settings.calme.accentPresence.balanced': "Equilibrata",
   'settings.calme.accentPresence.strong': "Forte",
   'settings.calme.accentPresenceHint': "Discreta: solo i pulsanti principali, interruttori, link e grafici. Equilibrata: anche ciò che è scelto nelle impostazioni e nelle finestre, e le schede di una pagina. Forte: anche nei widget, nei pulsanti di riproduzione e nel campo in cui scrivi.",
+  'docker.calme.running': "In esecuzione",
+  'docker.calme.stopped': "Fermo",
+  'docker.calme.runningOf': "{running} di {total} in esecuzione",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {
