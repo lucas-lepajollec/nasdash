@@ -450,11 +450,11 @@ export function listPagingOf(settings: WidgetSettings, fallback: number, legacy?
   return { perPage, autoScroll: settings.autoScroll === true };
 }
 
-/** Copies of a list, enough for their count to be a multiple of 12 (whole rows in 1 to 4 columns). */
-export function loopedList<T>(list: readonly T[]): T[] {
+/** Copies of a list, just enough for whole rows in that many columns. */
+export function loopedList<T>(list: readonly T[], columns = 1): T[] {
   if (!list.length) return [];
   let copies = 1;
-  while ((list.length * copies) % 12 !== 0 && copies < 12) copies++;
+  while ((list.length * copies) % columns !== 0) copies++;
   return Array.from({ length: copies }, () => list).flat();
 }
 
@@ -487,7 +487,9 @@ export function PagedList<T>({ items, perPage, autoScroll = false, keyOf, render
   const [size, setSize] = useState<{ height: number; shift: number } | null>(null);
   const pages = Math.max(1, Math.ceil(items.length / perPage));
   const current = Math.min(page, pages - 1);
-  const looped = useMemo(() => loop ? loopedList(items) : [], [loop, items]);
+  // Read from the rows themselves: a loop holds no more copies than its columns need.
+  const [columns, setColumns] = useState(1);
+  const looped = useMemo(() => loop ? loopedList(items, columns) : [], [loop, items, columns]);
 
   // One page tall, and the loop moves by exactly one copy of the list (gaps and lines included).
   useLayoutEffect(() => {
@@ -497,6 +499,7 @@ export function PagedList<T>({ items, perPage, autoScroll = false, keyOf, render
       const children = rows ? Array.from(rows.children) as HTMLElement[] : [];
       if (children.length <= looped.length) return;
       const top = children[0].offsetTop;
+      if (rows!.clientWidth) setColumns(Math.max(1, children.findIndex(child => child.offsetTop !== top)));
       const height = (children[Math.min(perPage, children.length - 1)]?.offsetTop ?? top) - top;
       const shift = children[looped.length].offsetTop - top;
       // At once too: the page may measure this widget before React draws the new size, and
