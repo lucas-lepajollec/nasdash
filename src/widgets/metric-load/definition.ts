@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'metric-load', group: 'system', icon: '⚖️',
+  type: 'metric-load', group: 'system', icon: 'lucide:ChartNoAxesColumn',
   nameKey: 'widget.metricLoad.name', descriptionKey: 'widget.metricLoad.description',
   access: { permission: 'devices' },
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

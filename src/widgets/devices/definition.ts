@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'devices', group: 'system', icon: '🖥️',
+  type: 'devices', group: 'system', icon: 'lucide:Server',
   nameKey: 'widget.devices.name', descriptionKey: 'widget.devices.description',
   access: { permission: 'devices' },
   settingsTab: 'widget-devices',

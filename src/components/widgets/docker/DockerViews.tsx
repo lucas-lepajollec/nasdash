@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { imageResourceRows, volumeResourceRows } from '@/lib/dockerResourceList';
 import { DockerResourceBrowser } from './DockerResourceBrowser';
 import { useConfig } from '@/hooks/useConfig';
-import { Play, Square, RotateCcw, Trash2, AlertCircle, Terminal } from 'lucide-react';
+import { Play, Square, RotateCcw, Trash2, Terminal, Unplug } from 'lucide-react';
 import { IconPickButton } from '@/components/ui/IconPickButton';
 import EmojiPickerModal from '../../modals/EmojiPickerModal';
 import useSWR from 'swr';
@@ -24,6 +24,7 @@ import { AutoScrollSwitch, type TerminalBackground } from '@/components/terminal
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
 import { Figure, Figures } from '@/components/ui/Parts';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const fetcher = dockerJsonFetcher;
 
@@ -32,17 +33,11 @@ const fetcher = dockerJsonFetcher;
  * Behaviour and markup are unchanged; only their placement became modular.
  */
 
-export function DockerErrorNotice({ error, compact = false }: { error: unknown; compact?: boolean }) {
+export function DockerErrorNotice({ error, compact = false, brief = false }: { error: unknown; compact?: boolean; /** Without the explanation, beside a widget that gives it. */ brief?: boolean }) {
   const { t } = useI18n();
   const presentation = getDockerErrorPresentation(error);
-  const color = presentation.tone === 'warning' ? 'var(--nd-orange)' : 'var(--nd-red)';
-
   return (
-    <div className="nd-sidebar-card" style={{ textAlign: 'center', padding: compact ? 16 : 24 }}>
-      <AlertCircle size={compact ? 16 : 20} style={{ color, marginBottom: 6 }} />
-      <div style={{ font: compact ? 'var(--nd-type-detail-strong)' : 'var(--nd-type-note-strong)', color }}>{t(presentation.title)}</div>
-      <div style={{ font: compact ? 'var(--nd-type-micro)' : 'var(--nd-type-detail)', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>{t(presentation.hint)}</div>
-    </div>
+    <div className={compact ? undefined : 'nd-docker-detail'}><WidgetState error icon={<Unplug />} title={t(presentation.title)} text={brief ? undefined : t(presentation.hint)} /></div>
   );
 }
 

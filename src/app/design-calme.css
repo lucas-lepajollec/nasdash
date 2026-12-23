@@ -1163,16 +1163,9 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 .ndc-suggestion { flex: 1; }
 
 /* ---------- Service ports ---------- */
-.ndc-ports {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  font: var(--nd-type-body);
-  font-variant-numeric: tabular-nums;
-  color: var(--nd-text-muted);
-}
-
-.ndc-port { min-width: 2.6em; }
+.ndc-ports { display: flex; flex-wrap: wrap; gap: 6px; }
+.ndc-port { display: inline-flex; align-items: center; gap: 7px; min-width: 0; padding: 4px 8px; border-radius: 5px; background: var(--nd-fill); color: var(--nd-text-muted); font: var(--nd-type-note); }
+.ndc-port > strong { color: var(--nd-text); font: var(--nd-type-code-small); font-variant-numeric: tabular-nums; }
 
 /* ---------- Docker counters ---------- */
 
@@ -3101,12 +3094,6 @@ body[data-design="calme"] .nd-custom-select > .nd-input:focus:not(:focus-visible
 /* A forecast still shown while its refresh fails: a quiet amber dot by the title. */
 
 /* A widget that is not set up yet: a quiet title, one line, one discreet button. */
-.ndc-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 14px 6px; text-align: center; }
-.ndc-welcome-title { color: var(--nd-text-muted); font: var(--nd-type-note); }
-.ndc-welcome-text { max-width: 36ch; color: var(--nd-text-dimmed); font: var(--nd-type-detail); text-wrap: balance; }
-.ndc-welcome-step { margin-right: 6px; color: var(--nd-text-muted); font-variant-numeric: tabular-nums; }
-.ndc-welcome-action { margin-top: 6px; }
-.ndc-welcome-note { margin-top: 2px; color: var(--nd-text-dimmed); font: var(--nd-type-micro); }
 .ndc-topology-welcome { position: absolute; inset: 0; z-index: 1; padding: 16px; pointer-events: none; }
 /* Map edit tools: a quiet row above the map, which moves down for it instead of hiding under it. */
 .ndc-map-edit { position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }

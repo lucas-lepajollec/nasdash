@@ -20,6 +20,7 @@ import { chosenConnection, ConnectionPicker } from '@/components/widgets/content
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Segmented, Tabs } from '@/components/ui/Choices';
 import { Figure, Figures, Legend } from '@/components/ui/Parts';
+import { ConnectionGone } from '@/components/integrations/SetupGuide';
 
 export type DnsStyle = 'bars' | 'chart' | 'ring' | 'compact' | 'full';
 const STYLES: readonly DnsStyle[] = ['bars', 'chart', 'ring', 'compact', 'full'];
@@ -69,7 +70,7 @@ export default function CalmeDns({ widgetId, settings, editMode, isVisible, onUp
         </WidgetSettingsButton>
       )}
       <div ref={ref} className="ndw-dns-box">
-        {!connection ? (settings.integrationId ? <div className="ndc-empty ndc-empty--error">{t('widgets.dns.connectionGone')}</div> : <SetupGuide kind="dns" />)
+        {!connection ? (settings.integrationId ? <ConnectionGone /> : <SetupGuide kind="dns" />)
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" /><span className="ndw-skeleton-row" style={{ height: 90 }} /><span className="ndw-skeleton-row" /></div>
               : <DnsBody data={data} style={style} width={width} settings={settings} widgetId={widgetId} onChanged={next => void mutate(next, { revalidate: false })} />}

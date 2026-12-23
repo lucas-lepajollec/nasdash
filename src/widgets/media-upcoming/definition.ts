@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'media-upcoming', group: 'media', icon: '📅',
+  type: 'media-upcoming', group: 'media', icon: 'lucide:CalendarClock',
   nameKey: 'widget.media-upcoming.name', descriptionKey: 'widget.media-upcoming.description',
   // Part of the media stack: viewers need the Media permission.
   access: { permission: 'media' }, settingsTab: 'widget-arr',

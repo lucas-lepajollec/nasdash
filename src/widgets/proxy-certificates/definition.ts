@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'proxy-certificates', group: 'network', icon: '🔐',
+  type: 'proxy-certificates', group: 'network', icon: 'lucide:BadgeCheck',
   nameKey: 'widget.proxy-certificates.name', descriptionKey: 'widget.proxy-certificates.description',
   // The same names as the Domains widget: the same permission.
   access: { permission: 'proxy-domains' },

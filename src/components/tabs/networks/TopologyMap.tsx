@@ -11,6 +11,7 @@ import CustomSelect from '../../shared/CustomSelect';
 import { Emoji } from '../../shared/Emoji';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
+import { WidgetState } from '@/components/ui/WidgetState';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { TopologyCanvas } from './TopologyCanvas';
@@ -656,9 +657,8 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
 
         {/* Empty map: a quiet line; drawing starts in edit mode, generation is one of the tools. */}
         {topology.nodes.length === 0 && (
-          <div className="ndc-welcome ndc-topology-welcome">
-            <span className="ndc-welcome-title">{t('topology.welcome.title')}</span>
-            <span className="ndc-welcome-text">{t(editMode ? 'topology.welcome.edit' : 'topology.welcome.view')}</span>
+          <div className="ndc-topology-welcome">
+            <WidgetState title={t('topology.welcome.title')} text={t(editMode ? 'topology.welcome.edit' : 'topology.welcome.view')} />
           </div>
         )}
 

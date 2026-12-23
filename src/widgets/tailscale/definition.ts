@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'tailscale', group: 'network', icon: '🔒',
+  type: 'tailscale', group: 'network', icon: 'lucide:Waypoints',
   nameKey: 'widget.tailscale.name', descriptionKey: 'widget.tailscale.description',
   access: { permission: 'tailscale' },
   settingsTab: 'widget-tailscale',

@@ -11,6 +11,7 @@ import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { pick, useStableGrid } from '@/components/widgets/content/kit';
 import { Track } from '@/components/widgets/media/visual';
 import { Segmented } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const SHOWS = ['both', 'progress', 'recent'] as const;
 const DISPLAYS = ['covers', 'list'] as const;
@@ -50,7 +51,7 @@ function Reading({ data, widgetId, settings }: { data: ReadingSummary; widgetId:
   const show = pick(settings.show, SHOWS, 'both');
   const list = pick(settings.display, DISPLAYS, 'covers') === 'list';
   const sections = ([['progress', data.inProgress], ['recent', data.recent]] as const).filter(([id, items]) => (show === 'both' || show === id) && items.length > 0);
-  if (sections.length === 0) return <span className="ndw-media-sub is-quiet">{t('widgets.reading.none')}</span>;
+  if (sections.length === 0) return <WidgetState title={t('widgets.reading.none')} />;
   return (
     <div className="ndw-kit ndw-read">
       {sections.map(([id, items]) => (

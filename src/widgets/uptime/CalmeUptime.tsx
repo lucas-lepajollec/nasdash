@@ -10,6 +10,7 @@ import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { pick } from '@/components/widgets/content/kit';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const STYLES = ['full', 'compact'] as const;
 
@@ -86,7 +87,7 @@ function Uptime({ data, settings }: { data: UptimeSummary; settings: WidgetSetti
         <span className="ndw-kit-word">{down ? t('widgets.uptime.down', { count: down }) : t('widgets.uptime.allUp', { count: all.length })}</span>
       </span>
       {groups.length === 0
-        ? <span className="ndw-media-sub is-quiet">{settings.problems === true ? t('widgets.uptime.noProblem') : t('widgets.uptime.none')}</span>
+        ? <WidgetState small title={settings.problems === true ? t('widgets.uptime.noProblem') : t('widgets.uptime.none')} />
         : groups.map(group => (
           <div key={group.name} className="ndw-uptime-group">
             {withNames && <span className="ndw-mx-label">{group.name}</span>}

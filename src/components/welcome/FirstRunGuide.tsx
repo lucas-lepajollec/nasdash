@@ -20,12 +20,12 @@ import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
 import { MonitoringConnectionDialog } from '@/components/integrations/MonitoringConnectionDialog';
 import { ServiceConnectionDialog } from '@/components/integrations/ServiceConnectionDialog';
 import { DockerHostFormModal, type DockerHostDraft } from '@/components/widgets/docker/DockerViews';
-import { Emoji } from '@/components/shared/Emoji';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { CalmeHeading } from '@/components/modals/settings/shared/CalmeControls';
 import { DEFAULT_GLASS, WelcomeShell } from './WelcomeShell';
 import { Choices, OptionCard, Segmented, moveChoice } from '@/components/ui/Choices';
 import { WallpaperPreview } from '@/components/modals/ThemePreview';
+import { WidgetIcon } from '@/components/shared/WidgetIcon';
 
 type Step = 'account' | 'appearance' | 'integrations' | 'widgets' | 'access';
 const STEPS: readonly Step[] = ['account', 'appearance', 'integrations', 'widgets', 'access'];
@@ -330,7 +330,7 @@ function WidgetsStep({ index, error, nav, busy, run, onDone }: { index: number; 
     const entry = getWidgetCatalogEntry(widget)!;
     const picked = chosen.has(widget);
     return (
-      <OptionCard key={widget} icon={<Emoji emoji={entry.icon} forcedTheme="lucide" />} title={t(entry.nameKey)} detail={t(entry.descriptionKey)} picked={picked} onClick={() => toggle(widget)} />
+      <OptionCard key={widget} icon={<WidgetIcon type={entry.type} />} title={t(entry.nameKey)} detail={t(entry.descriptionKey)} picked={picked} onClick={() => toggle(widget)} />
     );
   };
   return (

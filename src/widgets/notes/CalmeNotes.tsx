@@ -7,6 +7,7 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeWidget } from '../calme';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export const NOTE_MAX = 4000;
 
@@ -52,7 +53,7 @@ export default function CalmeNotes({ settings, editMode, onUpdateSettings }: { s
         />
       ) : (
         <div className={`ndw-notes ${admin ? 'is-editable' : ''}`}>
-          {text.trim() ? <NoteText text={text} /> : <p className="ndw-media-sub is-quiet">{admin ? t('widgets.notes.empty') : t('widgets.notes.emptyViewer')}</p>}
+          {text.trim() ? <NoteText text={text} /> : <WidgetState title={admin ? t('widgets.notes.empty') : t('widgets.notes.emptyViewer')} />}
           {admin && (
             <IconButton label={t('widgets.notes.edit')} className="ndw-notes-edit" onClick={open} data-no-widget-drag><Pencil /></IconButton>
           )}

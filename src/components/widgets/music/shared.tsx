@@ -12,6 +12,7 @@ import { chosenConnection, ConnectionPicker } from '@/components/widgets/content
 import { MediaPoster } from '@/components/widgets/media/shared';
 import { musicPlayer, PlayButton, useCanPlay } from './player';
 import { Switch } from '@/components/ui/Checks';
+import { ConnectionGone } from '@/components/integrations/SetupGuide';
 
 /** The music server a widget reads: its choice, else the first saved one (Jellyfin, Emby, Plex, Navidrome). */
 export function useMusicConnection(settings: WidgetSettings) {
@@ -20,8 +21,7 @@ export function useMusicConnection(settings: WidgetSettings) {
 }
 
 export function MusicSetup({ settings }: { settings: WidgetSettings }) {
-  const { t } = useI18n();
-  return settings.integrationId ? <div className="ndc-empty ndc-empty--error">{t('widgets.dns.connectionGone')}</div> : <SetupGuide kind="media" />;
+  return settings.integrationId ? <ConnectionGone /> : <SetupGuide kind="media" />;
 }
 
 export function MusicServerField({ draft, change }: { draft: WidgetSettings; change: (patch: WidgetSettings) => void }) {

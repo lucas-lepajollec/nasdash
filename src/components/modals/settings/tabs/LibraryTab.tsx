@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WIDGET_CATALOG, WIDGET_GROUP_ORDER } from '@/lib/widgets/catalog';
 import { usePages } from '@/providers/PagesProvider';
-import { Emoji } from '../../../shared/Emoji';
 import { ChevronRight } from 'lucide-react';
 import { CalmeHeading, CalmeInfo } from '../shared/CalmeControls';
 import { matches, SettingsSearch } from '../shared/SettingsSearch';
+import { WidgetIcon } from '@/components/shared/WidgetIcon';
 
 interface LibraryTabProps {
   setActiveTab: (tabId: string) => void;
@@ -43,7 +43,7 @@ export function LibraryTab({ setActiveTab }: LibraryTabProps) {
               const pagesUsing = usage(entry.type);
               const content = (
                 <>
-                  <span className="ndc-lib-icon"><Emoji emoji={entry.icon} /></span>
+                  <span className="ndc-lib-icon"><WidgetIcon type={entry.type} /></span>
                   <span className="ndc-lib-name">{t(entry.nameKey)}<CalmeInfo text={t(entry.descriptionKey)} /></span>
                   <span className="ndc-lib-pages">
                     {pagesUsing.length

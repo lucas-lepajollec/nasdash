@@ -12,7 +12,7 @@ import { isHiddenOnMobile, mobileOrder, moveOnMobile, resetMobileLayout, setHidd
 import type { Page, WidgetInstance } from '@/lib/pages/types';
 import { HEADER_WIDGET_TYPES } from '@/lib/pages/header';
 import { CalmeInfo } from '@/components/modals/settings/shared/CalmeControls';
-import { Emoji } from '@/components/shared/Emoji';
+import { WidgetIcon } from '@/components/shared/WidgetIcon';
 
 /**
  * Edit mode on phones and tablets: the widgets of the page as a list, in
@@ -84,7 +84,6 @@ function Row({ widget, name, position, hidden, onToggle }: {
 }) {
   const { t } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: widget.id });
-  const entry = getWidgetCatalogEntry(widget.type);
   const label = (action: string) => [t(action), name].join(' · ');
   return (
     <li
@@ -93,7 +92,7 @@ function Row({ widget, name, position, hidden, onToggle }: {
       style={{ transform: CSS.Transform.toString(transform), transition }}
       aria-label={t('pages.mobile.position', { position, name })}
     >
-      <span className="nd-mobile-order-icon" aria-hidden="true"><Emoji emoji={entry?.icon ?? '🧩'} /></span>
+      <span className="nd-mobile-order-icon" aria-hidden="true"><WidgetIcon type={widget.type} /></span>
       <span className="nd-mobile-order-name">
         <span title={name}>{name}</span>
         {hidden && <span className="nd-mobile-order-state">{t('pages.mobile.hidden')}</span>}

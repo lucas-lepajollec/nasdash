@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'page-search', group: 'layout', icon: '🔎',
+  type: 'page-search', group: 'layout', icon: 'lucide:Search',
   nameKey: 'widget.page-search.name', descriptionKey: 'widget.page-search.description',
   access: null,
   // Every width from a quarter of a phone; width when added, smallest usable

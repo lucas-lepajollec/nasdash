@@ -14,6 +14,8 @@ import { DataError, pick, useFitGrid, useRelativeTime, useWidgetData, WidgetSett
 import { chosenConnection } from '@/components/widgets/content/ConnectionPicker';
 import { formatValue, shareOf, toneOf, type Tone } from './format';
 import { CustomApiSettings } from './CustomApiSettings';
+import { ConnectionGone } from '@/components/integrations/SetupGuide';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export const DISPLAYS: readonly CustomApiDisplay[] = ['figures', 'gauges', 'list', 'table', 'status'];
 export const REFRESHES = ['15', '30', '60', '300', '900'] as const;
@@ -57,8 +59,8 @@ export default function CalmeCustomApi({ widgetId, settings, editMode, isVisible
         </WidgetSettingsButton>
       )}
       <div className={`ndw-api-box ${stale ? 'is-stale' : ''}`}>
-        {!connection ? (settings.integrationId ? <div className="ndc-empty ndc-empty--error">{t('widgets.dns.connectionGone')}</div> : <SetupGuide kind="customapi" />)
-          : !ready ? <div className="ndc-empty">{t(user?.role === 'admin' ? 'widgets.customapi.pickHint' : 'widgets.customapi.notReady')}</div>
+        {!connection ? (settings.integrationId ? <ConnectionGone /> : <SetupGuide kind="customapi" />)
+          : !ready ? <WidgetState title={t(user?.role === 'admin' ? 'widgets.customapi.pickHint' : 'widgets.customapi.notReady')} />
             : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
               : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 44 }} /><span className="ndw-skeleton-row" /></div>
                 : <CustomApiBody data={data} display={display} fields={fields} settings={settings} />}
@@ -99,7 +101,7 @@ export function CustomApiBody({ data, display, fields, settings }: { data: Custo
 
   if (display === 'table') {
     const rows = data.rows ?? [];
-    if (!rows.length) return <div className="ndc-empty">{t('widgets.customapi.noRows')}</div>;
+    if (!rows.length) return <WidgetState title={t('widgets.customapi.noRows')} />;
     return (
       <div className="ndw-api-table-wrap">
         <table className="ndw-api-table">

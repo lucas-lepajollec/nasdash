@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'retro-library', group: 'media', icon: '🕹️',
+  type: 'retro-library', group: 'media', icon: 'lucide:Joystick',
   nameKey: 'widget.retro-library.name', descriptionKey: 'widget.retro-library.description',
   // A media library: viewers need the Media permission, like the reading widget.
   access: { permission: 'media' },

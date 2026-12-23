@@ -235,6 +235,18 @@ The category reachability marks (tick and cross), the Overview (one number, the 
 
 Before a change is done, look at it **under the pointer and in edit mode** too, not only at rest.
 
+## Empty, unreachable, waiting
+
+| | How |
+| --- | --- |
+| nothing connected yet | `<SetupGuide kind />`: what it will show, what to connect, a small button that opens the right settings |
+| nothing to show | `<WidgetState title text />`: the widget's own icon (its page gives it), one sentence, and what to do when there is something to do |
+| unreachable, connection removed | `<DataError />`, `<ConnectionGone />` or `<WidgetState error icon={<Unplug />} />`: the icon in red, the sentence in the text colour, "Try again" |
+| nothing found by a search, nothing in one part of a widget | `<WidgetState small />`: one quiet line |
+| loading for the first time | `<WidgetLoading rows />`: the outline of what comes, never a spinner alone |
+
+A widget never disappears because it is empty, and never shows a search field or figures at 0 over an error. The icon of a widget is a `lucide:` symbol in its definition, drawn by `<WidgetIcon type />`.
+
 ## Fields
 
 - `.nd-input` for a field or a drop-down list, `<SearchField>` to find something: `--nd-fill`, no outline, a quiet line (`--nd-focus`) around it when typing. 36 high, 32 in a widget, 40 to 44 on phones.

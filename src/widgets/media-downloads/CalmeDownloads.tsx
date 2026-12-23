@@ -16,6 +16,7 @@ import { ArrSetup, chosenSources, FailuresNote, SourcesField, useByteFormat, use
 import { Switch } from '@/components/ui/Checks';
 import { Figure, Figures } from '@/components/ui/Parts';
 import CustomSelect from '@/components/shared/CustomSelect';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 /** Speed samples kept per client for the curve (one per refresh, 3 s apart: three minutes). */
 const SAMPLES = 60;
@@ -73,7 +74,7 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
         {!connections.length ? <ArrSetup kind="downloads" />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 120 }} /></div>
-              : !client ? <div className="ndc-empty">{t('widgets.arr.noClient')}</div>
+              : !client ? <WidgetState title={t('widgets.arr.noClient')} />
                 : (
                   <div className="ndw-mx-stack">
                     <header className="ndw-mx-head">

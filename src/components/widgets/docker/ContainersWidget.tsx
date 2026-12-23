@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Loader2, Play, RotateCcw, Square, Trash2 } from 'lucide-react';
+import React, { useCallback, useState } from 'react';
+import { Play, RotateCcw, Square, Trash2 } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choices';
 import { Switch } from '@/components/ui/Checks';
@@ -19,6 +19,8 @@ import { WidgetHeaderActions } from '../WidgetHeaderActions';
 import { DockerErrorNotice } from './DockerViews';
 import { NoHostCallToAction } from './NoHost';
 import { useDockerWorkspace, type DockerContainerSummary } from './DockerWorkspace';
+import { listShape } from './listShape';
+import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 export const CONTAINER_STYLES = ['standard', 'compact'] as const;
 type ContainerStyle = (typeof CONTAINER_STYLES)[number];
@@ -68,7 +70,6 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
   const compact = styleOf(settings) === 'compact';
   const searchable = (value: WidgetSettings) => (typeof value.search === 'boolean' ? value.search : styleOf(value) === 'standard');
   const lines = linesOf(settings);
-  const list = useRef<HTMLDivElement>(null);
   const [shape, setShape] = useState<{ height: number | null; columns: number }>({ height: null, columns: 1 });
   const search = (searchQuery || localSearch).toLowerCase();
   const filtered = visibleContainers.filter(container => !search
@@ -77,21 +78,23 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
     || container.id?.toLowerCase().includes(search));
 
   // Exactly the chosen number of lines, measured: the next one starts below the fold, not half visible.
-  useLayoutEffect(() => {
-    const element = list.current;
-    if (!element || lines === 'all') return;
+  // On the element itself: edit mode replaces the scrolling list with another one.
+  const list = useCallback((element: HTMLDivElement | null) => {
+    if (!element || lines === 'all') return undefined;
     const measure = () => {
+      // Out of sight (another page, a list just replaced), every line is at 0: that says nothing.
+      if (!element.clientWidth) return;
       const cards = Array.from(element.querySelectorAll<HTMLElement>('.nd-container-card'), card => card.offsetTop);
-      const tops = [...new Set(cards)].sort((a, b) => a - b);
-      const height = tops.length > lines ? tops[lines] - tops[0] : null;
-      const columns = Math.max(1, cards.filter(top => top === tops[0]).length);
-      setShape(current => (current.height === height && current.columns === columns ? current : { height, columns }));
+      setShape(current => {
+        const next = listShape(cards, lines);
+        return current.height === next.height && current.columns === next.columns ? current : next;
+      });
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [lines, filtered.length, compact]);
+  }, [lines]);
 
   if (hosts.length === 0) return compactByDefault ? <NoHostCallToAction /> : null;
 
@@ -177,8 +180,8 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
         {!hostsOnPage && hosts.length > 1 && (
           <CustomSelect inline ariaLabel={t('Hôtes Docker')} value={activeHostId ?? hosts[0].id} onChange={id => { setActiveHostId(id); setSelectedContainerId(null); }} options={hosts.map(host => ({ value: host.id, label: host.name }))} />
         )}
-        {searchable(settings) && <SearchField size="s" value={localSearch} onChange={setLocalSearch} label={t('Filtrer les conteneurs...')} />}
-        {containersLoading && visibleContainers.length === 0 && <div className="ndc-empty"><Loader2 size={16} className="nd-spin" /></div>}
+        {searchable(settings) && visibleContainers.length > 0 && !containersError && <SearchField size="s" value={localSearch} onChange={setLocalSearch} label={t('Filtrer les conteneurs...')} />}
+        {containersLoading && visibleContainers.length === 0 && <WidgetLoading rows={compact ? [34, 34, 34] : [58, 58, 58]} />}
         {containersError && <DockerErrorNotice error={containersError} compact />}
         {!containersError && filtered.length > 0 && (autoScroll ? (
           <PagedList
@@ -194,7 +197,7 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
           </div>
         ))}
         {!containersError && !containersLoading && filtered.length === 0 && (
-          <div className="ndc-empty">{search ? t('Aucun conteneur correspondant') : t('Aucun conteneur')}</div>
+          <WidgetState small={!!search} title={search ? t('Aucun conteneur correspondant') : t('Aucun conteneur')} />
         )}
       </div>
     </CalmeWidget>

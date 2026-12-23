@@ -14,6 +14,7 @@ import { ArrSetup } from '@/components/widgets/media/arr';
 import { Bars } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
 import { Figure, Figures } from '@/components/ui/Parts';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const PROWLARR = ['prowlarr'] as const;
 
@@ -92,7 +93,7 @@ export default function CalmeIndexers({ widgetId, settings, editMode, isVisible,
                       <span className="ndw-mx-axis"><span>{t('widgets.arr.last24h')}</span><span>{t('widgets.arr.now')}</span></span>
                     </div>
                   )}
-                  {show.list && (sorted.length === 0 ? <div className="ndc-empty">{settings.onlyFailing === true ? t('widgets.arr.allWorking') : t('widgets.arr.noIndexer')}</div> : (
+                  {show.list && (sorted.length === 0 ? <WidgetState title={settings.onlyFailing === true ? t('widgets.arr.allWorking') : t('widgets.arr.noIndexer')} /> : (
                     <div className="ndw-mx-section">
                       <ColumnRows columns={columnsOf(settings, width, 300)} className="ndw-mx-lines">
                         {page.visible.map(indexer => {

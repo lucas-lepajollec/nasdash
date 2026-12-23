@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'device', group: 'system', icon: '💻',
+  type: 'device', group: 'system', icon: 'lucide:Monitor',
   nameKey: 'widget.device.name', descriptionKey: 'widget.device.description',
   access: { permission: 'devices' },
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

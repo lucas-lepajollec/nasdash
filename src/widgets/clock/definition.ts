@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'clock', group: 'gadgets', icon: '🕒',
+  type: 'clock', group: 'gadgets', icon: 'lucide:Clock',
   nameKey: 'widget.clock.name', descriptionKey: 'widget.clock.description',
   access: { permission: 'clock' }, settingsTab: 'widget-clock',
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

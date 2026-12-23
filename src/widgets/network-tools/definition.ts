@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'network-tools', group: 'network', icon: '🔧',
+  type: 'network-tools', group: 'network', icon: 'lucide:EthernetPort',
   nameKey: 'widget.networkTools.name', descriptionKey: 'widget.networkTools.description',
   access: { requirement: { tabs: ['networks', 'docker'], widgets: ['dockercontainers'] } },
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'media-recent', group: 'media', icon: '🍿',
+  type: 'media-recent', group: 'media', icon: 'lucide:GalleryHorizontalEnd',
   nameKey: 'widget.media-recent.name', descriptionKey: 'widget.media-recent.description',
   // What a household watches: viewers need the Media permission.
   access: { permission: 'media' }, settingsTab: 'widget-media',

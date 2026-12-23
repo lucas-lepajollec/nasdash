@@ -4,7 +4,7 @@ import { defineWidget } from '../define';
 const TERMINAL_WIDTHS = Array.from({ length: 17 }, (_, index) => index + 8);
 
 export default defineWidget({
-  type: 'terminal', group: 'system', icon: '⌨️',
+  type: 'terminal', group: 'system', icon: 'lucide:SquareTerminal',
   nameKey: 'widget.terminal.name', descriptionKey: 'widget.terminal.description',
   // A shell on the machines: administrators only, whatever the viewers may see.
   access: { adminOnly: true },

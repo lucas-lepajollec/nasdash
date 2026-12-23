@@ -8,6 +8,11 @@ import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 
 import { buildPortInventory, type PortEntry } from './portInventory';
 import { SearchField } from '@/components/ui/SearchField';
+import { Switch } from '@/components/ui/Checks';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
+import { WidgetSettingsButton } from '@/components/widgets/content/kit';
+import type { WidgetSettings } from '@/lib/pages/types';
+import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 /** Where a port was found, in the interface language: the service category, the Docker host, or both. */
 function sourceLabel(item: PortEntry, t: (key: string) => string): string {
@@ -18,7 +23,15 @@ function sourceLabel(item: PortEntry, t: (key: string) => string): string {
   return item.dockerHost ? `Docker · ${item.dockerHost}` : 'Docker';
 }
 
-export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boolean }) {
+/** The tools under the list of ports, each shown unless switched off. */
+const TOOLS = ['checker', 'generator'] as const;
+
+export function NetworkSidebar({ showSensitive = true, editMode = false, settings = {}, onUpdateSettings }: {
+  showSensitive?: boolean;
+  editMode?: boolean;
+  settings?: WidgetSettings;
+  onUpdateSettings?: (settings: WidgetSettings) => void;
+}) {
   const { t } = useI18n();
   const { config, showSecretSections } = useConfig();
   const [dockerContainers, setDockerContainers] = useState<any[]>([]);
@@ -151,8 +164,20 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
   }, [activePorts, genPortInput, genIpInput]);
 
 
+  const checker = settings.checker !== false;
+  const generator = settings.generator !== false;
+
   return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {editMode && onUpdateSettings && (
+          <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.networkTools.name') })} settings={settings} onSave={onUpdateSettings} width={420}>
+            {(draft, change) => TOOLS.map(tool => (
+              <CalmeRow key={tool} label={t(`ports.settings.${tool}`)}>
+                <Switch label={t(`ports.settings.${tool}`)} checked={draft[tool] !== false} onChange={on => change({ [tool]: on ? null : false })} />
+              </CalmeRow>
+            ))}
+          </WidgetSettingsButton>
+        )}
         {/* 1. PORTS ASSIGNMENTS */}
         <div className="nd-sidebar-card">
           <div className="nd-section-title" style={{ marginBottom: 10 }}>
@@ -171,14 +196,12 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
           </div>
   
           {/* Search */}
-          <SearchField size="s" className="nd-ports-search" value={searchQuery} onChange={setSearchQuery} label={t("Rechercher port, IP, nom...")} />
+          {activePorts.length > 0 && <SearchField size="s" className="nd-ports-search" value={searchQuery} onChange={setSearchQuery} label={t("Rechercher port, IP, nom...")} />}
   
           {/* Ports list container */}
           <div className="nd-ports-list">
             {filteredPorts.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '12px 0', font: 'var(--nd-type-note)', color: 'var(--nd-text-muted)' }}>
-                {searchQuery ? t("Aucun port correspondant") : t("Aucun port actif détecté")}
-              </div>
+              loadingDocker ? <WidgetLoading /> : <WidgetState small={!!searchQuery} title={searchQuery ? t("Aucun port correspondant") : t("Aucun port actif détecté")} />
             ) : (
               filteredPorts.map((item, i) => (
                 <React.Fragment key={i}>
@@ -211,7 +234,7 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
         </div>
   
         {/* 2. PORT AVAILABILITY CHECKER */}
-        <div className="nd-sidebar-card">
+        {checker && <div className="nd-sidebar-card">
           <div className="nd-section-title" style={{ marginBottom: 8 }}>
             <ShieldAlert size={12} style={{ color: 'var(--nd-orange)' }} />
             <span>{t("Vérificateur de Disponibilité")}</span>
@@ -258,10 +281,10 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
             )}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* 3. PORT GENERATOR */}
-      <div className="nd-sidebar-card">
+      {generator && <div className="nd-sidebar-card">
         <div className="nd-section-title" style={{ marginBottom: 8 }}>
           <HelpCircle size={12} style={{ color: 'var(--nd-purple)' }} />
           <span>{t("Générateur de Port Libre")}</span>
@@ -293,7 +316,8 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
               {t("Suggestions de ports libres :")}
             </div>
             <div style={{ display: 'flex', gap: 4 }}>
-              {suggestions.map((p, i) => (
+              {/* A suggestion goes to the checker; without it, it is only read. */}
+              {suggestions.map((p, i) => !checker ? <span key={i} className="nd-port-pill">{p}</span> : (
                 <Button
                   size="s"
                   className="ndc-suggestion"
@@ -307,7 +331,7 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
             </div>
           </div>
         )}
-      </div>
+      </div>}
 
     </div>
   );

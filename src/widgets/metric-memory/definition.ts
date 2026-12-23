@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'metric-memory', group: 'system', icon: '🧮',
+  type: 'metric-memory', group: 'system', icon: 'lucide:MemoryStick',
   nameKey: 'widget.metricMemory.name', descriptionKey: 'widget.metricMemory.description',
   access: { permission: 'devices' },
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

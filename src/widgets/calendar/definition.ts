@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'calendar', group: 'gadgets', icon: '📅',
+  type: 'calendar', group: 'gadgets', icon: 'lucide:Calendar',
   nameKey: 'widget.calendar.name', descriptionKey: 'widget.calendar.description',
   access: { permission: 'calendar' }, settingsTab: 'widget-calendar',
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

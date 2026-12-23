@@ -1,7 +1,7 @@
 import { defineWidget, WIDE_WIDTHS } from '../define';
 
 export default defineWidget({
-  type: 'network-topology', group: 'network', icon: '🗺️',
+  type: 'network-topology', group: 'network', icon: 'lucide:Network',
   nameKey: 'widget.networkTopology.name', descriptionKey: 'widget.networkTopology.description',
   maxInstances: 1,
   access: { requirement: { tabs: ['networks'], widgets: ['networkgraph'] } }, settingsTab: 'widget-topology',

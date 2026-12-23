@@ -2837,6 +2837,16 @@ const en: Dictionary = {
   'docker.resources.pruneImages': "Remove every unused image",
   'docker.resources.pruneVolumes': "Remove every unused volume",
   'docker.resources.frees': "Frees up to {size}.",
+  'ports.settings.checker': "Availability checker",
+  'ports.settings.generator': "Free port generator",
+  'widgets.connectionGone.title': "This connection no longer exists.",
+  'widgets.connectionGone.text': "Pick another one in the widget’s settings.",
+  'devices.calme.unreachable': "These machines cannot be reached.",
+  'widgets.servicePorts.none': "No port in the addresses of your services.",
+  'pages.library.families': "Widget families",
+  'pages.library.searchShort': "Search",
+  'pages.library.unpick': "Remove {name}",
+  'pages.library.results': "Results: {count}",
 };
 
 const fr: Dictionary = {
@@ -5660,6 +5670,16 @@ const fr: Dictionary = {
   'docker.resources.pruneImages': "Supprimer toutes les images inutilisées",
   'docker.resources.pruneVolumes': "Supprimer tous les volumes inutilisés",
   'docker.resources.frees': "Libère jusqu’à {size}.",
+  'ports.settings.checker': "Vérificateur de disponibilité",
+  'ports.settings.generator': "Générateur de port libre",
+  'widgets.connectionGone.title': "Cette connexion n’existe plus.",
+  'widgets.connectionGone.text': "Choisissez-en une autre dans les réglages du widget.",
+  'devices.calme.unreachable': "Ces machines sont injoignables.",
+  'widgets.servicePorts.none': "Aucun port dans les adresses de vos services.",
+  'pages.library.families': "Familles de widgets",
+  'pages.library.searchShort': "Rechercher",
+  'pages.library.unpick': "Retirer {name}",
+  'pages.library.results': "Résultats : {count}",
 };
 
 const es: Dictionary = {
@@ -8483,6 +8503,16 @@ const es: Dictionary = {
   'docker.resources.pruneImages': "Eliminar todas las imágenes sin usar",
   'docker.resources.pruneVolumes': "Eliminar todos los volúmenes sin usar",
   'docker.resources.frees': "Libera hasta {size}.",
+  'ports.settings.checker': "Verificador de disponibilidad",
+  'ports.settings.generator': "Generador de puerto libre",
+  'widgets.connectionGone.title': "Esta conexión ya no existe.",
+  'widgets.connectionGone.text': "Elija otra en los ajustes del widget.",
+  'devices.calme.unreachable': "No se puede acceder a estas máquinas.",
+  'widgets.servicePorts.none': "Ningún puerto en las direcciones de sus servicios.",
+  'pages.library.families': "Familias de widgets",
+  'pages.library.searchShort': "Buscar",
+  'pages.library.unpick': "Quitar {name}",
+  'pages.library.results': "Resultados: {count}",
 };
 
 const de: Dictionary = {
@@ -11306,6 +11336,16 @@ const de: Dictionary = {
   'docker.resources.pruneImages': "Alle ungenutzten Images entfernen",
   'docker.resources.pruneVolumes': "Alle ungenutzten Volumes entfernen",
   'docker.resources.frees': "Gibt bis zu {size} frei.",
+  'ports.settings.checker': "Verfügbarkeitsprüfer",
+  'ports.settings.generator': "Freier-Port-Generator",
+  'widgets.connectionGone.title': "Diese Verbindung gibt es nicht mehr.",
+  'widgets.connectionGone.text': "Wählen Sie eine andere in den Widget-Einstellungen.",
+  'devices.calme.unreachable': "Diese Maschinen sind nicht erreichbar.",
+  'widgets.servicePorts.none': "Kein Port in den Adressen Ihrer Dienste.",
+  'pages.library.families': "Widget-Gruppen",
+  'pages.library.searchShort': "Suchen",
+  'pages.library.unpick': "{name} entfernen",
+  'pages.library.results': "Ergebnisse: {count}",
 };
 
 const it: Dictionary = {
@@ -14128,6 +14168,16 @@ const it: Dictionary = {
   'docker.resources.pruneImages': "Rimuovi tutte le immagini inutilizzate",
   'docker.resources.pruneVolumes': "Rimuovi tutti i volumi inutilizzati",
   'docker.resources.frees': "Libera fino a {size}.",
+  'ports.settings.checker': "Verificatore di disponibilità",
+  'ports.settings.generator': "Generatore di porte libere",
+  'widgets.connectionGone.title': "Questa connessione non esiste più.",
+  'widgets.connectionGone.text': "Scegline un’altra nelle impostazioni del widget.",
+  'devices.calme.unreachable': "Queste macchine non sono raggiungibili.",
+  'widgets.servicePorts.none': "Nessuna porta negli indirizzi dei tuoi servizi.",
+  'pages.library.families': "Famiglie di widget",
+  'pages.library.searchShort': "Cerca",
+  'pages.library.unpick': "Rimuovi {name}",
+  'pages.library.results': "Risultati: {count}",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

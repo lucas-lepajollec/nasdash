@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'networkgraph', group: 'network', icon: '📶',
+  type: 'networkgraph', group: 'network', icon: 'lucide:Activity',
   nameKey: 'widget.networkgraph.name', descriptionKey: 'widget.networkgraph.description',
   access: { permission: 'networkgraph' },
   settingsTab: 'widget-networkgraph',

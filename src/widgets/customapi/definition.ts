@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'customapi', group: 'content', icon: '🧩',
+  type: 'customapi', group: 'content', icon: 'lucide:Braces',
   nameKey: 'widget.customapi.name', descriptionKey: 'widget.customapi.description',
   // An API can say anything about the lab: viewers need their own permission.
   access: { permission: 'customapi' }, settingsTab: 'widget-customapi',

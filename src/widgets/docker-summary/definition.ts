@@ -1,7 +1,7 @@
 import { defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'docker-summary', group: 'docker', icon: '📊',
+  type: 'docker-summary', group: 'docker', icon: 'lucide:ChartNoAxesColumn',
   nameKey: 'widget.dockerSummary.name', descriptionKey: 'widget.dockerSummary.description',
   access: { requirement: { tabs: ['docker'], widgets: ['dockercontainers'] } },
   linkGroup: 'docker',

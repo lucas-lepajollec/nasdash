@@ -13,6 +13,7 @@ import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, pick, useBox
 import { MediaConnectionField, MediaPoster, MediaSetup, useMediaConnection, useMediaLine } from '@/components/widgets/media/shared';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 type Display = 'posters' | 'hero' | 'grid' | 'list';
 const DISPLAYS: readonly Display[] = ['posters', 'hero', 'grid', 'list'];
@@ -56,7 +57,7 @@ export default function CalmeRecent({ widgetId, settings, editMode, isVisible, o
         {!connection ? <MediaSetup settings={settings} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 170 }} /></div>
-              : items.length === 0 ? <div className="ndc-empty">{t('widgets.media.nothingNew')}</div>
+              : items.length === 0 ? <WidgetState title={t('widgets.media.nothingNew')} />
                 : display === 'hero' ? <Hero items={items} width={width} now={data.fetchedAt} rest={pick(settings.rest, RESTS, 'row')} />
                   : display === 'grid' ? <PosterGrid items={items} width={width} now={data.fetchedAt} />
                     : display === 'list' ? <RecentList items={items} size={pick(settings.size, SIZES, 'medium')} columns={columnsOf(settings, width, ROW_MIN[pick(settings.size, SIZES, 'medium')])} />

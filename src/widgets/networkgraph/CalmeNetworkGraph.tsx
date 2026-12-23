@@ -6,6 +6,7 @@ import { useConfig } from '@/hooks/useConfig';
 import { useSystemStats } from '@/hooks/useSystemStats';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeWidget } from '../calme';
+import { WidgetLoading } from '@/components/ui/WidgetState';
 
 /**
  * Calme latency graph: the current latency in large with its state, then a
@@ -28,7 +29,7 @@ export default function CalmeNetworkGraph({ editMode, isVisible = true }: { edit
 
   const title = t('network.calme.latency');
   if (!ready || history.length === 0) {
-    return <CalmeWidget title={title} editMode={editMode}><div className="ndc-empty"><span className="nd-spinner" style={{ width: 18, height: 18 }} /></div></CalmeWidget>;
+    return <CalmeWidget title={title} editMode={editMode}><WidgetLoading rows={[40, 90]} /></CalmeWidget>;
   }
 
   const latencies = history.map(point => point.latency).filter(value => typeof value === 'number');

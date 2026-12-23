@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'quickstats', group: 'services', icon: '📊',
+  type: 'quickstats', group: 'services', icon: 'lucide:LayoutDashboard',
   nameKey: 'widget.quickstats.name', descriptionKey: 'widget.quickstats.description',
   access: { permission: 'quickstats' },
   settingsTab: 'widget-quickstats',

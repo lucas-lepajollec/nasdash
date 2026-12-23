@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'dockeractions', group: 'docker', icon: '⚡',
+  type: 'dockeractions', group: 'docker', icon: 'lucide:Zap',
   nameKey: 'widget.dockeractions.name', descriptionKey: 'widget.dockeractions.description',
   access: { permission: 'dockeractions' },
   settingsTab: 'widget-dockeractions',

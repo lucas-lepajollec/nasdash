@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, X } from 'lucide-react';
+import { Plus, SearchX, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
@@ -16,9 +16,12 @@ import { useWidgetName, type LibraryTarget } from './PageView';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { OptionCard } from '@/components/ui/Choices';
 import { SearchField } from '@/components/ui/SearchField';
+import { WidgetState } from '@/components/ui/WidgetState';
+import { WidgetIcon } from '../shared/WidgetIcon';
 
 /**
- * The widget library: one searchable list. Clicking widgets selects them;
+ * The widget library: the families on the left, their widgets on the right, and
+ * a search through all of them. Clicking widgets selects them;
  * "Add" places them all at the first free spots of the page, then shows
  * them. Showing a hidden widget or creating a category acts at once.
  */
@@ -41,11 +44,13 @@ interface Pick { key: string; entry: WidgetCatalogEntry; settings: WidgetSetting
 
 export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget; onClose: () => void }) {
   const { t } = useI18n();
-  const { config, setCategoryModal } = useConfig();
+  const { setCategoryModal } = useConfig();
   const { pages, getPage, applyToPage } = usePages();
   const dialogRef = useDialogAccessibility(onClose);
   const page = getPage(target.pageId);
   const [query, setQuery] = useState('');
+  const [section, setSection] = useState<string>('all');
+  const body = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<Pick[]>([]);
   const widgetName = useWidgetName();
   const visibleCategories = useVisibleCategories();
@@ -108,25 +113,53 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
     entries: WIDGET_CATALOG.filter(entry => entry.group === group && entry.type !== 'service-category' && !entry.internal)
       .filter(entry => matches(`${t(entry.nameKey)} ${t(entry.descriptionKey)}`)),
   })).filter(({ entries }) => entries.length > 0);
-  const showCategories = categories.length > 0 || !normalized;
   const hidden = page.widgets.filter(widget => widget.hidden && matches(widgetName(widget)));
+  // A search looks everywhere; otherwise one family at a time, or all of them.
+  const shows = (id: string) => !!normalized || section === 'all' || section === id;
+  /** Several families in sight: each under its name. Alone, its name is at the top. */
+  const headed = !!normalized || section === 'all';
+  const showCategories = (categories.length > 0 || !normalized) && shows('categories');
+  const shownGroups = groups.filter(({ group }) => shows(group));
+  const sections = [
+    { id: 'all', label: t('pages.library.group.all'), count: categories.length + groups.reduce((sum, { entries }) => sum + entries.length, 0) },
+    { id: 'categories', label: t('pages.library.categoriesTitle'), count: categories.length },
+    // All of them, even those a search leaves empty: the list stays in place while typing.
+    ...WIDGET_GROUP_ORDER.map(group => ({ id: group as string, label: t(`pages.library.group.${group}`), count: groups.find(found => found.group === group)?.entries.length ?? 0 })),
+  ];
+  const nameOfPick = ({ entry, settings }: Pick) => {
+    const category = visibleCategories.find(candidate => candidate.id === settings.categoryId);
+    return t(category?.title ?? entry.nameKey);
+  };
 
   return createPortal(
     <div className="nd-modal-overlay" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }} style={{ zIndex: 100000 }}>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="nd-library-title" tabIndex={-1} className="nd-modal nd-page-library nd-animate-in">
-        <header className="nd-page-library-header">
+        <nav className="nd-page-library-nav" aria-label={t('pages.library.families')}>
           <h2 id="nd-library-title">{t('pages.library.title')}</h2>
-          <SearchField className="nd-page-library-search" value={query} onChange={setQuery} label={t('pages.library.search')} autoFocus />
+          <SearchField className="nd-page-library-search" value={query} onChange={setQuery} label={t('pages.library.search')} placeholder={t('pages.library.searchShort')} autoFocus />
+          <div className="nd-page-library-families">
+            {sections.map(({ id, label, count }) => {
+              const active = normalized ? id === 'all' : id === section;
+              return (
+                <button key={id} type="button" className={`ndc-settings-nav-item ${active ? 'is-active' : ''}`} aria-current={active || undefined} disabled={count === 0 && id !== 'all'} onClick={() => { setSection(id); setQuery(''); body.current?.scrollTo({ top: 0 }); }}>
+                  <span>{label}</span><small>{count}</small>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+        <header className="nd-page-library-header">
+          <strong>{normalized ? t('pages.library.results', { count: categories.length + hidden.length + groups.reduce((sum, { entries }) => sum + entries.length, 0) }) : sections.find(({ id }) => id === section)?.label}</strong>
           <IconButton label={t('Fermer')} size="m" onClick={onClose}><X /></IconButton>
         </header>
 
-        <div className="nd-page-library-body">
-          {hidden.length > 0 && (
+        <div ref={body} className="nd-page-library-body">
+          {hidden.length > 0 && (normalized || section === 'all') && (
             <section className="nd-page-library-section">
               <h3>{t('pages.library.hiddenTitle')}</h3>
               <div className="nd-option-cards">
                 {hidden.map(widget => (
-                  <OptionCard key={widget.id} icon={<Emoji emoji={WIDGET_CATALOG.find(entry => entry.type === widget.type)?.icon ?? '🧩'} />} title={widgetName(widget)} detail={t('pages.widget.show')} onClick={() => show(widget.id)} />
+                  <OptionCard key={widget.id} icon={<WidgetIcon type={widget.type} />} title={widgetName(widget)} detail={t('pages.widget.show')} onClick={() => show(widget.id)} />
                 ))}
               </div>
             </section>
@@ -134,7 +167,7 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
 
           {showCategories && (
             <section className="nd-page-library-section">
-              <h3>{t('pages.library.categoriesTitle')}</h3>
+              {headed && <h3>{t('pages.library.categoriesTitle')}</h3>}
               <div className="nd-option-cards">
                 {categories.map(category => (
                   <OptionCard
@@ -161,18 +194,18 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
             </section>
           )}
 
-          {groups.map(({ group, entries }) => (
+          {shownGroups.map(({ group, entries }) => (
             <section key={group} className="nd-page-library-section">
-              <h3>{t(`pages.library.group.${group}`)}</h3>
+              {headed && <h3>{t(`pages.library.group.${group}`)}</h3>}
               <div className="nd-option-cards">
                 {entries.map(entry => {
-                  const problem = unavailable(entry);
+                  const detail = unavailable(entry) ?? t(entry.descriptionKey);
                   return (
                     <OptionCard
                       key={entry.type}
-                      icon={<Emoji emoji={entry.icon} />}
+                      icon={<WidgetIcon type={entry.type} />}
                       title={<>{t(entry.nameKey)}{entry.experimental && <span className="nd-page-library-badge">{t('pages.library.experimental')}</span>}</>}
-                      detail={problem ?? t(entry.descriptionKey)}
+                      detail={<span title={detail}>{detail}</span>}
                       picked={isPicked(entry.type)}
                       disabled={blocked(entry.type, entry)}
                       onClick={() => toggle(entry.type, entry)}
@@ -183,14 +216,17 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
             </section>
           ))}
 
-          {!showCategories && groups.length === 0 && hidden.length === 0 && (
-            <p className="nd-page-library-empty">{t('pages.library.noResult')}</p>
+          {!showCategories && shownGroups.length === 0 && hidden.length === 0 && (
+            <WidgetState icon={<SearchX />} title={t('pages.library.noResult')}><Button size="s" onClick={() => setQuery('')}>{t('Effacer la recherche')}</Button></WidgetState>
           )}
         </div>
 
         <footer className="nd-page-library-footer">
-          <span className="nd-page-library-footer-text">{picked.length ? t('pages.library.picked', { count: picked.length }) : t('pages.library.pickHint')}</span>
-          {picked.length > 0 && <Button onClick={() => setPicked([])}>{t('pages.library.clear')}</Button>}
+          <div className="nd-page-library-picks">
+            {picked.length === 0 ? <span>{t('pages.library.pickHint')}</span> : picked.map(item => (
+              <Button key={item.key} size="s" title={t('pages.library.unpick', { name: nameOfPick(item) })} aria-label={t('pages.library.unpick', { name: nameOfPick(item) })} onClick={() => setPicked(current => current.filter(other => other.key !== item.key))}>{nameOfPick(item)}<X /></Button>
+            ))}
+          </div>
           <Button variant="primary" disabled={!picked.length} onClick={addPicked}>{picked.length > 1 ? t('pages.library.addMany', { count: picked.length }) : t('pages.library.add')}</Button>
         </footer>
       </div>

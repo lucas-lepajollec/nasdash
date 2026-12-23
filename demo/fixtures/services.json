@@ -11,7 +11,7 @@
         "id": "service-jellyfin",
         "name": "Jellyfin",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg",
-        "localUrl": "https://jellyfin.demo.invalid",
+        "localUrl": "http://jellyfin.demo.invalid:8096",
         "proxyUrl": "https://media.home.arpa",
         "proxyFirst": true
       },
@@ -19,40 +19,40 @@
         "id": "service-immich",
         "name": "Immich",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg",
-        "localUrl": "https://immich.demo.invalid",
+        "localUrl": "http://immich.demo.invalid:2283",
         "proxyUrl": "https://photos.home.arpa"
       },
       {
         "id": "service-navidrome",
         "name": "Navidrome",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/navidrome.svg",
-        "localUrl": "https://navidrome.demo.invalid",
+        "localUrl": "http://navidrome.demo.invalid:4533",
         "proxyUrl": "https://music.home.arpa"
       },
       {
         "id": "service-kavita",
         "name": "Kavita",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/kavita.svg",
-        "localUrl": "https://kavita.demo.invalid",
+        "localUrl": "http://kavita.demo.invalid:5000",
         "proxyUrl": "https://books.home.arpa"
       },
       {
         "id": "service-metube",
         "name": "MeTube",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/metube.svg",
-        "localUrl": "https://metube.demo.invalid"
+        "localUrl": "http://metube.demo.invalid:8081"
       },
       {
         "id": "service-audiobookshelf",
         "name": "Audiobookshelf",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg",
-        "localUrl": "https://audiobooks.demo.invalid"
+        "localUrl": "http://audiobooks.demo.invalid:13378"
       },
       {
         "id": "service-jellyseerr",
         "name": "Jellyseerr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyseerr.svg",
-        "localUrl": "https://requests.demo.invalid"
+        "localUrl": "http://requests.demo.invalid:5055"
       }
     ]
   },
@@ -68,37 +68,37 @@
         "id": "service-proxmox",
         "name": "Proxmox",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg",
-        "localUrl": "https://proxmox.demo.invalid"
+        "localUrl": "http://proxmox.demo.invalid:8006"
       },
       {
         "id": "service-portainer",
         "name": "Portainer",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/portainer.svg",
-        "localUrl": "https://portainer.demo.invalid"
+        "localUrl": "http://portainer.demo.invalid:9443"
       },
       {
         "id": "service-uptime-kuma",
         "name": "Uptime Kuma",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/uptime-kuma.svg",
-        "localUrl": "https://uptime.demo.invalid"
+        "localUrl": "http://uptime.demo.invalid:3001"
       },
       {
         "id": "service-glances",
         "name": "Glances",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/glances.svg",
-        "localUrl": "https://glances.demo.invalid"
+        "localUrl": "http://glances.demo.invalid:61208"
       },
       {
         "id": "service-pihole",
         "name": "Pi-hole",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/pi-hole.svg",
-        "localUrl": "https://pihole.demo.invalid"
+        "localUrl": "http://pihole.demo.invalid:53"
       },
       {
         "id": "service-grafana",
         "name": "Grafana",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg",
-        "localUrl": "https://grafana.demo.invalid",
+        "localUrl": "http://grafana.demo.invalid:3000",
         "proxyUrl": "https://grafana.home.arpa",
         "proxyFirst": true
       }
@@ -116,45 +116,45 @@
         "id": "service-home-assistant",
         "name": "Home Assistant",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg",
-        "localUrl": "https://home-assistant.demo.invalid",
+        "localUrl": "http://home-assistant.demo.invalid:8123",
         "proxyUrl": "https://home.home.arpa"
       },
       {
         "id": "service-n8n",
         "name": "n8n",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/n8n.svg",
-        "localUrl": "https://n8n.demo.invalid"
+        "localUrl": "http://n8n.demo.invalid:5678"
       },
       {
         "id": "service-syncthing",
         "name": "Syncthing",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/syncthing.svg",
-        "localUrl": "https://syncthing.demo.invalid"
+        "localUrl": "http://syncthing.demo.invalid:8384"
       },
       {
         "id": "service-file-browser",
         "name": "File Browser",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/filebrowser.svg",
-        "localUrl": "https://files.demo.invalid"
+        "localUrl": "http://files.demo.invalid:8082"
       },
       {
         "id": "service-it-tools",
         "name": "IT-Tools",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/it-tools.svg",
-        "localUrl": "https://tools.demo.invalid"
+        "localUrl": "http://tools.demo.invalid:8083"
       },
       {
         "id": "service-paperless",
         "name": "Paperless-ngx",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg",
-        "localUrl": "https://paperless.demo.invalid",
+        "localUrl": "http://paperless.demo.invalid:8000",
         "proxyUrl": "https://docs.home.arpa"
       },
       {
         "id": "service-nextcloud",
         "name": "Nextcloud",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nextcloud.svg",
-        "localUrl": "https://cloud.demo.invalid",
+        "localUrl": "http://cloud.demo.invalid:8443",
         "proxyUrl": "https://cloud.home.arpa"
       }
     ]
@@ -171,42 +171,42 @@
         "id": "service-sonarr",
         "name": "Sonarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg",
-        "localUrl": "https://sonarr.demo.invalid",
+        "localUrl": "http://sonarr.demo.invalid:8989",
         "secondaryUrl": ""
       },
       {
         "id": "service-radarr",
         "name": "Radarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg",
-        "localUrl": "https://radarr.demo.invalid",
+        "localUrl": "http://radarr.demo.invalid:7878",
         "secondaryUrl": ""
       },
       {
         "id": "service-lidarr",
         "name": "Lidarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/lidarr.svg",
-        "localUrl": "https://lidarr.demo.invalid",
+        "localUrl": "http://lidarr.demo.invalid:8686",
         "secondaryUrl": ""
       },
       {
         "id": "service-prowlarr",
         "name": "Prowlarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prowlarr.svg",
-        "localUrl": "https://prowlarr.demo.invalid",
+        "localUrl": "http://prowlarr.demo.invalid:9696",
         "secondaryUrl": ""
       },
       {
         "id": "service-qbittorrent",
         "name": "qBittorrent",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/qbittorrent.svg",
-        "localUrl": "https://qbittorrent.demo.invalid",
+        "localUrl": "http://qbittorrent.demo.invalid:8080",
         "secondaryUrl": ""
       },
       {
         "id": "service-bazarr",
         "name": "Bazarr",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bazarr.svg",
-        "localUrl": "https://bazarr.demo.invalid",
+        "localUrl": "http://bazarr.demo.invalid:6767",
         "secondaryUrl": ""
       },
       {
@@ -230,25 +230,25 @@
         "id": "service-adguard",
         "name": "AdGuard Home",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/adguard-home.svg",
-        "localUrl": "https://adguard.demo.invalid"
+        "localUrl": "http://adguard.demo.invalid:3001"
       },
       {
         "id": "service-npm",
         "name": "Nginx Proxy Manager",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nginx-proxy-manager.svg",
-        "localUrl": "https://proxy.demo.invalid"
+        "localUrl": "http://proxy.demo.invalid:81"
       },
       {
         "id": "service-wireguard",
         "name": "WireGuard",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/wireguard.svg",
-        "localUrl": "https://wireguard.demo.invalid"
+        "localUrl": "http://wireguard.demo.invalid:51820"
       },
       {
         "id": "service-vaultwarden",
         "name": "Vaultwarden",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg",
-        "localUrl": "https://vault.demo.invalid",
+        "localUrl": "http://vault.demo.invalid:8222",
         "proxyUrl": "https://vault.home.arpa",
         "proxyFirst": true
       },
@@ -256,7 +256,7 @@
         "id": "service-authentik",
         "name": "Authentik",
         "logo": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/authentik.svg",
-        "localUrl": "https://auth.demo.invalid"
+        "localUrl": "http://auth.demo.invalid:9000"
       }
     ]
   }
