@@ -10,7 +10,7 @@ import { formatBytes } from '@/components/widgets/deviceReadings';
 import { CalmeOrderList, CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
-import { pick, WidgetSettingsButton } from '@/components/widgets/content/kit';
+import { pick, useShowMore, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { Segmented } from '@/components/ui/Choices';
 import { Switch } from '@/components/ui/Checks';
 import { Figure, Figures, StatusDot } from '@/components/ui/Parts';
@@ -22,7 +22,7 @@ import { quickStats } from './stats';
 import { freeSpace, hottest, OVERVIEW_DISPLAYS, OVERVIEW_MAINS, overviewItems, type OverviewItem, type Problem } from './overview';
 import { useOverview } from './useOverview';
 
-/** Problems listed before "3 more". */
+/** Problems listed before "Show 3 more", which opens the rest. */
 const LISTED = 4;
 
 /** One figure: `total` and `unit` are written smaller after it. */
@@ -92,6 +92,7 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
   const others = items.filter(item => item.shown && item.id !== main).flatMap(({ id }) => { const entry = entryOf(id); return entry ? [{ id, entry }] : []; });
 
   const { problems } = data;
+  const [listed, more] = useShowMore(problems, LISTED);
   const problemText = (problem: Problem) => problem.kind === 'disk' ? t('overview.problem.disk', { disk: problem.disk || t('devices.calme.disk'), percent: problem.percent })
     : problem.kind === 'temperature' ? t('overview.problem.temperature', { value: problem.value }) : t(`overview.problem.${problem.kind}`);
   const mainEntry = main === 'state' ? undefined : entryOf(main);
@@ -152,7 +153,7 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
 
         {attention && problems.length > 0 && (
           <ul className="ndc-overview-problems">
-            {problems.slice(0, LISTED).map(problem => (
+            {listed.map(problem => (
               <li key={`${problem.kind}:${problem.id}`}>
                 <StatusDot state={problem.kind === 'disk' || problem.kind === 'temperature' || problem.kind === 'container' ? 'warn' : 'bad'} />
                 {problem.kind === 'service' && !config?.demoMode && !editMode
@@ -161,7 +162,7 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
                 <small title={problemText(problem)}>{problemText(problem)}</small>
               </li>
             ))}
-            {problems.length > LISTED && <li className="is-more">{t('overview.moreProblems', { count: problems.length - LISTED })}</li>}
+            {more && <li className="is-more">{more}</li>}
           </ul>
         )}
 

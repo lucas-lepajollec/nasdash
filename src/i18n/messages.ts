@@ -2876,7 +2876,6 @@ const en: Dictionary = {
   'overview.problem.container': "unhealthy",
   'overview.problem.disk': "{disk} {percent}% full",
   'overview.problem.temperature': "processor at {value} °C",
-  'overview.moreProblems': "{count} more",
   'ports.names': "Name of the services",
   'ports.display.chips': "Labels",
   'ports.display.list': "List",
@@ -2884,6 +2883,7 @@ const en: Dictionary = {
   'ports.sort.port': "Number",
   'ports.sort.name': "Service",
   'widgets.retro.sizeUnit': "on disk",
+  'ports.display.ticker': "Ticker",
 };
 
 const fr: Dictionary = {
@@ -5746,7 +5746,6 @@ const fr: Dictionary = {
   'overview.problem.container': "en mauvaise santé",
   'overview.problem.disk': "{disk} rempli à {percent} %",
   'overview.problem.temperature': "processeur à {value} °C",
-  'overview.moreProblems': "{count} de plus",
   'ports.names': "Nom des services",
   'ports.display.chips': "Étiquettes",
   'ports.display.list': "Liste",
@@ -5754,6 +5753,7 @@ const fr: Dictionary = {
   'ports.sort.port': "Numéro",
   'ports.sort.name': "Service",
   'widgets.retro.sizeUnit': "sur le disque",
+  'ports.display.ticker': "Bandeau",
 };
 
 const es: Dictionary = {
@@ -8616,7 +8616,6 @@ const es: Dictionary = {
   'overview.problem.container': "en mal estado",
   'overview.problem.disk': "{disk} al {percent} %",
   'overview.problem.temperature': "procesador a {value} °C",
-  'overview.moreProblems': "{count} más",
   'ports.names': "Nombre de los servicios",
   'ports.display.chips': "Etiquetas",
   'ports.display.list': "Lista",
@@ -8624,6 +8623,7 @@ const es: Dictionary = {
   'ports.sort.port': "Número",
   'ports.sort.name': "Servicio",
   'widgets.retro.sizeUnit': "en disco",
+  'ports.display.ticker': "Cinta",
 };
 
 const de: Dictionary = {
@@ -11486,7 +11486,6 @@ const de: Dictionary = {
   'overview.problem.container': "fehlerhaft",
   'overview.problem.disk': "{disk} zu {percent} % voll",
   'overview.problem.temperature': "Prozessor bei {value} °C",
-  'overview.moreProblems': "{count} weitere",
   'ports.names': "Name der Dienste",
   'ports.display.chips': "Etiketten",
   'ports.display.list': "Liste",
@@ -11494,6 +11493,7 @@ const de: Dictionary = {
   'ports.sort.port': "Nummer",
   'ports.sort.name': "Dienst",
   'widgets.retro.sizeUnit': "auf dem Datenträger",
+  'ports.display.ticker': "Laufband",
 };
 
 const it: Dictionary = {
@@ -14355,7 +14355,6 @@ const it: Dictionary = {
   'overview.problem.container': "in cattivo stato",
   'overview.problem.disk': "{disk} pieno al {percent}%",
   'overview.problem.temperature': "processore a {value} °C",
-  'overview.moreProblems': "altri {count}",
   'ports.names': "Nome dei servizi",
   'ports.display.chips': "Etichette",
   'ports.display.list': "Elenco",
@@ -14363,6 +14362,7 @@ const it: Dictionary = {
   'ports.sort.port': "Numero",
   'ports.sort.name': "Servizio",
   'widgets.retro.sizeUnit': "su disco",
+  'ports.display.ticker': "Nastro",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

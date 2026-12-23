@@ -36,7 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - RomM: a platform whose newest games have no cover looks at more of them, then at screenshots; one without any picture shows its logo instead of a black card. These pictures are read once an hour rather than every two minutes.
 - Bookmarks and feeds find many more site icons: written in the page itself, mislabelled by the server, up to 1 MB, at the link's own address when several applications share a name, and, for an application behind a sign-in page, its logo found by the link's title or address.
 - Overview widget: the whole dashboard at a glance. Its main figure says whether all is well (or shows services, machines, containers or free space), what needs attention is listed under it, then the figures you choose, in your order, on a line, in tiles or as a list: services that answer, machines on, containers running, free space, updates, downloads, the hottest processor, latency, the next event…
-- Ports widget: each port with the services behind it, and settings: labels or a list, with or without the names, by number or by service, a number per page, automatic scrolling.
+- Ports widget: each port with the services behind it, and settings: labels, a list or a tape that passes on one line, with or without the names, by number or by service, a number per page.
 - In a wide widget the figures stay together on the left instead of spreading over its whole width; the retro library says its size like its other figures.
 - Settings → Tasks and backups: each task's state on one line, its rhythms one under the other on the right.
 - "Recently played" (Jellyfin, Emby, Plex) is now "Recently watched".
