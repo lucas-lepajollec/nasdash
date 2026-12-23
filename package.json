@@ -26,8 +26,7 @@
     "check:version": "node scripts/check-version.mjs && node --test scripts/release-notes-tests.mjs",
     "check:i18n": "node scripts/check-i18n.mjs && node scripts/settings-search-index.mjs --check && node --test scripts/i18n-confirmation-tests.mjs && node scripts/check-installation-language.mjs",
     "check:installation-language": "node scripts/check-installation-language.mjs",
-    "check:audit-policy": "node --test scripts/audit-policy-tests.mjs",
-    "audit:dependencies": "node scripts/audit-dependencies.mjs",
+    "audit:dependencies": "npm audit --audit-level=moderate",
     "data:backup": "node scripts/data-snapshot.mjs backup",
     "data:restore": "node scripts/data-snapshot.mjs restore",
     "settings:index": "node scripts/settings-search-index.mjs",
@@ -51,8 +50,7 @@
     "recharts": "^3.10.1",
     "ssh2": "1.17.0",
     "swr": "^2.5.1",
-    "systeminformation": "^5.33.18",
-    "uuid": "13.0.2"
+    "systeminformation": "^5.33.18"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
@@ -61,7 +59,6 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/ssh2": "1.15.6",
-    "@types/uuid": "^10.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.8",
     "tailwindcss": "^4",

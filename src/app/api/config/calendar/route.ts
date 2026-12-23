@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { readConfig, writeCalendar } from '@/lib/config';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { checkAdmin } from '@/lib/auth';
 import { checkReadAccess, READ_ACCESS } from '@/lib/access';
 import {
@@ -53,7 +53,7 @@ async function handlePOST(req: Request) {
     const isAllDay = readBoolean(body, 'isAllDay');
 
     const newEvent = {
-      id: uuidv4(),
+      id: randomUUID(),
       title: title || 'Nouvel événement',
       start,
       end,

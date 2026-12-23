@@ -235,11 +235,6 @@ body[data-design="calme"] .nd-page-grid--gesture:not(.nd-page-grid--compact-edit
   padding: 6px;
 }
 
-.ndc-sub {
-  color: var(--nd-text-dimmed);
-  font: var(--nd-type-note);
-}
-
 /* Clock: a large, light time (sized by the block, never wrapped), the date
    on one line and a hairline filling as the day goes by. Aligned left (default), centred or right. */
 .ndc-clock.is-center { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -318,10 +313,6 @@ body[data-design="calme"] .nd-page-grid--gesture:not(.nd-page-grid--compact-edit
   color: var(--nd-text-muted);
   font: var(--nd-type-body);
   text-align: center;
-}
-
-.ndc-empty--error {
-  color: var(--nd-red);
 }
 
 /* ---------- Weather ---------- */
@@ -1021,22 +1012,10 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
    stopped or down, dimmed otherwise (the Vercel status dot pattern). */
 .ndc-dot--running,
 .ndc-dot--online { background: var(--nd-green); }
-.ndc-dot--stopped,
-.ndc-dot--offline { background: var(--nd-red); }
-.ndc-dot--other { background: var(--nd-text-dimmed); }
 /* Beside a name over a second line, the dot sits on the name's line, not between the two, 1 px under the line's
    centre: the letters' visual centre (x-height) is lower than the line box's. */
 :is(.ndc-fleet-id, .ndc-mesh-device) > .ndc-dot { align-self: flex-start; margin-top: calc(9.6px - 2px); }
 .ndc-dev-head.is-compact > .ndc-dot { align-self: flex-start; margin-top: calc(9.2px - 2px); }
-
-.ndc-pager {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font: var(--nd-type-detail);
-  font-variant-numeric: tabular-nums;
-  color: var(--nd-text-dimmed);
-}
 
 /* ---------- Docker containers ---------- */
 
@@ -3429,7 +3408,6 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .ndw-terminal-notice { position: absolute; right: 12px; bottom: 12px; left: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--nd-card-border); border-radius: 8px; background: var(--nd-bg-surface); }
 .ndw-terminal-notice-text { flex: 1 1 220px; font: var(--nd-type-body); color: var(--nd-text); overflow-wrap: anywhere; }
 .ndw-terminal-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.ndw-terminal-empty { align-items: flex-start; }
 
 /* A machine's terminal access, in its dialog. */
 .ndc-ssh { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }

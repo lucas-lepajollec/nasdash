@@ -137,12 +137,12 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
 .nd-port-pill { font: var(--nd-type-code-small); }
 
 /* ---------- Fields ---------- */
-:is(.nd-input, .nd-search-field, .ndc-code-field) { box-sizing: border-box; border: 1px solid transparent; border-radius: 6px; background: var(--nd-fill); box-shadow: none; color: var(--nd-text); transition: border-color 0.15s ease, background 0.15s ease; }
+:is(.nd-input, .nd-search-field) { box-sizing: border-box; border: 1px solid transparent; border-radius: 6px; background: var(--nd-fill); box-shadow: none; color: var(--nd-text); transition: border-color 0.15s ease, background 0.15s ease; }
 :is(.nd-input:not(button), .nd-search-field):hover, button.nd-input:hover { background: var(--nd-fill-strong); }
 .nd-input:not(button):focus, .nd-search-field:focus-within, button.nd-input:focus-visible { border-color: var(--nd-focus); background: var(--nd-fill); }
 .nd-input:disabled { opacity: 0.5; }
 /* In a window: hollows instead of lit boxes, and lesser buttons as outlines, so only the main one stands out. */
-.ndc-dialog :is(.nd-input, .nd-search-field, .ndc-code-field), .ndc-dialog :is(.nd-input:not(button), .nd-search-field):is(:hover, :focus, :focus-within), .ndc-dialog button.nd-input:is(:hover, :focus-visible) { background: var(--nd-bg); }
+.ndc-dialog :is(.nd-input, .nd-search-field), .ndc-dialog :is(.nd-input:not(button), .nd-search-field):is(:hover, :focus, :focus-within), .ndc-dialog button.nd-input:is(:hover, :focus-visible) { background: var(--nd-bg); }
 .ndc-dialog :is(.nd-input, .nd-search-field):hover:not(:focus, :focus-within) { border-color: var(--nd-outline); }
 .ndc-dialog .nd-icon-pick { border-color: var(--nd-outline); background: transparent; }
 .ndc-dialog button.nd-icon-pick:hover { border-color: var(--nd-accent); }
@@ -174,7 +174,7 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
 .is-offline > .nd-offline ~ * { opacity: 0.45; filter: grayscale(1); }
 
 /* ---------- Messages: nothing here, nothing found, still loading ---------- */
-:is(.ndc-empty, .ndc-set-empty, .nd-docker-resource-empty, .nd-page-library-empty, .ndc-page-search-empty, .ndc-source-empty) { padding: 20px 12px; border: 0; color: var(--nd-text-dimmed); font: var(--nd-type-note); text-align: center; }
+:is(.ndc-empty, .ndc-set-empty, .nd-docker-resource-empty, .ndc-page-search-empty, .ndc-source-empty) { padding: 20px 12px; border: 0; color: var(--nd-text-dimmed); font: var(--nd-type-note); text-align: center; }
 
 /* ---------- Settings, one per line ----------
    The name on the left, what sets it on the right. A field that needs the
