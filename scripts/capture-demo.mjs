@@ -130,7 +130,7 @@ async function settle(page) {
       display: none !important;
     }
     *, *::before, *::after {
-      animation-duration: 0s !important;
+      animation-duration: .01ms !important; /* 0s would freeze scroll-driven fades at their end */
       animation-delay: 0s !important;
       transition-duration: 0s !important;
       caret-color: transparent !important;
@@ -283,7 +283,7 @@ async function startFreshInstall() {
     version: 1,
     settings: {
       setupPending: true, securityMode: 'private', title: 'NasDash', uiLanguage: 'en',
-      theme: 'nasdash', mode: 'dark', emojiTheme: 'lucide', backgroundImage: '/wallpapers/scenes/pond/',
+      theme: 'nasdash', mode: 'dark', interfaceFont: 'sans', emojiTheme: 'lucide', backgroundImage: '/wallpapers/scenes/pond/',
       cardOpacity: 0.6, surfaceBlur: 24, wallpaperDim: 0.15,
     },
     devices: [], dockerHosts: [], integrations: [],
@@ -352,11 +352,21 @@ try {
 
   // One capture per themed page of the demo.
   await selectDesktopTab(desktopPage, 'Services');
+  await desktopPage.locator('.ndc-overview-problems').getByText('Readarr').waitFor({ timeout: 20_000 });
   await capture(desktopPage, 'nasdash-demo-services');
+  await captureWidget(desktopPage, 'services-quickstats', 'Readarr', 'nasdash-demo-overview');
 
   await selectDesktopTab(desktopPage, 'Machines');
   await desktopPage.getByText('Atlas NAS', { exact: true }).filter({ visible: true }).first().waitFor();
+  // The demo's simulated terminal, as someone would use it.
+  const terminal = desktopPage.locator('[data-widget-id="machines-terminal"]').filter({ visible: true });
+  await terminal.locator('.xterm-screen').click();
+  for (const command of ['uptime', 'df -h', 'docker ps']) {
+    await desktopPage.keyboard.type(command);
+    await desktopPage.keyboard.press('Enter');
+  }
   await capture(desktopPage, 'nasdash-demo-machines', true);
+  await captureWidget(desktopPage, 'machines-terminal', 'Auto-scroll', 'nasdash-demo-terminal');
 
   await selectDesktopTab(desktopPage, 'Docker');
   await waitForDockerDetail(desktopPage);

@@ -286,8 +286,8 @@
           "visibleStats": [
             "CPU",
             "RAM",
-            "Disque (Données)",
-            "Disque (Système)"
+            "Disque (Data)",
+            "Disque (System)"
           ],
           "enableAlerts": false,
           "coloredGraphs": true
@@ -300,7 +300,7 @@
           "visibleStats": [
             "CPU",
             "RAM",
-            "Disque (Stockage)",
+            "Disque (Storage)",
             "GPU"
           ],
           "enableAlerts": false,
@@ -318,8 +318,8 @@
           "visibleStats": [
             "CPU",
             "RAM",
-            "Disque (Données)",
-            "Disque (Système)"
+            "Disque (Data)",
+            "Disque (System)"
           ],
           "enableAlerts": false,
           "coloredGraphs": true
@@ -332,7 +332,7 @@
           "visibleStats": [
             "CPU",
             "RAM",
-            "Disque (Stockage)",
+            "Disque (Storage)",
             "GPU"
           ],
           "enableAlerts": false,
@@ -374,8 +374,8 @@
                   "visibleStats": [
                     "CPU",
                     "RAM",
-                    "Disque (Données)",
-                    "Disque (Système)"
+                    "Disque (Data)",
+                    "Disque (System)"
                   ],
                   "enableAlerts": false,
                   "coloredGraphs": true
@@ -388,7 +388,7 @@
                   "visibleStats": [
                     "CPU",
                     "RAM",
-                    "Disque (Stockage)",
+                    "Disque (Storage)",
                     "GPU"
                   ],
                   "enableAlerts": false,

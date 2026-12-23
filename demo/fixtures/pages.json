@@ -70,8 +70,8 @@
                 "visibleStats": [
                   "CPU",
                   "RAM",
-                  "Disque (Données)",
-                  "Disque (Système)"
+                  "Disque (Data)",
+                  "Disque (System)"
                 ],
                 "enableAlerts": false,
                 "coloredGraphs": true
@@ -84,7 +84,7 @@
                 "visibleStats": [
                   "CPU",
                   "RAM",
-                  "Disque (Stockage)",
+                  "Disque (Storage)",
                   "GPU"
                 ],
                 "enableAlerts": false,
@@ -275,7 +275,7 @@
           "x": 18,
           "y": 20,
           "w": 6,
-          "h": 38
+          "h": 44
         },
         {
           "id": "services-notes",
@@ -312,7 +312,7 @@
             ]
           },
           "x": 18,
-          "y": 58,
+          "y": 64,
           "w": 6,
           "h": 55
         },
@@ -345,7 +345,7 @@
             "display": "tree"
           },
           "x": 18,
-          "y": 113,
+          "y": 119,
           "w": 6,
           "h": 43
         },
@@ -1506,7 +1506,7 @@
             "display": "chart"
           },
           "x": 7,
-          "y": 19,
+          "y": 20,
           "w": 9,
           "h": 110
         },
@@ -1518,7 +1518,7 @@
             "date": "2028-01-01"
           },
           "x": 16,
-          "y": 124,
+          "y": 125,
           "w": 8,
           "h": 39
         },
@@ -1530,7 +1530,7 @@
             "style": "animated"
           },
           "x": 16,
-          "y": 19,
+          "y": 20,
           "w": 8,
           "h": 49
         },
@@ -1568,7 +1568,7 @@
             ]
           },
           "x": 16,
-          "y": 68,
+          "y": 69,
           "w": 8,
           "h": 56
         },
@@ -1603,7 +1603,7 @@
             "display": "bars"
           },
           "x": 7,
-          "y": 129,
+          "y": 130,
           "w": 9,
           "h": 53
         }
