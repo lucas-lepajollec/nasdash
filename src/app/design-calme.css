@@ -1195,6 +1195,8 @@ body[data-design="calme"] .nd-settings-modal.ndc-settings {
 }
 
 .ndc-settings-nav-top { display: flex; align-items: center; gap: 6px; }
+.ndc-settings-nav-top > .nd-search-field { flex: 1; }
+.ndc-set-row.ndc-accent-presence { margin-top: 14px; border-top: 0; }
 
 .ndc-settings-nav-groups { display: flex; flex-direction: column; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
 

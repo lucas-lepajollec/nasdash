@@ -238,6 +238,7 @@ Before a change is done, look at it **under the pointer and in edit mode** too, 
 ## Fields
 
 - `.nd-input` for a field or a drop-down list, `<SearchField>` to find something: `--nd-fill`, no outline, a quiet line (`--nd-focus`) around it when typing. 36 high, 32 in a widget, 40 to 44 on phones.
+- In a window (`CalmeDialog`) fields are hollows (`--nd-bg`) and the lesser buttons of its foot are outlines: nothing to add, `parts.css` does it.
 - Only what sits on the page itself (the header's search) takes the surface of the widgets.
 
 ## Dialogs and settings

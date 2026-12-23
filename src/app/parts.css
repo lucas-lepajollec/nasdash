@@ -10,6 +10,8 @@ body {
   --nd-fill-strong: color-mix(in srgb, var(--nd-text) 9%, transparent);
   /* A line between two things: only where a space is not enough. */
   --nd-line: color-mix(in srgb, var(--nd-text) 8%, transparent);
+  /* A frame without a ground, seen in light themes too. */
+  --nd-outline: color-mix(in srgb, var(--nd-text) 13%, transparent);
   /* What a bar or a ring has left. */
   --nd-track: color-mix(in srgb, var(--nd-text) 11%, transparent);
 }
@@ -114,13 +116,13 @@ body {
 :is(.ndw-bookmark-tiles .ndw-bookmark, .ndw-market-tile, .ndw-rss-card, .ndw-notif-bubble, .ndc-int-tile, .ndc-help-card, .ndc-media-item, .nd-option-card, .ndw-family, .ndw-help, .ndw-mx-tile, .ndw-api-explorer, .ndc-int-rows, .ndc-setup-step, .ndc-restore, .ndc-callout, .nd-menu-group, .ndc-swatch-button) { border: 1px solid transparent; border-radius: var(--nd-tile-radius, 8px); background: var(--nd-fill); }
 :is(.ndw-bookmark-tiles .ndw-bookmark, a.ndw-market-tile, .ndw-rss-card, .ndc-int-tile, .ndc-help-card, .ndc-setup-step, .ndc-swatch-button, .nd-option-card:not(:disabled)):hover { border-color: transparent; background: var(--nd-fill-strong); }
 /* The integrations page holds dozens of them: frames without a ground, which leave the logos the colour. */
-.ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step), .ndc-int-page .ndc-page-search { border: 1px solid var(--nd-card-border); }
+.ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step), .ndc-int-page .ndc-page-search { border: 1px solid var(--nd-outline); }
 .ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step) { border-radius: 10px; background: transparent; }
-.ndc-int-page .ndc-int-row + .ndc-int-row { border-top-color: var(--nd-card-border); }
-.ndc-int-page .ndc-setup-step.is-done { border-color: color-mix(in srgb, var(--nd-green) 35%, var(--nd-card-border)); }
-.ndc-int-page .ndc-setup-step.is-next { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-card-border)); }
-.ndc-int-page .ndc-setup-step:hover { border-color: var(--nd-card-hover-border); }
-.ndc-int-page .ndc-int-tile:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-card-border)); background: color-mix(in srgb, var(--nd-accent) 5%, transparent); }
+.ndc-int-page .ndc-int-row + .ndc-int-row { border-top-color: var(--nd-outline); }
+.ndc-int-page .ndc-setup-step.is-done { border-color: color-mix(in srgb, var(--nd-green) 35%, var(--nd-outline)); }
+.ndc-int-page .ndc-setup-step.is-next { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-outline)); }
+.ndc-int-page .ndc-setup-step:hover { border-color: color-mix(in srgb, var(--nd-text) 24%, transparent); }
+.ndc-int-page .ndc-int-tile:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-outline)); background: color-mix(in srgb, var(--nd-accent) 5%, transparent); }
 .nd-option-card.is-picked, .nd-option-card.is-picked:hover:not(:disabled) { border-color: var(--nd-accent); }
 .nd-option-card.is-dashed { border-color: color-mix(in srgb, var(--nd-text) 18%, transparent); background: transparent; }
 
@@ -138,6 +140,13 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
 :is(.nd-input:not(button), .nd-search-field):hover, button.nd-input:hover { background: var(--nd-fill-strong); }
 .nd-input:not(button):focus, .nd-search-field:focus-within, button.nd-input:focus-visible { border-color: var(--nd-focus); background: var(--nd-fill); }
 .nd-input:disabled { opacity: 0.5; }
+/* In a window: hollows instead of lit boxes, and lesser buttons as outlines, so only the main one stands out. */
+.ndc-dialog :is(.nd-input, .nd-search-field, .ndc-code-field), .ndc-dialog :is(.nd-input:not(button), .nd-search-field):is(:hover, :focus, :focus-within), .ndc-dialog button.nd-input:is(:hover, :focus-visible) { background: var(--nd-bg); }
+.ndc-dialog :is(.nd-input, .nd-search-field):hover:not(:focus, :focus-within) { border-color: var(--nd-outline); }
+.ndc-dialog .nd-icon-pick { border-color: var(--nd-outline); background: transparent; }
+.ndc-dialog button.nd-icon-pick:hover { border-color: var(--nd-accent); }
+.ndc-dialog-foot .nd-button--secondary { border-color: var(--nd-outline); background: transparent; }
+.ndc-dialog-foot .nd-button--secondary:hover:not(:disabled) { border-color: color-mix(in srgb, var(--nd-text) 24%, transparent); background: var(--nd-fill); }
 .nd-search-field { display: flex; align-items: center; gap: 8px; min-width: 0; height: 36px; padding: 0 5px 0 11px; }
 .nd-search-field > svg { flex-shrink: 0; width: 14px; height: 14px; color: var(--nd-text-dimmed); }
 .nd-search-field > input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: var(--nd-type-body); }
