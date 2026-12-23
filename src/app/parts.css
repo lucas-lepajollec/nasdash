@@ -178,7 +178,9 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
    two widgets refresh), Chrome redraws the box that holds both, and a blurred
    card half inside it is blurred again from half its background: a straight
    cut appears across it, lighter on one side. A last layer that also reads
-   what is behind it makes that box the whole window. It draws nothing. */
+   what is behind it makes that box the whole window. Its opacity is one step of
+   256: at full strength it would show the page mirrored at the edges when the
+   window is zoomed with a pinch. */
 @media (hover: hover) {
-  body[data-blur="on"]::after { content: ''; position: fixed; inset: 0; z-index: 9000; pointer-events: none; -webkit-backdrop-filter: drop-shadow(0 0 0 transparent); backdrop-filter: drop-shadow(0 0 0 transparent); }
+  body[data-blur="on"]::after { content: ''; position: fixed; inset: 0; z-index: 9000; opacity: 0.004; pointer-events: none; -webkit-backdrop-filter: drop-shadow(0 0 0 transparent); backdrop-filter: drop-shadow(0 0 0 transparent); }
 }
