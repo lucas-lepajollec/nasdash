@@ -1,6 +1,8 @@
 import type { IntegrationInstance } from '@/lib/types';
 import type { RetroGame, RetroLibrarySummary } from '@/lib/widgetData/contracts';
 import { array, date, number, object, serviceJson, string, ServiceError } from '@/lib/widgetData/services';
+import { TtlCache } from '@/lib/widgetData/cache';
+import { sniffIcon } from '@/lib/widgetData/favicon';
 import type { KitServer } from '../kitServer';
 import { coverBytes } from '../reading/shared';
 import { demoArtId } from '@/lib/demo/library';
@@ -15,12 +17,18 @@ import { demoArtId } from '@/lib/demo/library';
  * `name`, `fs_name`, `platform_display_name`, `path_cover_small`,
  * `created_at`); for the biggest platforms, their latest covers with the same
  * request filtered by platform (`platform_ids`, `platform_id` before RomM 4).
+ * A shelf still short of covers looks at more games (`matched=true`, by name),
+ * then takes screenshots (`merged_screenshots`); an empty one shows the logo
+ * RomM ships for the platform (`/assets/platforms/<slug>.svg` or `.ico`).
  * Covers are files under `/assets/romm/resources/`, served by RomM's own web
  * server.
  */
 /** Platforms whose latest covers are read, so any of them can be chosen as a shelf in the widget. */
 const PICTURED = 24;
-const ROM_QUERY = 'order_by=created_at&order_dir=desc&with_provider_metadata=false&with_char_index=false&with_filter_values=false&with_rom_id_index=false';
+const LIGHT = 'with_provider_metadata=false&with_char_index=false&with_filter_values=false&with_rom_id_index=false';
+const ROM_QUERY = `order_by=created_at&order_dir=desc&${LIGHT}`;
+/** Games looked at when the newest ones have too few covers. */
+const WIDER = 60;
 const RESOURCES = '/assets/romm/resources/';
 const headers = (instance: IntegrationInstance): Record<string, string> => instance.settings.auth === 'login'
   ? { Authorization: `Basic ${Buffer.from(`${instance.settings.username ?? ''}:${instance.secrets?.password ?? ''}`).toString('base64')}` }
@@ -28,7 +36,7 @@ const headers = (instance: IntegrationInstance): Record<string, string> => insta
 export const rommRequest = <T = unknown>(instance: IntegrationInstance, path: string) => serviceJson<T>(instance, path, { headers: headers(instance) });
 
 /** Cover ids → the RomM file each one is, for this connection: only covers RomM listed are served (a day, bounded). */
-const covers = new Map<string, { path: string; at: number }>();
+const covers = new Map<string, { paths: string[]; at: number }>();
 const coverKey = (instance: IntegrationInstance, id: string) => `${instance.id}\u0000${id}`;
 /** A resources path RomM gave (`roms/…/cover/small.png?ts=…`, or already under /assets/romm/resources/), kept inside that folder. */
 export function coverPath(value: unknown): string | undefined {
@@ -41,18 +49,71 @@ export function coverPath(value: unknown): string | undefined {
   return path;
 }
 
-/** A rom's cover, remembered for this connection so the image route may serve it. */
-function rememberCover(instance: IntegrationInstance, rom: Record<string, unknown>, now: number): string | undefined {
-  const id = number(rom.id);
-  const path = coverPath(rom.path_cover_small) ?? coverPath(rom.path_cover_large);
-  if (!id || !path) return undefined;
-  const cover = `romm-${id}`;
-  covers.delete(coverKey(instance, cover));
-  covers.set(coverKey(instance, cover), { path, at: now });
-  return cover;
+/** Lets the image route serve these files under this id, for this connection. */
+function remember(instance: IntegrationInstance, id: string, paths: string[], now: number): string {
+  covers.delete(coverKey(instance, id));
+  covers.set(coverKey(instance, id), { paths, at: now });
+  while (covers.size > 5000) covers.delete(covers.keys().next().value!);
+  return id;
 }
 
-export function toRetroLibrary(instance: IntegrationInstance, stats: unknown, platforms: unknown, roms: unknown, now = Date.now(), platformRoms: Record<string, unknown> = {}): RetroLibrarySummary {
+/** A rom's cover: the small file, else the large one. */
+function rememberCover(instance: IntegrationInstance, rom: Record<string, unknown>, now: number): string | undefined {
+  const id = number(rom.id);
+  const paths = [coverPath(rom.path_cover_small), coverPath(rom.path_cover_large)].filter((path): path is string => !!path);
+  return id && paths.length ? remember(instance, `romm-${id}`, paths, now) : undefined;
+}
+
+/** A rom's first screenshot, for the shelves of platforms without covers (arcade boards). */
+function rememberShot(instance: IntegrationInstance, rom: Record<string, unknown>, now: number): string | undefined {
+  const id = number(rom.id);
+  const path = [...array(rom.merged_screenshots), ...array(rom.path_screenshots)].map(coverPath).find(found => !!found);
+  return id && path ? remember(instance, `romm-shot-${id}`, [path], now) : undefined;
+}
+
+/** Folder names people use, where RomM's logos have another one. */
+const LOGO_ALIASES: Record<string, string> = { neogeo: 'neogeoaes', 'neo-geo': 'neogeoaes', mame: 'arcade', fbneo: 'arcade', fba: 'arcade', ps1: 'psx', playstation: 'psx', megadrive: 'genesis', 'mega-drive': 'genesis', md: 'genesis', sfc: 'snes', famicom: 'nes', pce: 'tg16', pcengine: 'tg16', gc: 'ngc', gamecube: 'ngc' };
+/** The logo RomM ships for a platform (kept out of its library files, so outside `coverPath`). */
+function rememberLogo(instance: IntegrationInstance, platform: Record<string, unknown>, now: number): string | undefined {
+  const names = [platform.slug, platform.fs_slug].map(value => string(value).toLowerCase()).filter(slug => /^[a-z0-9][a-z0-9-]{0,60}$/.test(slug));
+  const slugs = [...new Set(names.flatMap(slug => [slug, LOGO_ALIASES[slug] ?? slug]))];
+  if (!slugs.length) return undefined;
+  return remember(instance, `romm-logo-${slugs[0]}`, slugs.flatMap(slug => [`/assets/platforms/${slug}.svg`, `/assets/platforms/${slug}.ico`]), now);
+}
+
+/** A platform's three pictures, read again every hour or when games are added to it. */
+const shelfArt = new TtlCache<string[]>(3_600_000, 500, 86_400_000);
+export const resetRommArt = () => { shelfArt.clear(); covers.clear(); };
+/** RomM answers each of these from its whole library: a few at a time. */
+const AT_ONCE = 5;
+async function inTurn<T, R>(items: readonly T[], work: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, items.length) }, async () => { while (next < items.length) { const index = next++; results[index] = await work(items[index]); } }));
+  return results;
+}
+async function platformArt(instance: IntegrationInstance, id: string, games: number): Promise<string[]> {
+  return shelfArt.get([instance.id, instance.settings.url, id, games].join('\u0000'), async () => {
+    const now = Date.now();
+    const scope = `platform_ids=${encodeURIComponent(id)}&platform_id=${encodeURIComponent(id)}`;
+    const roms = async (query: string) => array(object(await rommRequest(instance, `/api/roms?${query}&${scope}`)).items).map(object);
+    const found = new Set<string>();
+    const take = (items: Record<string, unknown>[], pick: typeof rememberCover) => {
+      for (const rom of items) { if (found.size >= 3) return; const art = pick(instance, rom, now); if (art) found.add(art); }
+    };
+    const newest = await roms(`${ROM_QUERY}&limit=12`);
+    take(newest, rememberCover);
+    if (found.size < 3 && games > newest.length) {
+      // The games a metadata source recognised are the ones that have pictures.
+      const wider = await roms(`order_by=name&order_dir=asc&matched=true&${LIGHT}&limit=${WIDER}`).catch(() => []);
+      take(wider, rememberCover);
+      take([...newest, ...wider], rememberShot);
+    } else if (found.size < 3) take(newest, rememberShot);
+    return [...found];
+  });
+}
+
+export function toRetroLibrary(instance: IntegrationInstance, stats: unknown, platforms: unknown, roms: unknown, now = Date.now(), art: Record<string, string[]> = {}): RetroLibrarySummary {
   const totals = object(stats), page = object(roms);
   if (!Array.isArray(platforms) || !Array.isArray(page.items)) throw new ServiceError('widgets.error.parse');
   const recent: RetroGame[] = [];
@@ -67,13 +128,15 @@ export function toRetroLibrary(instance: IntegrationInstance, stats: unknown, pl
       ...(date(rom.created_at) ? { addedAt: date(rom.created_at) } : {}),
     });
   }
-  const list = array(platforms).map(object).map(platform => ({ id: String(number(platform.id)), name: (string(platform.custom_name) || string(platform.name)).slice(0, 80), games: number(platform.rom_count) }))
-    .filter(platform => platform.games > 0).sort((a, b) => b.games - a.games)
+  const list = array(platforms).map(object).filter(platform => number(platform.rom_count) > 0).sort((a, b) => number(b.rom_count) - number(a.rom_count))
     .map(platform => {
-      const pictured = array(object(platformRoms[platform.id]).items).map(object).map(rom => rememberCover(instance, rom, now)).filter((cover): cover is string => !!cover).slice(0, 3);
-      return pictured.length ? { ...platform, covers: pictured } : platform;
+      const id = String(number(platform.id)), pictured = art[id] ?? [];
+      const logo = pictured.length ? undefined : rememberLogo(instance, platform, now);
+      return {
+        id, name: (string(platform.custom_name) || string(platform.name)).slice(0, 80), games: number(platform.rom_count),
+        ...(pictured.length ? { covers: pictured } : {}), ...(logo ? { logo } : {}),
+      };
     });
-  while (covers.size > 5000) covers.delete(covers.keys().next().value!);
   const optional = (key: string) => typeof totals[key] === 'number' ? { [key.toLowerCase()]: number(totals[key]) } : {};
   return {
     provider: 'romm', name: instance.name,
@@ -93,11 +156,13 @@ export async function collectRomm(instance: IntegrationInstance): Promise<RetroL
     rommRequest(instance, '/api/platforms'),
     rommRequest(instance, `/api/roms?${ROM_QUERY}&limit=24`),
   ]);
-  // The biggest platforms' latest covers, for their shelves (the last twelve games, so three with a cover are found
-  // even when the newest have none); a refusal only leaves a shelf without pictures.
-  const biggest = Array.isArray(platforms) ? array(platforms).map(object).filter(platform => number(platform.rom_count) > 0).sort((a, b) => number(b.rom_count) - number(a.rom_count)).slice(0, PICTURED).map(platform => String(number(platform.id))) : [];
-  const platformRoms = Object.fromEntries(await Promise.all(biggest.map(async id => [id, await rommRequest(instance, `/api/roms?${ROM_QUERY}&limit=12&platform_ids=${encodeURIComponent(id)}&platform_id=${encodeURIComponent(id)}`).catch(() => undefined)] as const)));
-  return toRetroLibrary(instance, stats, platforms, roms, Date.now(), platformRoms);
+  // The biggest platforms' pictures, for their shelves; a refusal only leaves a shelf with its logo.
+  const biggest = Array.isArray(platforms) ? array(platforms).map(object).filter(platform => number(platform.rom_count) > 0).sort((a, b) => number(b.rom_count) - number(a.rom_count)).slice(0, PICTURED) : [];
+  const art = Object.fromEntries(await inTurn(biggest, async platform => {
+    const id = String(number(platform.id));
+    return [id, await platformArt(instance, id, number(platform.rom_count)).catch(() => [])] as const;
+  }));
+  return toRetroLibrary(instance, stats, platforms, roms, Date.now(), art);
 }
 
 /** The public demo: made-up games with covers drawn for NasDash (`public/demo/art/retro-*.webp`). */
@@ -132,6 +197,16 @@ export const rommKit: KitServer<RetroLibrarySummary> = {
   image: async (instance, id) => {
     const known = covers.get(coverKey(instance, id));
     if (!known || Date.now() - known.at > 86_400_000) throw new ServiceError('widgets.error.notFound', 404);
-    return coverBytes(instance, known.path, headers(instance));
+    let failure: unknown;
+    for (const path of known.paths) {
+      try {
+        const file = await coverBytes(instance, path, headers(instance));
+        if (path.startsWith(RESOURCES)) return file;
+        // A logo: checked as an icon (a vector one may carry nothing active).
+        const icon = sniffIcon(file.bytes, file.contentType);
+        if (icon) return { bytes: file.bytes, contentType: icon.contentType };
+      } catch (error) { failure = error; }
+    }
+    throw failure ?? new ServiceError('widgets.error.notFound', 404);
   },
 };

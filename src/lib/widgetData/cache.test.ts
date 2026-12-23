@@ -26,3 +26,15 @@ it('keeps the old value when a background refresh fails, and waits once past the
   await plain.get('k', async () => 1, 0);
   expect(await plain.get('k', async () => 2, Date.now() + 2000)).toBe(2);
 });
+
+it('says why it answers with an old value, until its source is back', async () => {
+  const kept = new TtlCache<number>(1000, 10, 60_000);
+  const start = Date.now();
+  await kept.get('a', async () => 1, start);
+  expect(kept.failure('a')).toBeUndefined();
+  const down = new Error('down');
+  expect(await kept.get('a', async () => { throw down; }, start + 2000)).toBe(1);
+  expect(kept.failure('a')).toBe(down);
+  expect(await kept.get('a', async () => 2, start + 4000)).toBe(2);
+  expect(kept.failure('a')).toBeUndefined();
+});

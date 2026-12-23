@@ -196,12 +196,12 @@ export function NetworkSidebar({ showSensitive = true, editMode = false, setting
           </div>
   
           {/* Search */}
-          {activePorts.length > 0 && <SearchField size="s" className="nd-ports-search" value={searchQuery} onChange={setSearchQuery} label={t("Rechercher port, IP, nom...")} />}
+          <SearchField size="s" className="nd-ports-search" value={searchQuery} onChange={setSearchQuery} label={t("Rechercher port, IP, nom...")} />
   
           {/* Ports list container */}
           <div className="nd-ports-list">
             {filteredPorts.length === 0 ? (
-              loadingDocker ? <WidgetLoading /> : <WidgetState small={!!searchQuery} title={searchQuery ? t("Aucun port correspondant") : t("Aucun port actif détecté")} />
+              loadingDocker ? <WidgetLoading /> : <WidgetState title={searchQuery ? t("Aucun port correspondant") : t("Aucun port actif détecté")} />
             ) : (
               filteredPorts.map((item, i) => (
                 <React.Fragment key={i}>

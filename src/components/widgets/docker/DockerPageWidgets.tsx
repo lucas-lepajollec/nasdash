@@ -17,7 +17,7 @@ import { WidgetSettingsButton } from '../content/kit';
 import { TerminalBackgroundField, terminalBackgroundOf } from '@/components/terminal/TerminalControls';
 import { Tabs } from '@/components/ui/Choices';
 import { Figure, Figures, StatusDot } from '@/components/ui/Parts';
-import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
+import { OfflineLine, WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 /**
  * The historical Docker page, split into linked widgets. Their markup and
@@ -57,7 +57,7 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
   const { t } = useI18n();
   const {
     hosts, activeHostId, setActiveHostId, setSelectedContainerId, openHostForm, requestHostRemoval, moveHost, removingHostIds,
-    containersLoading, containersError, summaryOnPage,
+    containersLoading, containersError, summaryOnPage, visibleContainers,
   } = useDockerWorkspace();
   const { openIntegrations } = useOpenSettings();
   if (hosts.length === 0) return <NoHostCallToAction />;
@@ -78,7 +78,7 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
         <Emoji emoji={host.icon} />
         <span className="ndc-host-name">{host.name}</span>
         {(removing || (active && loading)) && <Loader2 size={12} className="nd-spin" aria-hidden="true" />}
-        {!removing && active && containersError && <AlertCircle size={12} className="ndc-host-error" aria-hidden="true" />}
+        {!removing && active && containersError && !showCounters && <AlertCircle size={12} className="ndc-host-error" aria-hidden="true" />}
         {state && <span className="nd-sr-only">{state}</span>}
       </span>
     );
@@ -121,7 +121,9 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
           </span>
         )}
       </div>
-      {showCounters && (containersError ? <DockerErrorNotice error={containersError} compact brief /> : <DockerCounters loading={loading} />)}
+      {showCounters && (containersError
+        ? <div className="ndc-counters-off is-offline"><OfflineLine /><DockerCounters loading={visibleContainers.length === 0} /></div>
+        : <DockerCounters loading={loading} />)}
     </CalmeWidget>
   );
 }
@@ -190,7 +192,9 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
       />
 
       {tab === 'containers' && (
-        detailError || containersError ? <DockerErrorNotice error={detailError || containersError} /> : selectedContainerId && containerDetail ? (
+        (detailError || containersError) && !(selectedContainerId && containerDetail) ? <DockerErrorNotice error={detailError || containersError} /> : selectedContainerId && containerDetail ? (
+          <div className={detailError || containersError ? 'is-offline' : undefined}>
+          {(detailError || containersError) && <OfflineLine />}
           <ContainerDetailView
             hostId={activeHostId!}
             detail={containerDetail}
@@ -200,6 +204,7 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
             isVisible={isVisible}
             logBackground={terminalBackgroundOf(settings)}
           />
+          </div>
         ) : (
           <div className="nd-docker-detail">
             {containersLoading ? <WidgetLoading rows={[40, 70, 120]} />

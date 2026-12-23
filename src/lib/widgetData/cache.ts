@@ -8,7 +8,7 @@
  * at once while it is refreshed in the background (slow, paced sources).
  */
 
-interface Entry<T> { value?: T; storedAt: number; pending?: Promise<T> }
+interface Entry<T> { value?: T; storedAt: number; pending?: Promise<T>; failure?: unknown }
 
 export class TtlCache<T> {
   private readonly entries = new Map<string, Entry<T>>();
@@ -41,6 +41,7 @@ export class TtlCache<T> {
       if (current?.pending !== pending) throw error;
       if (current?.value !== undefined && Date.now() - current.storedAt < ttlMs + Math.max(this.staleMs, this.revalidateMs)) {
         current.pending = undefined;
+        current.failure = error;
         return current.value;
       }
       this.entries.delete(key);
@@ -50,6 +51,9 @@ export class TtlCache<T> {
     this.trim();
     return pending;
   }
+
+  /** Why the value last answered is an old one: its source failed since. */
+  failure(key: string): unknown { return this.entries.get(key)?.failure; }
 
   /** Forget one entry (after a change made through NasDash, e.g. a DNS toggle). */
   delete(key: string): void { this.entries.delete(key); }

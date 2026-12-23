@@ -131,9 +131,9 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
           {pictured.map((platform, index) => {
             const urls = (platform.covers ?? []).map(url);
             return (
-              <div key={platform.id} className="ndw-mx-shelf" style={spare && index === pictured.length - 1 ? { gridColumn: `span ${spare + 1}` } : undefined}>
+              <div key={platform.id} className={`ndw-mx-shelf ${urls.length ? '' : 'is-bare'}`} style={spare && index === pictured.length - 1 ? { gridColumn: `span ${spare + 1}` } : undefined}>
                 <Backdrop src={urls[urls.length === 3 ? 1 : 0]} blur />
-                {urls.length > 0 && <span className="ndw-mx-fan" aria-hidden="true"><Fan urls={urls} /></span>}
+                {urls.length > 0 ? <span className="ndw-mx-fan" aria-hidden="true"><Fan urls={urls} /></span> : <PlatformLogo src={platform.logo && url(platform.logo)} />}
                 <span className="ndw-mx-shelf-foot">
                   <span className="ndw-media-row-text"><span className="ndw-mx-title">{platform.name}</span></span>
                   <span className="ndw-mx-shelf-count">{number.format(platform.games)}</span>
@@ -162,6 +162,17 @@ function Library({ data, widgetId, settings }: { data: RetroLibrarySummary; widg
         </section>
       )}
     </div>
+  );
+}
+
+/** A shelf without covers: the platform's logo, else a gamepad. */
+function PlatformLogo({ src }: { src?: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  return (
+    <span className="ndw-retro-logo" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element -- served by NasDash from RomM */}
+      {src && failed !== src ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(src)} /> : <Gamepad2 />}
+    </span>
   );
 }
 

@@ -12,7 +12,6 @@ import { clock, MediaConnectionField, MediaPoster, MediaSetup, useMediaConnectio
 import { Backdrop, Hero, Track } from '@/components/widgets/media/visual';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
-import { WidgetState } from '@/components/ui/WidgetState';
 
 type History = 'rail' | 'list' | 'none';
 const HISTORIES: readonly History[] = ['rail', 'list', 'none'];
@@ -58,7 +57,7 @@ export default function CalmeNowPlaying({ widgetId, settings, editMode, isVisibl
   const connection = useMediaConnection(settings);
   const history = pick(settings.history, HISTORIES, 'rail');
   const count = bounded(settings.count, 1, 12, 6), size = pick(settings.size, SIZES, 'medium');
-  const { data, error, mutate, stale } = useWidgetData<MediaNowPlayingResponse>('/api/widgets/media/now-playing', widgetId, settings, { refreshMs: 10_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<MediaNowPlayingResponse>('/api/widgets/media/now-playing', widgetId, settings, { refreshMs: 10_000, isVisible, method: 'GET', enabled: !!connection });
   const [box, width] = useBoxWidth<HTMLDivElement>();
   const sessions = data?.sessions ?? [];
   const now = useNow(isVisible && sessions.some(session => session.state === 'playing'));
@@ -99,7 +98,8 @@ export default function CalmeNowPlaying({ widgetId, settings, editMode, isVisibl
           )}
         </WidgetSettingsButton>
       )}
-      <div ref={box} className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div ref={box} className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <MediaSetup settings={settings} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 150 }} /></div>
@@ -108,7 +108,7 @@ export default function CalmeNowPlaying({ widgetId, settings, editMode, isVisibl
                   {sessions.length > 0 && <Playing session={sessions[0]} elapsed={elapsed(sessions[0])} />}
                   {sessions.slice(1).map(session => <OtherSession key={session.id} session={session} elapsed={elapsed(session)} />)}
                   {resume && <Resume entry={resume} />}
-                  {!resume && !sessions.length && <WidgetState title={t('widgets.media.idle')} text={data.name} />}
+                  {!resume && !sessions.length && <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t('widgets.media.idle')}</span><span className="ndw-mx-meta">{data.name}</span></div>}
                   {history !== 'none' && rest.length > 0 && (
                     <div className="ndw-mx-section">
                       <span className="ndw-mx-label">{t('widgets.media.continue')}</span>

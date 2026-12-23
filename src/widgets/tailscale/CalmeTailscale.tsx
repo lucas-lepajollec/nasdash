@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
-import { ArrowUpRight, Laptop, Monitor, Server, Smartphone, Unplug } from 'lucide-react';
+import { ArrowUpRight, Laptop, Monitor, Server, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { listPagingOf, ListPagingSettings, PagedList, useFitGrid, WidgetSettingsButton } from '@/components/widgets/content/kit';
@@ -12,7 +12,7 @@ import type { WidgetSettings } from '@/lib/pages/types';
 export const PER_PAGE = 8;
 import { CalmeWidget } from '../calme';
 import { useTailscaleDevices } from './useTailscaleDevices';
-import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
+import { OfflineLine, WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 function OsIcon({ os, hostname }: { os?: string; hostname?: string }) {
   const system = os?.toLowerCase() || '';
@@ -48,10 +48,11 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
       </CalmeWidget>
     );
   }
-  if (error) {
+  // Known devices stay, greyed (below).
+  if (error && !devices?.length) {
     return (
       <CalmeWidget title="Tailscale" editMode={editMode} aside={admin}>
-        <WidgetState error icon={<Unplug />} title={t('Démon indisponible ou configuration invalide')} />
+        <WidgetState error title={t('Démon indisponible ou configuration invalide')} />
       </CalmeWidget>
     );
   }
@@ -69,6 +70,8 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
           {(draft, change) => <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} />}
         </WidgetSettingsButton>
       )}
+      <div className={error ? 'is-offline' : undefined}>
+      {error && <OfflineLine />}
       <PagedList items={sorted} perPage={paging.perPage} autoScroll={paging.autoScroll} keyOf={device => String(device.id)}
         render={rows => (
           <ul ref={fit} className="ndc-mesh">
@@ -87,6 +90,7 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
             ))}
           </ul>
         )} />
+      </div>
     </CalmeWidget>
   );
 }

@@ -87,7 +87,7 @@ function Uptime({ data, settings }: { data: UptimeSummary; settings: WidgetSetti
         <span className="ndw-kit-word">{down ? t('widgets.uptime.down', { count: down }) : t('widgets.uptime.allUp', { count: all.length })}</span>
       </span>
       {groups.length === 0
-        ? <WidgetState small title={settings.problems === true ? t('widgets.uptime.noProblem') : t('widgets.uptime.none')} />
+        ? <WidgetState title={settings.problems === true ? t('widgets.uptime.noProblem') : t('widgets.uptime.none')} />
         : groups.map(group => (
           <div key={group.name} className="ndw-uptime-group">
             {withNames && <span className="ndw-mx-label">{group.name}</span>}

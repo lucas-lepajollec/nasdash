@@ -8,8 +8,8 @@ import { WIDGET_DEFINITIONS } from '@/widgets/definitions';
 import { WidgetState } from './WidgetState';
 
 describe('WidgetState', () => {
-  it('says what is empty, and announces what is wrong', () => {
-    expect(renderToStaticMarkup(<WidgetState title="Nothing yet" text="Add one" />)).toBe('<div class="nd-state"><span class="nd-state-title">Nothing yet</span><span class="nd-state-text">Add one</span></div>');
+  it('is one quiet line when there is nothing to do, and announces what is wrong', () => {
+    expect(renderToStaticMarkup(<WidgetState title="Nothing yet" />)).toBe('<div class="nd-state is-line"><span class="nd-state-words"><span class="nd-state-title">Nothing yet</span></span></div>');
     expect(renderToStaticMarkup(<WidgetState error title="Unreachable" />)).toContain('role="status"');
   });
 

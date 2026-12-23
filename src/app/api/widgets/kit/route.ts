@@ -5,7 +5,7 @@ import { kitServer } from '@/integrations/kitServer';
 import { TtlCache } from '@/lib/widgetData/cache';
 import type { KitSummaryBase } from '@/lib/widgetData/contracts';
 import { resolveKitWidget } from '@/lib/widgetData/kitResolve';
-import { boundedJson, queryDraft, serviceFailure, serviceIdentity, ServiceError } from '@/lib/widgetData/services';
+import { boundedJson, queryDraft, offlineNote, serviceFailure, serviceIdentity, ServiceError } from '@/lib/widgetData/services';
 
 /**
  * The integration kit's data route: one route for every kit widget
@@ -17,7 +17,7 @@ import { boundedJson, queryDraft, serviceFailure, serviceIdentity, ServiceError 
  */
 export const dynamic = 'force-dynamic';
 const headers = { 'Cache-Control': 'private, no-store' };
-const summaries = new TtlCache<KitSummaryBase>(60_000, 300, 10 * 60_000);
+const summaries = new TtlCache<KitSummaryBase>(60_000, 300, 86_400_000);
 
 const resolve = resolveKitWidget;
 
@@ -25,7 +25,7 @@ const failure = (error: unknown) => { const response = serviceFailure(error); re
 const key = (instance: Parameters<typeof serviceIdentity>[0], server: NonNullable<ReturnType<typeof kitServer>>) => `${serviceIdentity(instance)}:${server.revision?.(instance) ?? 0}`;
 const read = async (instance: Parameters<typeof serviceIdentity>[0], server: NonNullable<ReturnType<typeof kitServer>>) => {
   const summary = await summaries.get(key(instance, server), () => server.collect(instance), Date.now(), server.ttlMs);
-  return server.decorate ? server.decorate(instance, summary) : summary;
+  return { ...(server.decorate ? server.decorate(instance, summary) : summary), ...offlineNote(summaries.failure(key(instance, server))) };
 };
 /** What an action is about (a container id…): a short plain identifier, or nothing. */
 const TARGET = /^[A-Za-z0-9_.:-]{1,128}$/;

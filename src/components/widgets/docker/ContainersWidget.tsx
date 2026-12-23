@@ -20,7 +20,7 @@ import { DockerErrorNotice } from './DockerViews';
 import { NoHostCallToAction } from './NoHost';
 import { useDockerWorkspace, type DockerContainerSummary } from './DockerWorkspace';
 import { listShape } from './listShape';
-import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
+import { OfflineLine, WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 export const CONTAINER_STYLES = ['standard', 'compact'] as const;
 type ContainerStyle = (typeof CONTAINER_STYLES)[number];
@@ -96,11 +96,17 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
     return () => observer.disconnect();
   }, [lines]);
 
-  if (hosts.length === 0) return compactByDefault ? <NoHostCallToAction /> : null;
+  // Beside the hosts widget, which already says what to connect, only its own quiet line.
+  if (hosts.length === 0) return hostsOnPage
+    ? <CalmeWidget title={t('widget.dockerContainerList.name')} editMode={editMode}><WidgetState title={t('Aucun conteneur')} /></CalmeWidget>
+    : <NoHostCallToAction />;
 
   const cut = lines !== 'all' && shape.height !== null;
   const autoScroll = settings.autoScroll === true && lines !== 'all' && !editMode;
-  const actions = (config?.settings?.allowDockerActions ?? true) && !editMode;
+  // Out of reach: nothing known yet, or the containers it had, greyed and without actions.
+  const unreachable = !!containersError && visibleContainers.length === 0;
+  const offline = !!containersError && !unreachable;
+  const actions = (config?.settings?.allowDockerActions ?? true) && !editMode && !offline;
   const running = visibleContainers.filter(container => container.state === 'running').length;
 
   const row = (container: DockerContainerSummary, key: string) => {
@@ -176,14 +182,15 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
           </WidgetSettingsButton>
         </WidgetHeaderActions>
       )}
-      <div className="nd-containers">
+      <div className={`nd-containers ${offline ? 'is-offline' : ''}`}>
         {!hostsOnPage && hosts.length > 1 && (
           <CustomSelect inline ariaLabel={t('Hôtes Docker')} value={activeHostId ?? hosts[0].id} onChange={id => { setActiveHostId(id); setSelectedContainerId(null); }} options={hosts.map(host => ({ value: host.id, label: host.name }))} />
         )}
-        {searchable(settings) && visibleContainers.length > 0 && !containersError && <SearchField size="s" value={localSearch} onChange={setLocalSearch} label={t('Filtrer les conteneurs...')} />}
+        {searchable(settings) && !unreachable && <SearchField size="s" value={localSearch} onChange={setLocalSearch} label={t('Filtrer les conteneurs...')} />}
         {containersLoading && visibleContainers.length === 0 && <WidgetLoading rows={compact ? [34, 34, 34] : [58, 58, 58]} />}
-        {containersError && <DockerErrorNotice error={containersError} compact />}
-        {!containersError && filtered.length > 0 && (autoScroll ? (
+        {unreachable && <DockerErrorNotice error={containersError} compact />}
+        {offline && <OfflineLine />}
+        {filtered.length > 0 && (autoScroll ? (
           <PagedList
             items={filtered}
             perPage={(lines as number) * shape.columns}
@@ -196,8 +203,8 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
             <div ref={list} className={`nd-containers-grid ${compact ? 'is-compact' : ''}`}>{filtered.map(container => row(container, container.fullId))}</div>
           </div>
         ))}
-        {!containersError && !containersLoading && filtered.length === 0 && (
-          <WidgetState small={!!search} title={search ? t('Aucun conteneur correspondant') : t('Aucun conteneur')} />
+        {!unreachable && !containersLoading && filtered.length === 0 && (
+          <WidgetState title={search ? t('Aucun conteneur correspondant') : t('Aucun conteneur')} />
         )}
       </div>
     </CalmeWidget>

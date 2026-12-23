@@ -31,7 +31,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Docker actions show whether their containers run and are quiet tiles: a switch for the ones that toggle, a start or stop button for the others, which rests when there is nothing left to do. The buttons and icons displays follow, without blocks of accent colour.
 - Docker explorer: **Prune** removes every unused image or volume at once, after a window that lists them and the space it frees.
 - The window that adds widgets has its families on the left, cards of one size with a line icon for every widget, a search through all of them, and what you picked at the bottom, to remove one by one.
-- Widgets with nothing to show say it the same way everywhere: their icon, one sentence and what to do; an unreachable source has a red icon and "Try again", a first load shows the outline of what comes. A widget no longer disappears because it is empty, nor shows a search field or zeros over an error.
+- A widget with something missing keeps its shape: one quiet line where its content would be, a small button at the end of it when there is something to connect, the outline of what comes while it loads for the first time.
+- When a service stops answering, its widget keeps the last data, without colour, with a red dot and since when. The same for a machine that is off: its gauges stay at their last values, greyed (after a restart of NasDash too), and its dot turns red.
+- RomM: a platform whose newest games have no cover looks at more of them, then at screenshots; one without any picture shows its logo instead of a black card. These pictures are read once an hour rather than every two minutes.
+- Bookmarks and feeds find many more site icons: written in the page itself, mislabelled by the server, up to 1 MB, at the link's own address when several applications share a name, and, for an application behind a sign-in page, its logo found by the link's title or address.
 - Ports widget: each port with the services behind it.
 - Network ports widget: its settings, in edit mode, show or hide the availability checker and the free port generator.
 - Containers and ports lists: rows are as wide as the search field above them, and a fade replaces the scrollbar that covered them.
@@ -59,6 +62,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Leaving edit mode with an automatically scrolling list no longer sends the widgets under it far down the page.
 - Containers widget with automatic scrolling: after edit mode, or a visit to another page, it could show every container at once, without scrolling, until the page was reloaded.
 - With a background blur, a widget no longer shows a straight cut, lighter on one side, when the pointer goes from one widget to another.
 - The pause menu of the ad blocking widget no longer goes under the next widget.

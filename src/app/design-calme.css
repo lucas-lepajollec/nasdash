@@ -2392,7 +2392,9 @@ body.light {
 
 /* Device */
 .ndc-dev { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.ndc-dev.is-offline > :not(.ndc-dev-head):not(.ndc-dev-error) { opacity: 0.45; }
+/* Off: the last values stay in place, without colour. Only the dot says it in red. */
+.ndc-m.is-offline, .ndc-dev.is-offline .ndc-dev-charts { opacity: 0.5; }
+.ndc-dev.is-offline .ndc-dev-charts .ndc-m.is-offline { opacity: 1; }
 .ndc-dev-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ndc-dev-head.is-compact { gap: 10px; }
 .ndc-dev-id { display: flex; flex-direction: column; min-width: 0; flex: 1; }
@@ -2404,7 +2406,7 @@ body.light {
 .ndc-dev-state--waiting.ndc-dev-status { color: var(--nd-text-dimmed); }
 /* Online needs no mark: only a machine that is not answering, or in alert, shows one. */
 .ndc-dev-state--online .ndc-dot, .ndc-dot.ndc-dev-state--online { background: var(--nd-green); }
-.ndc-dev-state--offline .ndc-dot, .ndc-dot.ndc-dev-state--offline { background: color-mix(in srgb, var(--nd-text) 30%, transparent); }
+.ndc-dev-state--offline .ndc-dot, .ndc-dot.ndc-dev-state--offline { background: var(--nd-red); }
 .ndc-dev-state--waiting .ndc-dot, .ndc-dot.ndc-dev-state--waiting { background: color-mix(in srgb, var(--nd-text) 20%, transparent); }
 .ndc-dot.ndc-dev-state--alert { background: var(--ndc-kind-alert); }
 .ndc-dev-error { font: var(--nd-type-detail); color: var(--nd-text-muted); }
@@ -2419,7 +2421,7 @@ body.light {
 .ndc-fleet-edit:hover .ndc-fleet-name { color: var(--nd-accent); }
 .ndc-fleet-row { display: grid; align-items: center; gap: 14px; padding: 9px 0; min-width: 0; border-bottom: 1px solid var(--ndc-surface-line, var(--nd-card-border)); }
 .ndc-fleet > :last-child .ndc-fleet-row, .ndc-fleet > .ndc-fleet-row:last-child { border-bottom: none; }
-.ndc-fleet-row.is-offline { opacity: 0.5; }
+.ndc-fleet-row.is-offline .ndc-fleet-name { color: var(--nd-text-muted); }
 .ndc-fleet-row.is-stacked { gap: 6px 12px; }
 .ndc-fleet-row.is-stacked .ndc-fleet-id { grid-column: 1 / -1; }
 .ndc-fleet-id { display: flex; align-items: center; gap: 9px; min-width: 0; }
@@ -3094,6 +3096,7 @@ body[data-design="calme"] .nd-custom-select > .nd-input:focus:not(:focus-visible
 /* A forecast still shown while its refresh fails: a quiet amber dot by the title. */
 
 /* A widget that is not set up yet: a quiet title, one line, one discreet button. */
+.ndc-topology-welcome .nd-state-words { align-items: center; text-align: center; }
 .ndc-topology-welcome { position: absolute; inset: 0; z-index: 1; padding: 16px; pointer-events: none; }
 /* Map edit tools: a quiet row above the map, which moves down for it instead of hiding under it. */
 .ndc-map-edit { position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }

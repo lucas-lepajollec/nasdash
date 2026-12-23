@@ -15,7 +15,7 @@ import { latestTime, useDeviceData, type DeviceSnapshot } from './deviceData';
 import { percentText, timeText } from './format';
 import { readLook, type Display, type LookDefaults, type MetricId, type WidgetLook } from './look';
 import { MetricView, type Window } from './MetricView';
-import { readingsOf, type Reading } from './readings';
+import { readingsOf, unknownReadings, type Reading } from './readings';
 import { DeviceHeader, KIND_COLOR, RangeSwitch, rangeSetting, stateOf } from './parts';
 import { SettingsButton } from './SettingsButton';
 import { deviceGroupOrder, readingOrderId, moveMetricEntry, orderMetricEntries, type DeviceGroup } from './order';
@@ -81,14 +81,17 @@ export default function CalmeDevice({ devices, settings, editMode, isVisible, sh
       <div className={`ndc-dev ndc-dev--${size} ${state === 'offline' ? 'is-offline' : ''}`}>
         <DeviceHeader device={device} snapshot={entry.data} state={state} showSensitive={showSensitive} compact={size !== 'large'} />
         {state === 'offline' && entry.data?.error && <div className="ndc-dev-error">{t(entry.data.error, entry.data.errorParameters)}</div>}
-        {entry.data && <DeviceBody snapshot={entry.data} look={look} size={size} range={range} onRange={setRange} deviceId={device.id} settings={settings} editMode={editMode} onUpdateSettings={onUpdateSettings} />}
+        {(entry.data || state === 'offline') && <DeviceBody snapshot={entry.data ?? NOTHING_KNOWN} offline={state === 'offline'} look={look} size={size} range={range} onRange={setRange} deviceId={device.id} settings={settings} editMode={editMode} onUpdateSettings={onUpdateSettings} />}
       </div>
     </CalmeWidget>
   );
 }
 
-function DeviceBody({ snapshot, look, size, range, onRange, deviceId, settings, editMode, onUpdateSettings }: {
-  snapshot: DeviceSnapshot; look: WidgetLook; size: 'small' | 'medium' | 'large'; range: HistoryRange; onRange: (range: HistoryRange) => void;
+/** A machine that is off and never answered. */
+const NOTHING_KNOWN: DeviceSnapshot = { online: false, updatedAt: 0, metrics: [], vitals: {}, series: {} };
+
+function DeviceBody({ snapshot, offline, look, size, range, onRange, deviceId, settings, editMode, onUpdateSettings }: {
+  snapshot: DeviceSnapshot; offline: boolean; look: WidgetLook; size: 'small' | 'medium' | 'large'; range: HistoryRange; onRange: (range: HistoryRange) => void;
   deviceId: string; settings: WidgetSettings; editMode: boolean; onUpdateSettings: (settings: WidgetSettings) => void;
 }) {
   const { t, language, locale } = useI18n();
@@ -99,7 +102,7 @@ function DeviceBody({ snapshot, look, size, range, onRange, deviceId, settings, 
         {toReadings(snapshot.stats, language).map(reading => (
           <div key={reading.id} className="ndc-m ndc-m--bar">
             <span className="ndc-m-head"><span className="ndc-m-label">{reading.name}</span><span className="ndc-m-value">{reading.percent !== undefined ? percentText(reading.percent, language) : reading.capacity}</span></span>
-            {reading.percent !== undefined && <UsageBar percent={reading.percent} color={KIND_COLOR.cpu} />}
+            {reading.percent !== undefined && <UsageBar percent={reading.percent} color={offline ? 'var(--nd-text-dimmed)' : KIND_COLOR.cpu} />}
           </div>
         ))}
       </div>
@@ -112,7 +115,7 @@ function DeviceBody({ snapshot, look, size, range, onRange, deviceId, settings, 
   const readingId = (reading: Reading) => readingOrderId(deviceId, reading);
   const hidden = hiddenGpus(settings);
   const byDisplay = (display: Display) => {
-    const readings = shown.filter(id => look.metrics[id].display === display).flatMap(id => readingsOf(snapshot, id, t, language))
+    const readings = shown.filter(id => look.metrics[id].display === display).flatMap(id => offline && !snapshot.metrics.length ? unknownReadings(id, t) : readingsOf(snapshot, id, t, language))
       .filter(reading => !((reading.metric === 'gpu' || reading.metric === 'gpuTemperature') && reading.source && hidden.includes(reading.source.key)));
     return display === 'chart' ? readings : orderMetricEntries(readings, settings.metricOrder, readingId);
   };
@@ -121,7 +124,7 @@ function DeviceBody({ snapshot, look, size, range, onRange, deviceId, settings, 
   const bars = byDisplay('bar');
   const charts = byDisplay('chart');
   const showHistory = look.metrics.history.shown && size !== 'small';
-  const cell = (reading: Reading, display: Display) => <MetricView key={reading.key} reading={reading} look={look} display={display} window={window} size={size} />;
+  const cell = (reading: Reading, display: Display) => <MetricView key={reading.key} reading={reading} look={look} display={display} window={window} size={size} offline={offline} />;
   const group = (readings: Reading[], display: Display) => (
     <SortableMetrics
       className={`ndc-dev-group ndc-dev-group--${display}`}
@@ -135,7 +138,7 @@ function DeviceBody({ snapshot, look, size, range, onRange, deviceId, settings, 
   );
 
   const historySeries: ChartSeries[] = showHistory ? (['cpu', 'memory'] as const).flatMap(id => readingsOf(snapshot, id, t, language).map(reading => ({
-    id, label: reading.label, color: look.metrics[id].color, points: reading.points, area: id === 'cpu',
+    id, label: reading.label, color: offline ? 'var(--nd-text-dimmed)' : look.metrics[id].color, points: reading.points, area: id === 'cpu',
   }))) : [];
   const needsRange = charts.length > 0 || historySeries.length > 0;
 

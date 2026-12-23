@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import type { DeviceSnapshot } from './deviceData';
 import { uptimeText } from './format';
 import { Segmented } from '@/components/ui/Choices';
+import { useRelativeTime } from '@/components/widgets/content/kit';
 
 /**
  * Pieces shared by the Calme device widgets: the default colours, the device
@@ -44,7 +45,8 @@ export function DeviceHeader({ device, snapshot, state, showSensitive, compact }
   const { t } = useI18n();
   const uptime = uptimeText(snapshot?.vitals.uptimeSeconds, t);
   const details = [device.system, compact ? '' : device.host && (showSensitive ? device.host : '•••')].filter(Boolean).join(' · ');
-  const status = state === 'offline' ? t('devices.calme.offline') : state === 'waiting' ? t('devices.calme.waiting') : uptime ? t('devices.calme.onlineSince', { uptime }) : t('devices.calme.online');
+  const seen = useOfflineText();
+  const status = state === 'offline' ? seen(snapshot) : state === 'waiting' ? t('devices.calme.waiting') : uptime ? t('devices.calme.onlineSince', { uptime }) : t('devices.calme.online');
   return (
     <div className={`ndc-dev-head ${compact ? 'is-compact' : ''}`}>
       {compact && <span className={`ndc-dot ndc-dev-state--${state}`} title={status} />}
@@ -55,6 +57,13 @@ export function DeviceHeader({ device, snapshot, state, showSensitive, compact }
       {!compact && <span className={`ndc-dev-status ndc-dev-state--${state}`}><span className="ndc-dot" aria-hidden="true" />{status}</span>}
     </div>
   );
+}
+
+/** "offline · 3 hr. ago": since when a machine that is off has not answered. */
+export function useOfflineText() {
+  const { t } = useI18n();
+  const relative = useRelativeTime();
+  return (snapshot: DeviceSnapshot | undefined) => [t('devices.calme.offline'), relative(snapshot?.online ? snapshot.updatedAt : snapshot?.lastSeen)].filter(Boolean).join(' · ');
 }
 
 /** 1 h / 24 h. */

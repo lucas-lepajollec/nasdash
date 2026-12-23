@@ -2177,6 +2177,7 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
 .nd-page-library-header { display: flex; align-items: center; justify-content: space-between; min-width: 0; padding: 16px 16px 8px 22px; }
 .nd-page-library-header > strong { color: var(--nd-text); font: var(--nd-type-part-title); }
 .nd-page-library-body { display: flex; flex-direction: column; gap: 26px; padding: 8px 22px 26px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nd-text) 18%, transparent) transparent; }
+.nd-page-library-body > .nd-state { max-width: 420px; }
 .nd-page-library-section h3 { margin: 0 0 10px; font: var(--nd-type-section); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-muted); }
 /* Every card as tall as the others: two lines of description, the rest in its tooltip. */
 .nd-page-library .nd-option-cards { grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr)); grid-auto-rows: 1fr; }

@@ -33,7 +33,7 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
   const { t } = useI18n();
   const connections = useConnections(DOWNLOAD_CLIENT_TYPES);
   const sources = chosenSources(connections, settings);
-  const { data, error, mutate, stale } = useWidgetData<DownloadsResponse>('/api/widgets/downloads', widgetId, settings, { refreshMs: 3_000, isVisible, method: 'GET', enabled: sources.length > 0 });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<DownloadsResponse>('/api/widgets/downloads', widgetId, settings, { refreshMs: 3_000, isVisible, method: 'GET', enabled: sources.length > 0 });
   const history = useSpeedHistory(data);
   const [chosen, setChosen] = useState<string>();
   const title = t('widget.media-downloads.name');
@@ -70,7 +70,8 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
           )}
         </WidgetSettingsButton>
       )}
-      <div className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connections.length ? <ArrSetup kind="downloads" />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 120 }} /></div>

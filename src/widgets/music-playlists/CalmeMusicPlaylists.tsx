@@ -12,7 +12,6 @@ import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, useBoxWidth,
 import { clock } from '@/components/widgets/media/shared';
 import { Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay } from '@/components/widgets/music/player';
-import { WidgetState } from '@/components/ui/WidgetState';
 
 /**
  * The server's playlists: cover, name, tracks and length, each to play;
@@ -23,7 +22,7 @@ export default function CalmeMusicPlaylists({ widgetId, settings = {}, editMode,
 }) {
   const { t } = useI18n();
   const connection = useMusicConnection(settings);
-  const { data, error, mutate, stale } = useWidgetData<MusicPlaylistsResponse>('/api/widgets/music/playlists', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<MusicPlaylistsResponse>('/api/widgets/music/playlists', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: !!connection });
   const [box, width] = useBoxWidth<HTMLDivElement>();
   const title = t('widget.music-playlists.name');
   const playlists = data?.playlists ?? [];
@@ -45,11 +44,12 @@ export default function CalmeMusicPlaylists({ widgetId, settings = {}, editMode,
           )}
         </WidgetSettingsButton>
       )}
-      <div ref={box} className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div ref={box} className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <MusicSetup settings={settings} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true">{[0, 1, 2].map(row => <span key={row} className="ndw-skeleton-row" />)}</div>
-              : playlists.length === 0 ? <WidgetState title={t('widgets.music.noPlaylist')} />
+              : playlists.length === 0 ? <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t('widgets.music.noPlaylist')}</span></div>
                 : <ColumnRows columns={columnsOf(settings, width, 320)} className="ndw-mx-lines">{playlists.map(playlist => <Playlist key={playlist.id} playlist={playlist} widgetId={widgetId} canPlay={canPlay} />)}</ColumnRows>}
       </div>
     </CalmeWidget>

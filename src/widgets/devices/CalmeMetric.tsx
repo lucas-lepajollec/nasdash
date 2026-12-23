@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Unplug } from 'lucide-react';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import type { HistoryRange } from '@/integrations/history';
 import type { Device } from '@/lib/types';
@@ -15,9 +14,9 @@ import { latestTime, useDevicesData } from './deviceData';
 import { timeText } from './format';
 import { readLook, type ChartSize, type Display, type LookDefaults, type MetricId, thresholdOf } from './look';
 import { MetricView } from './MetricView';
-import { metricText, readingsOf, withFacets, type Reading } from './readings';
+import { metricText, readingsOf, unknownReadings, withFacets, type Reading } from './readings';
 import { metricName } from './DeviceWidgetDialog';
-import { RangeSwitch, rangeSetting, SERIES_COLORS } from './parts';
+import { RangeSwitch, rangeSetting, SERIES_COLORS, stateOf } from './parts';
 import { SettingsButton } from './SettingsButton';
 import { orderStorageEntries, storageOrder } from '../storage/order';
 import { readingOrderId, moveMetricEntry, orderMetricEntries } from './order';
@@ -67,7 +66,9 @@ export default function CalmeMetric({ metric: requestedMetric, devices, settings
   const title = customTitle ?? (metric === 'disk' ? t('devices.calme.storage') : metricName(metric, t));
   const size = width < 300 ? 'small' : width < 520 ? 'medium' : 'large';
 
-  const readings = shown.flatMap((device, deviceIndex) => readingsOf(data[device.id]?.data, metric, t, language).map(reading => ({ device, deviceIndex, reading })));
+  const isOff = (device: Device) => stateOf(data[device.id] ?? {}) === 'offline';
+  // Off: the last values, or an empty measure when it never answered.
+  const readings = shown.flatMap((device, deviceIndex) => (isOff(device) && !data[device.id]?.data?.metrics.length ? unknownReadings(metric, t) : readingsOf(data[device.id]?.data, metric, t, language)).map(reading => ({ device, deviceIndex, reading })));
   const volumeOrder = storageOrder(settings.storageOrder);
   const baseEntries = metric === 'disk' ? orderStorageEntries(readings, volumeOrder, locale) : readings;
   const entryId = (entry: typeof readings[number]) => readingOrderId(entry.device.id, entry.reading);
@@ -91,7 +92,7 @@ export default function CalmeMetric({ metric: requestedMetric, devices, settings
   const colorFor = (entry: typeof entries[number], index: number) => look.deviceColors[entry.device.id]
     ?? (display === 'chart' ? SERIES_COLORS[(metric === 'disk' ? entry.deviceIndex : index) % SERIES_COLORS.length] : look.metrics[metric].color);
 
-  const totalFree = metric === 'disk' ? shown.reduce((sum, device) => sum + (data[device.id]?.data?.metrics ?? []).filter(item => item.kind === 'disk').reduce((inner, disk) => {
+  const totalFree = metric === 'disk' ? shown.filter(device => !isOff(device)).reduce((sum, device) => sum + (data[device.id]?.data?.metrics ?? []).filter(item => item.kind === 'disk').reduce((inner, disk) => {
     const used = disk.usedBytes ?? (disk.totalBytes ? (disk.totalBytes * disk.percent) / 100 : 0);
     return inner + (disk.totalBytes ? disk.totalBytes - used : 0);
   }, 0), 0) : 0;
@@ -102,7 +103,7 @@ export default function CalmeMetric({ metric: requestedMetric, devices, settings
   const series: ChartSeries[] = entries.map((entry, index) => ({
     id: [entry.device.id, entry.reading.key].join('|'),
     label: [labelled(entry).label, labelled(entry).owner].filter(Boolean).join(' · '),
-    color: colorFor(entry, index),
+    color: isOff(entry.device) ? 'var(--nd-text-dimmed)' : colorFor(entry, index),
     points: entry.reading.points,
     area: look.chart.style === 'area' && index === 0,
   })).filter(item => item.points.length > 0);
@@ -121,10 +122,9 @@ export default function CalmeMetric({ metric: requestedMetric, devices, settings
           onSave={next => { onUpdateSettings(next); setRange(rangeSetting(next.range)); }}
         />
       )}
-      {entries.length > 0 && shown.some(device => data[device.id]?.failed) && <div className="ndc-dev-error" role="status">{shown.filter(device => data[device.id]?.failed).map(device => device.name).join(', ')} · {t('devices.calme.offline')}</div>}
+      {display === 'chart' && shown.some(isOff) && <div className="ndc-dev-error" role="status">{shown.filter(isOff).map(device => device.name).join(', ')} · {t('devices.calme.offline')}</div>}
       {entries.length === 0 ? (
-        devices.length === 0 ? <SetupGuide kind="devices" /> : shown.length > 0 && shown.every(device => data[device.id]?.failed) ? <WidgetState error icon={<Unplug />} title={t('devices.calme.unreachable')} text={shown.map(device => device.name).join(', ')} />
-          : <WidgetState title={shown.length === 0 ? t('devices.calme.noDevice') : metric === 'disk' ? t('devices.calme.noDisk') : t('devices.calme.noData')} />
+        devices.length === 0 ? <SetupGuide kind="devices" /> : <WidgetState title={shown.length === 0 ? t('devices.calme.noDevice') : metric === 'disk' ? t('devices.calme.noDisk') : t('devices.calme.noData')} />
       ) : display === 'chart' ? (
         <div className="ndc-dev-chart ndc-dev-chart--multi">
           <Legend items={series}><span className="ndc-legend-note"><RangeSwitch value={range} onChange={setRange} /></span></Legend>
@@ -162,6 +162,7 @@ export default function CalmeMetric({ metric: requestedMetric, devices, settings
               window={{ start: end - span, end, withSeconds: true }}
               size={size}
               color={colorFor(entry, index)}
+              offline={isOff(entry.device)}
             />,
           }))}
         />

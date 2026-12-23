@@ -9,7 +9,7 @@ import { DEVICE_COLLECTORS } from './collectors';
 import { isCertificateError } from './http';
 import { getDeviceIntegration } from './registry';
 import { getDataPath } from '@/lib/dataDirectory';
-import { pruneHistory, recordSamples, samplesOf, saveHistory, setHistoryFile } from './history';
+import { forgetReading, pruneHistory, recordSamples, rememberReading, samplesOf, saveHistory, setHistoryFile } from './history';
 import { type CollectContext, type DeviceVitals, type Metric } from './types';
 import { recordTaskRun, taskSettings } from '@/lib/tasks';
 import { createBackup, isBackupDue, pruneBackups } from '@/lib/backups';
@@ -110,6 +110,8 @@ export async function pollDevice(device: Device, config: Pick<DashboardConfig, '
   const identity = createHash('sha256').update(JSON.stringify([resolved.type, connection])).digest('hex');
   if (runtime.__integrationIdentity![device.id] !== identity) {
     memory[device.id] = {};
+    // Another connection than before (not the first one since the start): its last reading is not this one's.
+    if (runtime.__integrationIdentity![device.id]) forgetReading(device.id);
     runtime.__integrationIdentity![device.id] = identity;
   }
   const context: CollectContext = {
@@ -154,11 +156,15 @@ async function pollAll() {
       const current = currentDevices.find(device => device.id === id);
       if (!current || deviceConnectionIdentity(current, currentConfig) !== identity) {
         delete devicesStatusCache[id];
+        forgetReading(id);
         offline++;
         continue;
       }
       devicesStatusCache[id] = status;
-      if (status.online) recordSamples(id, samplesOf(status.metrics, status.vitals), status.updatedAt);
+      if (status.online) {
+        recordSamples(id, samplesOf(status.metrics, status.vitals), status.updatedAt);
+        if (status.metrics?.length) rememberReading(id, { metrics: status.metrics, vitals: status.vitals, at: status.updatedAt });
+      }
       else offline++;
     }
     const ids = new Set(currentDevices.map(device => device.id));

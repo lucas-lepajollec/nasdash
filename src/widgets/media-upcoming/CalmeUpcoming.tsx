@@ -19,7 +19,6 @@ import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Segmented, Tabs } from '@/components/ui/Choices';
 import { SearchField } from '@/components/ui/SearchField';
-import { WidgetState } from '@/components/ui/WidgetState';
 
 type Source = 'arr' | 'library' | 'external';
 const SOURCES: readonly Source[] = ['arr', 'library', 'external'];
@@ -157,7 +156,7 @@ export default function CalmeUpcoming({ widgetId, settings, editMode, isVisible,
   const display = pick(settings.display, DISPLAYS, 'feature');
   const perPage = bounded(settings.count, 1, 30, 8);
   const [tab, setTab] = useState<ReleasePhase>('current');
-  const { data, error, mutate, stale } = useWidgetData<UpcomingResponse>('/api/widgets/arr/upcoming', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: ready });
+  const { data, error, mutate, stale, boxClass, offlineLine } = useWidgetData<UpcomingResponse>('/api/widgets/arr/upcoming', widgetId, settings, { refreshMs: 15 * 60_000, isVisible, method: 'GET', enabled: ready });
   const [box, width] = useBoxWidth<HTMLDivElement>();
   const entries = useEntries(data, sources, settings.downloaded !== false);
   const counts = { current: entries.filter(entry => entry.phase === 'current').length, announced: entries.filter(entry => entry.phase === 'announced').length };
@@ -177,7 +176,7 @@ export default function CalmeUpcoming({ widgetId, settings, editMode, isVisible,
       <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 150 }} />{[0, 1].map(row => <span key={row} className="ndw-skeleton-row" />)}</div>
     </div>
   );
-  else if (!entries.length) body = <WidgetState title={t('widgets.arr.calm.title')} text={t('widgets.arr.nothingFollowed')} />;
+  else if (!entries.length) body = <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t('widgets.arr.calm.title')}</span><span className="ndw-mx-meta">{t('widgets.arr.nothingFollowed')}</span></div>;
   else body = (
     <div className="ndw-mx-stack">
       <Tabs label={title} value={shown} options={PHASES.map(phase => ({ value: phase, label: t(`widgets.arr.phase.${phase}`), count: counts[phase] }))} onChange={phase => { setTab(phase); page.setPage(0); }} />
@@ -195,7 +194,7 @@ export default function CalmeUpcoming({ widgetId, settings, editMode, isVisible,
           {(draft, change) => <UpcomingSettings draft={draft} change={change} />}
         </WidgetSettingsButton>
       )}
-      <div ref={box} className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>{body}</div>
+      <div ref={box} className={`ndw-media-box ${boxClass}`}>{offlineLine}{body}</div>
     </CalmeWidget>
   );
 }

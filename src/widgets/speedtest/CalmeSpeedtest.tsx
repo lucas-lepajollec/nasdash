@@ -109,7 +109,7 @@ function Speedtest({ data, tools, settings }: { data: SpeedtestSummary; tools: K
   if (compact) return (
     <div className="ndw-kit ndw-speed is-compact">
       <div className="ndw-kit-head">{state}{run}</div>
-      {!latest ? <WidgetState small title={t('widgets.speedtest.none')} /> : !latest.failed && (
+      {!latest ? <WidgetState title={t('widgets.speedtest.none')} /> : !latest.failed && (
         <span className="ndw-speed-line">
           <span title={t('widgets.speedtest.download')}><ArrowDown size={13} aria-hidden="true" />{down}<small>{downUnit}</small></span>
           <span title={t('widgets.speedtest.upload')}><ArrowUp size={13} aria-hidden="true" />{up}<small>{upUnit}</small></span>
@@ -122,7 +122,7 @@ function Speedtest({ data, tools, settings }: { data: SpeedtestSummary; tools: K
   return (
     <div className="ndw-kit ndw-speed">
       <div className="ndw-kit-head">{state}{run}</div>
-      {!latest ? <WidgetState small title={t('widgets.speedtest.none')} /> : !latest.failed && (
+      {!latest ? <WidgetState title={t('widgets.speedtest.none')} /> : !latest.failed && (
         <Figures>
           <Figure size="l" label={t('widgets.speedtest.download')} value={down} unit={downUnit} />
           <Figure size="l" label={t('widgets.speedtest.upload')} value={up} unit={upUnit} />

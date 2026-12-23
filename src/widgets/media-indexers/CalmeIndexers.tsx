@@ -30,7 +30,7 @@ export default function CalmeIndexers({ widgetId, settings, editMode, isVisible,
   const { t, locale } = useI18n();
   const { config } = useConfig();
   const connection = chosenConnection(config?.integrations, PROWLARR, settings.integrationId);
-  const { data, error, mutate, stale } = useWidgetData<IndexersResponse>('/api/widgets/arr/indexers', widgetId, settings, { refreshMs: 2 * 60_000, isVisible, method: 'GET', enabled: !!connection });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<IndexersResponse>('/api/widgets/arr/indexers', widgetId, settings, { refreshMs: 2 * 60_000, isVisible, method: 'GET', enabled: !!connection });
   const [box, width] = useBoxWidth<HTMLDivElement>();
   const relative = useRelativeTime();
   const number = useMemo(() => new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }), [locale]);
@@ -72,7 +72,8 @@ export default function CalmeIndexers({ widgetId, settings, editMode, isVisible,
           )}
         </WidgetSettingsButton>
       )}
-      <div ref={box} className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div ref={box} className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connection ? <ArrSetup kind="prowlarr" />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 64 }} /><span className="ndw-skeleton-row" /></div>

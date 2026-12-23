@@ -41,6 +41,7 @@ interface HistoryGlobal {
   __deviceHistory?: Record<string, DeviceHistory>;
   __deviceHistoryLoaded?: boolean;
   __deviceHistorySavedAt?: number;
+  __deviceLastReadings?: Record<string, LastReading>;
 }
 
 const store = globalThis as typeof globalThis & HistoryGlobal;
@@ -119,15 +120,28 @@ export function readHistory(deviceId: string, range: HistoryRange, since = 0): R
   return result;
 }
 
+// ------------------------------------------------------------- last readings
+
+/** What a machine said last: its widgets keep showing it, greyed, while it is off. */
+export interface LastReading { metrics?: Metric[]; vitals?: DeviceVitals; at: number }
+const readings: Record<string, LastReading> = (store.__deviceLastReadings ??= {});
+
+export function rememberReading(deviceId: string, reading: LastReading) { load(); readings[deviceId] = reading; }
+export function forgetReading(deviceId: string) { load(); delete readings[deviceId]; }
+export function lastReading(deviceId: string): LastReading | undefined { load(); return readings[deviceId]; }
+
 /** Forgets devices that no longer exist. */
 export function pruneHistory(knownIds: Iterable<string>) {
   const known = new Set(knownIds);
   for (const id of Object.keys(histories)) if (!known.has(id)) delete histories[id];
+  for (const id of Object.keys(readings)) if (!known.has(id)) delete readings[id];
 }
 
 // ------------------------------------------------------------- persistence
 
 let file: string | null = null;
+/** Beside the history. */
+const readingsFile = (history: string) => path.join(path.dirname(history), 'device-readings.json');
 
 /** Where the 24 h series are saved (null: not saved, e.g. in tests or the demo). */
 export function setHistoryFile(target: string | null) {
@@ -138,6 +152,13 @@ export function setHistoryFile(target: string | null) {
 function load() {
   if (store.__deviceHistoryLoaded || !file) return;
   store.__deviceHistoryLoaded = true;
+  try {
+    const last = readingsFile(file);
+    if (fs.existsSync(/* turbopackIgnore: true */ last)) {
+      const saved = JSON.parse(fs.readFileSync(/* turbopackIgnore: true */ last, 'utf8')) as Record<string, LastReading>;
+      for (const [id, reading] of Object.entries(saved)) if (typeof reading?.at === 'number') readings[id] ??= reading;
+    }
+  } catch { /* A damaged file only costs the greyed values of machines that are off. */ }
   try {
     // The file lives in the data directory, chosen at run time (see getDataPath):
     // Turbopack must not trace the whole project for it.
@@ -176,6 +197,9 @@ export function saveHistory(force = false): boolean {
     const temporary = `${file}.tmp`;
     fs.writeFileSync(temporary, JSON.stringify(snapshot));
     fs.renameSync(temporary, file);
+    const last = readingsFile(file);
+    fs.writeFileSync(`${last}.tmp`, JSON.stringify(readings));
+    fs.renameSync(`${last}.tmp`, last);
     return true;
   } catch (error) {
     console.warn('Device history could not be saved:', error instanceof Error ? error.message : error);
@@ -186,5 +210,6 @@ export function saveHistory(force = false): boolean {
 /** Test helper: empties the store. */
 export function resetHistory() {
   for (const id of Object.keys(histories)) delete histories[id];
+  for (const id of Object.keys(readings)) delete readings[id];
   store.__deviceHistorySavedAt = 0;
 }

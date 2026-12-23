@@ -1038,8 +1038,8 @@ export interface GameServer {
 export interface RetroLibrarySummary extends KitSummaryBase {
   provider: 'romm';
   totals: { platforms: number; games: number; saves?: number; states?: number; screenshots?: number; sizeBytes?: number };
-  /** By number of games; the biggest ones carry a few of their latest covers. */
-  platforms: { id: string; name: string; games: number; covers?: string[] }[];
+  /** By number of games; the biggest ones carry a few of their covers, one without any its platform's `logo`. */
+  platforms: { id: string; name: string; games: number; covers?: string[]; logo?: string }[];
   recent: RetroGame[];
 }
 export interface RetroGame {

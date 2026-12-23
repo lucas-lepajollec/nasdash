@@ -34,7 +34,7 @@ export default function CalmeArr({ widgetId, settings, editMode, isVisible, onUp
   const fit = useFitGrid<HTMLDivElement>();
   const connections = useConnections(ARR_TYPES);
   const sources = chosenSources(connections, settings);
-  const { data, error, mutate, stale } = useWidgetData<ArrStatusResponse>('/api/widgets/arr/status', widgetId, settings, { refreshMs: 60_000, isVisible, method: 'GET', enabled: sources.length > 0 });
+  const { data, error, mutate, boxClass, offlineLine } = useWidgetData<ArrStatusResponse>('/api/widgets/arr/status', widgetId, settings, { refreshMs: 60_000, isVisible, method: 'GET', enabled: sources.length > 0 });
   const title = t('widget.media-arr.name');
   const layout = pick(settings.layout, LAYOUTS, 'tiles');
   const parts: Parts = { figures: settings.figures !== false, disks: settings.disks !== false, health: settings.health !== false };
@@ -59,7 +59,8 @@ export default function CalmeArr({ widgetId, settings, editMode, isVisible, onUp
           )}
         </WidgetSettingsButton>
       )}
-      <div className={`ndw-media-box ${stale ? 'is-stale' : ''}`}>
+      <div className={`ndw-media-box ${boxClass}`}>
+        {offlineLine}
         {!connections.length ? <ArrSetup kind="arr" />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 70 }} /></div>

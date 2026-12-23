@@ -6,10 +6,10 @@ import { collectAdguard, toggleAdguard } from '@/integrations/adguard/collect';
 import { collectTechnitium, technitiumNode, toggleTechnitium } from '@/integrations/technitium/collect';
 import { TtlCache } from '@/lib/widgetData/cache';
 import type { DnsSummary } from '@/lib/widgetData/contracts';
-import { boundedJson, demoDns, queryDraft, resolveServiceWidget, serviceFailure, serviceIdentity, ServiceError } from '@/lib/widgetData/services';
+import { boundedJson, demoDns, queryDraft, resolveServiceWidget, offlineNote, serviceFailure, serviceIdentity, ServiceError } from '@/lib/widgetData/services';
 import type { IntegrationInstance } from '@/lib/types';
 export const dynamic = 'force-dynamic';
-const summaries = new TtlCache<DnsSummary>(15_000, 200, 300_000);
+const summaries = new TtlCache<DnsSummary>(15_000, 200, 86_400_000);
 const revisions = new Map<string, number>();
 function cacheKey(identity: string) { return `${identity}:${revisions.get(identity) ?? 0}`; }
 function invalidate(identity: string) {
@@ -37,7 +37,9 @@ export async function GET(request: NextRequest) {
     const { instance, settings } = resolved;
     const node = nodeOf(instance, settings);
     if (isDemoMode()) return NextResponse.json(demoDns(instance));
-    return NextResponse.json(await summaries.get(cacheKey(identityOf(instance, node)), () => collect(instance, node)), { headers: { 'Cache-Control': 'private, no-store' } });
+    const entry = cacheKey(identityOf(instance, node));
+    const summary = await summaries.get(entry, () => collect(instance, node));
+    return NextResponse.json({ ...summary, ...offlineNote(summaries.failure(entry)) }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) { return serviceFailure(error); }
 }
 export async function POST(request: NextRequest) {
