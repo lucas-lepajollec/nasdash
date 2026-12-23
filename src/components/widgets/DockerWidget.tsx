@@ -72,7 +72,7 @@ function SortableActionItem({ action, display, state, editMode, onEdit, onExecut
       ref={setNodeRef}
       style={{ ...style, opacity: isDragging ? 0.5 : 1 }}
       className={`ndc-action ndc-action--${display} ${editMode ? 'ndc-action--editing' : ''} ${list && done ? 'is-done' : ''}`}
-      title={list ? undefined : `${name} · ${stateText}`}
+      title={list ? undefined : [name, stateText].join(' · ')}
       aria-busy={isLoading || undefined}
       onClick={run}
       // Buttons and icons keep their look while editing: the whole action is the handle.
