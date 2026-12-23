@@ -30,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - One Containers widget replaces "Container list" and "Docker containers": a standard and a compact style, a number of rows, automatic scrolling, an optional search field, and its own host when the page has no Docker hosts widget. The ones already on your pages stay where they are, with their settings. The images and volumes sit on a surface with their title and search.
 - Docker actions show whether their containers run and are quiet tiles: a switch for the ones that toggle, a start or stop button for the others, which rests when there is nothing left to do. The buttons and icons displays follow, without blocks of accent colour.
 - Docker explorer: **Prune** removes every unused image or volume at once, after a window that lists them and the space it frees.
+- Network ports widget: its settings, in edit mode, show or hide the availability checker and the free port generator.
 - Containers and ports lists: rows are as wide as the search field above them, and a fade replaces the scrollbar that covered them.
 - One search field and one field look in the whole interface, light themes included.
 - Red is kept for what takes something away: starting a server, updating containers or approving a request are confirmed with the main colour.
@@ -55,6 +56,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Containers widget with automatic scrolling: after edit mode, or a visit to another page, it could show every container at once, without scrolling, until the page was reloaded.
 - With a background blur, a widget no longer shows a straight cut, lighter on one side, when the pointer goes from one widget to another.
 - The pause menu of the ad blocking widget no longer goes under the next widget.
 - Docker images and volumes use NasDash's own boxes, filled in light themes too, and their headings are translated in every language.

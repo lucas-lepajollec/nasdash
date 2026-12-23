@@ -2837,6 +2837,8 @@ const en: Dictionary = {
   'docker.resources.pruneImages': "Remove every unused image",
   'docker.resources.pruneVolumes': "Remove every unused volume",
   'docker.resources.frees': "Frees up to {size}.",
+  'ports.settings.checker': "Availability checker",
+  'ports.settings.generator': "Free port generator",
 };
 
 const fr: Dictionary = {
@@ -5660,6 +5662,8 @@ const fr: Dictionary = {
   'docker.resources.pruneImages': "Supprimer toutes les images inutilisées",
   'docker.resources.pruneVolumes': "Supprimer tous les volumes inutilisés",
   'docker.resources.frees': "Libère jusqu’à {size}.",
+  'ports.settings.checker': "Vérificateur de disponibilité",
+  'ports.settings.generator': "Générateur de port libre",
 };
 
 const es: Dictionary = {
@@ -8483,6 +8487,8 @@ const es: Dictionary = {
   'docker.resources.pruneImages': "Eliminar todas las imágenes sin usar",
   'docker.resources.pruneVolumes': "Eliminar todos los volúmenes sin usar",
   'docker.resources.frees': "Libera hasta {size}.",
+  'ports.settings.checker': "Verificador de disponibilidad",
+  'ports.settings.generator': "Generador de puerto libre",
 };
 
 const de: Dictionary = {
@@ -11306,6 +11312,8 @@ const de: Dictionary = {
   'docker.resources.pruneImages': "Alle ungenutzten Images entfernen",
   'docker.resources.pruneVolumes': "Alle ungenutzten Volumes entfernen",
   'docker.resources.frees': "Gibt bis zu {size} frei.",
+  'ports.settings.checker': "Verfügbarkeitsprüfer",
+  'ports.settings.generator': "Freier-Port-Generator",
 };
 
 const it: Dictionary = {
@@ -14128,6 +14136,8 @@ const it: Dictionary = {
   'docker.resources.pruneImages': "Rimuovi tutte le immagini inutilizzate",
   'docker.resources.pruneVolumes': "Rimuovi tutti i volumi inutilizzati",
   'docker.resources.frees': "Libera fino a {size}.",
+  'ports.settings.checker': "Verificatore di disponibilità",
+  'ports.settings.generator': "Generatore di porte libere",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {
