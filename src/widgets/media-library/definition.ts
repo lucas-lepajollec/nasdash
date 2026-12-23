@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'media-library', group: 'media', icon: '📚',
+  type: 'media-library', group: 'media', icon: 'lucide:Clapperboard',
   nameKey: 'widget.media-library.name', descriptionKey: 'widget.media-library.description',
   // What a household watches: viewers need the Media permission.
   access: { permission: 'media' }, settingsTab: 'widget-media',

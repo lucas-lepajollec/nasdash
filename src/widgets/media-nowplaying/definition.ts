@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'media-nowplaying', group: 'media', icon: '🎬',
+  type: 'media-nowplaying', group: 'media', icon: 'lucide:CirclePlay',
   nameKey: 'widget.media-nowplaying.name', descriptionKey: 'widget.media-nowplaying.description',
   // What a household watches: viewers need the Media permission.
   access: { permission: 'media' }, settingsTab: 'widget-media',

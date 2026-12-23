@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'notes', group: 'gadgets', icon: '📝',
+  type: 'notes', group: 'gadgets', icon: 'lucide:StickyNote',
   nameKey: 'widget.notes.name', descriptionKey: 'widget.notes.description',
   // What is written there may be private: viewers need their own permission.
   access: { permission: 'notes' },

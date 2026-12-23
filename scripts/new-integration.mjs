@@ -172,7 +172,7 @@ if (!into) {
   write(`src/widgets/${widget}/definition.ts`, `import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: '${widget}', group: '${group}', icon: '🧩',
+  type: '${widget}', group: '${group}', icon: 'lucide:Puzzle',
   nameKey: 'widget.${widget}.name', descriptionKey: 'widget.${widget}.description',
   // What the service tells about the installation: viewers need their own permission.
   access: { permission: '${widget}' },

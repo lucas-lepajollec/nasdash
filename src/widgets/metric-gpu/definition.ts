@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'metric-gpu', group: 'system', icon: '🎮',
+  type: 'metric-gpu', group: 'system', icon: 'lucide:Gpu',
   nameKey: 'widget.metricGpu.name', descriptionKey: 'widget.metricGpu.description',
   access: { permission: 'devices' },
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

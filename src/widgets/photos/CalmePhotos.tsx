@@ -19,6 +19,8 @@ import { chosenConnection, ConnectionPicker } from '@/components/widgets/content
 import { packMosaic, wantedSpan } from './mosaic';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { ConnectionGone } from '@/components/integrations/SetupGuide';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export type PhotosDisplay = 'slideshow' | 'grid' | 'mosaic' | 'strip';
 const DISPLAYS: readonly PhotosDisplay[] = ['slideshow', 'grid', 'mosaic', 'strip'];
@@ -66,10 +68,10 @@ export default function CalmePhotos({ widgetId, settings, editMode, isVisible, o
         </WidgetSettingsButton>
       )}
       <div ref={ref} className="ndw-photos-box">
-        {!connection ? (settings.integrationId ? <div className="ndc-empty ndc-empty--error">{t('widgets.dns.connectionGone')}</div> : <SetupGuide kind="photos" />)
+        {!connection ? (settings.integrationId ? <ConnectionGone /> : <SetupGuide kind="photos" />)
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: chartHeight(width, 0.6, 140, 360) }} /></div>
-              : photos.length === 0 ? <div className="ndc-empty">{t('widgets.photos.none')}</div>
+              : photos.length === 0 ? <WidgetState title={t('widgets.photos.none')} />
                 : <PhotosBody photos={photos} display={display} settings={settings} width={width} visible={isVisible} onOpen={setOpen} />}
       </div>
       {open !== null && photos[open] && (

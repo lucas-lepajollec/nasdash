@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'repositories', group: 'services', icon: '📦',
+  type: 'repositories', group: 'services', icon: 'lucide:GitBranch',
   nameKey: 'widget.repositories.name', descriptionKey: 'widget.repositories.description',
   // What the service tells about the installation: viewers need their own permission.
   access: { permission: 'repositories' },

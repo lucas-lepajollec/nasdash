@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'container-updates', group: 'docker', icon: '📦',
+  type: 'container-updates', group: 'docker', icon: 'lucide:CircleArrowUp',
   nameKey: 'widget.container-updates.name', descriptionKey: 'widget.container-updates.description',
   // Image names and versions describe the installation, like the container list.
   access: { permission: 'dockercontainers' },

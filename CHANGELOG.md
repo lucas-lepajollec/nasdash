@@ -30,6 +30,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - One Containers widget replaces "Container list" and "Docker containers": a standard and a compact style, a number of rows, automatic scrolling, an optional search field, and its own host when the page has no Docker hosts widget. The ones already on your pages stay where they are, with their settings. The images and volumes sit on a surface with their title and search.
 - Docker actions show whether their containers run and are quiet tiles: a switch for the ones that toggle, a start or stop button for the others, which rests when there is nothing left to do. The buttons and icons displays follow, without blocks of accent colour.
 - Docker explorer: **Prune** removes every unused image or volume at once, after a window that lists them and the space it frees.
+- The window that adds widgets has its families on the left, cards of one size with a line icon for every widget, a search through all of them, and what you picked at the bottom, to remove one by one.
+- Widgets with nothing to show say it the same way everywhere: their icon, one sentence and what to do; an unreachable source has a red icon and "Try again", a first load shows the outline of what comes. A widget no longer disappears because it is empty, nor shows a search field or zeros over an error.
+- Ports widget: each port with the services behind it.
 - Network ports widget: its settings, in edit mode, show or hide the availability checker and the free port generator.
 - Containers and ports lists: rows are as wide as the search field above them, and a fade replaces the scrollbar that covered them.
 - One search field and one field look in the whole interface, light themes included.

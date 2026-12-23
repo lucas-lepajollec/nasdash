@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'speedtest', group: 'network', icon: '📶',
+  type: 'speedtest', group: 'network', icon: 'lucide:Gauge',
   nameKey: 'widget.speedtest.name', descriptionKey: 'widget.speedtest.description',
   access: { permission: 'speedtest' },
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

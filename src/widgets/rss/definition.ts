@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'rss', group: 'content', icon: '📰',
+  type: 'rss', group: 'content', icon: 'lucide:Rss',
   nameKey: 'widget.rss.name', descriptionKey: 'widget.rss.description',
   access: null, settingsTab: 'widget-rss',
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

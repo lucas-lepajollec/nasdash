@@ -1,7 +1,7 @@
 import { defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'device-chart', group: 'system', icon: '📈',
+  type: 'device-chart', group: 'system', icon: 'lucide:ChartLine',
   nameKey: 'widget.deviceChart.name', descriptionKey: 'widget.deviceChart.description',
   access: { permission: 'devices' },
   // Covered by the one-measure widgets drawn as charts: kept for pages that have one.

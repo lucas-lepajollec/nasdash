@@ -95,7 +95,8 @@ body[data-outlines="off"] .nd-choice-frame { outline-color: transparent; }
 .nd-option-card.is-dashed { border-style: dashed; }
 body[data-outlines="off"] .nd-option-card:not(.is-dashed) { border-color: transparent; }
 .nd-option-card.is-picked, .nd-option-card.is-picked:hover:not(:disabled), body[data-outlines="off"] .nd-option-card.is-picked { border-color: var(--nd-accent); }
-.nd-option-card-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; color: var(--nd-accent); font-size: var(--nd-fs-head-s); }
+.nd-option-card-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: color-mix(in srgb, var(--nd-text) 7%, transparent); color: var(--nd-text); font-size: var(--nd-fs-head-s); transition: background 0.15s ease, color 0.15s ease; }
+.nd-option-card.is-picked > .nd-option-card-icon { background: color-mix(in srgb, var(--nd-accent) 16%, transparent); color: var(--nd-accent); }
 .nd-option-card-icon > svg { width: 18px; height: 18px; }
 .nd-option-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--nd-text-muted); font: var(--nd-type-detail); }
 .nd-option-card-text > strong { color: var(--nd-text); font: var(--nd-type-body-strong); }

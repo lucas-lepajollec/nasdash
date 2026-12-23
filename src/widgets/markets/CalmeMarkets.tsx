@@ -18,6 +18,7 @@ import { moveById, SortableItem, SortableList } from '@/components/widgets/conte
 import { chartHeight, DataError, GRID_MODES, type GridMode, PagedGrid, PagedGridSettings, perPageOf, pick, SourceChoice, useBoxWidth, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { Switch } from '@/components/ui/Checks';
 import { Chip, Segmented } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export type MarketsDisplay = 'list' | 'bars' | 'chart' | 'tiles' | 'ticker';
 const DISPLAYS: readonly MarketsDisplay[] = ['list', 'bars', 'chart', 'tiles', 'ticker'];
@@ -70,7 +71,7 @@ export default function CalmeMarkets({ widgetId, settings, editMode, isVisible, 
         </WidgetSettingsButton>
       )}
       {saved.length === 0 ? <SetupGuide kind="markets" />
-        : symbols.length === 0 ? <div className="ndc-empty">{t('widgets.markets.noneChosen')}</div>
+        : symbols.length === 0 ? <WidgetState title={t('widgets.markets.noneChosen')} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true">{symbols.slice(0, 5).map(item => <span key={item.id} className="ndw-skeleton-row" />)}</div>
               : (

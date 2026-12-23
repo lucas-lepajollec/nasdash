@@ -11,6 +11,7 @@ import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, OrderedChoic
 import { AlbumCard, Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay } from '@/components/widgets/music/player';
 import { Segmented, Tabs } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const DISPLAYS = ['grid', 'list'] as const;
 type Page = 'added' | 'albums' | 'tracks';
@@ -72,7 +73,7 @@ export default function CalmeMusicRecent({ widgetId, settings = {}, editMode, is
 function Albums({ albums, played, widgetId, display, width, columns, canPlay }: { albums: MusicAlbum[]; played: boolean; widgetId: string; display: typeof DISPLAYS[number]; width: number; columns: number; canPlay: boolean }) {
   const { t } = useI18n();
   const relative = useRelativeTime();
-  if (!albums.length) return <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t(played ? 'widgets.music.noPlays' : 'widgets.music.noAlbum')}</span></div>;
+  if (!albums.length) return <WidgetState title={t(played ? 'widgets.music.noPlays' : 'widgets.music.noAlbum')} />;
   const when = (album: MusicAlbum) => (played ? album.playedAt : album.addedAt);
   if (display === 'list') return (
     <ColumnRows columns={columns} className="ndw-mx-lines">
@@ -98,7 +99,7 @@ function Albums({ albums, played, widgetId, display, width, columns, canPlay }: 
 function Tracks({ tracks, widgetId, display, width, columns, canPlay }: { tracks: MusicTrack[]; widgetId: string; display: typeof DISPLAYS[number]; width: number; columns: number; canPlay: boolean }) {
   const { t } = useI18n();
   const relative = useRelativeTime();
-  if (!tracks.length) return <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t('widgets.music.noPlays')}</span></div>;
+  if (!tracks.length) return <WidgetState title={t('widgets.music.noPlays')} />;
   // Covers, like the albums: the track's album art, its title, artist and when it played.
   if (display === 'grid') return (
     <div className="ndw-mx-rail" style={{ '--ndw-cols': Math.max(2, Math.min(8, Math.floor((width + 14) / 124))) } as React.CSSProperties}>

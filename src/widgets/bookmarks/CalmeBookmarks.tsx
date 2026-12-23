@@ -19,6 +19,7 @@ import { BookmarkDragScope, type BookmarkDragProps, NO_DRAG, useBookmarkDragEnab
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
 import { SearchField } from '@/components/ui/SearchField';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export type BookmarksDisplay = 'tree' | 'tiles' | 'icons';
 const DISPLAYS: readonly BookmarksDisplay[] = ['tree', 'tiles', 'icons'];
@@ -70,7 +71,7 @@ export default function CalmeBookmarks({ widgetId, settings, editMode, onUpdateS
           )}
           {found
             ? (found.length ? <ul className="ndw-bookmark-list">{found.map(item => <li key={item.id}><BookmarkLink item={item} {...options} path={pathTo(items, item.parentId).map(folder => folder.title).join(' / ')} /></li>)}</ul>
-              : <div className="ndc-empty">{t('widgets.bookmarks.noMatch')}</div>)
+              : <WidgetState small title={t('widgets.bookmarks.noMatch')} />)
             : (
               // In edit mode, links and folders move by drag and drop (saved for every bookmarks widget).
               <BookmarkDragScope items={items} enabled={editMode} onChange={next => void updateConfig({ bookmarks: next })} overlay={item => <span className="ndw-bookmark"><BookmarkIcon item={item} widget={widget} size={18} /><span className="ndw-bookmark-title">{item.title}</span></span>}>

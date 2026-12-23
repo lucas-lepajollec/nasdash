@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'media-downloads', group: 'downloads', icon: '⬇️',
+  type: 'media-downloads', group: 'downloads', icon: 'lucide:Download',
   nameKey: 'widget.media-downloads.name', descriptionKey: 'widget.media-downloads.description',
   // Part of the media stack: viewers need the Media permission.
   access: { permission: 'media' }, settingsTab: 'widget-downloads',

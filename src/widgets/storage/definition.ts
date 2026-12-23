@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'storage', group: 'system', icon: '💾',
+  type: 'storage', group: 'system', icon: 'lucide:HardDrive',
   nameKey: 'widget.storage.name', descriptionKey: 'widget.storage.description',
   access: { permission: 'devices' },
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

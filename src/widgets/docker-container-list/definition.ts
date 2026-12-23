@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'docker-container-list', group: 'docker', icon: '📋',
+  type: 'docker-container-list', group: 'docker', icon: 'lucide:Boxes',
   nameKey: 'widget.dockerContainerList.name', descriptionKey: 'widget.dockerContainerList.description',
   access: { requirement: { tabs: ['docker'], widgets: ['dockercontainers'] } },
   linkGroup: 'docker',

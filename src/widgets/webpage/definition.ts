@@ -1,7 +1,7 @@
 import { defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'webpage', group: 'content', icon: '🌐',
+  type: 'webpage', group: 'content', icon: 'lucide:AppWindow',
   nameKey: 'widget.webpage.name', descriptionKey: 'widget.webpage.description',
   // The address and what the page shows are chosen by an administrator: viewers need their own permission.
   access: { permission: 'webpage' },

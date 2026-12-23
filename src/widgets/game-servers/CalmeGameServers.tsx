@@ -14,6 +14,7 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
 import { uptimeText } from '@/widgets/devices/format';
 import { Switch } from '@/components/ui/Checks';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 type ServerAction = 'start' | 'stop' | 'restart';
 /** Every few seconds while a server starts or updates, then every half minute. */
@@ -62,7 +63,7 @@ function Servers({ data, tools, widgetId, settings }: { data: GameServersSummary
     if (user?.role === 'admin') query.set('draft', JSON.stringify(settings));
     return `/api/widgets/kit/image?${query}`;
   };
-  if (data.servers.length === 0) return <span className="ndw-media-sub is-quiet">{t('widgets.games.none')}</span>;
+  if (data.servers.length === 0) return <WidgetState title={t('widgets.games.none')} />;
   return (
     <div className="ndw-kit ndw-game">
       <ul className="ndw-game-list">

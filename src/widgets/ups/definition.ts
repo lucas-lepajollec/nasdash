@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'ups', group: 'system', icon: '🔋',
+  type: 'ups', group: 'system', icon: 'lucide:BatteryCharging',
   nameKey: 'widget.ups.name', descriptionKey: 'widget.ups.description',
   access: { permission: 'ups' },
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

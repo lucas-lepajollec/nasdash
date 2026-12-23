@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Unplug } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { WidgetState } from '@/components/ui/WidgetState';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { monitoringInstances } from '@/integrations/sources';
@@ -67,15 +68,17 @@ export function SetupGuide({ kind }: { kind: SetupKind }) {
 
   // Sober: what the widget will show, the next thing to do, one quiet button.
   return (
-    <div className="ndc-welcome">
-      <span className="ndc-welcome-title">{t(`setup.${kind}.title`)}</span>
-      <span className="ndc-welcome-text">
-        {steps.length > 1 && <span className="ndc-welcome-step">{index + 1}/{steps.length}</span>}
-        {step.label}
-      </span>
-      {admin
-        ? <Button size="s" className="ndc-welcome-action" onClick={step.open}>{step.action}<ArrowRight /></Button>
-        : <span className="ndc-welcome-note">{t('setup.adminOnly')}</span>}
-    </div>
+    <WidgetState
+      title={t(`setup.${kind}.title`)}
+      text={<>{step.label}{admin && steps.length > 1 && <small>{t('setup.step', { current: index + 1, total: steps.length })}</small>}{!admin && <small>{t('setup.adminOnly')}</small>}</>}
+    >
+      {admin && <Button size="s" onClick={step.open}>{step.action}<ArrowRight /></Button>}
+    </WidgetState>
   );
+}
+
+/** The connection a widget had chosen was removed since. */
+export function ConnectionGone() {
+  const { t } = useI18n();
+  return <WidgetState error icon={<Unplug />} title={t('widgets.connectionGone.title')} text={t('widgets.connectionGone.text')} />;
 }

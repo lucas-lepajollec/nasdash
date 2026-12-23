@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Power, RotateCcw } from 'lucide-react';
+import { ArrowRight, Power, RotateCcw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { Device } from '@/lib/types';
@@ -16,6 +16,7 @@ import type { LinkState } from '@/components/terminal/link';
 import { TerminalPane, type TerminalPaneHandle } from '@/components/terminal/TerminalPane';
 import { AutoScrollSwitch, TerminalBackgroundField, terminalBackgroundOf } from '@/components/terminal/TerminalControls';
 import { CalmeWidget } from '../calme';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export const TERMINAL_HEIGHT = { min: 200, max: 1200, step: 20, default: 380 } as const;
 
@@ -105,11 +106,9 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
     return (
       <CalmeWidget title={title} editMode={editMode}>
         {settingsButton}
-        <div className="ndc-callout ndw-terminal-empty">
-          <span className="ndc-callout-title">{t('widgets.terminal.emptyTitle')}</span>
-          <span className="ndc-callout-text">{t('widgets.terminal.emptyText')}</span>
-          <Button variant="primary" onClick={openMachines}>{t('widgets.terminal.openMachines')}</Button>
-        </div>
+        <WidgetState title={t('widgets.terminal.emptyTitle')} text={t('widgets.terminal.emptyText')}>
+          <Button size="s" onClick={openMachines}>{t('widgets.terminal.openMachines')}<ArrowRight /></Button>
+        </WidgetState>
       </CalmeWidget>
     );
   }

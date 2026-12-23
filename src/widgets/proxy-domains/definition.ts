@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'proxy-domains', group: 'network', icon: '🌐',
+  type: 'proxy-domains', group: 'network', icon: 'lucide:Globe',
   nameKey: 'widget.proxy-domains.name', descriptionKey: 'widget.proxy-domains.description',
   // The names and addresses of the installation: viewers need their own permission.
   access: { permission: 'proxy-domains' },

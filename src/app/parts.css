@@ -156,6 +156,19 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
 .nd-search-field--s { height: 32px; }
 .nd-search-field--s > input { font: var(--nd-type-note); }
 
+/* ---------- A widget with nothing to show (WidgetState) ---------- */
+.nd-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box; width: 100%; min-width: 0; min-height: 96px; padding: 16px 10px; text-align: center; }
+.nd-state-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-bottom: 8px; border-radius: 10px; background: var(--nd-fill-strong); color: var(--nd-text-muted); font-size: var(--nd-fs-body); }
+.nd-state-icon > svg { width: 17px !important; height: 17px !important; vertical-align: 0 !important; }
+.nd-state.is-error > .nd-state-icon { background: color-mix(in srgb, var(--nd-red) 13%, transparent); color: var(--nd-red); }
+.nd-state-title { max-width: 40ch; color: var(--nd-text); font: var(--nd-type-body); text-wrap: balance; }
+.nd-state-text { max-width: 44ch; color: var(--nd-text-dimmed); font: var(--nd-type-note); text-wrap: balance; }
+.nd-state-text > small { display: block; margin-top: 2px; color: var(--nd-text-dimmed); font: var(--nd-type-detail); }
+.nd-state-action { margin-top: 10px; }
+.nd-state.is-small { min-height: 0; padding: 12px 10px; }
+.nd-state.is-small > .nd-state-icon { display: none; }
+.nd-state.is-small > .nd-state-title { color: var(--nd-text-dimmed); font: var(--nd-type-note); }
+
 /* ---------- Messages: nothing here, nothing found, still loading ---------- */
 :is(.ndc-empty, .ndc-set-empty, .nd-docker-resource-empty, .nd-page-library-empty, .ndc-page-search-empty, .ndc-source-empty) { padding: 20px 12px; border: 0; color: var(--nd-text-dimmed); font: var(--nd-type-note); text-align: center; }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Unplug } from 'lucide-react';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import type { HistoryRange } from '@/integrations/history';
 import type { Device } from '@/lib/types';
@@ -22,6 +23,7 @@ import { orderStorageEntries, storageOrder } from '../storage/order';
 import { readingOrderId, moveMetricEntry, orderMetricEntries } from './order';
 import { SortableMetrics } from './SortableMetrics';
 import { Legend } from '@/components/ui/Parts';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 /** Measures that have their own widget, and how each starts. */
 export const METRIC_WIDGET_DISPLAY: Partial<Record<MetricId, Display>> = {
@@ -119,9 +121,10 @@ export default function CalmeMetric({ metric: requestedMetric, devices, settings
           onSave={next => { onUpdateSettings(next); setRange(rangeSetting(next.range)); }}
         />
       )}
-      {shown.some(device => data[device.id]?.failed) && <div className="ndc-dev-error" role="status">{shown.filter(device => data[device.id]?.failed).map(device => device.name).join(', ')} · {t('devices.calme.offline')}</div>}
+      {entries.length > 0 && shown.some(device => data[device.id]?.failed) && <div className="ndc-dev-error" role="status">{shown.filter(device => data[device.id]?.failed).map(device => device.name).join(', ')} · {t('devices.calme.offline')}</div>}
       {entries.length === 0 ? (
-        devices.length === 0 ? <SetupGuide kind="devices" /> : <div className="ndc-empty">{shown.length === 0 ? t('devices.calme.noDevice') : metric === 'disk' ? t('devices.calme.noDisk') : t('devices.calme.noData')}</div>
+        devices.length === 0 ? <SetupGuide kind="devices" /> : shown.length > 0 && shown.every(device => data[device.id]?.failed) ? <WidgetState error icon={<Unplug />} title={t('devices.calme.unreachable')} text={shown.map(device => device.name).join(', ')} />
+          : <WidgetState title={shown.length === 0 ? t('devices.calme.noDevice') : metric === 'disk' ? t('devices.calme.noDisk') : t('devices.calme.noData')} />
       ) : display === 'chart' ? (
         <div className="ndc-dev-chart ndc-dev-chart--multi">
           <Legend items={series}><span className="ndc-legend-note"><RangeSwitch value={range} onChange={setRange} /></span></Legend>

@@ -10,6 +10,7 @@ import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/Calme
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick } from '@/components/widgets/content/kit';
 import { Segmented } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export const ROWS = { min: 3, max: 40, default: 6 } as const;
 const STYLES = ['list', 'summary', 'tile'] as const;
@@ -80,7 +81,7 @@ function Certificates({ data, settings }: { data: ProxyDomainsSummary; settings:
   const style = pick(settings.style, STYLES, 'list');
   const problems = rows.filter(row => row.state !== 'ok');
   const unread = data.routes.filter(route => route.kind === 'proxy' && !route.disabled && !route.host.startsWith('*.') && !route.certificate).length;
-  if (rows.length === 0) return <span className="ndw-media-sub is-quiet">{t('widgets.certs.none')}</span>;
+  if (rows.length === 0) return <WidgetState title={t('widgets.certs.none')} />;
   if (style === 'tile') return <Tile rows={rows} problems={problems} />;
   if (style === 'summary') return <Summary rows={rows} problems={problems} unread={unread} />;
   return <List rows={rows} limit={bounded(settings.rows, ROWS.min, ROWS.max, ROWS.default)} />;

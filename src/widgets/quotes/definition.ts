@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'quotes', group: 'content', icon: '❝',
+  type: 'quotes', group: 'content', icon: 'lucide:Quote',
   nameKey: 'widget.quotes.name', descriptionKey: 'widget.quotes.description',
   access: null, settingsTab: 'widget-quotes',
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

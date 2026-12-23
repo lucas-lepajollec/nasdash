@@ -13,6 +13,7 @@ import { bounded, pick, useRelativeTime } from '@/components/widgets/content/kit
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
 import { Figure, Figures } from '@/components/ui/Parts';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const FILTERS = ['all', 'pending'] as const;
 export const REQUEST_ROWS = { min: 2, max: 20, default: 5 } as const;
@@ -72,7 +73,7 @@ function Requests({ data, tools, settings }: { data: MediaRequestsSummary; tools
         </Figures>
       )}
       {requests.length === 0
-        ? <span className="ndw-media-sub is-quiet">{pick(settings.filter, FILTERS, 'all') === 'pending' ? t('widgets.requests.nonePending') : t('widgets.requests.none')}</span>
+        ? <WidgetState small title={pick(settings.filter, FILTERS, 'all') === 'pending' ? t('widgets.requests.nonePending') : t('widgets.requests.none')} />
         : <ul className="ndw-req-list">{requests.map(request => <Request key={request.id} request={request} posters={settings.posters !== false} control={data.canControl === true} tools={tools} onDecide={action => setAsking({ request, action })} />)}</ul>}
       {hidden > 0 && (
         <Button variant="link" size="s" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>{expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}</Button>

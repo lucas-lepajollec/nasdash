@@ -12,6 +12,7 @@ import { Switch } from '@/components/ui/Checks';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { WidgetSettingsButton } from '@/components/widgets/content/kit';
 import type { WidgetSettings } from '@/lib/pages/types';
+import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 /** Where a port was found, in the interface language: the service category, the Docker host, or both. */
 function sourceLabel(item: PortEntry, t: (key: string) => string): string {
@@ -195,14 +196,12 @@ export function NetworkSidebar({ showSensitive = true, editMode = false, setting
           </div>
   
           {/* Search */}
-          <SearchField size="s" className="nd-ports-search" value={searchQuery} onChange={setSearchQuery} label={t("Rechercher port, IP, nom...")} />
+          {activePorts.length > 0 && <SearchField size="s" className="nd-ports-search" value={searchQuery} onChange={setSearchQuery} label={t("Rechercher port, IP, nom...")} />}
   
           {/* Ports list container */}
           <div className="nd-ports-list">
             {filteredPorts.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '12px 0', font: 'var(--nd-type-note)', color: 'var(--nd-text-muted)' }}>
-                {searchQuery ? t("Aucun port correspondant") : t("Aucun port actif détecté")}
-              </div>
+              loadingDocker ? <WidgetLoading /> : <WidgetState small={!!searchQuery} title={searchQuery ? t("Aucun port correspondant") : t("Aucun port actif détecté")} />
             ) : (
               filteredPorts.map((item, i) => (
                 <React.Fragment key={i}>

@@ -12,6 +12,7 @@ import { CalmeWidget } from '../calme';
 import { ColumnRows, listPagingOf, ListPagingSettings, PagedList, columnsOf, ColumnsSetting, DataError, GRID_MODES, type GridMode, PagedGrid, PagedGridSettings, perPageOf, pick, SiteIcon, SourceChoice, useBoxWidth, useRelativeTime, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented, Tabs } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export type RssDisplay = 'list' | 'headlines' | 'cards' | 'magazine';
 const DISPLAYS: readonly RssDisplay[] = ['list', 'headlines', 'cards', 'magazine'];
@@ -86,7 +87,7 @@ export default function CalmeRss({ widgetId, settings, editMode, isVisible, onUp
         </WidgetSettingsButton>
       )}
       {saved.length === 0 ? <SetupGuide kind="rss" />
-        : configured.length === 0 ? <div className="ndc-empty">{t('widgets.rss.noneChosen')}</div>
+        : configured.length === 0 ? <WidgetState title={t('widgets.rss.noneChosen')} />
         : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
         : !data ? <RssSkeleton display={display} />
           : (
@@ -94,7 +95,7 @@ export default function CalmeRss({ widgetId, settings, editMode, isVisible, onUp
               {tabs && feeds.length > 1 && (
                 <Tabs size="s" label={title} value={String(tab)} options={feeds.map((feed, index) => ({ value: String(index), label: feed.title }))} onChange={index => setTab(Number(index))} className="ndw-rss-tabs" />
               )}
-              {items.length === 0 ? <div className="ndc-empty">{t('widgets.rss.noItems')}</div> : display === 'cards' ? (
+              {items.length === 0 ? <WidgetState title={t('widgets.rss.noItems')} /> : display === 'cards' ? (
                 <RssItems entries={items} display={display} images={images} summaries={summaries} seen={seen} single={shown.length === 1} widgetId={widgetId} grid={{ perPage: perPageOf(settings), mode: pick(settings.gridMode, GRID_MODES, 'pages') }} columns={1} />
               ) : (
                 // Another tab starts on its first page.

@@ -12,6 +12,7 @@ import { bounded, pick, useFitGrid, useRelativeTime } from '@/components/widgets
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
 import { StatusDot } from '@/components/ui/Parts';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const STYLES = ['full', 'compact', 'bubbles', 'timeline'] as const;
 const LEVELS = ['all', 'high'] as const;
@@ -88,7 +89,7 @@ function Notifications({ data, settings, widgetId }: { data: NotificationsSummar
   const messages = shownNotifications(data.messages, settings);
   const seen = useLastSeen(widgetId, data.messages[0]?.time);
   const hidden = Math.max(0, messages.length - rows);
-  if (messages.length === 0) return <span className="ndw-media-sub is-quiet">{t('widgets.notifications.none')}</span>;
+  if (messages.length === 0) return <WidgetState title={t('widgets.notifications.none')} />;
   const visible = expanded ? messages : messages.slice(0, rows);
   // Grouped: one heading per topic or application, in the order of their latest notification.
   const groups = settings.group === true

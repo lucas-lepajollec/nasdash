@@ -10,6 +10,7 @@ import { CalmeField } from '@/components/shared/CalmeDialog';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { hueOf } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
+import { ConnectionGone } from '@/components/integrations/SetupGuide';
 
 /** The media server a widget reads: its choice, else the first saved one. */
 export function useMediaConnection(settings: WidgetSettings) {
@@ -19,8 +20,7 @@ export function useMediaConnection(settings: WidgetSettings) {
 
 /** What a media widget shows before it has a server. */
 export function MediaSetup({ settings }: { settings: WidgetSettings }) {
-  const { t } = useI18n();
-  return settings.integrationId ? <div className="ndc-empty ndc-empty--error">{t('widgets.dns.connectionGone')}</div> : <SetupGuide kind="media" />;
+  return settings.integrationId ? <ConnectionGone /> : <SetupGuide kind="media" />;
 }
 
 export function MediaConnectionField({ draft, change }: { draft: WidgetSettings; change: (patch: WidgetSettings) => void }) {

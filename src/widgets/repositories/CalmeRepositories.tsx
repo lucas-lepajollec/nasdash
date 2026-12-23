@@ -10,6 +10,7 @@ import { bounded, pick, useBoxWidth, useRelativeTime, useShowMore } from '@/comp
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
 import { Figure, Figures } from '@/components/ui/Parts';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export const ROWS = { min: 2, max: 12, default: 6 } as const;
 const SHOWS = ['both', 'activity', 'repositories'] as const;
@@ -111,14 +112,14 @@ function Repositories({ data, settings }: { data: RepositoriesSummary; settings:
     <div className="ndw-kit ndw-repo">
       {show !== 'repositories' && (data.activity
         ? <Activity activity={data.activity} />
-        : show === 'activity' && <span className="ndw-media-sub is-quiet">{t('widgets.repos.noActivity')}</span>)}
+        : show === 'activity' && <WidgetState title={t('widgets.repos.noActivity')} />)}
       {show !== 'activity' && settings.waiting !== false && waiting.length > 0 && (
         <Figures>
           {waiting.map(([id, count]) => <Figure key={id} value={count} label={t(`widgets.repos.${id}Short`)} tone={count ? undefined : 'muted'} />)}
         </Figures>
       )}
       {show !== 'activity' && (shown.length === 0
-        ? <span className="ndw-media-sub is-quiet">{t('widgets.repos.none')}</span>
+        ? <WidgetState title={t('widgets.repos.none')} />
         : <ul className="ndw-kit-list ndw-repo-list">{shown.map(repo => <Repository key={repo.id} repo={repo} account={data.account} commits={settings.commits !== false} />)}</ul>)}
       {show !== 'activity' && more}
     </div>

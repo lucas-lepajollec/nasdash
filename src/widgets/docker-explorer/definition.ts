@@ -1,7 +1,7 @@
 import { defineWidget, WIDE_WIDTHS } from '../define';
 
 export default defineWidget({
-  type: 'docker-explorer', group: 'docker', icon: '🔎',
+  type: 'docker-explorer', group: 'docker', icon: 'lucide:Container',
   nameKey: 'widget.dockerExplorer.name', descriptionKey: 'widget.dockerExplorer.description',
   access: { requirement: { tabs: ['docker'] } },
   linkGroup: 'docker',

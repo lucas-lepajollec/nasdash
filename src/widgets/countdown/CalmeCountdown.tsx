@@ -10,6 +10,7 @@ import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { pick, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { CalmeWidget } from '../calme';
 import { Chip, Segmented } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const MODES = ['date', 'timer'] as const;
 const STYLES = ['standard', 'large', 'animated'] as const;
@@ -125,7 +126,7 @@ function DateCountdown({ settings, isVisible, large }: { settings: WidgetSetting
   const { t, locale } = useI18n();
   const target = countdownTarget(settings.date);
   const [now] = useNow(30_000, isVisible && target !== undefined);
-  if (target === undefined) return <p className="ndw-media-sub is-quiet">{t('widgets.countdown.noDate')}</p>;
+  if (target === undefined) return <WidgetState title={t('widgets.countdown.noDate')} />;
   const left = target - now, { days, hours, minutes } = parts(left);
   const label = typeof settings.label === 'string' && settings.label.trim() ? settings.label.trim() : '';
   const hasTime = typeof settings.date === 'string' && settings.date.length > 10 && !settings.date.endsWith('T00:00');

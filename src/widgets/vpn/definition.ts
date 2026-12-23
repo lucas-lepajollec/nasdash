@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'vpn', group: 'network', icon: '🔐',
+  type: 'vpn', group: 'network', icon: 'lucide:ShieldCheck',
   nameKey: 'widget.vpn.name', descriptionKey: 'widget.vpn.description',
   // The exit address and forwarded port describe the network: viewers need their own permission.
   access: { permission: 'vpn' },

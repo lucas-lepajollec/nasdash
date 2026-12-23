@@ -2,7 +2,7 @@
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pencil, Settings2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pencil, RotateCcw, Settings2, Unplug } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { demoFetch } from '@/lib/demoTransport';
@@ -16,6 +16,7 @@ import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Chip, Chips, Choices, Segmented } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 /**
  * Shared pieces of the content widgets (RSS, markets, quotes, DNS, photos,
@@ -201,10 +202,9 @@ export function DataError({ error, onRetry }: { error: WidgetDataError | Error; 
   const { t } = useI18n();
   const key = error instanceof WidgetDataError ? error.key : 'widgets.error.network';
   return (
-    <div className="ndc-empty ndc-empty--error" role="status">
-      <span>{t(key, error instanceof WidgetDataError ? error.parameters : undefined)}</span>
-      {onRetry && <Button onClick={onRetry}>{t('Réessayer')}</Button>}
-    </div>
+    <WidgetState error icon={<Unplug />} title={t(key, error instanceof WidgetDataError ? error.parameters : undefined)}>
+      {onRetry && <Button size="s" onClick={onRetry}><RotateCcw />{t('Réessayer')}</Button>}
+    </WidgetState>
   );
 }
 

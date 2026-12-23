@@ -21,6 +21,7 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { List, Plus, Settings2, SquareStack, X } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { WidgetTitleContext, WidgetTitleText, WidgetTitleVisibility } from '@/widgets/calme';
+import { WidgetIcon, WidgetTypeContext } from '@/components/shared/WidgetIcon';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { applyPlacements, isHiddenOnMobile, mobileOrder, pushOverlaps, reflowHeights, removeWidget, settleBelow, snapToEdges, snapWidth, widthFormats } from '@/lib/pages/operations';
@@ -1106,12 +1107,13 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
       style={editMode ? { '--nd-page-actions-width': `${actionsWidth}px` } as React.CSSProperties : undefined}
     >
       <WidgetActionsSlotContext.Provider value={editMode ? slot : undefined}>
+        <WidgetTypeContext.Provider value={widget.type}>
         <WidgetTitleContext.Provider value={titleContext}>
         {/* Widgets without a title of their own: their name, shown in edit
             mode (dimmed) and outside it only when its eye says so; renamed in place. */}
         {UNTITLED_TYPES.has(widget.type) && !CALME_TITLED_TYPES.has(widget.type) && (editMode || (showTitle === true && widget.type !== 'spacer')) && (
           <div className={`nd-page-widget-edit-title nd-section-title ${showTitle === true || widget.type === 'spacer' ? '' : 'is-hidden-title'}`}>
-            <Emoji emoji={entry?.icon ?? '🧩'} /> {widget.type === 'spacer' ? name : <WidgetTitleText title={name} editMode={editMode} />}
+            <WidgetIcon type={widget.type} /> {widget.type === 'spacer' ? name : <WidgetTitleText title={name} editMode={editMode} />}
             {editMode && widget.type !== 'spacer' && <WidgetTitleVisibility shown={showTitle === true} />}
           </div>
         )}
@@ -1130,6 +1132,7 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
         />
         </WidgetFitContext.Provider>
         </WidgetTitleContext.Provider>
+        </WidgetTypeContext.Provider>
       </WidgetActionsSlotContext.Provider>
       {editMode && onResizeStart && canResizeWidth && (
         <>

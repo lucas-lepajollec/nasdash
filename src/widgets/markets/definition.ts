@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'markets', group: 'content', icon: '📈',
+  type: 'markets', group: 'content', icon: 'lucide:TrendingUp',
   nameKey: 'widget.markets.name', descriptionKey: 'widget.markets.description',
   access: null, settingsTab: 'widget-markets',
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

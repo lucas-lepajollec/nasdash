@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'dns', group: 'network', icon: '🛡️',
+  type: 'dns', group: 'network', icon: 'lucide:ShieldBan',
   nameKey: 'widget.dns.name', descriptionKey: 'widget.dns.description',
   // Client addresses and visited domains: viewers need their own permission.
   access: { permission: 'dns' }, settingsTab: 'widget-dns',

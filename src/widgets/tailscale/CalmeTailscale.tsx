@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
-import { ArrowUpRight, Laptop, Loader2, Monitor, Server, Smartphone } from 'lucide-react';
+import { ArrowUpRight, Laptop, Monitor, Server, Smartphone, Unplug } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { listPagingOf, ListPagingSettings, PagedList, useFitGrid, WidgetSettingsButton } from '@/components/widgets/content/kit';
@@ -12,6 +12,7 @@ import type { WidgetSettings } from '@/lib/pages/types';
 export const PER_PAGE = 8;
 import { CalmeWidget } from '../calme';
 import { useTailscaleDevices } from './useTailscaleDevices';
+import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 function OsIcon({ os, hostname }: { os?: string; hostname?: string }) {
   const system = os?.toLowerCase() || '';
@@ -38,7 +39,7 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
   );
 
   if (loading && !devices && !unconfigured && !error) {
-    return <CalmeWidget title="Tailscale" editMode={editMode}><div className="ndc-empty"><Loader2 size={16} className="nd-spin" /></div></CalmeWidget>;
+    return <CalmeWidget title="Tailscale" editMode={editMode}><WidgetLoading /></CalmeWidget>;
   }
   if (unconfigured) {
     return (
@@ -50,11 +51,11 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
   if (error) {
     return (
       <CalmeWidget title="Tailscale" editMode={editMode} aside={admin}>
-        <div className="ndc-empty ndc-empty--error">{t('Démon indisponible ou configuration invalide')}</div>
+        <WidgetState error icon={<Unplug />} title={t('Démon indisponible ou configuration invalide')} />
       </CalmeWidget>
     );
   }
-  if (!devices || devices.length === 0) return null;
+  if (!devices || devices.length === 0) return <CalmeWidget title="Tailscale" editMode={editMode} aside={admin}><WidgetState title={t('devices.calme.noDevice')} /></CalmeWidget>;
 
   const sorted = [...devices].sort((a, b) => Number(b.online) - Number(a.online) || String(a.hostname).localeCompare(String(b.hostname)));
   const online = devices.filter(device => device.online).length;

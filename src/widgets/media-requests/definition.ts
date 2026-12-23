@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'media-requests', group: 'media', icon: '🎬',
+  type: 'media-requests', group: 'media', icon: 'lucide:Inbox',
   nameKey: 'widget.media-requests.name', descriptionKey: 'widget.media-requests.description',
   // Requests of the household, like the other media widgets.
   access: { permission: 'media' },

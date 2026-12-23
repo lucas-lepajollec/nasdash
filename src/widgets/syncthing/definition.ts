@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'syncthing', group: 'system', icon: '🔄',
+  type: 'syncthing', group: 'system', icon: 'lucide:FolderSync',
   nameKey: 'widget.syncthing.name', descriptionKey: 'widget.syncthing.description',
   // Folder and device names describe the network: viewers need their own permission.
   access: { permission: 'syncthing' },

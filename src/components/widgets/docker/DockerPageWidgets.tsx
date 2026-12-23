@@ -17,6 +17,7 @@ import { WidgetSettingsButton } from '../content/kit';
 import { TerminalBackgroundField, terminalBackgroundOf } from '@/components/terminal/TerminalControls';
 import { Tabs } from '@/components/ui/Choices';
 import { Figure, Figures, StatusDot } from '@/components/ui/Parts';
+import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 /**
  * The historical Docker page, split into linked widgets. Their markup and
@@ -120,7 +121,7 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
           </span>
         )}
       </div>
-      {showCounters && <DockerCounters loading={loading} />}
+      {showCounters && (containersError ? <DockerErrorNotice error={containersError} compact brief /> : <DockerCounters loading={loading} />)}
     </CalmeWidget>
   );
 }
@@ -152,7 +153,7 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
     hosts, activeHostId, visibleContainers, selectedContainerId, setSelectedContainerId,
     containerDetail, detailError, images, imagesError, imagesLoading, refreshImages,
     volumes, volumesError, volumesLoading, refreshVolumes, refreshContainers,
-    requestAction, actionLoading,
+    requestAction, actionLoading, containersError, containersLoading,
   } = useDockerWorkspace();
   const [tab, setTab] = useState<ExplorerTab>('containers');
 
@@ -189,7 +190,7 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
       />
 
       {tab === 'containers' && (
-        detailError ? <DockerErrorNotice error={detailError} /> : selectedContainerId && containerDetail ? (
+        detailError || containersError ? <DockerErrorNotice error={detailError || containersError} /> : selectedContainerId && containerDetail ? (
           <ContainerDetailView
             hostId={activeHostId!}
             detail={containerDetail}
@@ -200,13 +201,9 @@ export function DockerExplorerWidget({ editMode, showSensitive = false, isVisibl
             logBackground={terminalBackgroundOf(settings)}
           />
         ) : (
-          <div className="nd-docker-detail" style={{ minHeight: 300 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 300, gap: 12 }}>
-              <Container size={32} style={{ color: 'var(--nd-text-dimmed)', opacity: 0.3 }} />
-              <span style={{ font: 'var(--nd-type-note)', color: 'var(--nd-text-muted)' }}>
-                {t('Sélectionnez un conteneur dans la liste pour voir ses détails')}
-              </span>
-            </div>
+          <div className="nd-docker-detail">
+            {containersLoading ? <WidgetLoading rows={[40, 70, 120]} />
+              : <WidgetState title={visibleContainers.length ? t('Sélectionnez un conteneur dans la liste pour voir ses détails') : t('Aucun conteneur')} />}
           </div>
         )
       )}

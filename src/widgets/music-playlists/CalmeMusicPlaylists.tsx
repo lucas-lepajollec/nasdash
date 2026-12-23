@@ -12,6 +12,7 @@ import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, useBoxWidth,
 import { clock } from '@/components/widgets/media/shared';
 import { Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay } from '@/components/widgets/music/player';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 /**
  * The server's playlists: cover, name, tracks and length, each to play;
@@ -48,7 +49,7 @@ export default function CalmeMusicPlaylists({ widgetId, settings = {}, editMode,
         {!connection ? <MusicSetup settings={settings} />
           : error && !data ? <DataError error={error} onRetry={() => void mutate()} />
             : !data ? <div className="ndw-skeleton" aria-hidden="true">{[0, 1, 2].map(row => <span key={row} className="ndw-skeleton-row" />)}</div>
-              : playlists.length === 0 ? <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t('widgets.music.noPlaylist')}</span></div>
+              : playlists.length === 0 ? <WidgetState title={t('widgets.music.noPlaylist')} />
                 : <ColumnRows columns={columnsOf(settings, width, 320)} className="ndw-mx-lines">{playlists.map(playlist => <Playlist key={playlist.id} playlist={playlist} widgetId={widgetId} canPlay={canPlay} />)}</ColumnRows>}
       </div>
     </CalmeWidget>

@@ -7,7 +7,7 @@ import { useConfig } from '@/hooks/useConfig';
 import { DockerActionConfig, DockerContainer } from '@/lib/types';
 import useSWR, { useSWRConfig } from 'swr';
 import { Plus, Pencil, GripVertical, Power, Play, RefreshCw, Layers, Loader2, Square, type LucideIcon } from 'lucide-react';
-import { IconButton } from '@/components/ui/Button';
+import { Button, IconButton } from '@/components/ui/Button';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -23,6 +23,7 @@ import { CalmeWidget } from '@/widgets/calme';
 import { Segmented } from '@/components/ui/Choices';
 import { Switch } from '@/components/ui/Checks';
 import { StatusDot } from '@/components/ui/Parts';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const containersUrl = (hostId: string) => `/api/docker/${encodeURIComponent(hostId)}/containers?all=true`;
 
@@ -113,7 +114,7 @@ function SortableActionItem({ action, display, state, editMode, onEdit, onExecut
 export default function DockerWidget({ editMode, isVisible = true, settings = {}, onUpdateSettings }: { editMode?: boolean; isVisible?: boolean; settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
   const { t } = useI18n();
   const fit = useFitGrid<HTMLDivElement>();
-  const { config, setDockerActionModal, reorderDockerActions } = useConfig();
+  const { config, user, setDockerActionModal, reorderDockerActions } = useConfig();
   const [loadingActions, setLoadingActions] = useState<Record<string, boolean>>({});
 
   const [actionResults, setActionResults] = useState<Record<string, string>>({});
@@ -203,9 +204,9 @@ export default function DockerWidget({ editMode, isVisible = true, settings = {}
   const list = (
     <>
       {actions.length === 0 && (
-        <p className="ndc-empty">
-          {t("Aucune action rapide configurée.")}{!editMode && t("Activez le mode édition pour en ajouter.")}
-        </p>
+        <WidgetState title={t("Aucune action rapide configurée.")}>
+          {user?.role === 'admin' && <Button size="s" onClick={() => setDockerActionModal({ open: true })}><Plus />{t('Ajouter une action')}</Button>}
+        </WidgetState>
       )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={actions.map(a => a.id)} strategy={rectSortingStrategy}>

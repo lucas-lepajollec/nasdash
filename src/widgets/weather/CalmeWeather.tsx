@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Unplug } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -15,6 +15,7 @@ const STYLES = ['inherit', 'minimal', 'currentOnly', 'default', 'extended'] as c
 import CalmeWeatherIcon from './CalmeWeatherIcon';
 import { rainOf, skyOf, timeOfDay, useWeather, weatherLabelKey } from './useWeather';
 import { Segmented } from '@/components/ui/Choices';
+import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 /**
  * Calme weather. Styles (Settings → Weather): "minimal" = temperature and sky,
@@ -56,8 +57,8 @@ export default function CalmeWeather({ editMode, isVisible = true, settings = {}
     return (
       <CalmeWidget title={t('widget.weather.name')} editMode={editMode}>
         {error
-          ? <div className="ndc-empty ndc-empty--error">{t('Erreur de chargement de la météo')}</div>
-          : <div className="ndc-empty"><span className="nd-spinner" style={{ width: 18, height: 18 }} /></div>}
+          ? <WidgetState error icon={<Unplug />} title={t('Erreur de chargement de la météo')} />
+          : <WidgetLoading rows={[56, 34, 90]} />}
       </CalmeWidget>
     );
   }

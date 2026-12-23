@@ -15,6 +15,7 @@ import { Track } from '@/components/widgets/media/visual';
 import { ArrSetup, chosenSources, FailuresNote, SourcesField, useByteFormat, useConnections, useEta } from '@/components/widgets/media/arr';
 import { Switch } from '@/components/ui/Checks';
 import { Figure, Figures } from '@/components/ui/Parts';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 const PROBLEMS = new Set<QueueItem['status']>(['warning', 'failed']);
 const posterOf = (item: { id: string; kind: QueueItem['kind']; title: string; subtitle?: string; poster?: string }) =>
@@ -155,10 +156,7 @@ function Arrived({ recent, width, columns }: { recent: ImportedItem[]; width: nu
   const code = useCode();
   return (
     <div className="ndw-mx-stack">
-      <div className="ndw-mx-empty">
-        <span className="ndw-mx-calm">{t('widgets.arr.allArrived')}</span>
-        <span className="ndw-mx-meta">{t('widgets.arr.queueEmpty')}</span>
-      </div>
+      <WidgetState title={t('widgets.arr.allArrived')} text={t('widgets.arr.queueEmpty')} />
       {recent.length > 0 && (
         <div className="ndw-mx-section">
           <span className="ndw-mx-label">{t('widgets.arr.lastImports')}</span>

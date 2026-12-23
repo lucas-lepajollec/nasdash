@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'uptime', group: 'network', icon: '📶',
+  type: 'uptime', group: 'network', icon: 'lucide:HeartPulse',
   nameKey: 'widget.uptime.name', descriptionKey: 'widget.uptime.description',
   // Which services are up: viewers need their own permission.
   access: { permission: 'uptime' },

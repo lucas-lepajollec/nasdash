@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useState } from 'react';
-import { Loader2, Play, RotateCcw, Square, Trash2 } from 'lucide-react';
+import { Play, RotateCcw, Square, Trash2 } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choices';
 import { Switch } from '@/components/ui/Checks';
@@ -20,6 +20,7 @@ import { DockerErrorNotice } from './DockerViews';
 import { NoHostCallToAction } from './NoHost';
 import { useDockerWorkspace, type DockerContainerSummary } from './DockerWorkspace';
 import { listShape } from './listShape';
+import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 export const CONTAINER_STYLES = ['standard', 'compact'] as const;
 type ContainerStyle = (typeof CONTAINER_STYLES)[number];
@@ -179,8 +180,8 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
         {!hostsOnPage && hosts.length > 1 && (
           <CustomSelect inline ariaLabel={t('Hôtes Docker')} value={activeHostId ?? hosts[0].id} onChange={id => { setActiveHostId(id); setSelectedContainerId(null); }} options={hosts.map(host => ({ value: host.id, label: host.name }))} />
         )}
-        {searchable(settings) && <SearchField size="s" value={localSearch} onChange={setLocalSearch} label={t('Filtrer les conteneurs...')} />}
-        {containersLoading && visibleContainers.length === 0 && <div className="ndc-empty"><Loader2 size={16} className="nd-spin" /></div>}
+        {searchable(settings) && visibleContainers.length > 0 && !containersError && <SearchField size="s" value={localSearch} onChange={setLocalSearch} label={t('Filtrer les conteneurs...')} />}
+        {containersLoading && visibleContainers.length === 0 && <WidgetLoading rows={compact ? [34, 34, 34] : [58, 58, 58]} />}
         {containersError && <DockerErrorNotice error={containersError} compact />}
         {!containersError && filtered.length > 0 && (autoScroll ? (
           <PagedList
@@ -196,7 +197,7 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
           </div>
         ))}
         {!containersError && !containersLoading && filtered.length === 0 && (
-          <div className="ndc-empty">{search ? t('Aucun conteneur correspondant') : t('Aucun conteneur')}</div>
+          <WidgetState small={!!search} title={search ? t('Aucun conteneur correspondant') : t('Aucun conteneur')} />
         )}
       </div>
     </CalmeWidget>

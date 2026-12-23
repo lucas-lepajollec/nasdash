@@ -16,6 +16,7 @@ import { AddNamesDialog, ConfigDialog } from './dialogs';
 import { cleanDomain, DEFAULT_DOMAIN, pendingNames, targetMachine, targetUrl, usualDomain, type PendingName } from './names';
 import { Switch } from '@/components/ui/Checks';
 import { Segmented } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 /** Names per page unless the widget chooses (an older "names shown" setting still counts). */
 export const PER_PAGE = 8;
@@ -186,7 +187,7 @@ function List({ routes, pending, paging, categories, admin, onRemove }: { routes
       </li>
     );
   };
-  if (!entries.length) return <span className="ndw-media-sub is-quiet">{t('widgets.proxy.none')}</span>;
+  if (!entries.length) return <WidgetState title={t('widgets.proxy.none')} />;
   return (
     <PagedList items={entries} perPage={paging.perPage} autoScroll={paging.autoScroll}
       keyOf={entry => 'pending' in entry ? `p:${entry.pending.id}` : entry.route.host}

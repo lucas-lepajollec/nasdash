@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'photos', group: 'content', icon: '🖼️',
+  type: 'photos', group: 'content', icon: 'lucide:Image',
   nameKey: 'widget.photos.name', descriptionKey: 'widget.photos.description',
   // Personal photos: viewers need their own permission.
   access: { permission: 'photos' }, settingsTab: 'widget-photos',

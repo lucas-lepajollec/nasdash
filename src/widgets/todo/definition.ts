@@ -1,7 +1,7 @@
 import { ALL_WIDTHS, defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'todo', group: 'gadgets', icon: '✅',
+  type: 'todo', group: 'gadgets', icon: 'lucide:ListTodo',
   nameKey: 'widget.todo.name', descriptionKey: 'widget.todo.description',
   access: { permission: 'todo' },
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

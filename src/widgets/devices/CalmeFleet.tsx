@@ -19,6 +19,7 @@ import { MetricView } from './MetricView';
 import { gpuKind, readingsOf, type Reading } from './readings';
 import { stateOf, type DeviceState } from './parts';
 import { SettingsButton } from './SettingsButton';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 export const FLEET_DEFAULTS: LookDefaults = {
   offered: ['cpu', 'memory', 'gpu', 'temperature', 'gpuTemperature', 'load', 'network', 'disk'],
@@ -83,7 +84,7 @@ export default function CalmeFleet({ devices, settings, editMode, isVisible, onU
         />
       )}
       {shown.length === 0 ? (
-        devices.length === 0 ? <SetupGuide kind="devices" /> : <div className="ndc-empty">{t('devices.calme.noDevice')}</div>
+        devices.length === 0 ? <SetupGuide kind="devices" /> : <WidgetState title={t('devices.calme.noDevice')} />
       ) : (
         // Edit mode: machines are put in order by drag and drop (the order of the
         // machines everywhere), and a click opens one to edit it.

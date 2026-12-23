@@ -1,7 +1,7 @@
 import { defineWidget } from '../define';
 
 export default defineWidget({
-  type: 'spacer', group: 'layout', icon: '➖',
+  type: 'spacer', group: 'layout', icon: 'lucide:SeparatorHorizontal',
   nameKey: 'widget.spacer.name', descriptionKey: 'widget.spacer.description',
   access: null,
   // Kept for older configurations; the free grid leaves empty space by itself.

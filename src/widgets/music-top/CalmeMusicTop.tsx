@@ -11,6 +11,7 @@ import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, OrderedChoic
 import { Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay } from '@/components/widgets/music/player';
 import { Segmented, Tabs } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 type Page = 'albums' | 'tracks';
 const PAGES: readonly Page[] = ['albums', 'tracks'];
@@ -79,7 +80,7 @@ interface Row { id: string; cover: React.ReactNode; title: string; sub: string; 
 /** A ranked list: rank, cover, title and line, play, number of plays. */
 function Ranked<T>({ items, columns, number, render }: { items: T[]; columns: number; number: Intl.NumberFormat; render: (item: T, index: number) => Row }) {
   const { t } = useI18n();
-  if (!items.length) return <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t('widgets.music.noPlays')}</span></div>;
+  if (!items.length) return <WidgetState title={t('widgets.music.noPlays')} />;
   return (
     <ColumnRows columns={columns} className="ndw-mx-lines">
       {items.map((item, index) => {
