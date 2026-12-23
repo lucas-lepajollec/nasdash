@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
@@ -27,7 +28,7 @@ export function ServiceConnectionsTab({ widget, types, section, hintKey, emptyKe
       <section className="ndc-set-block">
         <CalmeHeading
           info={t(hintKey)}
-          action={<button type="button" className="nd-btn nd-btn-accent" onClick={() => openIntegrations(section)}>{t('integrations.openPage')}</button>}
+          action={<Button variant="primary" onClick={() => openIntegrations(section)}>{t('integrations.openPage')}</Button>}
         >
           {t('settings.calme.connection')}
         </CalmeHeading>

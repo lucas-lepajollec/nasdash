@@ -435,6 +435,7 @@ function validateSettingsPayload(body: JsonObject, allowProfiles = true): void {
   if (body.accentColor !== undefined && (typeof body.accentColor !== 'string' || !/^(#[0-9a-fA-F]{6})?$/.test(body.accentColor))) {
     throw new RequestValidationError('Le champ « accentColor » doit être une couleur #rrggbb.');
   }
+  readEnum(body, 'accentPresence', ['discreet', 'balanced', 'strong'] as const);
   readEnum(body, 'dockPosition', ['left', 'right'] as const);
   readEnum(body, 'categoryTitlePosition', ['inside', 'above'] as const);
   readEnum(body, 'clockDesign', ['default', 'minimal', 'glow', 'split'] as const);

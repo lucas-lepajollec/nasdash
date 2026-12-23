@@ -1,0 +1,203 @@
+/*
+ * What widgets, dialogs and settings are made of besides text, buttons and
+ * choices (docs/DESIGN_SYSTEM.md): numbers, states, rows, bars, chart keys,
+ * tiles, tags, fields. The only place where they are drawn; other stylesheets
+ * place them. Loaded last, so a widget never brings a drawing of its own.
+ */
+body {
+  /* A quiet ground: a field, a tile, a tag. The stronger one is under the pointer. */
+  --nd-fill: color-mix(in srgb, var(--nd-text) 5%, transparent);
+  --nd-fill-strong: color-mix(in srgb, var(--nd-text) 9%, transparent);
+  /* A line between two things: only where a space is not enough. */
+  --nd-line: color-mix(in srgb, var(--nd-text) 8%, transparent);
+  /* A frame without a ground, seen in light themes too. */
+  --nd-outline: color-mix(in srgb, var(--nd-text) 13%, transparent);
+  /* What a bar or a ring has left. */
+  --nd-track: color-mix(in srgb, var(--nd-text) 11%, transparent);
+}
+
+/* ---------- Numbers (Figure, Figures) ---------- */
+.nd-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr)); align-items: end; gap: 16px 18px; min-width: 0; }
+.nd-figures.is-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; }
+.nd-figure { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.nd-figure-value { overflow: hidden; color: var(--nd-text); font: var(--nd-type-figure-m); letter-spacing: var(--nd-track-figure); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.nd-figure--l .nd-figure-value { font: var(--nd-type-figure-l); letter-spacing: var(--nd-track-figure); font-variant-numeric: tabular-nums; }
+.nd-figure-value > small { margin-left: 3px; color: var(--nd-text-dimmed); font-size: var(--nd-fs-unit); font-weight: 400; letter-spacing: 0; }
+.nd-figure-label { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--nd-text-dimmed); font: var(--nd-type-detail); text-overflow: ellipsis; white-space: nowrap; }
+/* Each centred in its own tile, when they are read one by one. */
+.nd-figures.is-tiles { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.nd-figures.is-tiles > .nd-figure { align-items: center; padding: 13px 8px; text-align: center; border-radius: var(--nd-tile-radius); background: var(--nd-fill); }
+.nd-figures.is-tiles > .nd-figure > * { max-width: 100%; }
+.nd-figures.is-tiles .nd-figure-label { white-space: normal; }
+.nd-figure.is-muted .nd-figure-value { color: var(--nd-text-muted); }
+.nd-figure.is-warn .nd-figure-value { color: var(--nd-yellow); }
+.nd-figure.is-bad .nd-figure-value { color: var(--nd-red); }
+/* A machine's measure: the number, what it is, then its detail. */
+.ndc-m--value > .ndc-m-detail { order: 2; }
+/* A note beside the numbers, on their last line. */
+.nd-figures > .ndw-mx-figures-end { align-items: flex-start; margin: 0; }
+.ndw-mx-plain-item .nd-figures { display: flex; gap: 22px; }
+.ndc-hosts ~ .ndc-counters { margin-top: 18px; }
+
+/* ---------- States: one flat dot, before the name ---------- */
+:is(.nd-dot, .ndc-dot, .nd-status-dot, .ndw-uptime-dot, .ndw-pxy-dot, .ndw-terminal-dot, .ndw-notif-prio, .ndw-notif-new, .ndc-stale-dot) { display: inline-block; flex-shrink: 0; box-sizing: border-box; width: 7px; height: 7px; border-radius: 50%; opacity: 1; }
+.nd-dot { background: var(--nd-text-dimmed); }
+.nd-dot.is-ok { background: var(--nd-green); }
+.nd-dot.is-bad { background: var(--nd-red); }
+.nd-dot.is-warn { background: var(--nd-yellow); }
+.ndc-net-state::before, .ndw-family-state.is-on::before { width: 7px; height: 7px; }
+
+/* ---------- Bars and rings ---------- */
+:is(.ndc-usage, .ndw-mx-track, .ndw-dns-meter, .ndw-dns-share-line, .ndw-cert-bar, .ndw-music-genre-bar) { display: block; height: 4px !important; overflow: hidden; border-radius: 2px; background: var(--nd-track); }
+:is(.ndc-usage, .ndw-mx-track, .ndw-dns-meter, .ndw-dns-share-line, .ndw-cert-bar, .ndw-music-genre-bar) > span { border-radius: inherit; }
+:is(.ndc-ring-track, .ndw-mx-ring-bg) { stroke: var(--nd-track); }
+
+/* ---------- The key of a chart ---------- */
+.ndc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--nd-text-muted); font: var(--nd-type-detail); }
+.ndc-legend.is-centered { justify-content: center; }
+.ndc-legend-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.ndc-legend-mark, .ndc-chart-tip-mark { flex-shrink: 0; width: 8px; height: 8px; border-radius: 2.5px; }
+.ndc-legend-note { margin-left: auto; color: var(--nd-text-dimmed); }
+
+/* ---------- Rows of a list ----------
+   No line between them: they are apart by their space. What is under the
+   pointer lights up a little wider than its text, which stays aligned with
+   the rest of the widget. */
+:is(.ndw-upd-row, .ndc-cal-event, .ndw-rss-row, .ndw-rss-headline, .ndw-bookmark-list > li > .ndw-bookmark) { margin-inline: -8px; padding: 6px 8px; border: 0; border-radius: 6px; }
+:is(.ndw-upd-row, .nd-port-row, .ndc-cal-event, a.ndw-rss-row, a.ndw-rss-headline, .ndw-bookmark):hover { background: var(--nd-fill); }
+:is(.ndc-cal-event, .ndw-bookmark-list > li > .ndw-bookmark) { box-sizing: border-box; width: calc(100% + 16px); }
+
+/* What cuts its content leaves that room too, or the lit row is cut at its edges. */
+:is(.ndw-loop, .ndw-columns-clip) { margin-inline: -8px; padding-inline: 8px; }
+
+/* ---------- Containers (Docker) ---------- */
+.nd-containers { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.nd-containers-grid { position: relative; display: grid; gap: 2px 18px; }
+.nd-containers-grid.is-compact { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.nd-container-card { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-width: 0; padding: 8px 11px; border-radius: 6px; transition: background 0.15s ease; }
+.nd-container-card[role="button"] { cursor: pointer; }
+.nd-container-card:hover { background: var(--nd-fill); }
+.nd-container-card.is-selected { background: var(--nd-fill-strong); }
+.nd-container-card:focus-visible { outline: 2px solid var(--nd-focus); outline-offset: -2px; }
+.nd-container-card.is-compact { padding-block: 5px; }
+.nd-container-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.nd-container-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--nd-text); font: var(--nd-type-body); }
+.nd-container-name > span:first-child, .nd-container-image { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-container-image { color: var(--nd-text-dimmed); font: var(--nd-type-code-small); }
+.nd-container-status { flex-shrink: 0; color: var(--nd-text-dimmed); font: var(--nd-type-detail); white-space: nowrap; }
+.nd-container-actions { display: inline-flex; flex-shrink: 0; gap: 2px; }
+/* Compact: the actions take the place of the state under the pointer. */
+@media (hover: hover) {
+  .nd-container-card.is-compact:not(:hover, :focus-within) .nd-container-actions { display: none; }
+  .nd-container-card.is-compact:is(:hover, :focus-within):has(.nd-container-actions) .nd-container-status { display: none; }
+}
+/* Under a search field, rows are as wide as the field, their text under its icon. */
+.nd-port-row { padding: 6px 11px; border-radius: 6px; }
+/* No scrollbar over the rows: a fade says there is more, on the side where there is
+   (browsers without scroll timelines keep a thin bar, beside the rows). */
+:is(.nd-docker-container-list-scroll, .nd-ports-list) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nd-text) 18%, transparent) transparent; }
+@property --nd-fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --nd-fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll(self)) {
+  :is(.nd-docker-container-list-scroll, .nd-ports-list) { scrollbar-width: none; mask-image: linear-gradient(transparent, #000 var(--nd-fade-top), #000 calc(100% - var(--nd-fade-bottom)), transparent); animation: nd-scroll-fade linear both; animation-timeline: scroll(self); }
+  @keyframes nd-scroll-fade { 0% { --nd-fade-top: 0px; --nd-fade-bottom: 28px; } 10%, 90% { --nd-fade-top: 28px; --nd-fade-bottom: 28px; } 100% { --nd-fade-top: 28px; --nd-fade-bottom: 0px; } }
+}
+.nd-docker-container-list-scroll.is-unbounded { max-height: none; }
+
+/* ---------- A drop-down list inside a widget: words and a chevron ---------- */
+.nd-custom-select.is-inline { max-width: 100%; }
+.ndw-mx-head > .nd-custom-select.is-inline { margin-right: auto; }
+.nd-select-inline { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--nd-text); font: var(--nd-type-body-strong); text-align: start; cursor: pointer; }
+.nd-select-inline > svg { transition: opacity 0.15s ease, transform 0.2s ease; }
+.nd-select-inline:hover > svg { opacity: 1 !important; }
+.nd-select-inline:focus-visible { outline: 2px solid var(--nd-focus); outline-offset: 3px; }
+
+/* ---------- Tiles: a small card inside a widget, a dialog or the settings ---------- */
+:is(.ndw-bookmark-tiles .ndw-bookmark, .ndw-market-tile, .ndw-rss-card, .ndw-notif-bubble, .ndc-int-tile, .ndc-help-card, .ndc-media-item, .nd-option-card, .ndw-family, .ndw-help, .ndw-mx-tile, .ndw-api-explorer, .ndc-int-rows, .ndc-setup-step, .ndc-restore, .ndc-callout, .nd-menu-group, .ndc-swatch-button) { border: 1px solid transparent; border-radius: var(--nd-tile-radius, 8px); background: var(--nd-fill); }
+:is(.ndw-bookmark-tiles .ndw-bookmark, a.ndw-market-tile, .ndw-rss-card, .ndc-int-tile, .ndc-help-card, .ndc-setup-step, .ndc-swatch-button, .nd-option-card:not(:disabled)):hover { border-color: transparent; background: var(--nd-fill-strong); }
+/* The integrations page holds dozens of them: frames without a ground, which leave the logos the colour. */
+.ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step), .ndc-int-page .ndc-page-search { border: 1px solid var(--nd-outline); }
+.ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step) { border-radius: 10px; background: transparent; }
+.ndc-int-page .ndc-int-row + .ndc-int-row { border-top-color: var(--nd-outline); }
+.ndc-int-page .ndc-setup-step.is-done { border-color: color-mix(in srgb, var(--nd-green) 35%, var(--nd-outline)); }
+.ndc-int-page .ndc-setup-step.is-next { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-outline)); }
+.ndc-int-page .ndc-setup-step:hover { border-color: color-mix(in srgb, var(--nd-text) 24%, transparent); }
+.ndc-int-page .ndc-int-tile:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-outline)); background: color-mix(in srgb, var(--nd-accent) 5%, transparent); }
+.nd-option-card.is-picked, .nd-option-card.is-picked:hover:not(:disabled) { border-color: var(--nd-accent); }
+.nd-option-card.is-dashed { border-color: color-mix(in srgb, var(--nd-text) 18%, transparent); background: transparent; }
+
+/* ---------- Covers, photos, pictures behind a title ---------- */
+body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cover-radius: max(4px, min(var(--nd-content-radius), 10px)); }
+:is(.ndw-media-poster, .ndw-req-poster, .ndw-read-cover, .ndw-mx-thumb, .ndw-photo, .ndw-slideshow, .ndw-rss-thumb) { border-radius: var(--nd-cover-radius); }
+:is(.ndw-mx-hero, .ndw-media-hero, .ndw-mx-shelf, .ndw-music-now.is-large) { border-radius: var(--nd-tile-radius); clip-path: inset(0 round var(--nd-tile-radius)); }
+
+/* ---------- Tags: a word in a box, never coloured ---------- */
+:is(.ndc-tag, .nd-page-badge, .nd-page-library-badge, .nd-port-pill, .ndw-pxy-chip, .ndc-field-count) { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 20px; padding: 0 7px; border: 0; border-radius: 5px; background: var(--nd-fill-strong); color: var(--nd-text-muted); font: var(--nd-type-detail); letter-spacing: 0; text-transform: none; vertical-align: middle; white-space: nowrap; }
+.nd-port-pill { font: var(--nd-type-code-small); }
+
+/* ---------- Fields ---------- */
+:is(.nd-input, .nd-search-field, .ndc-code-field) { box-sizing: border-box; border: 1px solid transparent; border-radius: 6px; background: var(--nd-fill); box-shadow: none; color: var(--nd-text); transition: border-color 0.15s ease, background 0.15s ease; }
+:is(.nd-input:not(button), .nd-search-field):hover, button.nd-input:hover { background: var(--nd-fill-strong); }
+.nd-input:not(button):focus, .nd-search-field:focus-within, button.nd-input:focus-visible { border-color: var(--nd-focus); background: var(--nd-fill); }
+.nd-input:disabled { opacity: 0.5; }
+/* In a window: hollows instead of lit boxes, and lesser buttons as outlines, so only the main one stands out. */
+.ndc-dialog :is(.nd-input, .nd-search-field, .ndc-code-field), .ndc-dialog :is(.nd-input:not(button), .nd-search-field):is(:hover, :focus, :focus-within), .ndc-dialog button.nd-input:is(:hover, :focus-visible) { background: var(--nd-bg); }
+.ndc-dialog :is(.nd-input, .nd-search-field):hover:not(:focus, :focus-within) { border-color: var(--nd-outline); }
+.ndc-dialog .nd-icon-pick { border-color: var(--nd-outline); background: transparent; }
+.ndc-dialog button.nd-icon-pick:hover { border-color: var(--nd-accent); }
+.ndc-dialog-foot .nd-button--secondary { border-color: var(--nd-outline); background: transparent; }
+.ndc-dialog-foot .nd-button--secondary:hover:not(:disabled) { border-color: color-mix(in srgb, var(--nd-text) 24%, transparent); background: var(--nd-fill); }
+.nd-search-field { display: flex; align-items: center; gap: 8px; min-width: 0; height: 36px; padding: 0 5px 0 11px; }
+.nd-search-field > svg { flex-shrink: 0; width: 14px; height: 14px; color: var(--nd-text-dimmed); }
+.nd-search-field > input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: var(--nd-type-body); }
+.nd-search-field > input::placeholder { color: var(--nd-text-dimmed); }
+.nd-search-field > input::-webkit-search-cancel-button { display: none; }
+.nd-search-field > .nd-spinner { flex-shrink: 0; width: 12px; height: 12px; margin-right: 6px; }
+.nd-search-field--s { height: 32px; }
+.nd-search-field--s > input { font: var(--nd-type-note); }
+
+/* ---------- Messages: nothing here, nothing found, still loading ---------- */
+:is(.ndc-empty, .ndc-set-empty, .nd-docker-resource-empty, .nd-page-library-empty, .ndc-page-search-empty, .ndc-source-empty) { padding: 20px 12px; border: 0; color: var(--nd-text-dimmed); font: var(--nd-type-note); text-align: center; }
+
+/* ---------- Settings, one per line ----------
+   The name on the left, what sets it on the right. A field that needs the
+   width goes under its name. */
+.ndc-dialog-body, .ndw-settings .ndc-dialog-body { gap: 14px; }
+.ndc-dialog .ndc-set-row { min-height: 34px; padding: 0; border: 0; }
+.ndc-dialog .ndc-set-row + .ndc-set-row { margin-top: -2px; }
+.ndc-dialog .nd-check-row { padding: 5px 0; border: 0; }
+.ndc-field-label { min-height: 18px; color: var(--nd-text); font: var(--nd-type-body); }
+.ndc-dialog .ndc-field-block:has(> :is(.nd-segmented, .nd-custom-select):last-child:nth-child(2)) { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 6px 20px; min-height: 34px; }
+.ndc-dialog .ndc-field-block > .nd-custom-select:last-child:nth-child(2) { flex: 0 1 260px; }
+.ndc-dialog .nd-segmented--m { display: inline-flex; flex-wrap: wrap; width: auto; }
+.ndc-dialog .nd-segmented--m > button { flex: 1 0 auto; padding: 0 11px; }
+.ndc-dialog .nd-segmented { align-self: flex-start; }
+/* A stacked setting that fits on its line stays on it. */
+.ndc-dialog .ndc-set-row--stacked:has(> .ndc-set-row-control > :is(.ndc-slider, .nd-segmented):only-child) { grid-template-columns: minmax(0, 1fr) auto; }
+/* Which feeds, which symbols: the choice on the line of its name, the names under it. */
+.ndc-dialog .ndc-field-block:has(> .ndw-symbol-choice) { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.ndc-dialog .ndw-symbol-choice { display: contents; }
+.ndc-dialog .ndw-symbol-chips { flex: 1 0 100%; }
+/* Boxes to tick: close together, on two columns when there are many. */
+.ndc-dlg-stack:has(> .nd-check-row) { gap: 0 20px; }
+.ndc-dlg-stack:has(> .nd-check-row:nth-child(5)):not(:has(> :not(.nd-check-row))) { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+@media (max-width: 700px) {
+  .ndc-dialog .ndc-field-block > .nd-custom-select:last-child:nth-child(2) { flex: 1 1 100%; }
+  .nd-search-field { height: 44px; border-radius: var(--nd-phone-control-radius, 10px); }
+  .nd-search-field--s { height: 40px; }
+  .nd-search-field > input { font: var(--nd-type-touch); }
+  :is(.ndw-upd-row, .nd-port-row, .ndc-cal-event, .ndw-rss-row, .ndw-rss-headline, .ndw-bookmark-list > li > .ndw-bookmark) { padding-block: 8px; }
+}
+
+/* ---------- Blurred surfaces are redrawn whole ----------
+   When two places change at once (the pointer goes from one card to another,
+   two widgets refresh), Chrome redraws the box that holds both, and a blurred
+   card half inside it is blurred again from half its background: a straight
+   cut appears across it, lighter on one side. A last layer that also reads
+   what is behind it makes that box the whole window. Its opacity is one step of
+   256: at full strength it would show the page mirrored at the edges when the
+   window is zoomed with a pinch. */
+@media (hover: hover) {
+  body[data-blur="on"]::after { content: ''; position: fixed; inset: 0; z-index: 9000; opacity: 0.004; pointer-events: none; -webkit-backdrop-filter: drop-shadow(0 0 0 transparent); backdrop-filter: drop-shadow(0 0 0 transparent); }
+}

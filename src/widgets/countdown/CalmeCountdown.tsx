@@ -2,12 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import { BookmarkPlus, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { pick, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { CalmeWidget } from '../calme';
+import { Chip, Segmented } from '@/components/ui/Choices';
 
 const MODES = ['date', 'timer'] as const;
 const STYLES = ['standard', 'large', 'animated'] as const;
@@ -81,10 +83,10 @@ export default function CalmeCountdown({ widgetId, settings, editMode, isVisible
             return (
               <>
                 <CalmeRow label={t('widgets.countdown.mode')}>
-                  <CalmeSegmented label={t('widgets.countdown.mode')} value={draftMode} options={MODES.map(value => ({ value, label: t(`widgets.countdown.mode.${value}`) }))} onChange={value => change({ mode: value === 'date' ? null : value })} />
+                  <Segmented label={t('widgets.countdown.mode')} value={draftMode} options={MODES.map(value => ({ value, label: t(`widgets.countdown.mode.${value}`) }))} onChange={value => change({ mode: value === 'date' ? null : value })} />
                 </CalmeRow>
                 <CalmeRow label={t('widgets.countdown.style')}>
-                  <CalmeSegmented label={t('widgets.countdown.style')} value={pick(draft.style, styles, 'standard')} options={styles.map(value => ({ value, label: t(`widgets.countdown.style.${value}`) }))} onChange={value => change({ style: value === 'standard' ? null : value })} />
+                  <Segmented label={t('widgets.countdown.style')} value={pick(draft.style, styles, 'standard')} options={styles.map(value => ({ value, label: t(`widgets.countdown.style.${value}`) }))} onChange={value => change({ style: value === 'standard' ? null : value })} />
                 </CalmeRow>
                 {draftMode === 'date' ? (
                   <>
@@ -224,39 +226,34 @@ function Timer({ widgetId, settings, style, editMode, isVisible, onUpdateSetting
       <div className="ndw-timer-head">
         <span className={`ndw-countdown-big is-clock ${over ? 'is-over' : ''}`} role="timer" aria-live="off">{clock}</span>
         <span className="ndw-timer-controls" data-no-widget-drag>
-          <button type="button" className={`ndw-timer-main ${running ? 'is-running' : ''}`} onClick={main} aria-label={mainLabel} title={mainLabel}>
-            {running ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
-          </button>
+          <IconButton label={mainLabel} variant="solid" size="l" round onClick={main}>{running ? <Pause /> : <Play />}</IconButton>
           {state && (
-            <button type="button" className="ndw-timer-reset" onClick={() => set(null)} aria-label={t('widgets.countdown.reset')} title={t('widgets.countdown.reset')}>
-              <RotateCcw size={14} />
-            </button>
+            <IconButton label={t('widgets.countdown.reset')} variant="soft" size="l" round onClick={() => set(null)}><RotateCcw /></IconButton>
           )}
         </span>
       </div>
       {over && <span className="ndw-media-sub" role="status">{t('widgets.countdown.over')}</span>}
       <div className="ndw-timer-durations" data-no-widget-drag>
         {durations.map(seconds => (
-          <span key={seconds} className={`ndw-chip-group ${state?.seconds === seconds && !over ? 'is-on' : ''}`}>
-            <button type="button" className="ndw-chip is-filled" onClick={() => { set(runFrom(seconds, seconds * 1000)); setCustom(''); }} aria-label={t('widgets.countdown.startFor', { duration: durationLabel(seconds) })}>
-              {durationLabel(seconds)}
-            </button>
-            {editMode && durations.length > 1 && (
-              <button type="button" className="ndw-chip-remove" onClick={() => save(durations.filter(value => value !== seconds))} aria-label={t('widgets.countdown.removeDuration', { duration: durationLabel(seconds) })} title={t('widgets.countdown.removeDuration', { duration: durationLabel(seconds) })}>
-                <X size={10} />
-              </button>
-            )}
-          </span>
+          <Chip
+            key={seconds}
+            onClick={() => { set(runFrom(seconds, seconds * 1000)); setCustom(''); }}
+            aria-label={t('widgets.countdown.startFor', { duration: durationLabel(seconds) })}
+            onRemove={editMode && durations.length > 1 ? () => save(durations.filter(value => value !== seconds)) : undefined}
+            removeLabel={t('widgets.countdown.removeDuration', { duration: durationLabel(seconds) })}
+          >
+            {durationLabel(seconds)}
+          </Chip>
         ))}
         {/* Any other duration, typed on the spot (Enter or the main button starts it); kept with the widget from edit mode. */}
         <form className="ndw-timer-custom" onSubmit={event => { event.preventDefault(); if (typed) { set(runFrom(typed, typed * 1000)); setCustom(''); } }}>
           <input value={custom} maxLength={9} inputMode="text" placeholder={t('widgets.countdown.customPlaceholder')} aria-label={t('widgets.countdown.custom')} aria-invalid={custom.trim() !== '' && !typed} onChange={event => setCustom(event.target.value)} />
           {editMode && (
-            <button type="button" className="ndc-icon-button" disabled={!typed || durations.includes(typed) || durations.length >= MAX_DURATIONS}
+            <IconButton
+              label={t('widgets.countdown.saveDuration')}
+              disabled={!typed || durations.includes(typed) || durations.length >= MAX_DURATIONS}
               onClick={() => { if (typed) { save([...durations, typed].sort((a, b) => a - b)); setCustom(''); } }}
-              aria-label={t('widgets.countdown.saveDuration')} title={t('widgets.countdown.saveDuration')}>
-              <BookmarkPlus size={12} />
-            </button>
+            ><BookmarkPlus /></IconButton>
           )}
         </form>
       </div>

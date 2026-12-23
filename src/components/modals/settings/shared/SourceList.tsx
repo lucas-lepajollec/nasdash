@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 
 /**
@@ -38,9 +39,9 @@ export function SourceList<T extends { id: string }>({ items, onChange, name, de
               {detail && <span className="ndc-set-list-sub ndc-source-detail">{detail(item)}</span>}
             </span>
             <span className="ndc-source-tools">
-              <button type="button" className="ndc-icon-button" disabled={index === 0} onClick={() => move(index, index - 1)} aria-label={t('widgets.list.moveUp', { name: title })} title={t('widgets.list.moveUp', { name: title })}><ArrowUp size={13} /></button>
-              <button type="button" className="ndc-icon-button" disabled={index === items.length - 1} onClick={() => move(index, index + 1)} aria-label={t('widgets.list.moveDown', { name: title })} title={t('widgets.list.moveDown', { name: title })}><ArrowDown size={13} /></button>
-              <button type="button" className="ndc-icon-button is-danger" onClick={() => onChange(items.filter(other => other.id !== item.id))} aria-label={t('widgets.list.remove', { name: title })} title={t('widgets.list.remove', { name: title })}><X size={13} /></button>
+              <IconButton label={t('widgets.list.moveUp', { name: title })} size="m" disabled={index === 0} onClick={() => move(index, index - 1)}><ArrowUp /></IconButton>
+              <IconButton label={t('widgets.list.moveDown', { name: title })} size="m" disabled={index === items.length - 1} onClick={() => move(index, index + 1)}><ArrowDown /></IconButton>
+              <IconButton label={t('widgets.list.remove', { name: title })} size="m" tone="danger" onClick={() => onChange(items.filter(other => other.id !== item.id))}><X /></IconButton>
             </span>
           </li>
         );

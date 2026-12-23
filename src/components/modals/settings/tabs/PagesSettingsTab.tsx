@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Copy, Loader2, Pencil, Plus, RotateCcw, Trash2, Type } from 'lucide-react';
+import { Copy, Pencil, Plus, RotateCcw, Trash2, Type } from 'lucide-react';
+import { IconPickButton } from '@/components/ui/IconPickButton';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { isOfficialPageId, type Page } from '@/lib/pages/types';
@@ -69,13 +71,9 @@ export function PagesSettingsTab({ onEditPage }: { onEditPage: (pageId: string, 
       <section className="nd-settings-card nd-page-settings-card">
         <CalmeHeading info={t('pages.settings.createDescription')}>{t('pages.settings.createTitle')}</CalmeHeading>
         <div className="nd-page-settings-create-row">
-          <button type="button" className="nd-page-settings-icon" onClick={() => setIconTarget('new')} aria-label={t('pages.settings.chooseIcon')} title={t('pages.settings.chooseIcon')}>
-            <Emoji emoji={icon} />
-          </button>
+          <IconPickButton label={t('pages.settings.chooseIcon')} title={t('pages.settings.chooseIcon')} onClick={() => setIconTarget('new')}><Emoji emoji={icon} /></IconPickButton>
           <input className="nd-input" value={name} maxLength={100} onChange={event => setName(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') void create(); }} placeholder={t('pages.settings.namePlaceholder')} aria-label={t('pages.settings.name')} />
-          <button type="button" className="nd-btn nd-btn-accent nd-page-settings-create" onClick={() => void create()} disabled={busy === 'create'}>
-            {busy === 'create' ? <Loader2 size={14} className="nd-spin" /> : <Plus size={14} />} {t('pages.settings.create')}
-          </button>
+          <Button variant="primary" className="nd-page-settings-create" busy={busy === 'create'} onClick={() => void create()}><Plus />{t('pages.settings.create')}</Button>
         </div>
       </section>
 
@@ -87,9 +85,7 @@ export function PagesSettingsTab({ onEditPage }: { onEditPage: (pageId: string, 
             const count = page.widgets.filter(widget => !widget.hidden).length;
             return (
               <li key={page.id} className="nd-page-settings-item">
-                <button type="button" className="nd-page-settings-icon" onClick={() => setIconTarget(page.id)} aria-label={t('pages.settings.changeIcon', { name: t(page.name) })} title={t('pages.settings.chooseIcon')}>
-                  <Emoji emoji={iconFor(page)} />
-                </button>
+                <IconPickButton label={t('pages.settings.changeIcon', { name: t(page.name) })} title={t('pages.settings.chooseIcon')} onClick={() => setIconTarget(page.id)}><Emoji emoji={iconFor(page)} /></IconPickButton>
                 <div className="nd-page-settings-item-text">
                   {renaming?.id === page.id ? (
                     <form
@@ -111,23 +107,13 @@ export function PagesSettingsTab({ onEditPage }: { onEditPage: (pageId: string, 
                   </span>
                 </div>
                 <div className="nd-page-toolbar-actions">
-                  <button type="button" className="nd-page-icon-button" onClick={() => onEditPage(page.id)} title={t('pages.settings.edit')} aria-label={t('pages.settings.editNamed', { name: t(page.name) })}>
-                    <Pencil size={14} />
-                  </button>
-                  <button type="button" className="nd-page-icon-button" onClick={() => setRenaming({ id: page.id, value: t(page.name) })} title={t('pages.settings.rename')} aria-label={t('pages.settings.renameNamed', { name: t(page.name) })}>
-                    <Type size={14} />
-                  </button>
-                  <button type="button" className="nd-page-icon-button" onClick={() => void run(`duplicate-${page.id}`, () => duplicatePage(page.id))} disabled={busy !== null} title={t('pages.settings.duplicate')} aria-label={t('pages.settings.duplicateNamed', { name: t(page.name) })}>
-                    <Copy size={14} />
-                  </button>
+                  <IconButton label={t('pages.settings.editNamed', { name: t(page.name) })} title={t('pages.settings.edit')} size="m" onClick={() => onEditPage(page.id)}><Pencil /></IconButton>
+                  <IconButton label={t('pages.settings.renameNamed', { name: t(page.name) })} title={t('pages.settings.rename')} size="m" onClick={() => setRenaming({ id: page.id, value: t(page.name) })}><Type /></IconButton>
+                  <IconButton label={t('pages.settings.duplicateNamed', { name: t(page.name) })} title={t('pages.settings.duplicate')} size="m" onClick={() => void run(`duplicate-${page.id}`, () => duplicatePage(page.id))} disabled={busy !== null}><Copy /></IconButton>
                   {official && (
-                    <button type="button" className="nd-page-icon-button" onClick={() => setPendingRestore(page)} disabled={busy !== null} title={t('pages.settings.restore')} aria-label={t('pages.settings.restoreNamed', { name: t(page.name) })}>
-                      <RotateCcw size={14} />
-                    </button>
+                    <IconButton label={t('pages.settings.restoreNamed', { name: t(page.name) })} title={t('pages.settings.restore')} size="m" onClick={() => setPendingRestore(page)} disabled={busy !== null}><RotateCcw /></IconButton>
                   )}
-                  <button type="button" className="nd-page-icon-button nd-page-icon-button--danger" onClick={() => setPendingDelete(page)} disabled={pages.length <= 1 || busy !== null} title={t('pages.settings.delete')} aria-label={t('pages.settings.deleteNamed', { name: t(page.name) })}>
-                    <Trash2 size={14} />
-                  </button>
+                  <IconButton label={t('pages.settings.deleteNamed', { name: t(page.name) })} title={t('pages.settings.delete')} size="m" tone="danger" onClick={() => setPendingDelete(page)} disabled={pages.length <= 1 || busy !== null}><Trash2 /></IconButton>
                 </div>
               </li>
             );

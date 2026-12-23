@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { DNS_TYPES, type DnsSummary, type DnsTopEntry } from '@/lib/widgetData/contracts';
 import { demoFetch } from '@/lib/demoTransport';
 import { ShieldCheck, ShieldOff } from 'lucide-react';
+import { Menu } from '@/components/ui/Menu';
 import { useAuth } from '@/providers/AuthProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeField, CalmeCheckRow } from '@/components/shared/CalmeDialog';
-import { CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { TimeChart, type ChartSeries } from '@/components/charts/TimeChart';
@@ -17,6 +17,9 @@ import { RingGauge } from '@/components/charts/Gauges';
 import { CalmeWidget } from '../calme';
 import { bounded, chartHeight, DataError, pick, useBoxWidth, useFitGrid, useWidgetData, WidgetDataError, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Segmented, Tabs } from '@/components/ui/Choices';
+import { Figure, Figures, Legend } from '@/components/ui/Parts';
 
 export type DnsStyle = 'bars' | 'chart' | 'ring' | 'compact' | 'full';
 const STYLES: readonly DnsStyle[] = ['bars', 'chart', 'ring', 'compact', 'full'];
@@ -98,7 +101,7 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
   const shown = figuresOf(settings, style);
   const all: Record<DnsFigure, React.ReactNode> = {
     queries: <Figure key="queries" label={t('widgets.dns.queries')} value={number.short.format(data.queries)} title={number.full.format(data.queries)} />,
-    blocked: <Figure key="blocked" label={t('widgets.dns.blocked')} value={number.short.format(data.blocked)} title={number.full.format(data.blocked)} tone="blocked" />,
+    blocked: <Figure key="blocked" label={t('widgets.dns.blocked')} value={number.short.format(data.blocked)} title={number.full.format(data.blocked)} tone="bad" />,
     share: <Figure key="share" label={t('widgets.dns.blockedShare')} value={`${share} %`} />,
     listed: data.listedDomains === undefined ? null : <Figure key="listed" label={t('widgets.dns.listed')} value={number.short.format(data.listedDomains)} title={number.full.format(data.listedDomains)} />,
     clients: data.clients === undefined ? null : <Figure key="clients" label={t('widgets.dns.clients')} value={number.full.format(data.clients)} />,
@@ -111,7 +114,7 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
     return (
       <div className="ndw-dns-bars-style">
         {head}
-        {figures.some(Boolean) && <div ref={fit} className="ndw-dns-figures">{figures}</div>}
+        {figures.some(Boolean) && <Figures ref={fit}>{figures}</Figures>}
         {data.history.length > 1 && <DnsBars data={data} height={chartHeight(width, 0.18, 56, 120)} />}
       </div>
     );
@@ -137,10 +140,10 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
       <div className="ndw-dns-ring">
         {head}
         <RingGauge percent={data.blockedPercent} color={BLOCKED} label={t('widgets.dns.blockedShort')} size={size} text={share} unit="%" />
-        <div className="ndw-dns-ring-legend">
-          {shown.includes('queries') && <span><i style={{ background: QUERIES }} />{t('widgets.dns.queriesCount', { count: number.short.format(data.queries) })}</span>}
-          {shown.includes('blocked') && <span><i style={{ background: BLOCKED }} />{t('widgets.dns.blockedCount', { count: number.short.format(data.blocked) })}</span>}
-        </div>
+        <Legend className="is-centered" items={[
+          ...(shown.includes('queries') ? [{ id: 'queries', color: QUERIES, label: t('widgets.dns.queriesCount', { count: number.short.format(data.queries) }) }] : []),
+          ...(shown.includes('blocked') ? [{ id: 'blocked', color: BLOCKED, label: t('widgets.dns.blockedCount', { count: number.short.format(data.blocked) }) }] : []),
+        ]} />
       </div>
     );
   }
@@ -149,7 +152,7 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
     return (
       <div className="ndw-dns-chart-style">
         {head}
-        {figures.some(Boolean) && <div ref={fit} className="ndw-dns-figures">{figures}</div>}
+        {figures.some(Boolean) && <Figures ref={fit}>{figures}</Figures>}
         <DnsChart data={data} height={chartHeight(width, 0.36, 120, 300)} narrow={width < 240} />
       </div>
     );
@@ -165,9 +168,9 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
         {sections.includes('stats') && (
           <div className="ndw-dns-hero">
             <RingGauge percent={data.blockedPercent} color={BLOCKED} label={t('widgets.dns.blockedShort')} size={wide ? 104 : 88} text={share} unit="%" />
-            <div className="ndw-dns-figures ndw-dns-figures--stack">
+            <Figures className="is-stack">
               {figures}
-            </div>
+            </Figures>
           </div>
         )}
         {sections.includes('history') && data.history.length > 1 && (
@@ -179,21 +182,13 @@ function DnsBody({ data, style, width, settings, widgetId, onChanged }: {
   );
 }
 
-function Figure({ label, value, title, tone }: { label: string; value: string; title?: string; tone?: 'blocked' }) {
-  return (
-    <div className={`ndw-dns-figure ${tone ? `is-${tone}` : ''}`} title={title}>
-      <span className="ndw-dns-figure-value">{value}</span>
-      <span className="ndw-dns-figure-label">{label}</span>
-    </div>
-  );
-}
-
 /** Status and, for an admin, pause/resume with a duration menu. */
 function DnsHead({ data, settings, widgetId, onChanged }: { data: DnsSummary; settings: WidgetSettings; widgetId: string; onChanged: (summary: DnsSummary) => void }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState(false);
+  const control = useRef<HTMLButtonElement>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const toggle = async (blocking: boolean, durationSeconds?: number) => {
     setBusy(true); setMenu(false); setActionError(null);
@@ -224,27 +219,25 @@ function DnsHead({ data, settings, widgetId, onChanged }: { data: DnsSummary; se
       {user?.role === 'admin' && !unknown && data.canToggle !== false && (
         <span className="ndw-dns-control">
           {busy && <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" />}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={data.blocking}
-            aria-label={data.blocking ? t('widgets.dns.pause') : t('widgets.dns.resume')}
+          <Switch
+            ref={control}
+            label={data.blocking ? t('widgets.dns.pause') : t('widgets.dns.resume')}
             title={data.blocking ? t('widgets.dns.pause') : t('widgets.dns.resume')}
-            className="ndc-switch-button"
-            disabled={busy}
-            onClick={() => (data.blocking ? setMenu(!menu) : void toggle(true))}
-          >
-            <span className={`ndc-switch ${data.blocking ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
-          </button>
+            checked={!!data.blocking}
+            busy={busy}
+            onChange={() => (data.blocking ? setMenu(!menu) : void toggle(true))}
+          />
           {menu && (
-            <span className="ndw-dns-menu" role="menu">
-              <span className="ndw-dns-menu-title">{t('widgets.dns.pause')}</span>
-              {PAUSES.map(seconds => (
-                <button key={seconds} type="button" role="menuitem" onClick={() => void toggle(false, seconds || undefined)}>
-                  {seconds ? t('widgets.dns.pauseFor', { minutes: seconds / 60 }) : t('widgets.dns.pauseIndefinitely')}
-                </button>
-              ))}
-            </span>
+            <Menu
+              anchor={control}
+              title={t('widgets.dns.pause')}
+              onClose={() => setMenu(false)}
+              items={PAUSES.map(seconds => ({
+                id: String(seconds),
+                label: seconds ? t('widgets.dns.pauseFor', { minutes: seconds / 60 }) : t('widgets.dns.pauseIndefinitely'),
+                onSelect: () => void toggle(false, seconds || undefined),
+              }))}
+            />
           )}
         </span>
       )}
@@ -359,11 +352,7 @@ function DnsTops({ data, count, columns }: { data: DnsSummary; count: number; co
   }
   return (
     <div className="ndw-dns-tops">
-      <div className="ndw-tabs" role="tablist" aria-label={t('widgets.dns.top')}>
-        {available.map(id => (
-          <button key={id} type="button" role="tab" className="ndw-tab" aria-selected={top === id} onClick={() => setTop(id)}>{t(`widgets.dns.${id}`)}</button>
-        ))}
-      </div>
+      <Tabs size="s" label={t('widgets.dns.top')} value={top} options={available.map(id => ({ value: id, label: t(`widgets.dns.${id}`) }))} onChange={setTop} className="ndw-dns-tabs" />
       <TopRows entries={data[top].slice(0, count)} format={value => number.full.format(value)} tone={top === 'topBlocked' ? 'blocked' : 'neutral'} empty={t('widgets.dns.noTop')} />
     </div>
   );
@@ -405,7 +394,7 @@ function DnsSettings({ draft, change }: { draft: WidgetSettings; change: (patch:
         </CalmeField>
       )}
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={style} options={STYLES.map(value => ({ value, label: t(`widgets.dns.style.${value}`) }))} onChange={value => change({ style: value })} />
+        <Segmented label={t('widgets.display')} value={style} options={STYLES.map(value => ({ value, label: t(`widgets.dns.style.${value}`) }))} onChange={value => change({ style: value })} />
       </CalmeField>
       {style !== 'compact' && (
         <CalmeField label={t('widgets.dns.figures')} info={t('widgets.dns.figuresHint')}>
@@ -413,9 +402,9 @@ function DnsSettings({ draft, change }: { draft: WidgetSettings; change: (patch:
             {FIGURES.filter(id => (style !== 'ring' || id === 'queries' || id === 'blocked') && (technitium || !TECHNITIUM_FIGURES.includes(id))).map(id => {
               const current = figuresOf(draft, style);
               return (
-                <CalmeCheckRow key={id} checked={current.includes(id)} onChange={() => change({ figures: current.includes(id) ? current.filter(other => other !== id) : FIGURES.filter(other => other === id || current.includes(other)) })}>
+                <CheckRow key={id} checked={current.includes(id)} onChange={() => change({ figures: current.includes(id) ? current.filter(other => other !== id) : FIGURES.filter(other => other === id || current.includes(other)) })}>
                   <span className="ndc-dlg-name">{t(`widgets.dns.figure.${id}`)}</span>
-                </CalmeCheckRow>
+                </CheckRow>
               );
             })}
           </div>
@@ -425,19 +414,19 @@ function DnsSettings({ draft, change }: { draft: WidgetSettings; change: (patch:
         <CalmeField label={t('widgets.dns.sections')}>
           <div className="ndc-dlg-stack">
             {SECTIONS.map(section => (
-              <CalmeCheckRow key={section} checked={sections.includes(section)} onChange={() => {
+              <CheckRow key={section} checked={sections.includes(section)} onChange={() => {
                 const next = sections.includes(section) ? sections.filter(item => item !== section) : [...sections, section];
                 change({ sections: SECTIONS.filter(item => next.includes(item)) });
               }}>
                 <span className="ndc-dlg-name">{t(`widgets.dns.section.${section}`)}</span>
-              </CalmeCheckRow>
+              </CheckRow>
             ))}
           </div>
         </CalmeField>
       )}
       {style === 'full' && sections.includes('top') && (
         <CalmeField label={t('widgets.dns.topCount')}>
-          <CalmeSegmented label={t('widgets.dns.topCount')} value={String(bounded(draft.topCount, 3, 10, 5))} options={['3', '5', '8', '10'].map(value => ({ value, label: value }))} onChange={value => change({ topCount: Number(value) })} />
+          <Segmented label={t('widgets.dns.topCount')} value={String(bounded(draft.topCount, 3, 10, 5))} options={['3', '5', '8', '10'].map(value => ({ value, label: value }))} onChange={value => change({ topCount: Number(value) })} />
         </CalmeField>
       )}
     </>

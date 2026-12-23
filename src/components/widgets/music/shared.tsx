@@ -6,11 +6,12 @@ import { MUSIC_SERVER_TYPES, type MusicAlbum } from '@/lib/widgetData/contracts'
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { MediaPoster } from '@/components/widgets/media/shared';
 import { musicPlayer, PlayButton, useCanPlay } from './player';
+import { Switch } from '@/components/ui/Checks';
 
 /** The music server a widget reads: its choice, else the first saved one (Jellyfin, Emby, Plex, Navidrome). */
 export function useMusicConnection(settings: WidgetSettings) {
@@ -62,7 +63,7 @@ export function PlaybackSetting({ draft, change }: { draft: WidgetSettings; chan
   const { t } = useI18n();
   return (
     <CalmeRow label={t('widgets.music.playback')} info={t('widgets.music.playbackHint')}>
-      <CalmeSwitch label={t('widgets.music.playback')} checked={draft.playback !== false} onChange={on => change({ playback: on ? null : false })} />
+      <Switch label={t('widgets.music.playback')} checked={draft.playback !== false} onChange={on => change({ playback: on ? null : false })} />
     </CalmeRow>
   );
 }

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -37,15 +39,15 @@ export default function ViewEventModal() {
         </span>}
         width={400}
         onClose={closeModal}
-        danger={localEvent && <button type="button" className="nd-btn ndc-btn-danger" disabled={pending} onClick={() => setConfirmDelete(true)}>{t('Supprimer')}</button>}
+        danger={localEvent && <Button variant="danger-quiet" disabled={pending} onClick={() => setConfirmDelete(true)}><Trash2 />{t('Supprimer')}</Button>}
         footer={<>
-          {localEvent && <>
-            <button type="button" className="nd-btn nd-btn-accent" disabled={pending} onClick={() => {
+          <Button disabled={pending} onClick={closeModal}>{t("Fermer")}</Button>
+          {localEvent && (
+            <Button variant="primary" disabled={pending} onClick={() => {
               closeModal();
               setCalendarEventModal({ open: true, date: eventFormDate(localEvent), event: localEvent });
-            }}>{t('Modifier')}</button>
-          </>}
-          <button type="button" className="nd-btn" disabled={pending} onClick={closeModal}>{t("Fermer")}</button>
+            }}>{t('Modifier')}</Button>
+          )}
         </>}
       >
         {error && <p role="alert" className="ndc-dialog-hint">{error}</p>}

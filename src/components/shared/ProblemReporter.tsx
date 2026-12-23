@@ -2,11 +2,12 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { captureProblem, problemReportFile, startProblemRecorder, type ProblemCapture, type ProblemPersistence } from '@/lib/problemReport';
+import { Segmented } from '@/components/ui/Choices';
 
 const OPEN_EVENT = 'nasdash:report-problem';
 export const PROBLEM_SHORTCUT = 'Ctrl + Alt + B';
@@ -87,15 +88,15 @@ function ProblemDialog({ capture, onClose }: { capture: ProblemCapture; onClose:
           subtitle={t('report.subtitle')}
           onClose={onClose}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="button" className="nd-btn nd-btn-accent" onClick={save}>{t('report.save')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" onClick={save}>{t('report.save')}</Button>
           </>}
         >
           <CalmeField label={t('report.note')} htmlFor="nd-report-note">
             <textarea id="nd-report-note" className="nd-input" rows={3} maxLength={2000} value={note} placeholder={t('report.notePlaceholder')} onChange={event => setNote(event.target.value)} data-dialog-autofocus />
           </CalmeField>
           <CalmeField label={t('report.after')} info={t('report.afterInfo')}>
-            <CalmeSegmented
+            <Segmented
               label={t('report.after')}
               value={afterOpening}
               onChange={setAfterOpening}
@@ -111,7 +112,7 @@ function ProblemDialog({ capture, onClose }: { capture: ProblemCapture; onClose:
               <div className="ndc-report-shot">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL, nothing to optimise */}
                 <img src={screenshot} alt={t('report.screenshot')} />
-                <button type="button" className="ndc-icon-button" onClick={() => setScreenshot(undefined)} aria-label={t('report.screenshotRemove')} title={t('report.screenshotRemove')}><X size={14} /></button>
+                <IconButton label={t('report.screenshotRemove')} size="m" onClick={() => setScreenshot(undefined)}><X /></IconButton>
               </div>
             ) : (
               <button type="button" className="ndc-report-drop" onClick={() => input.current?.click()}><ImagePlus size={15} aria-hidden="true" /> {t('report.screenshotAdd')}</button>

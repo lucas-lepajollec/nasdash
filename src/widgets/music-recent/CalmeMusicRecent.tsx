@@ -5,11 +5,12 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { MusicAlbum, MusicRecentResponse, MusicTrack } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, OrderedChoice, pick, useBoxWidth, useRelativeTime, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { AlbumCard, Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay } from '@/components/widgets/music/player';
+import { Segmented, Tabs } from '@/components/ui/Choices';
 
 const DISPLAYS = ['grid', 'list'] as const;
 type Page = 'added' | 'albums' | 'tracks';
@@ -56,13 +57,7 @@ export default function CalmeMusicRecent({ widgetId, settings = {}, editMode, is
               : (
                 <div className="ndw-mx-stack">
                   {content === 'pages' && pages.length > 1 && (
-                    <div className="ndw-mx-tabs" role="tablist" aria-label={title}>
-                      {pages.map(which => (
-                        <button key={which} type="button" role="tab" aria-selected={page === which} className={page === which ? 'is-on' : ''} onClick={() => setTab(which)}>
-                          {t(`widgets.music.content.${which}`)}
-                        </button>
-                      ))}
-                    </div>
+                    <Tabs label={title} value={page} options={pages.map(which => ({ value: which, label: t(`widgets.music.content.${which}`) }))} onChange={setTab} />
                   )}
                   {page === 'tracks'
                     ? <Tracks tracks={list('tracks') ?? []} widgetId={widgetId} display={pick(settings.display, DISPLAYS, 'grid')} width={width} columns={columnsOf(settings, width, 300)} canPlay={canPlay} />
@@ -145,7 +140,7 @@ function RecentSettings({ draft, change }: { draft: WidgetSettings; change: (pat
     <>
       <MusicServerField draft={draft} change={change} />
       <CalmeField label={t('widgets.music.content')}>
-        <CalmeSegmented label={t('widgets.music.content')} value={content} options={CONTENTS.map(value => ({ value, label: t(`widgets.music.content.${value}`) }))} onChange={value => change({ content: value === 'added' ? null : value })} />
+        <Segmented label={t('widgets.music.content')} value={content} options={CONTENTS.map(value => ({ value, label: t(`widgets.music.content.${value}`) }))} onChange={value => change({ content: value === 'added' ? null : value })} />
       </CalmeField>
       {content === 'pages' && (
         <CalmeField label={t('widgets.music.pages')} info={t('widgets.music.pagesHint')}>
@@ -153,7 +148,7 @@ function RecentSettings({ draft, change }: { draft: WidgetSettings; change: (pat
         </CalmeField>
       )}
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'grid')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.music.display.${value}`) }))} onChange={value => change({ display: value === 'grid' ? null : value })} />
+        <Segmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'grid')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.music.display.${value}`) }))} onChange={value => change({ display: value === 'grid' ? null : value })} />
       </CalmeField>
       <CalmeRow label={t('widgets.music.shown')}>
         <CalmeSlider label={t('widgets.music.shown')} value={bounded(draft.count, 4, 40, 12)} min={4} max={40} step={1} onChange={value => change({ count: value })} onCommit={value => change({ count: value })} format={String} />

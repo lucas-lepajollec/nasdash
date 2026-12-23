@@ -30,7 +30,7 @@ export function guideFamilyKinds(): Record<GuideFamilyId, readonly string[]> {
 /** Widgets offered by a connected family, then those that need nothing. */
 export const SUGGESTIONS: { family: string; widgets: string[] }[] = [
   { family: 'machines', widgets: ['devices', 'metric-cpu', 'metric-memory'] },
-  { family: 'docker', widgets: ['dockercontainers'] },
+  { family: 'docker', widgets: ['docker-container-list'] },
   { family: 'media', widgets: ['media-nowplaying', 'media-recent', 'music-nowplaying', 'music-recent'] },
   { family: 'arr', widgets: ['media-upcoming', 'media-queue', 'media-downloads'] },
   { family: 'network', widgets: ['dns', 'vpn', 'tailscale'] },
@@ -53,11 +53,11 @@ export const NOT_SUGGESTED: ReadonlySet<string> = new Set([
   'rss', 'markets', 'quotes', 'customapi', 'webpage', 'notes', 'todo', 'countdown', 'device', 'device-chart', 'storage', 'terminal',
   // Further views of a family already offered.
   'metric-gpu', 'metric-temperature', 'metric-load', 'metric-network', 'networkgraph',
-  'dockeractions', 'docker-hosts', 'docker-summary', 'docker-container-list', 'docker-explorer',
+  'dockeractions', 'docker-hosts', 'docker-summary', 'dockercontainers', 'docker-explorer',
   'network-tools', 'network-topology',
   'media-library', 'media-indexers', 'media-arr', 'music-library', 'music-top', 'music-playlists',
 ]);
-export const PRESELECTED = new Set(['devices', 'dockercontainers', 'media-nowplaying', 'music-nowplaying', 'media-downloads', 'dns', 'vpn', 'ups', 'clock', 'weather']);
+export const PRESELECTED = new Set(['devices', 'docker-container-list', 'media-nowplaying', 'music-nowplaying', 'media-downloads', 'dns', 'vpn', 'ups', 'clock', 'weather']);
 
 /** Which widgets of a family make sense for what is connected (a VPN widget only with Gluetun, music with a music server…). */
 export function familyWidgetConnected(widget: string, types: Set<string>): boolean {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { MoreHorizontal, Search, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import type { TabDef } from '@/hooks/useTabs';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -49,31 +50,26 @@ export function MobileHeader({ pageTabs }: {
               placeholder={t('Rechercher…')}
             />
             {shell.searchQuery && (
-              <button type="button" className="nd-mhead-clear" aria-label={t('Effacer la recherche')} onClick={() => { shell.setSearchQuery(''); field.current?.focus(); }}>
-                <X size={16} aria-hidden="true" />
-              </button>
+              <IconButton label={t('Effacer la recherche')} size="m" className="nd-field-end" onClick={() => { shell.setSearchQuery(''); field.current?.focus(); }}><X /></IconButton>
             )}
           </div>
-          <button type="button" className="nd-mhead-cancel" onClick={close}>{t('Annuler')}</button>
+          <Button variant="quiet" size="l" className="nd-mhead-cancel" onClick={close}>{t('Annuler')}</Button>
         </>
       ) : (
         <>
           <p className="nd-mhead-title">{activeTab ? t(activeTab.name) : ''}</p>
           <div className="nd-mhead-actions">
-            <button type="button" className="nd-glass nd-mhead-button" aria-label={t('mobile.search')} onClick={() => setSearching(true)}>
-              <Search size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
+            <IconButton label={t('mobile.search')} variant="surface" size="xl" className="nd-mhead-button" onClick={() => setSearching(true)}><Search /></IconButton>
+            <IconButton
+              label={menuOpen ? t('Fermer le menu') : t('Ouvrir le menu')}
+              variant="surface"
+              size="xl"
+              className="nd-mhead-button"
               data-tour="menu"
-              className="nd-glass nd-mhead-button"
-              aria-label={menuOpen ? t('Fermer le menu') : t('Ouvrir le menu')}
               aria-haspopup="dialog"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(open => !open)}
-            >
-              <MoreHorizontal size={18} aria-hidden="true" />
-            </button>
+            ><MoreHorizontal /></IconButton>
           </div>
         </>
       )}

@@ -1,11 +1,13 @@
 import { demoFetch } from '@/lib/demoTransport';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Search, ShieldAlert, CheckCircle, AlertTriangle, RefreshCw, HelpCircle, Network } from 'lucide-react';
+import { ShieldAlert, CheckCircle, AlertTriangle, RefreshCw, HelpCircle, Network } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 
 import { buildPortInventory, type PortEntry } from './portInventory';
+import { SearchField } from '@/components/ui/SearchField';
 
 /** Where a port was found, in the interface language: the service category, the Docker host, or both. */
 function sourceLabel(item: PortEntry, t: (key: string) => string): string {
@@ -151,87 +153,6 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
 
   return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <style>{`
-          .nd-ports-list {
-            max-height: 380px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            padding-right: 2px;
-          }
-          .nd-ports-list::-webkit-scrollbar {
-            width: 4px;
-          }
-          .nd-ports-list::-webkit-scrollbar-track {
-            background: transparent;
-          }
-          .nd-ports-list::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 2px;
-          }
-          .nd-ports-list::-webkit-scrollbar-thumb:hover {
-            background: var(--nd-accent-dim);
-          }
-
-          .nd-port-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 5px 8px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-            transition: all 0.2s ease;
-            gap: 8px;
-            border-radius: 5px;
-            cursor: default;
-          }
-          .nd-port-row:hover {
-            background: rgba(255, 255, 255, 0.03);
-          }
-          .nd-port-group {
-            padding: 10px 0 4px;
-            font-size: 0.56rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--nd-text-dimmed);
-          }
-          .nd-port-row--stopped {
-            opacity: 0.6;
-          }
-          .nd-port-row:last-child {
-            border-bottom: none;
-          }
-
-          .nd-port-tag {
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
-            font-size: 0.64rem;
-            font-weight: 700;
-            color: var(--nd-accent);
-            background: var(--nd-accent-glow);
-            padding: 1px 5px;
-            border-radius: 4px;
-            border: 1px solid rgba(0, 229, 255, 0.12);
-            flex-shrink: 0;
-          }
-          
-          .nd-port-protocol {
-            font-size: 0.52rem;
-            font-weight: 700;
-            color: var(--nd-text-muted);
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--nd-card-border);
-            padding: 1px 4px;
-            border-radius: 3px;
-            text-transform: uppercase;
-            flex-shrink: 0;
-          }
-          .nd-port-protocol--exited {
-            color: var(--nd-red);
-            background: rgba(248, 81, 73, 0.06);
-            border-color: rgba(248, 81, 73, 0.15);
-          }
-        `}</style>
-        
         {/* 1. PORTS ASSIGNMENTS */}
         <div className="nd-sidebar-card">
           <div className="nd-section-title" style={{ marginBottom: 10 }}>
@@ -240,35 +161,22 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
             {/* In edit mode this joins the widget's controls, on this same line. */}
             <span style={{ marginLeft: 'auto', display: 'inline-flex' }}>
               <WidgetHeaderActions>
-                <button
-                  className="nd-action-icon"
+                <IconButton
+                  label={t("Rafraîchir")}
+                  busy={loadingDocker}
                   onClick={fetchDockerPorts}
-                  disabled={loadingDocker}
-                  title={t("Rafraîchir")}
-                  style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 2 }}
-                >
-                  <RefreshCw size={11} className={loadingDocker ? 'nd-spin' : ''} style={{ color: 'var(--nd-text-muted)' }} />
-                </button>
+                ><RefreshCw /></IconButton>
               </WidgetHeaderActions>
             </span>
           </div>
   
           {/* Search */}
-          <div style={{ position: 'relative', marginBottom: 8 }}>
-            <Search size={13} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--nd-text-dimmed)', pointerEvents: 'none' }} />
-            <input
-              className="nd-input"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder={t("Rechercher port, IP, nom...")}
-              style={{ paddingLeft: 30, fontSize: '0.78rem', height: 32 }}
-            />
-          </div>
+          <SearchField size="s" className="nd-ports-search" value={searchQuery} onChange={setSearchQuery} label={t("Rechercher port, IP, nom...")} />
   
           {/* Ports list container */}
           <div className="nd-ports-list">
             {filteredPorts.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '12px 0', fontSize: '0.65rem', color: 'var(--nd-text-dimmed)' }}>
+              <div style={{ textAlign: 'center', padding: '12px 0', font: 'var(--nd-type-note)', color: 'var(--nd-text-muted)' }}>
                 {searchQuery ? t("Aucun port correspondant") : t("Aucun port actif détecté")}
               </div>
             ) : (
@@ -282,14 +190,14 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
                       <span className="nd-port-tag">
                         {!showSensitive ? '•••' : item.port}
                       </span>
-                      <span style={{ fontWeight: 600, color: 'var(--nd-text)', fontSize: '0.68rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ font: 'var(--nd-type-body)', color: 'var(--nd-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {item.serviceName}
                       </span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.58rem', color: 'var(--nd-text-muted)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      <span style={{ fontFamily: 'monospace', opacity: 0.85 }}>{!showSensitive ? '•••' : item.ip}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, font: 'var(--nd-type-detail)', color: 'var(--nd-text-dimmed)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ font: 'var(--nd-type-code-small)' }}>{!showSensitive ? '•••' : item.ip}</span>
                       <span style={{ opacity: 0.3 }}>•</span>
-                      <span style={{ opacity: 0.65 }}>{sourceLabel(item, t)}</span>
+                      <span>{sourceLabel(item, t)}</span>
                     </div>
                   </div>
                   <span className={`nd-port-protocol ${item.stopped ? 'nd-port-protocol--exited' : ''}`}>
@@ -317,14 +225,14 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
             placeholder={t("Port (ex: 8080)")}
             value={checkPortInput}
             onChange={e => setCheckPortInput(e.target.value)}
-            style={{ flex: 1, fontSize: '0.78rem', height: 32 }}
+            style={{ flex: 1, font: 'var(--nd-type-body)', height: 32 }}
           />
           <input
             className="nd-input"
             placeholder={t("IP (opt. ex: 192.168.1.50)")}
             value={checkIpInput}
             onChange={e => setCheckIpInput(e.target.value)}
-            style={{ flex: 1.2, fontSize: '0.78rem', height: 32 }}
+            style={{ flex: 1.2, font: 'var(--nd-type-body)', height: 32 }}
           />
         </div>
 
@@ -333,14 +241,14 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
           <div 
             className={`ndc-check ${checkResult.available ? 'ndc-check--free' : 'ndc-check--busy'}`}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, font: 'var(--nd-type-body-strong)' }}>
               {checkResult.available ? <CheckCircle size={12} /> : <AlertTriangle size={12} />}
               <span>
                 {checkResult.available ? t("Port disponible !") : t("Port déjà utilisé")}
               </span>
             </div>
             {!checkResult.available && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 4, color: 'var(--nd-text)', fontSize: '0.6rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 4, color: 'var(--nd-text)', font: 'var(--nd-type-detail)' }}>
                 {checkResult.collisions.map((item, idx) => (
                   <div key={idx} style={{ opacity: 0.85 }}>
                     {t("Occupé par")} <strong style={{ color: 'var(--nd-accent)' }}>{item.serviceName}</strong> {t("sur")} <code>{!showSensitive ? '•••' : item.ip}</code> ({sourceLabel(item, t)})
@@ -367,35 +275,34 @@ export function NetworkSidebar({ showSensitive = true }: { showSensitive?: boole
             placeholder={t("Port de départ")}
             value={genPortInput}
             onChange={e => setGenPortInput(e.target.value)}
-            style={{ flex: 1, fontSize: '0.78rem', height: 32 }}
+            style={{ flex: 1, font: 'var(--nd-type-body)', height: 32 }}
           />
           <input
             className="nd-input"
             placeholder={t("IP cible (opt.)")}
             value={genIpInput}
             onChange={e => setGenIpInput(e.target.value)}
-            style={{ flex: 1.2, fontSize: '0.78rem', height: 32 }}
+            style={{ flex: 1.2, font: 'var(--nd-type-body)', height: 32 }}
           />
         </div>
 
         {/* Suggestion list */}
         {suggestions.length > 0 && (
           <div>
-            <div style={{ fontSize: '0.58rem', color: 'var(--nd-text-muted)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <div className="nd-type-label" style={{ marginBottom: 4 }}>
               {t("Suggestions de ports libres :")}
             </div>
             <div style={{ display: 'flex', gap: 4 }}>
               {suggestions.map((p, i) => (
-                <button
-                  key={i}
+                <Button
+                  size="s"
                   className="ndc-suggestion"
+                  key={i}
                   onClick={() => {
                     setCheckPortInput(String(p));
                     if (genIpInput) setCheckIpInput(genIpInput);
                   }}
-                >
-                  {p}
-                </button>
+                >{p}</Button>
               ))}
             </div>
           </div>

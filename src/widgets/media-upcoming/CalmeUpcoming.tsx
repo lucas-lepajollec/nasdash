@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Check, Plus, Search, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { LIBRARY_ARR_TYPES, MEDIA_SERVER_TYPES, type CatalogHit, type CatalogKind, type ExternalItem, type FollowUpItem, type ReleasePhase, type UpcomingItem, type UpcomingResponse, type WatchEntry } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
-import { CalmeField, CalmeCheckRow } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, OrderedChoice, pick, Pager, useBoxWidth, usePage, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
@@ -15,6 +16,9 @@ import { MediaPoster } from '@/components/widgets/media/shared';
 import { Hero } from '@/components/widgets/media/visual';
 import { chosenSources, FailuresNote, SourcesField, useConnections } from '@/components/widgets/media/arr';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Segmented, Tabs } from '@/components/ui/Choices';
+import { SearchField } from '@/components/ui/SearchField';
 
 type Source = 'arr' | 'library' | 'external';
 const SOURCES: readonly Source[] = ['arr', 'library', 'external'];
@@ -175,13 +179,7 @@ export default function CalmeUpcoming({ widgetId, settings, editMode, isVisible,
   else if (!entries.length) body = <div className="ndw-mx-empty"><span className="ndw-mx-calm">{t('widgets.arr.calm.title')}</span><span className="ndw-mx-meta">{t('widgets.arr.nothingFollowed')}</span></div>;
   else body = (
     <div className="ndw-mx-stack">
-      <div className="ndw-mx-tabs" role="tablist" aria-label={title}>
-        {PHASES.map(phase => (
-          <button key={phase} type="button" role="tab" aria-selected={shown === phase} className={shown === phase ? 'is-on' : ''} onClick={() => { setTab(phase); page.setPage(0); }}>
-            {t(`widgets.arr.phase.${phase}`)}<span>{counts[phase]}</span>
-          </button>
-        ))}
-      </div>
+      <Tabs label={title} value={shown} options={PHASES.map(phase => ({ value: phase, label: t(`widgets.arr.phase.${phase}`), count: counts[phase] }))} onChange={phase => { setTab(phase); page.setPage(0); }} />
       {display === 'posters' ? <Posters entries={page.visible} now={data.fetchedAt} width={width} />
         : display === 'list' || page.page > 0 ? <Rows entries={page.visible} now={data.fetchedAt} columns={columnsOf(settings, width, 300)} />
           : <Feature entries={page.visible} now={data.fetchedAt} columns={columnsOf(settings, width, 300)} />}
@@ -298,7 +296,7 @@ function UpcomingSettings({ draft, change }: { draft: WidgetSettings; change: (p
         <OrderedChoice all={SOURCES} value={sources} labelOf={source => t(`widgets.arr.source.${source}`)} onChange={setSources} />
       </CalmeField>
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.arr.upcoming.${value}`) }))} onChange={value => change({ display: value === 'feature' ? null : value })} />
+        <Segmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.arr.upcoming.${value}`) }))} onChange={value => change({ display: value === 'feature' ? null : value })} />
       </CalmeField>
       <CalmeRow label={t('widgets.arr.perPage')}>
         <CalmeSlider label={t('widgets.arr.perPage')} value={bounded(draft.count, 1, 30, 8)} min={1} max={30} step={1} onChange={value => change({ count: value })} onCommit={value => change({ count: value })} format={String} />
@@ -315,17 +313,17 @@ function UpcomingSettings({ draft, change }: { draft: WidgetSettings; change: (p
           <CalmeField label={t('widgets.media.kinds')}>
             <div className="ndc-dlg-stack">
               {KINDS.map(kind => (
-                <CalmeCheckRow key={kind} checked={kinds.includes(kind)} onChange={() => {
+                <CheckRow key={kind} checked={kinds.includes(kind)} onChange={() => {
                   const next = kinds.includes(kind) ? kinds.filter(item => item !== kind) : [...kinds, kind];
                   if (next.length) change({ kinds: next.length === KINDS.length ? null : KINDS.filter(item => next.includes(item)) });
                 }}>
                   <span className="ndc-dlg-name">{t(`widgets.arr.kind.${kind}`)}</span>
-                </CalmeCheckRow>
+                </CheckRow>
               ))}
             </div>
           </CalmeField>
           <CalmeRow label={t('widgets.arr.showDownloaded')}>
-            <CalmeSwitch label={t('widgets.arr.showDownloaded')} checked={draft.downloaded !== false} onChange={on => change({ downloaded: on ? null : false })} />
+            <Switch label={t('widgets.arr.showDownloaded')} checked={draft.downloaded !== false} onChange={on => change({ downloaded: on ? null : false })} />
           </CalmeRow>
         </>
       )}
@@ -340,7 +338,7 @@ function UpcomingSettings({ draft, change }: { draft: WidgetSettings; change: (p
       {sources.includes('external') && <CatalogSettings draft={draft} change={change} />}
       {(sources.includes('library') || sources.includes('external')) && (
         <CalmeRow label={t('widgets.arr.follow.showEnded')}>
-          <CalmeSwitch label={t('widgets.arr.follow.showEnded')} checked={draft.ended === true} onChange={on => change({ ended: on ? true : null })} />
+          <Switch label={t('widgets.arr.follow.showEnded')} checked={draft.ended === true} onChange={on => change({ ended: on ? true : null })} />
         </CalmeRow>
       )}
     </>
@@ -374,27 +372,27 @@ function CatalogSettings({ draft, change }: { draft: WidgetSettings; change: (pa
     <>
       <h4 className="ndw-mx-settings-head">{t('widgets.arr.source.external')}</h4>
       <CalmeField label={t('widgets.arr.catalog.mode')} info={t('widgets.arr.catalog.hint')}>
-        <CalmeSegmented label={t('widgets.arr.catalog.mode')} value={mode} options={(['watchlist', 'all'] as const).map(value => ({ value, label: t(`widgets.arr.catalog.mode.${value}`) }))} onChange={value => change({ externalMode: value === 'watchlist' ? null : value })} />
+        <Segmented label={t('widgets.arr.catalog.mode')} value={mode} options={(['watchlist', 'all'] as const).map(value => ({ value, label: t(`widgets.arr.catalog.mode.${value}`) }))} onChange={value => change({ externalMode: value === 'watchlist' ? null : value })} />
       </CalmeField>
       {mode === 'all' ? (
         <CalmeField label={t('widgets.media.kinds')}>
           <div className="ndc-dlg-stack">
             {CATALOG_KINDS.map(kind => (
-              <CalmeCheckRow key={kind} checked={kinds.includes(kind)} onChange={() => {
+              <CheckRow key={kind} checked={kinds.includes(kind)} onChange={() => {
                 const next = kinds.includes(kind) ? kinds.filter(item => item !== kind) : [...kinds, kind];
                 if (next.length) change({ catalogKinds: next.length === CATALOG_KINDS.length ? null : CATALOG_KINDS.filter(item => next.includes(item)) });
               }}>
                 <span className="ndc-dlg-name">{t(`widgets.arr.catalog.kind.${kind}`)}</span>
-              </CalmeCheckRow>
+              </CheckRow>
             ))}
           </div>
         </CalmeField>
       ) : (
         <>
           <form className="ndw-mx-search" onSubmit={event => { event.preventDefault(); void search(); }}>
-            <Search size={14} aria-hidden="true" />
+            <SearchField value={query} onChange={setQuery} label={t('widgets.arr.catalog.search')} placeholder={t('widgets.arr.catalog.searchPlaceholder')} maxLength={80} />
             <input className="ndc-input" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('widgets.arr.catalog.searchPlaceholder')} aria-label={t('widgets.arr.catalog.search')} maxLength={80} />
-            <button type="submit" className="nd-btn" disabled={searching || query.trim().length < 2}>{searching && <span className="nd-spinner" aria-hidden="true" />}{t(searching ? 'widgets.arr.catalog.searching' : 'widgets.arr.catalog.search')}</button>
+            <Button busy={searching} type="submit" disabled={searching || query.trim().length < 2}>{t(searching ? 'widgets.arr.catalog.searching' : 'widgets.arr.catalog.search')}</Button>
           </form>
           {failed && <p className="ndw-note ndw-down">{t('widgets.arr.catalog.failed')}</p>}
           {hits && (hits.length === 0 ? <p className="ndw-note">{t('widgets.arr.catalog.noHit')}</p> : (
@@ -408,7 +406,7 @@ function CatalogSettings({ draft, change }: { draft: WidgetSettings; change: (pa
                   </span>
                   {followed(hit)
                     ? <span className="ndw-media-time">{t('widgets.arr.catalog.followed')}</span>
-                    : <button type="button" className="ndc-icon-button" onClick={() => save([...watchlist, { provider: hit.provider, id: hit.id, kind: hit.kind, title: hit.title }])} aria-label={t('widgets.arr.catalog.follow', { title: hit.title })} title={t('widgets.arr.catalog.follow', { title: hit.title })}><Plus size={14} /></button>}
+                    : <IconButton label={t('widgets.arr.catalog.follow', { title: hit.title })} onClick={() => save([...watchlist, { provider: hit.provider, id: hit.id, kind: hit.kind, title: hit.title }])}><Plus /></IconButton>}
                 </li>
               ))}
             </ul>
@@ -422,7 +420,7 @@ function CatalogSettings({ draft, change }: { draft: WidgetSettings; change: (pa
                       <span className="ndw-media-title">{entry.title}</span>
                       <span className="ndw-media-sub">{[t(`widgets.arr.catalog.kind.${entry.kind}`), t(`widgets.arr.catalog.${entry.provider}`)].join(' · ')}</span>
                     </span>
-                    <button type="button" className="ndc-icon-button" onClick={() => save(watchlist.filter(item => item !== entry))} aria-label={t('widgets.arr.catalog.unfollow', { title: entry.title })} title={t('widgets.arr.catalog.unfollow', { title: entry.title })}><X size={13} /></button>
+                    <IconButton label={t('widgets.arr.catalog.unfollow', { title: entry.title })} tone="danger" onClick={() => save(watchlist.filter(item => item !== entry))}><X /></IconButton>
                   </li>
                 ))}
               </ul>

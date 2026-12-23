@@ -366,6 +366,7 @@ async function handlePUT(req: NextRequest) {
     if (body.theme !== undefined) config.settings.theme = body.theme;
     if (body.mode !== undefined) config.settings.mode = body.mode;
     if (body.accentColor !== undefined) config.settings.accentColor = body.accentColor || undefined;
+    if (body.accentPresence !== undefined) config.settings.accentPresence = body.accentPresence;
     if (body.favoriteColors !== undefined) config.settings.favoriteColors = body.favoriteColors;
     if (body.tabs !== undefined) config.settings.tabs = body.tabs;
     if (body.homeWidgets !== undefined) config.settings.homeWidgets = body.homeWidgets;

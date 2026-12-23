@@ -8,17 +8,22 @@ import { createPortal } from 'react-dom';
 import { imageResourceRows, volumeResourceRows } from '@/lib/dockerResourceList';
 import { DockerResourceBrowser } from './DockerResourceBrowser';
 import { useConfig } from '@/hooks/useConfig';
-import { Play, Square, RotateCcw, Trash2, Loader2, AlertCircle, Terminal } from 'lucide-react';
+import { Play, Square, RotateCcw, Trash2, AlertCircle, Terminal } from 'lucide-react';
+import { IconPickButton } from '@/components/ui/IconPickButton';
 import EmojiPickerModal from '../../modals/EmojiPickerModal';
 import useSWR from 'swr';
+import { Button, IconButton } from '@/components/ui/Button';
 import { Emoji } from '../../shared/Emoji';
 import { dockerJsonFetcher, getDockerErrorPresentation, readDockerResponse, dockerActionError, DockerRequestError } from '@/lib/dockerErrorContract';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { DockerHost } from '@/lib/types';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { AutoScrollSwitch, type TerminalBackground } from '@/components/terminal/TerminalControls';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const fetcher = dockerJsonFetcher;
 
@@ -35,8 +40,8 @@ export function DockerErrorNotice({ error, compact = false }: { error: unknown; 
   return (
     <div className="nd-sidebar-card" style={{ textAlign: 'center', padding: compact ? 16 : 24 }}>
       <AlertCircle size={compact ? 16 : 20} style={{ color, marginBottom: 6 }} />
-      <div style={{ fontSize: compact ? '0.7rem' : '0.75rem', color, fontWeight: 600 }}>{t(presentation.title)}</div>
-      <div style={{ fontSize: compact ? '0.6rem' : '0.64rem', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>{t(presentation.hint)}</div>
+      <div style={{ font: compact ? 'var(--nd-type-detail-strong)' : 'var(--nd-type-note-strong)', color }}>{t(presentation.title)}</div>
+      <div style={{ font: compact ? 'var(--nd-type-micro)' : 'var(--nd-type-detail)', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>{t(presentation.hint)}</div>
     </div>
   );
 }
@@ -258,7 +263,7 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
   };
   const selfSigned = isHttps && (
     <CalmeRow label={t('integrations.allowSelfSigned')} info={t('integrations.allowSelfSignedHint')}>
-      <CalmeSwitch label={t('integrations.allowSelfSigned')} checked={allowSelfSigned} onChange={setAllowSelfSigned} />
+      <Switch label={t('integrations.allowSelfSigned')} checked={allowSelfSigned} onChange={setAllowSelfSigned} />
     </CalmeRow>
   );
   const connectionHint = relay
@@ -275,21 +280,19 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
         width={480}
         onClose={onClose}
         footer={<>
-          <button type="button" className="nd-btn" onClick={onClose} disabled={isSaving}>{t("Annuler")}</button>
-          <button type="button" className="nd-btn nd-btn-accent" disabled={isSaving || !name} aria-busy={isSaving} onClick={() => { void submit(); }}>{isSaving && <Loader2 size={14} className="nd-spin" aria-hidden="true" />}{isSaving ? t("Enregistrement…") : t(editing ? 'Enregistrer' : 'Ajouter')}</button>
+          <Button onClick={onClose} disabled={isSaving}>{t("Annuler")}</Button>
+          <Button variant="primary" busy={isSaving} disabled={!name} onClick={() => { void submit(); }}>{t(editing ? 'Enregistrer' : 'Ajouter')}</Button>
         </>}
       >
         <div className="ndc-field-inline">
-          <button type="button" className="ndc-icon-pick" aria-label={t("Choisir l’icône de l’hôte Docker")} title={t("Choisir l’icône de l’hôte Docker")} onClick={() => setIsPickerOpen(true)}>
-            <Emoji emoji={icon} />
-          </button>
+          <IconPickButton label={t("Choisir l’icône de l’hôte Docker")} onClick={() => setIsPickerOpen(true)}><Emoji emoji={icon} /></IconPickButton>
           <CalmeField label={t("Nom de l&apos;hôte")} htmlFor="docker-host-name">
             <input id="docker-host-name" className="nd-input" value={name} onChange={e => setName(e.target.value)} placeholder={t("Mon NAS")} />
           </CalmeField>
         </div>
         {!demoMode && (
           <CalmeField label={t('docker.connection')} info={connectionHint}>
-            <CalmeSegmented
+            <Segmented
               label={t('docker.connection')}
               value={connection}
               onChange={value => setConnection(value)}
@@ -379,7 +382,7 @@ export function ContainerLogs({ hostId, containerId, showSensitive, enabled, bac
 
   if (error) {
     const presentation = getDockerErrorPresentation(error);
-    return <div style={{ fontSize: '0.7rem', color: presentation.tone === 'warning' ? 'var(--nd-orange)' : 'var(--nd-red)', padding: 12 }}>{t(presentation.title)} — {t(presentation.hint)}</div>;
+    return <div style={{ font: 'var(--nd-type-detail)', color: presentation.tone === 'warning' ? 'var(--nd-orange)' : 'var(--nd-red)', padding: 12 }}>{t(presentation.title)} — {t(presentation.hint)}</div>;
   }
 
   return (
@@ -437,24 +440,14 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
           <div style={{ display: 'flex', gap: 6 }}>
             {isRunning ? (
               <>
-                <button className="nd-action-icon accent" onClick={() => onAction(detail.fullId, 'restart')} disabled={!!actionLoading} title={t("Redémarrer")}>
-                  <RotateCcw size={14} />
-                </button>
-                <button className="nd-action-icon danger" onClick={() => onAction(detail.fullId, 'stop')} disabled={!!actionLoading} title={t("Arrêter")}>
-                  <Square size={14} />
-                </button>
-                <button className="nd-action-icon danger" onClick={() => onAction(detail.fullId, 'remove')} disabled={!!actionLoading} title={t("Supprimer")}>
-                  <Trash2 size={14} />
-                </button>
+                <IconButton label={t("Redémarrer")} size="m" onClick={() => onAction(detail.fullId, 'restart')} disabled={!!actionLoading}><RotateCcw /></IconButton>
+                <IconButton label={t("Arrêter")} size="m" tone="danger" onClick={() => onAction(detail.fullId, 'stop')} disabled={!!actionLoading}><Square /></IconButton>
+                <IconButton label={t("Supprimer")} size="m" tone="danger" onClick={() => onAction(detail.fullId, 'remove')} disabled={!!actionLoading}><Trash2 /></IconButton>
               </>
             ) : (
               <>
-                <button className="nd-action-icon success" onClick={() => onAction(detail.fullId, 'start')} disabled={!!actionLoading} title={t("Démarrer")}>
-                  <Play size={14} />
-                </button>
-                <button className="nd-action-icon danger" onClick={() => onAction(detail.fullId, 'remove')} disabled={!!actionLoading} title={t("Supprimer")}>
-                  <Trash2 size={14} />
-                </button>
+                <IconButton label={t("Démarrer")} size="m" onClick={() => onAction(detail.fullId, 'start')} disabled={!!actionLoading}><Play /></IconButton>
+                <IconButton label={t("Supprimer")} size="m" tone="danger" onClick={() => onAction(detail.fullId, 'remove')} disabled={!!actionLoading}><Trash2 /></IconButton>
               </>
             )}
           </div>
@@ -462,33 +455,21 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
 
         {/* Stats */}
         {detail.stats && isRunning && (
-          <div className="nd-docker-stats-grid">
-            <div className="nd-docker-stat-card">
-              <div className="nd-docker-stat-value">{detail.stats.cpuPercent}%</div>
-              <div className="nd-docker-stat-label">CPU</div>
-            </div>
-            <div className="nd-docker-stat-card">
-              <div className="nd-docker-stat-value">{detail.stats.memPercent}%</div>
-              <div className="nd-docker-stat-label">{t("RAM (")}{formatBytes(detail.stats.memUsage)} / {formatBytes(detail.stats.memLimit)})</div>
-            </div>
-            <div className="nd-docker-stat-card">
-              <div className="nd-docker-stat-value">{formatBytes(detail.stats.netInput)}</div>
-              <div className="nd-docker-stat-label">{t("↓ Réseau (IN)")}</div>
-            </div>
-            <div className="nd-docker-stat-card">
-              <div className="nd-docker-stat-value">{formatBytes(detail.stats.netOutput)}</div>
-              <div className="nd-docker-stat-label">{t("↑ Réseau (OUT)")}</div>
-            </div>
-          </div>
+          <Figures className="is-tiles nd-docker-stats">
+            <Figure value={detail.stats.cpuPercent} unit="%" label="CPU" />
+            <Figure value={detail.stats.memPercent} unit="%" label={t('docker.stats.memory', { used: formatBytes(detail.stats.memUsage), limit: formatBytes(detail.stats.memLimit) })} />
+            <Figure value={formatBytes(detail.stats.netInput)} label={t("↓ Réseau (IN)")} />
+            <Figure value={formatBytes(detail.stats.netOutput)} label={t("↑ Réseau (OUT)")} />
+          </Figures>
         )}
 
         {/* Ports */}
         {detail.ports && detail.ports.length > 0 && (
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>{t("Ports")}</div>
+            <div className="nd-docker-detail-label">{t("Ports")}</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {condensePorts(detail.ports).map((p: any, i: number) => (
-                <span key={i} className="nd-port-pill" style={{ fontSize: '0.62rem' }}>
+                <span key={i} className="nd-port-pill">
                   {!showSensitive ? '***' : p.hostDisplay} → {!showSensitive ? '***' : p.containerDisplay}
                 </span>
               ))}
@@ -499,10 +480,10 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
         {/* Mounts */}
         {detail.mounts && detail.mounts.length > 0 && (
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>{t("Volumes")}</div>
+            <div className="nd-docker-detail-label">{t("Volumes")}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               {detail.mounts.map((m: any, i: number) => (
-                <div key={i} style={{ fontSize: '0.62rem', color: 'var(--nd-text-dimmed)', fontFamily: 'monospace', display: 'flex', gap: 6 }}>
+                <div key={i} style={{ font: 'var(--nd-type-code-small)', color: 'var(--nd-text-dimmed)', display: 'flex', gap: 6 }}>
                   <span style={{ color: 'var(--nd-text-muted)' }}>{!showSensitive ? '***' : m.source?.substring(0, 40)}</span>
                   <span>→</span>
                   <span style={{ color: 'var(--nd-accent)' }}>{!showSensitive ? '***' : m.destination}</span>
@@ -515,7 +496,7 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
 
         {/* Uptime */}
         {isRunning && detail.startedAt && (
-          <div style={{ fontSize: '0.62rem', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>
+          <div style={{ font: 'var(--nd-type-micro)', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>
             {t("Démarré il y a")} {formatUptime(detail.startedAt, t)}
           </div>
         )}

@@ -66,16 +66,6 @@ export function Ring({ value, size = 34, stroke = 3.5, tone, label }: { value: n
   );
 }
 
-/** A large figure with its unit and a small label above. */
-export function Figure({ label, value, unit, size = 'large', tone }: { label?: React.ReactNode; value: React.ReactNode; unit?: string; size?: 'xl' | 'large' | 'medium'; tone?: 'muted' | 'bad' }) {
-  return (
-    <span className={`ndw-mx-figure is-${size} ${tone ? `is-${tone}` : ''}`}>
-      {label && <span className="ndw-mx-label">{label}</span>}
-      <span className="ndw-mx-figure-line"><span className="ndw-mx-figure-value">{value}</span>{unit && <span className="ndw-mx-figure-unit">{unit}</span>}</span>
-    </span>
-  );
-}
-
 /** A smooth filled curve of values (oldest first), scaled to its own maximum; `ghost` a second, dashed line. */
 export function AreaChart({ values, ghost, height = 72, muted }: { values: number[]; ghost?: number[]; height?: number; muted?: boolean }) {
   const width = 600;
@@ -103,16 +93,6 @@ export function Bars({ values, height = 32 }: { values: number[]; height?: numbe
   return (
     <span className="ndw-mx-bars" style={{ height }} aria-hidden="true">
       {values.map((value, index) => <span key={index} className={value ? 'is-on' : ''} style={{ height: value ? `${Math.max(12, value / max * 100)}%` : 2 }} />)}
-    </span>
-  );
-}
-
-/** A figure over its label (tiles and summaries). */
-export function Stat({ value, label, tone }: { value: React.ReactNode; label: React.ReactNode; tone?: 'muted' | 'bad' | 'warn' }) {
-  return (
-    <span className={`ndw-mx-stat ${tone ? `is-${tone}` : ''}`}>
-      <span className="ndw-mx-stat-value">{value}</span>
-      <span className="ndw-mx-stat-label">{label}</span>
     </span>
   );
 }

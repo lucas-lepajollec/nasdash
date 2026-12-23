@@ -3,7 +3,8 @@ import { useConfig } from '@/hooks/useConfig';
 
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
-import { CalmeHeading, CalmeRow, CalmeSegmented } from '../../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../../shared/CalmeControls';
+import { Segmented } from '@/components/ui/Choices';
 
 /** Shared options of the service categories, wherever they are placed. */
 export function ServicesWidgetTab() {
@@ -16,7 +17,7 @@ export function ServicesWidgetTab() {
       <section className="ndc-set-block">
         <CalmeHeading>{t('settings.calme.pings')}</CalmeHeading>
         <CalmeRow label={t('settings.services.underName')} info={t('settings.services.underNameHint')}>
-          <CalmeSegmented
+          <Segmented
             label={t('settings.services.underName')}
             value={config?.settings?.showPingDetails ? 'ping' : 'address'}
             options={[
@@ -27,7 +28,7 @@ export function ServicesWidgetTab() {
           />
         </CalmeRow>
         <CalmeRow label={t('settings.calme.pingDots')} info={t("Choisissez sur quelles layouts afficher les icônes de statut réseau.")}>
-          <CalmeSegmented
+          <Segmented
             label={t('settings.calme.pingDots')}
             value={config?.settings?.pingIndicatorMode || 'all'}
             options={[

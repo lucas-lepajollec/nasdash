@@ -44,11 +44,14 @@ interface DockerWorkspaceValue extends DockerState {
   removingHostIds: string[];
   /** The page still has the former counters widget: the hosts widget leaves its counters to it. */
   summaryOnPage: boolean;
+  /** Which other Docker widgets the page has: without the hosts one, the containers choose their host themselves. */
+  hostsOnPage: boolean;
+  explorerOnPage: boolean;
 }
 
 const DockerWorkspaceContext = createContext<DockerWorkspaceValue | null>(null);
 
-export function DockerWorkspaceProvider({ enabled, summaryOnPage = false, children }: { enabled: boolean; summaryOnPage?: boolean; children: React.ReactNode }) {
+export function DockerWorkspaceProvider({ enabled, widgetTypes, children }: { enabled: boolean; /** The widgets shown on the page. */ widgetTypes: readonly string[]; children: React.ReactNode }) {
   const { t } = useI18n();
   const { config, refresh, showSecretSections, reorderDockerHosts } = useConfig();
   const hosts = useMemo(() => config?.dockerHosts || [], [config?.dockerHosts]);
@@ -130,7 +133,9 @@ export function DockerWorkspaceProvider({ enabled, summaryOnPage = false, childr
     requestHostRemoval: host => setPendingDeleteHost(host),
     moveHost,
     removingHostIds,
-    summaryOnPage,
+    summaryOnPage: widgetTypes.includes('docker-summary'),
+    hostsOnPage: widgetTypes.includes('docker-hosts'),
+    explorerOnPage: widgetTypes.includes('docker-explorer'),
   };
 
   const demoMode = config?.demoMode === true;
@@ -158,6 +163,7 @@ export function DockerWorkspaceProvider({ enabled, summaryOnPage = false, childr
             : pendingConfirm?.action === 'restart' ? t('Redémarrer')
               : t('Supprimer')
         }
+        tone={pendingConfirm?.action === 'restart' ? 'normal' : 'danger'}
         cancelLabel={t('Annuler')}
       />
       <ConfirmModal

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useConfig } from '@/hooks/useConfig';
 import { Pencil, Trash2, Plus } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import ConfirmModal from '../../../ConfirmModal';
 import { Device } from '@/lib/types';
 import { Emoji } from '../../../../shared/Emoji';
@@ -49,13 +50,13 @@ export function DevicesWidgetTab() {
           <div className="ndc-callout">
             <span className="ndc-callout-title">{t('integrations.noSourceTitle')}</span>
             <span className="ndc-callout-text">{t('integrations.noSourceText')}</span>
-            <button type="button" className="nd-btn nd-btn-accent" onClick={() => openIntegrations('monitoring')}>{t('integrations.openPage')}</button>
+            <Button variant="primary" onClick={() => openIntegrations('monitoring')}>{t('integrations.openPage')}</Button>
           </div>
         </section>
       )}
       <section className="ndc-set-block">
         <CalmeHeading info={t('integrations.machinesHint')} action={(
-          <button type="button" className="ndc-text-button" onClick={handleAddDevice}><Plus size={12} style={{ verticalAlign: -2 }} /> {t("Ajouter")}</button>
+          <Button variant="link" onClick={handleAddDevice}><Plus />{t("Ajouter")}</Button>
         )}>{t('settings.calme.devices')}</CalmeHeading>
         {devicesList.length === 0 && <div className="ndc-set-empty">{t("Aucun appareil connecté pour le moment. Cliquez sur &quot;Ajouter&quot; pour lier un serveur.")}</div>}
         {devicesList.map(dev => (
@@ -67,8 +68,8 @@ export function DevicesWidgetTab() {
             </span>
             <span className="ndc-tag">{sourceType(dev)}</span>
             <span style={{ display: 'flex', gap: 2 }}>
-              <button type="button" className="ndc-icon-button" onClick={() => handleEditDevice(dev)} title={t("Modifier les informations de connexion")} aria-label={t("Modifier les informations de connexion")}><Pencil size={13} /></button>
-              <button type="button" className="ndc-icon-button" onClick={() => setDeviceToDelete(dev)} title={t("Supprimer l'appareil de NasDash")} aria-label={t("Supprimer l'appareil de NasDash")}><Trash2 size={13} /></button>
+              <IconButton label={t("Modifier les informations de connexion")} size="m" onClick={() => handleEditDevice(dev)}><Pencil /></IconButton>
+              <IconButton label={t("Supprimer l'appareil de NasDash")} size="m" tone="danger" onClick={() => setDeviceToDelete(dev)}><Trash2 /></IconButton>
             </span>
           </div>
         ))}

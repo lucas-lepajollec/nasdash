@@ -5,11 +5,12 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { MusicAlbum, MusicTopResponse, MusicTrack } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, OrderedChoice, pick, useBoxWidth, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay } from '@/components/widgets/music/player';
+import { Segmented, Tabs } from '@/components/ui/Choices';
 
 type Page = 'albums' | 'tracks';
 const PAGES: readonly Page[] = ['albums', 'tracks'];
@@ -55,11 +56,7 @@ export default function CalmeMusicTop({ widgetId, settings = {}, editMode, isVis
               : (
                 <div className="ndw-mx-stack">
                   {pages.length > 1 && (
-                    <div className="ndw-mx-tabs" role="tablist" aria-label={title}>
-                      {pages.map(which => (
-                        <button key={which} type="button" role="tab" aria-selected={page === which} className={page === which ? 'is-on' : ''} onClick={() => setTab(which)}>{t(`widgets.music.top.${which}`)}</button>
-                      ))}
-                    </div>
+                    <Tabs label={title} value={page} options={pages.map(which => ({ value: which, label: t(`widgets.music.top.${which}`) }))} onChange={setTab} />
                   )}
                   {page === 'tracks'
                     ? <Ranked items={data.tracks ?? []} columns={columns} number={number} render={(track: MusicTrack, index) => ({
@@ -121,7 +118,7 @@ function TopSettings({ draft, change }: { draft: WidgetSettings; change: (patch:
     <>
       <MusicServerField draft={draft} change={change} />
       <CalmeField label={t('widgets.music.content')}>
-        <CalmeSegmented label={t('widgets.music.content')} value={content} options={CONTENTS.map(value => ({ value, label: t(value === 'pages' ? 'widgets.music.content.pages' : `widgets.music.top.${value}`) }))} onChange={value => change({ content: value === 'albums' ? null : value })} />
+        <Segmented label={t('widgets.music.content')} value={content} options={CONTENTS.map(value => ({ value, label: t(value === 'pages' ? 'widgets.music.content.pages' : `widgets.music.top.${value}`) }))} onChange={value => change({ content: value === 'albums' ? null : value })} />
       </CalmeField>
       {content === 'pages' && (
         <CalmeField label={t('widgets.music.pages')} info={t('widgets.music.pagesHint')}>

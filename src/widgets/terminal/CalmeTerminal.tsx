@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Power, RotateCcw } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { Device } from '@/lib/types';
 import { useConfig } from '@/hooks/useConfig';
@@ -107,7 +108,7 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
         <div className="ndc-callout ndw-terminal-empty">
           <span className="ndc-callout-title">{t('widgets.terminal.emptyTitle')}</span>
           <span className="ndc-callout-text">{t('widgets.terminal.emptyText')}</span>
-          <button type="button" className="nd-btn nd-btn-accent" onClick={openMachines}>{t('widgets.terminal.openMachines')}</button>
+          <Button variant="primary" onClick={openMachines}>{t('widgets.terminal.openMachines')}</Button>
         </div>
       </CalmeWidget>
     );
@@ -127,7 +128,7 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
       <div className={`ndw-terminal is-${background}`} style={{ '--ndw-terminal-height': `${height}px` } as React.CSSProperties}>
         <div className="ndw-terminal-bar" data-no-widget-drag>
           <CustomSelect
-            className="ndw-terminal-machine"
+            inline
             value={current.id}
             onChange={choose}
             ariaLabel={t('widgets.terminal.machine')}
@@ -137,13 +138,9 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
           <span className="ndw-terminal-spacer" />
           <AutoScrollSwitch checked={autoScroll} onChange={setAutoScroll} />
           {state.status === 'open' ? (
-            <button type="button" className="ndw-terminal-action" onClick={() => panes.current[current.id]?.close()} title={t('widgets.terminal.close')} aria-label={t('widgets.terminal.close')}>
-              <Power size={16} />
-            </button>
+            <IconButton label={t('widgets.terminal.close')} size="m" onClick={() => panes.current[current.id]?.close()}><Power /></IconButton>
           ) : state.status !== 'connecting' && (
-            <button type="button" className="ndw-terminal-action" onClick={() => panes.current[current.id]?.reconnect()} title={t('widgets.terminal.reconnect')} aria-label={t('widgets.terminal.reconnect')}>
-              <RotateCcw size={16} />
-            </button>
+            <IconButton label={t('widgets.terminal.reconnect')} size="m" onClick={() => panes.current[current.id]?.reconnect()}><RotateCcw /></IconButton>
           )}
         </div>
         <div className="ndw-terminal-body">
@@ -172,15 +169,15 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
                   <span className="ndw-terminal-notice-text">{t(state.message, { fingerprint: state.fingerprint ?? '' })}</span>
                   <span className="ndw-terminal-notice-actions">
                     {['hostKeyChanged', 'authFailed', 'notConfigured'].includes(state.code) && (
-                      <button type="button" className="nd-btn" onClick={() => setDeviceModal({ open: true, device: current })}>{t('widgets.terminal.machineSettings')}</button>
+                      <Button onClick={() => setDeviceModal({ open: true, device: current })}>{t('widgets.terminal.machineSettings')}</Button>
                     )}
-                    <button type="button" className="nd-btn nd-btn-accent" onClick={() => panes.current[current.id]?.reconnect()}>{t('widgets.terminal.retry')}</button>
+                    <Button variant="primary" onClick={() => panes.current[current.id]?.reconnect()}>{t('widgets.terminal.retry')}</Button>
                   </span>
                 </>
               ) : (
                 <>
                   <span className="ndw-terminal-notice-text">{t('widgets.terminal.endedText')}</span>
-                  <button type="button" className="nd-btn nd-btn-accent" onClick={() => panes.current[current.id]?.reconnect()}>{t('widgets.terminal.newSession')}</button>
+                  <Button variant="primary" onClick={() => panes.current[current.id]?.reconnect()}>{t('widgets.terminal.newSession')}</Button>
                 </>
               )}
             </div>

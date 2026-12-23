@@ -4,9 +4,10 @@ import React, { useEffect, useState } from 'react';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { WidgetSettings } from '@/lib/pages/types';
-import { CalmeRow, CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { pick, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { CalmeWidget } from '../calme';
+import { Segmented } from '@/components/ui/Choices';
 
 const DESIGNS = ['inherit', 'default', 'minimal', 'glow', 'split'] as const;
 const ALIGNS = ['left', 'center', 'right'] as const;
@@ -73,12 +74,12 @@ export default function CalmeClock({ editMode, isVisible = true, settings = {}, 
           {(draft, change) => (
             <>
             <CalmeRow label={t('widgets.clock.align')}>
-              <CalmeSegmented label={t('widgets.clock.align')} value={pick(draft.align, ALIGNS, 'left')}
+              <Segmented label={t('widgets.clock.align')} value={pick(draft.align, ALIGNS, 'left')}
                 options={ALIGNS.map(value => ({ value, label: t(`widgets.clock.align.${value}`) }))}
                 onChange={value => change({ align: value === 'left' ? null : value })} />
             </CalmeRow>
             <CalmeRow label={t('Design & Style')} stacked>
-              <CalmeSegmented label={t('Design & Style')} value={pick(draft.design, DESIGNS, 'inherit')}
+              <Segmented label={t('Design & Style')} value={pick(draft.design, DESIGNS, 'inherit')}
                 options={[{ value: 'inherit', label: t('widgets.styleInherit') }, { value: 'default', label: t('Défaut') }, { value: 'minimal', label: t('settings.calme.clockMinimal') }, { value: 'glow', label: t('settings.calme.clockAccent') }, { value: 'split', label: t('settings.calme.clockSplit') }]}
                 onChange={value => change({ design: value === 'inherit' ? null : value })} />
             </CalmeRow>

@@ -15,13 +15,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Terminal widget (administrators only): a shell on your machines over SSH, with a list to switch between them. Each machine keeps its shell while another is shown and after a page reload; a session ends with its shell, with its button, or after 15 minutes with nobody watching it. Terminal access is turned on in a machine's settings (address, port, user): NasDash signs in with its own Ed25519 key, created on first use and stored encrypted in the data directory (backups carry it), and shows the command that adds it to the account's `authorized_keys`; no password is stored or tried. The machine's fingerprint is trusted on the first connection (or by the dialog's test) and a different one is refused until it is forgotten in the machine's settings. Viewers never receive a machine's SSH address or account. The public demo's terminal is simulated in the browser and reaches no machine. A dot after each machine's name in the list shows the state of its session; its height is set with a slider, and an auto-scroll switch keeps the newest lines in view (scrolling up stops it).
 - Problem reports (administrators): `Ctrl + Alt + B`, or Settings → Help, prepares a file about a bug that comes and goes: the last three minutes of technical events (errors, failed or slow requests, layout shifts, clicks on which kind of element), the elements under the pointer, the ones the browser draws on their own surface, the browser and its graphics card, with a note and a screenshot if you add them. It is saved on your computer and sent nowhere; it holds no text from the page, and addresses are removed from error messages.
 - Terminals (the Terminal widget, a container's logs in the Docker explorer) have a background setting: the theme's surface (default) or a darker well.
-- Docker actions have three styles (list, solid buttons, icons) in the widget's settings, and their icon is chosen in the icon window like everywhere else.
+- Docker actions have three styles (list, buttons, icons) in the widget's settings, and their icon is chosen in the icon window like everywhere else.
 - The icon window can import a logo (bookmark links and Docker actions).
 - A magnet in edit mode: a widget dropped within 16 px of a side neighbour's edge lines up with it (tops first, then bottoms) or closes up under the widget above, with a thin line while dragging. A "Magnet" switch in the editing bar turns it off (remembered by the browser; not shown on phones and tablets, which reorder in a list).
 
 ### Changed
 
-- The Docker hosts widget picks its host from a list (edit mode keeps the chips to reorder, edit or remove hosts). A container's logs show an auto-scroll switch instead of a checkbox, in the monospace font of the terminal.
+- Every text of the interface follows one shared set of roles (`docs/DESIGN_SYSTEM.md`): the same kind of text now has the same font, size, weight, spacing and colour in every widget, dialog, setting, guide and on phones. One font for code and addresses, and fewer different inner corners.
+- The clock fits narrow widgets.
+- Every button comes from one set: the same action has the same look, size and place in widgets, dialogs, settings, the guide and on phones. A button that is working shows a spinner and cannot be pressed twice; one that cannot be used yet is dimmed; what is written on it is readable in every theme.
+- Appearance has an "Accent presence": discreet (main buttons, switches, links, charts), balanced (also what is chosen in the settings and windows, by default) or strong (also in widgets, play buttons and the field you type in). The arrow keys move inside a group. On phones a long row of choices takes a second line instead of being cut, and a wallpaper of yours can be deleted by touch.
+- Widgets share the same parts: a number always sits over what it is, a state is one dot before the name, bars, chart keys, tiles, covers and tags look the same, and lists are apart by space instead of lines. Notifications show a dot instead of a coloured edge.
+- Dialogs put each setting on one line, its name on the left and what sets it on the right, without lines or full-width bars: they are shorter and read faster.
+- One Containers widget replaces "Container list" and "Docker containers": a standard and a compact style, a number of rows, automatic scrolling, an optional search field, and its own host when the page has no Docker hosts widget. The ones already on your pages stay where they are, with their settings. The images and volumes sit on a surface with their title and search.
+- Docker actions show whether their containers run and are quiet tiles: a switch for the ones that toggle, a start or stop button for the others, which rests when there is nothing left to do. The buttons and icons displays follow, without blocks of accent colour.
+- Docker explorer: **Prune** removes every unused image or volume at once, after a window that lists them and the space it frees.
+- Containers and ports lists: rows are as wide as the search field above them, and a fade replaces the scrollbar that covered them.
+- One search field and one field look in the whole interface, light themes included.
+- Red is kept for what takes something away: starting a server, updating containers or approving a request are confirmed with the main colour.
+- The icon of a machine is chosen in the icon window, like those of pages and categories.
+- Secondary text is easier to read in every theme, in the theme's own tones.
+- Widget and category titles take the same height, so blocks side by side start on the same line; the Fleet widget's rows start at the same distance from the edge as other widgets.
+- The Docker hosts widget picks its host from a list, in edit mode too, where the one shown can be moved, edited or removed. The terminal's machine and the download client are chosen the same way. A container's logs show an auto-scroll switch instead of a checkbox, in the monospace font of the terminal.
 - Lists no longer light up their border when clicked; the keyboard still shows where focus is. Every switch has the same size (the edit bar's magnet was smaller).
 
 - Settings → Users and access: what a viewer may see is ticked in two lists instead of bubbles. Pages are the dashboard's real pages, in menu order with their icons; widgets are grouped by kind, searchable, with a count, and shared permissions say which widgets they open. Everything ticked is saved as no restriction, so pages and widgets added later are open too.
@@ -40,6 +55,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- With a background blur, a widget no longer shows a straight cut, lighter on one side, when the pointer goes from one widget to another.
+- The pause menu of the ad blocking widget no longer goes under the next widget.
+- Docker images and volumes use NasDash's own boxes, filled in light themes too, and their headings are translated in every language.
+- The timer's durations are readable in light themes.
+- The accent colours in Appearance are back to their full size.
+- Custom API: text and dates shown as gauges no longer spill out of their ring.
+- On phones, the machines of the Fleet widget show their whole name above their measures.
 - A widget that fails no longer takes the whole dashboard down: it shows a short message with "Try again" and the others stay. If the dashboard itself fails, a page in the interface language says so and offers to reload.
 - A damaged `services.json`, `topology.json` or `calendar.json` is copied next to the original (`<name>.corrupt-<date>`) before an empty one takes its place; it used to be erased by the next saved setting. A file that can be neither read nor copied is never written over. Saved files are flushed to the disk before they replace the previous ones, so a power cut does not leave a half-written file.
 - Saved passwords, keys and tokens survive a changed encryption key (`NASDASH_JWT_SECRET`, `encryption.key`): they were erased by the next saved setting; they are now kept encrypted and read again once the previous key is back. The log says how many are concerned.

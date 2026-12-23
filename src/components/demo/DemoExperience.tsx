@@ -10,6 +10,8 @@ import { useConfig } from '@/hooks/useConfig';
 import { LIGHT_THEMES } from '@/lib/themes';
 import { requestProductTour } from '@/components/welcome/ProductTour';
 import '../../app/demo.css';
+import { Button, IconButton } from '@/components/ui/Button';
+import { Choices } from '@/components/ui/Choices';
 
 const INTRO_KEY = 'lh-demo-intro-seen';
 /**
@@ -119,14 +121,9 @@ export default function DemoExperience() {
   return createPortal(
     <>
       <div className={`nd-demo-chip${isGuideOpen ? ' is-hidden' : ''}`}>
-        <button type="button" onClick={() => setGuideOpen(true)} className="nd-demo-chip-open" aria-label={t('demo.info')}>
-          <span>{t('demo.chip')}</span>
-          <CircleHelp size={14} aria-hidden="true" />
-        </button>
+        <Button variant="quiet" size="s" onClick={() => setGuideOpen(true)} aria-label={t('demo.info')}>{t('demo.chip')}<CircleHelp /></Button>
         <span className="nd-demo-chip-sep" aria-hidden="true" />
-        <button type="button" onClick={() => { void resetDemo(); }} className="nd-demo-chip-reset" aria-label={t('demo.resetAria')} title={t('demo.reset')}>
-          <RotateCcw size={14} aria-hidden="true" />
-        </button>
+        <IconButton label={t('demo.resetAria')} title={t('demo.reset')} size="m" round onClick={() => { void resetDemo(); }}><RotateCcw /></IconButton>
       </div>
 
       <p className="sr-only" aria-live="polite">{announcement}</p>
@@ -162,27 +159,33 @@ export default function DemoExperience() {
 
           <section className="nd-demo-looks" aria-labelledby="nd-demo-looks-title">
             <h3 id="nd-demo-looks-title" className="nd-demo-label">{t('demo.looks')}</h3>
-            <div className="nd-demo-look-list" role="radiogroup" aria-labelledby="nd-demo-looks-title" aria-describedby="nd-demo-looks-note">
-              {DEMO_LOOKS.map(look => (
-                <button key={look.id} type="button" role="radio" aria-checked={currentLook?.id === look.id} className="nd-demo-look" onClick={() => tryLook(look)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a small static thumbnail */}
-                  <img src={`/demo/looks/${look.id}.webp`} alt="" width={120} height={75} style={{ borderRadius: Math.min(look.radius, 14) }} />
-                  <span>{look.name}</span>
-                </button>
-              ))}
-            </div>
+            <Choices
+              label={t('demo.looks')}
+              frame="picture"
+              min={90}
+              className="nd-demo-look-list"
+              value={currentLook?.id}
+              onChange={id => { const look = DEMO_LOOKS.find(item => item.id === id); if (look) tryLook(look); }}
+              options={DEMO_LOOKS.map(look => ({
+                value: look.id,
+                name: look.name,
+                radius: Math.min(look.radius, 14),
+                // eslint-disable-next-line @next/next/no-img-element -- a small static thumbnail
+                preview: <img src={`/demo/looks/${look.id}.webp`} alt="" width={120} height={75} />,
+              }))}
+            />
             <p id="nd-demo-looks-note" className="nd-demo-note">{t('demo.looksNote')}</p>
           </section>
 
           <div className="nd-demo-footer">
             <nav className="nd-demo-links" aria-label={t('demo.public')}>
-              <a className="ndc-text-button" href={`${LINKS.site}${language === 'en' ? '' : `/${language}`}`} target="_blank" rel="noreferrer">{t('demo.site')}</a>
-              <a className="ndc-text-button" href={`${LINKS.docs}/${language}/docs`} target="_blank" rel="noreferrer">{t('demo.docs')}</a>
-              <a className="ndc-text-button" href={LINKS.source} target="_blank" rel="noreferrer">{t('demo.source')}</a>
+              <Button variant="link" href={`${LINKS.site}${language === 'en' ? '' : `/${language}`}`} target="_blank" rel="noreferrer">{t('demo.site')}</Button>
+              <Button variant="link" href={`${LINKS.docs}/${language}/docs`} target="_blank" rel="noreferrer">{t('demo.docs')}</Button>
+              <Button variant="link" href={LINKS.source} target="_blank" rel="noreferrer">{t('demo.source')}</Button>
             </nav>
             <div className="nd-demo-actions">
-              <button type="button" className="nd-btn" onClick={closeGuide}>{t('demo.explore')}</button>
-              <button type="button" className="nd-btn nd-btn-accent" onClick={startTour}>{t('demo.tour')}</button>
+              <Button onClick={closeGuide}>{t('demo.explore')}</Button>
+              <Button variant="primary" onClick={startTour}>{t('demo.tour')}</Button>
             </div>
           </div>
         </div>

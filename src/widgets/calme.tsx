@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowUpToLine, Eye, EyeOff } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 
@@ -40,17 +41,9 @@ export function WidgetTitleVisibility({ shown }: { shown: boolean }) {
   if (!context?.setVisible) return null;
   const label = shown ? t('pages.widget.hideTitle') : t('pages.widget.showTitle');
   return (
-    <button
-      type="button"
-      className={`ndc-title-eye ${shown ? '' : 'is-off'}`}
-      aria-pressed={!shown}
-      aria-label={label}
-      title={label}
-      data-no-widget-drag
-      onClick={event => { event.stopPropagation(); context.setVisible?.(!shown); }}
-    >
-      {shown ? <Eye size={12} aria-hidden="true" /> : <EyeOff size={12} aria-hidden="true" />}
-    </button>
+    <IconButton label={label} size="xs" className="ndc-title-eye" data-no-widget-drag onClick={event => { event.stopPropagation(); context.setVisible?.(!shown); }}>
+      {shown ? <Eye /> : <EyeOff />}
+    </IconButton>
   );
 }
 
@@ -61,17 +54,9 @@ export function WidgetTitlePlacement({ inside }: { inside: boolean }) {
   if (!context?.setInside) return null;
   const label = inside ? t('pages.widget.titleAbove') : t('pages.widget.titleInside');
   return (
-    <button
-      type="button"
-      className="ndc-title-eye ndc-title-place"
-      aria-pressed={inside}
-      aria-label={label}
-      title={label}
-      data-no-widget-drag
-      onClick={event => { event.stopPropagation(); context.setInside?.(!inside); }}
-    >
-      {inside ? <ArrowUpToLine size={12} aria-hidden="true" /> : <ArrowDownToLine size={12} aria-hidden="true" />}
-    </button>
+    <IconButton label={label} size="xs" className="ndc-title-eye ndc-title-place" data-no-widget-drag onClick={event => { event.stopPropagation(); context.setInside?.(!inside); }}>
+      {inside ? <ArrowUpToLine /> : <ArrowDownToLine />}
+    </IconButton>
   );
 }
 

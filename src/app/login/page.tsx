@@ -6,6 +6,7 @@ import { Copy, Check } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { normalizeSetupCode, WelcomeShell, useSetupStatus } from '@/components/welcome/WelcomeShell';
 import '../welcome.css';
+import { Button, IconButton } from '@/components/ui/Button';
 
 export default function LoginPage() {
   return (
@@ -21,7 +22,7 @@ function LoginFallback() {
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--nd-bg)' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
         <div style={{ width: 36, height: 36, borderRadius: '50%', border: '3px solid var(--nd-card-border)', borderTopColor: 'var(--nd-accent)', animation: 'spin 0.8s linear infinite' }} />
-        <span style={{ fontSize: '0.75rem', color: 'var(--nd-text-muted)' }}>{t('Chargement…')}</span>
+        <span style={{ font: 'var(--nd-type-note)', color: 'var(--nd-text-muted)' }}>{t('Chargement…')}</span>
       </div>
     </div>
   );
@@ -114,9 +115,7 @@ function LoginForm() {
   if (checkingSession || !setup) return <LoginFallback />;
 
   const submit = (label: string) => (
-    <button type="submit" className="nd-btn nd-btn-accent is-block" disabled={loading}>
-      {loading ? <span className="ndw-spinner" aria-hidden="true" /> : label}
-    </button>
+    <Button variant="primary" className="is-block" busy={loading} type="submit">{label}</Button>
   );
 
   if (setup.pending) {
@@ -149,7 +148,7 @@ function LoginForm() {
     <WelcomeShell wallpaper={setup.wallpaper} mobileWallpaper={setup.mobileWallpaper} theme={setup.theme} mode={setup.mode} glass={setup.glass} font={setup.font}>
       <form className="ndw-surface ndw-card" onSubmit={handleSubmit} noValidate>
         <div>
-          <span className="ndc-settings-crumb">nasdash</span>
+          <span className="ndc-settings-crumb">NasDash</span>
           <h1 className="ndc-settings-title">{t('welcome.signIn.title')}</h1>
           <p className="ndc-settings-desc">{t('welcome.signIn.lead')}</p>
         </div>
@@ -163,7 +162,7 @@ function LoginForm() {
         <div className="ndw-field">
           <div className="ndw-label-row">
             <label className="ndw-label" htmlFor="login-password">{t('Mot de passe')}</label>
-            <button type="button" className="ndc-text-button" aria-expanded={forgotten} onClick={() => setForgotten(open => !open)}>{t('welcome.signIn.forgotten')}</button>
+            <Button variant="link" aria-expanded={forgotten} onClick={() => setForgotten(open => !open)}>{t('welcome.signIn.forgotten')}</Button>
           </div>
           <input id="login-password" type="password" className="nd-input" value={password} onChange={e => setPassword(e.target.value)}
             autoComplete="current-password" disabled={loading} />
@@ -190,9 +189,7 @@ function CopyCommand({ command }: { command: string }) {
   return (
     <div className="ndw-command">
       <code>{command}</code>
-      <button type="button" className="ndc-icon-button" onClick={() => void copy()} aria-label={t('welcome.copyCommand')} title={t('welcome.copyCommand')}>
-        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-      </button>
+      <IconButton label={t('welcome.copyCommand')} size="m" onClick={() => void copy()}>{copied ? <Check /> : <Copy />}</IconButton>
     </div>
   );
 }

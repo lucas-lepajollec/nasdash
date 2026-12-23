@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { latestInstance } from '@/integrations/instances';
@@ -26,7 +27,7 @@ export function TailscaleWidgetTab() {
           label={connection ? connection.name : t('integrations.notConnected')}
           value={connection ? t('integrations.vpnUsed') : t('integrations.vpnMissing')}
         >
-          <button type="button" className="nd-btn nd-btn-accent" onClick={() => openIntegrations('vpn')}>{t('integrations.openPage')}</button>
+          <Button variant="primary" onClick={() => openIntegrations('vpn')}>{t('integrations.openPage')}</Button>
         </CalmeRow>
       </section>
     </div>

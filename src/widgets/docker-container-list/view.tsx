@@ -1,6 +1,6 @@
-import { DockerContainerListWidget } from '@/components/widgets/docker/DockerPageWidgets';
+import { ContainersWidget } from '@/components/widgets/docker/ContainersWidget';
 import type { WidgetViewProps } from '../types';
 
 export default function DockerContainerListView({ instance, editMode, searchQuery, onUpdateSettings }: WidgetViewProps) {
-  return <DockerContainerListWidget editMode={editMode} searchQuery={searchQuery} settings={instance.settings} onUpdateSettings={onUpdateSettings} />;
+  return <ContainersWidget editMode={editMode} searchQuery={searchQuery} settings={instance.settings} onUpdateSettings={onUpdateSettings} />;
 }

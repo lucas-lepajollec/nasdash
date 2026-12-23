@@ -2,16 +2,20 @@
 
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { demoFetch } from '@/lib/demoTransport';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { DOWNLOAD_CLIENT_TYPES, type DownloadClientStatus, type DownloadsResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
 import { CalmeWidget } from '../calme';
 import { bounded, DataError, useRelativeTime, useShowMore, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
-import { AreaChart, Figure, Ring } from '@/components/widgets/media/visual';
+import { AreaChart, Ring } from '@/components/widgets/media/visual';
 import { ArrSetup, chosenSources, FailuresNote, SourcesField, useByteFormat, useConnections, useEta } from '@/components/widgets/media/arr';
+import { Switch } from '@/components/ui/Checks';
+import { Figure, Figures } from '@/components/ui/Parts';
+import CustomSelect from '@/components/shared/CustomSelect';
 
 /** Speed samples kept per client for the curve (one per refresh, 3 s apart: three minutes). */
 const SAMPLES = 60;
@@ -59,7 +63,7 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
                 <CalmeSlider label={t('widgets.arr.items')} value={bounded(draft.items, 0, 10, 5)} min={0} max={10} step={1} onChange={value => change({ items: value })} onCommit={value => change({ items: value })} format={String} />
               </CalmeRow>
               <CalmeRow label={t('widgets.arr.chart')}>
-                <CalmeSwitch label={t('widgets.arr.chart')} checked={draft.chart !== false} onChange={on => change({ chart: on ? null : false })} />
+                <Switch label={t('widgets.arr.chart')} checked={draft.chart !== false} onChange={on => change({ chart: on ? null : false })} />
               </CalmeRow>
             </>
           )}
@@ -74,15 +78,17 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
                   <div className="ndw-mx-stack">
                     <header className="ndw-mx-head">
                       <IntegrationLogo id={client.type} size={20} bare />
-                      <span className="ndw-mx-title">{client.name}</span>
                       {clients.length > 1
-                        ? <CalmeSegmented label={t('widgets.arr.client')} value={client.id} options={clients.map(item => ({ value: item.id, label: item.name }))} onChange={setChosen} />
-                        : <span className="ndw-mx-meta is-quiet">{state(client, t)}</span>}
+                        ? <CustomSelect inline ariaLabel={t('widgets.arr.client')} value={client.id} options={clients.map(item => ({ value: item.id, label: item.name }))} onChange={setChosen} />
+                        : <span className="ndw-mx-title">{client.name}</span>}
+                      <span className="ndw-mx-meta is-quiet">{state(client, t)}</span>
                       {client.canControl && (
-                        <button type="button" className="ndc-icon-button" disabled={busy !== null} onClick={() => void act(client.id, client.clientPaused ? 'resume' : 'pause')}
-                          aria-label={t(client.clientPaused ? 'widgets.arr.resumeAll' : 'widgets.arr.pauseAll')} title={t(client.clientPaused ? 'widgets.arr.resumeAll' : 'widgets.arr.pauseAll')}>
-                          {busy === client.id ? <span className="nd-spinner" style={{ width: 12, height: 12 }} aria-hidden="true" /> : client.clientPaused ? <Play size={13} /> : <Pause size={13} />}
-                        </button>
+                        <IconButton
+                          label={t(client.clientPaused ? 'widgets.arr.resumeAll' : 'widgets.arr.pauseAll')}
+                          busy={busy === client.id}
+                          disabled={busy !== null}
+                          onClick={() => void act(client.id, client.clientPaused ? 'resume' : 'pause')}
+                        >{client.clientPaused ? <Play /> : <Pause />}</IconButton>
                       )}
                     </header>
                     {failed && <p className="ndw-note ndw-down">{t(failed)}</p>}
@@ -129,7 +135,7 @@ function Client({ client, samples, chart, count, busy, onAct }: { client: Downlo
   const itemControl = client.canControl && !(client.clientPaused && (client.type === 'sabnzbd' || client.type === 'nzbget'));
   return (
     <>
-      <div className="ndw-mx-figures">
+      <Figures>
         {rest && !client.sessionDownloaded && !client.items.length ? (
           <span className="ndw-mx-empty">
             <span className="ndw-mx-calm">{t('widgets.arr.nothingDownloading')}</span>
@@ -137,20 +143,20 @@ function Client({ client, samples, chart, count, busy, onAct }: { client: Downlo
           </span>
         ) : rest && received ? (
           <>
-            <Figure size="xl" label={t('widgets.arr.received')} value={received.number} unit={received.unit} />
-            {sent && <Figure size="medium" tone="muted" label={t('widgets.arr.sent')} value={sent.number} unit={sent.unit} />}
+            <Figure size="l" label={t('widgets.arr.received')} value={received.number} unit={received.unit} />
+            {sent && <Figure tone="muted" label={t('widgets.arr.sent')} value={sent.number} unit={sent.unit} />}
           </>
         ) : (
           <>
-            <Figure size="xl" label={<><ArrowDown size={11} aria-hidden="true" />{t('widgets.arr.download')}</>} value={down.value} unit={down.unit} />
-            {up && <Figure size="medium" tone="muted" label={<><ArrowUp size={11} aria-hidden="true" />{t('widgets.arr.upload')}</>} value={up.value} unit={up.unit} />}
+            <Figure size="l" label={t('widgets.arr.download')} value={down.value} unit={down.unit} />
+            {up && <Figure tone="muted" label={t('widgets.arr.upload')} value={up.value} unit={up.unit} />}
           </>
         )}
         <span className="ndw-mx-figures-end">
           {rest && !!client.sessionDownloaded && <span className="ndw-mx-meta">{[`${down.value} ${down.unit}`, up ? `↑ ${up.value} ${up.unit}` : ''].filter(Boolean).join(' · ')}</span>}
           {client.freeBytes !== undefined && <span className="ndw-mx-meta">{t('widgets.arr.free', { size: bytes.size(client.freeBytes) })}</span>}
         </span>
-      </div>
+      </Figures>
       {chart && samples.length >= 4 && <AreaChart values={samples.map(([value]) => value)} ghost={samples.map(([, value]) => value)} muted={rest} />}
       {counts.length > 0 && <span className="ndw-mx-meta">{counts.join(' · ')}</span>}
       {items.length > 0 && (
@@ -164,10 +170,12 @@ function Client({ client, samples, chart, count, busy, onAct }: { client: Downlo
               </span>
               <span className="ndw-media-time">{item.state === 'downloading' ? eta(item.etaMs) : t(`widgets.arr.state.${item.state}`)}</span>
               {itemControl && (
-                <button type="button" className="ndc-icon-button ndw-mx-dl-action" disabled={busy !== null} onClick={() => onAct(item.state === 'paused' ? 'resume' : 'pause', item.id)}
-                  aria-label={t(item.state === 'paused' ? 'widgets.arr.resumeOne' : 'widgets.arr.pauseOne', { name: item.name })} title={t(item.state === 'paused' ? 'widgets.arr.resumeOne' : 'widgets.arr.pauseOne', { name: item.name })}>
-                  {busy === item.id ? <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" /> : item.state === 'paused' ? <Play size={12} /> : <Pause size={12} />}
-                </button>
+                <IconButton
+                  label={t(item.state === 'paused' ? 'widgets.arr.resumeOne' : 'widgets.arr.pauseOne', { name: item.name })}
+                  busy={busy === item.id}
+                  disabled={busy !== null}
+                  onClick={() => onAct(item.state === 'paused' ? 'resume' : 'pause', item.id)}
+                >{item.state === 'paused' ? <Play /> : <Pause />}</IconButton>
               )}
             </li>
           ))}

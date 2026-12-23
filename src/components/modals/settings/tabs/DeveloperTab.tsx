@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { ExternalLink, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { CUSTOM_CSS_MAX_LENGTH, isCustomCssSafeMode } from '@/lib/sanitizeCss';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeHeading, CalmeRow, CalmeSwitch } from '../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../shared/CalmeControls';
+import { Switch } from '@/components/ui/Checks';
 
 export function DeveloperTab() {
   const { t, locale, language } = useI18n();
@@ -33,13 +35,13 @@ export function DeveloperTab() {
       <section className="ndc-set-block">
         <CalmeHeading>{t('settings.calme.performance')}</CalmeHeading>
         <CalmeRow label={t("Activer le Performance Monitor")} info={t("Désactivé par défaut pour économiser les ressources client.")}>
-          <CalmeSwitch label={t("Activer le Performance Monitor")} checked={!!config?.settings?.enablePerfMonitor} onChange={async (val) => { await updateConfig({ enablePerfMonitor: val }); }} />
+          <Switch label={t("Activer le Performance Monitor")} checked={!!config?.settings?.enablePerfMonitor} onChange={async (val) => { await updateConfig({ enablePerfMonitor: val }); }} />
         </CalmeRow>
       </section>
       <section className="ndc-set-block">
         <CalmeHeading
           info={t("Personnalisez l&apos;interface avec les variables publiques NasDash. Les scripts, imports distants et URL dangereuses sont neutralisés.")}
-          action={<a className="ndc-text-button" href={`https://docs.nasdash.lucas-homelab.fr/${language}/docs/developers/custom-css`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>{t("Guide et exemples")} <ExternalLink size={11} style={{ verticalAlign: -1 }} /></a>}
+          action={<Button variant="link" href={`https://docs.nasdash.lucas-homelab.fr/${language}/docs/developers/custom-css`} target="_blank" rel="noreferrer">{t("Guide et exemples")}<ExternalLink /></Button>}
         >{t("Custom CSS")}</CalmeHeading>
         {customCssSafeMode && (
           <div role="status" className="ndc-set-row-hint" style={{ marginBottom: 8 }}>
@@ -66,8 +68,8 @@ export function DeveloperTab() {
             </span>
           </span>
           <span style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="nd-btn" onClick={handleResetCss} disabled={cssSaveStatus === 'saving' || customCss.length === 0}><RotateCcw size={12} /> {t("Réinitialiser")}</button>
-            <button type="button" className="nd-btn nd-btn-accent" onClick={handleSaveCss} disabled={cssSaveStatus === 'saving'}>{t("Appliquer le CSS")}</button>
+            <Button onClick={handleResetCss} disabled={cssSaveStatus === 'saving' || customCss.length === 0}><RotateCcw />{t("Réinitialiser")}</Button>
+            <Button variant="primary" onClick={handleSaveCss} disabled={cssSaveStatus === 'saving'}>{t("Appliquer le CSS")}</Button>
           </span>
         </div>
       </section>

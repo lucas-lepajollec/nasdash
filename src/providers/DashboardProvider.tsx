@@ -220,6 +220,9 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('nd-theme', 'dark');
     }
 
+    // How far the accent goes (tokens.css).
+    document.body.setAttribute('data-accent', config.settings?.accentPresence ?? 'balanced');
+
     // Outlines and background blur of surfaces (Appearance).
     if (config.settings?.hideOutlines) document.body.setAttribute('data-outlines', 'off');
     else document.body.removeAttribute('data-outlines');
@@ -281,10 +284,10 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       }
       const encodedFont = encodeURIComponent(activeFont);
       linkEl.href = `https://fonts.googleapis.com/css2?family=${encodedFont}:wght@300;400;500;600;700;800&display=swap`;
-      document.body.style.fontFamily = `"${activeFont}", sans-serif`;
+      document.body.style.setProperty('--nd-font-ui', `"${activeFont}", sans-serif`);
     } else {
       if (linkEl) linkEl.remove();
-      document.body.style.fontFamily = '';
+      document.body.style.removeProperty('--nd-font-ui');
     }
   }, [config, isMobile]);
 

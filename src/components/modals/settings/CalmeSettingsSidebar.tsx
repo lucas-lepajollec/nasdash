@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WIDGET_CATALOG } from '@/lib/widgets/catalog';
 import { SETTINGS_INDEX } from './searchIndex';
+import { SearchField } from '@/components/ui/SearchField';
 
 export interface CalmeSettingsSection {
   id: string;
@@ -136,24 +138,17 @@ export function CalmeSettingsSidebar({ sections, currentTab, setActiveTab, onClo
   return (
     <nav className="nd-settings-sidebar ndc-settings-nav" aria-label={t('Paramètres NasDash')}>
       <div className="ndc-settings-nav-top">
-        <label className="ndc-settings-search">
-          <Search size={14} aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={event => setQuery(event.target.value)}
-            onKeyDown={event => {
-              if (event.key !== 'Enter') return;
-              if (shown[0]) setActiveTab(shown[0].id);
-              else if (options[0]) openOption(options[0]);
-            }}
-            placeholder={t('settings.calme.search')}
-            aria-label={t('settings.calme.search')}
-          />
-        </label>
-        <button type="button" className="ndc-icon-button nd-settings-sidebar-close-btn" onClick={onClose} aria-label={t('settings.calme.close')}>
-          <X size={16} />
-        </button>
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          onKeyDown={event => {
+            if (event.key !== 'Enter') return;
+            if (shown[0]) setActiveTab(shown[0].id);
+            else if (options[0]) openOption(options[0]);
+          }}
+          label={t('settings.calme.search')}
+        />
+        <IconButton label={t('settings.calme.close')} size="m" className="nd-settings-sidebar-close-btn" onClick={onClose}><X /></IconButton>
       </div>
       <div className="ndc-settings-nav-groups">
         {groups.map(group => (

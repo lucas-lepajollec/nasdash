@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeInfo } from '@/components/modals/settings/shared/CalmeControls';
 
@@ -44,7 +45,7 @@ export function CalmeDialog({ dialogRef, label, title, subtitle, onClose, childr
           <h2>{title}</h2>
           {subtitle && <p>{subtitle}</p>}
         </div>
-        <button type="button" className="ndc-icon-button" onClick={onClose} aria-label={t('Fermer')}><X size={16} /></button>
+        <IconButton label={t('Fermer')} size="m" onClick={onClose}><X /></IconButton>
       </header>
       <div className="ndc-dialog-body">{children}</div>
       <footer className="ndc-dialog-foot">
@@ -62,15 +63,5 @@ export function CalmeField({ label, info, children, htmlFor }: { label: React.Re
       <label className="ndc-field-label" htmlFor={htmlFor}>{label}{info && <CalmeInfo text={info} />}</label>
       {children}
     </div>
-  );
-}
-
-/** A check row (checkbox look) for multiple choices in a list. */
-export function CalmeCheckRow({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" role="checkbox" aria-checked={checked} className="ndc-check-row" onClick={onChange}>
-      <span className={`ndc-checkbox ${checked ? 'is-on' : ''}`} aria-hidden="true" />
-      {children}
-    </button>
   );
 }

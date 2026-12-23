@@ -19,6 +19,8 @@ A test checks that every definition has its folder, its view and a line in
 3. Add one line in `definitions.ts` and one in `views.ts`.
 4. Add the name and description in `src/i18n/messages.ts` (English, French, Spanish, German and Italian).
 
+Its text, and every other part covered so far, follows [the design system](../../docs/DESIGN_SYSTEM.md).
+
 It then appears in the widget library, can be placed, moved and resized in
 its formats on every page, and follows the access rules of its definition.
 

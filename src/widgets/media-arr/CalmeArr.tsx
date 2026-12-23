@@ -2,16 +2,20 @@
 
 import React, { useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { ARR_TYPES, type ArrAppStatus, type ArrStatusResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { DataError, pick, useFitGrid, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { ArrSetup, chosenSources, SourcesField, useByteFormat, useConnections } from '@/components/widgets/media/arr';
-import { Stat, Track } from '@/components/widgets/media/visual';
+import { Track } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 type Layout = 'tiles' | 'rows';
 const LAYOUTS: readonly Layout[] = ['tiles', 'rows'];
@@ -44,11 +48,11 @@ export default function CalmeArr({ widgetId, settings, editMode, isVisible, onUp
             <>
               <SourcesField connections={connections} draft={draft} change={change} />
               <CalmeField label={t('widgets.display')}>
-                <CalmeSegmented label={t('widgets.display')} value={pick(draft.layout, LAYOUTS, 'tiles')} options={LAYOUTS.map(value => ({ value, label: t(`widgets.arr.layout.${value}`) }))} onChange={value => change({ layout: value === 'tiles' ? null : value })} />
+                <Segmented label={t('widgets.display')} value={pick(draft.layout, LAYOUTS, 'tiles')} options={LAYOUTS.map(value => ({ value, label: t(`widgets.arr.layout.${value}`) }))} onChange={value => change({ layout: value === 'tiles' ? null : value })} />
               </CalmeField>
               {(['figures', 'disks', 'health'] as const).map(part => (
                 <CalmeRow key={part} label={t(`widgets.arr.part.${part}`)} info={part === 'disks' ? t('widgets.arr.part.disksHint') : undefined}>
-                  <CalmeSwitch label={t(`widgets.arr.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
+                  <Switch label={t(`widgets.arr.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
                 </CalmeRow>
               ))}
             </>
@@ -100,9 +104,9 @@ function AppTile({ app, parts }: { app: ArrAppStatus; parts: Parts }) {
         <span className={`ndw-mx-state ${state.tone === 'ok' ? '' : `is-${state.tone}`}`}>{state.word}</span>
       </header>
       {parts.figures && app.online && (
-        <div className="ndw-mx-statrow">
-          {figures.map(([label, value, alarm]) => value !== undefined && <Stat key={label} value={number.format(value)} label={label} tone={value === 0 ? 'muted' : alarm ? 'bad' : undefined} />)}
-        </div>
+        <Figures>
+          {figures.map(([label, value, alarm]) => value !== undefined && <Figure key={label} value={number.format(value)} label={label} tone={value === 0 ? 'muted' : alarm ? 'bad' : undefined} />)}
+        </Figures>
       )}
       {parts.disks && !!app.roots?.length && <Roots roots={app.roots} />}
       {parts.health && app.health.length > 0 && <Health app={app} tone={state.tone} />}
@@ -160,9 +164,8 @@ function Health({ app, tone }: { app: ArrAppStatus; tone: 'ok' | 'warn' | 'bad' 
   const [open, setOpen] = useState(false);
   return (
     <div className="ndw-mx-health">
-      <button type="button" className={`ndw-mx-health-toggle is-${tone}`} onClick={() => setOpen(!open)} aria-expanded={open}>
-        {t('widgets.arr.healthCount', { count: app.health.length })}<ChevronDown size={12} className={open ? 'is-open' : ''} />
-      </button>
+      <Button variant="link" size="s" className={`ndw-mx-health-toggle is-${tone}`} onClick={() =>setOpen(!open)} aria-expanded={open}>
+        {t('widgets.arr.healthCount', { count: app.health.length })}<ChevronDown className={open ? 'is-open' : ''} /></Button>
       {open && (
         <ul className="ndw-mx-health-list">
           {app.health.map((item, index) => <li key={index} className={`is-${item.level}`}>{item.message}</li>)}

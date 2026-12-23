@@ -2,12 +2,14 @@
 
 import React, { useState } from 'react';
 import { Check, Plus, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { CalmeWidget } from '../calme';
+import { Checkbox, Switch } from '@/components/ui/Checks';
 
 export type TodoItem = { id: string; text: string; done: boolean };
 export const TODO_MAX = 100;
@@ -54,10 +56,10 @@ export default function CalmeTodo({ settings, editMode, onUpdateSettings }: { se
           {(draft, change) => (
             <>
               <CalmeRow label={t('widgets.todo.hideDone')}>
-                <CalmeSwitch label={t('widgets.todo.hideDone')} checked={draft.hideDone === true} onChange={on => change({ hideDone: on || null })} />
+                <Switch label={t('widgets.todo.hideDone')} checked={draft.hideDone === true} onChange={on => change({ hideDone: on || null })} />
               </CalmeRow>
               <CalmeRow label={t('widgets.todo.clearDone')}>
-                <button type="button" className="nd-btn nd-btn-compact" disabled={!todoItems(draft.items).some(item => item.done)} onClick={() => change({ items: todoItems(draft.items).filter(item => !item.done) })}>{t('widgets.todo.clearDoneAction')}</button>
+                <Button size="s" disabled={!todoItems(draft.items).some(item => item.done)} onClick={() => change({ items: todoItems(draft.items).filter(item => !item.done) })}>{t('widgets.todo.clearDoneAction')}</Button>
               </CalmeRow>
             </>
           )}
@@ -69,16 +71,11 @@ export default function CalmeTodo({ settings, editMode, onUpdateSettings }: { se
           <ul className="ndw-todo-list">
             {shown.map(item => (
               <li key={item.id} className={item.done ? 'is-done' : ''}>
-                <button type="button" className="ndw-todo-check" role="checkbox" aria-checked={item.done} disabled={!admin} data-no-widget-drag
-                  aria-label={item.text} onClick={() => save(items.map(entry => entry.id === item.id ? { ...entry, done: !entry.done } : entry))}>
-                  {item.done && <Check size={11} aria-hidden="true" />}
-                </button>
+                <Checkbox checked={item.done} disabled={!admin} data-no-widget-drag aria-label={item.text}
+                  onChange={() => save(items.map(entry => entry.id === item.id ? { ...entry, done: !entry.done } : entry))} />
                 <span className="ndw-todo-text">{item.text}</span>
                 {admin && (
-                  <button type="button" className="ndw-todo-remove" data-no-widget-drag aria-label={t('widgets.todo.remove', { text: item.text })} title={t('widgets.todo.remove', { text: item.text })}
-                    onClick={() => save(items.filter(entry => entry.id !== item.id))}>
-                    <X size={11} aria-hidden="true" />
-                  </button>
+                  <IconButton label={t('widgets.todo.remove', { text: item.text })} size="xs" tone="danger" className="ndw-todo-remove" data-no-widget-drag onClick={() => save(items.filter(entry => entry.id !== item.id))}><X /></IconButton>
                 )}
               </li>
             ))}
@@ -88,9 +85,7 @@ export default function CalmeTodo({ settings, editMode, onUpdateSettings }: { se
         {admin && items.length < TODO_MAX && (
           <form className="ndw-todo-add" onSubmit={event => { event.preventDefault(); add(); }} data-no-widget-drag>
             {/* The + adds the task, like Enter. */}
-            <button type="submit" className="ndw-todo-add-button" disabled={!text.trim()} aria-label={t('widgets.todo.add')} title={t('widgets.todo.add')}>
-              <Plus size={13} aria-hidden="true" />
-            </button>
+            <IconButton label={t('widgets.todo.add')} type="submit" size="xs" disabled={!text.trim()}><Plus /></IconButton>
             <input value={text} maxLength={TODO_TEXT_MAX} placeholder={t('widgets.todo.add')} aria-label={t('widgets.todo.add')} onChange={event => setText(event.target.value)} />
           </form>
         )}

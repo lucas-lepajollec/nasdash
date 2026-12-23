@@ -2,17 +2,20 @@
 
 import React, { useEffect, useState } from 'react';
 import { Pause, Play, Search, SkipBack, SkipForward, X } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MusicNowPlayingResponse, MusicSearchResponse, MusicTrack } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { demoFetch } from '@/lib/demoTransport';
-import { CalmeRow, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { bounded, DataError, useBoxWidth, useRelativeTime, useShowMore, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { clock } from '@/components/widgets/media/shared';
 import { Backdrop, Track } from '@/components/widgets/media/visual';
 import { AlbumCard, Cover, MusicServerField, MusicSetup, PlaybackSetting, useMusicConnection } from '@/components/widgets/music/shared';
 import { musicPlayer, PlayButton, useCanPlay, useMusicPlayer } from '@/components/widgets/music/player';
+import { Switch } from '@/components/ui/Checks';
+import { SearchField } from '@/components/ui/SearchField';
 
 /** Time played since the server read the sessions; bounded, so a clock gap between machines cannot run away. */
 const MAX_DRIFT = 15_000;
@@ -68,7 +71,7 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
               <MusicServerField draft={draft} change={change} />
               {(['search', 'next'] as const).map(part => (
                 <CalmeRow key={part} label={t(`widgets.music.${part}`)}>
-                  <CalmeSwitch label={t(`widgets.music.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
+                  <Switch label={t(`widgets.music.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
                 </CalmeRow>
               ))}
               <CalmeRow label={t('widgets.music.recentCount')}>
@@ -76,7 +79,7 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
               </CalmeRow>
               <PlaybackSetting draft={draft} change={change} />
               <CalmeRow label={t('widgets.media.showUsers')} info={t('widgets.media.showUsersHint')}>
-                <CalmeSwitch label={t('widgets.media.showUsers')} checked={draft.showUsers === true} onChange={on => change({ showUsers: on || null })} />
+                <Switch label={t('widgets.media.showUsers')} checked={draft.showUsers === true} onChange={on => change({ showUsers: on || null })} />
               </CalmeRow>
             </>
           )}
@@ -107,12 +110,12 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
                           <span className="ndw-media-time">{clock(player.durationMs)}</span>
                         </span>
                         <span className="ndw-music-controls">
-                          <button type="button" className="ndc-icon-button" onClick={() => musicPlayer.previous()} aria-label={t('widgets.music.previous')} title={t('widgets.music.previous')}><SkipBack size={14} /></button>
-                          <button type="button" className="ndw-music-play is-large is-on" onClick={() => musicPlayer.toggle()} aria-label={t(player.playing ? 'widgets.music.pause' : 'widgets.music.play')} title={t(player.playing ? 'widgets.music.pause' : 'widgets.music.play')}>
-                            {player.loading ? <span className="nd-spinner" aria-hidden="true" /> : player.playing ? <Pause size={16} /> : <Play size={16} />}
-                          </button>
-                          <button type="button" className="ndc-icon-button" disabled={player.index >= player.queue.length - 1} onClick={() => musicPlayer.next()} aria-label={t('widgets.music.nextTrack')} title={t('widgets.music.nextTrack')}><SkipForward size={14} /></button>
-                          <button type="button" className="ndc-icon-button" onClick={() => musicPlayer.stop()} aria-label={t('widgets.music.stop')} title={t('widgets.music.stop')}><X size={14} /></button>
+                          <IconButton label={t('widgets.music.previous')} onClick={() => musicPlayer.previous()}><SkipBack /></IconButton>
+                          <IconButton label={t(player.playing ? 'widgets.music.pause' : 'widgets.music.play')} variant="solid" size="l" round className="ndw-music-play" onClick={() => musicPlayer.toggle()}>
+                            {player.loading ? <span className="nd-spinner" aria-hidden="true" /> : player.playing ? <Pause /> : <Play />}
+                          </IconButton>
+                          <IconButton label={t('widgets.music.nextTrack')} disabled={player.index >= player.queue.length - 1} onClick={() => musicPlayer.next()}><SkipForward /></IconButton>
+                          <IconButton label={t('widgets.music.stop')} onClick={() => musicPlayer.stop()}><X /></IconButton>
                         </span>
                       </span>
                       {settings.next !== false && player.index < player.queue.length - 1 && (
@@ -143,10 +146,13 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
                           {session.canControl && (
                             <span className="ndw-music-controls">
                               {(['previous', 'playpause', 'next'] as const).map(action => (
-                                <button key={action} type="button" className="ndc-icon-button" disabled={busy !== null} onClick={() => void control(session.id, action)}
-                                  aria-label={t(`widgets.music.remote.${action}`)} title={t(`widgets.music.remote.${action}`)}>
-                                  {busy === `${session.id}:${action}` ? <span className="nd-spinner" aria-hidden="true" /> : action === 'previous' ? <SkipBack size={13} /> : action === 'next' ? <SkipForward size={13} /> : paused ? <Play size={13} /> : <Pause size={13} />}
-                                </button>
+                                <IconButton
+                                  label={t(`widgets.music.remote.${action}`)}
+                                  busy={busy === `${session.id}:${action}`}
+                                  key={action}
+                                  disabled={busy !== null}
+                                  onClick={() => void control(session.id, action)}
+                                >{action === 'previous' ? <SkipBack /> : action === 'next' ? <SkipForward /> : paused ? <Play /> : <Pause />}</IconButton>
                               ))}
                             </span>
                           )}
@@ -221,16 +227,14 @@ function MusicSearch({ widgetId }: { widgetId: string }) {
   };
   const empty = result && !result.tracks.length && !result.albums.length && !result.playlists.length;
   if (!open) return (
-    <button type="button" className="ndw-music-search-toggle" onClick={() => setOpen(true)} aria-label={t('widgets.music.search')} title={t('widgets.music.search')}><Search size={15} /></button>
+    <IconButton label={t('widgets.music.search')} size="m" className="ndw-music-search-toggle" onClick={() => setOpen(true)}><Search /></IconButton>
   );
   return (
     <div className="ndw-mx-section">
       {/* NasDash's own search field, at the width of the widget. */}
-      <form className="nd-search ndw-music-searchbar" onSubmit={event => { event.preventDefault(); void run(); }}>
-        <Search size={13} className="nd-search-icon" aria-hidden="true" />
-        <input type="text" autoFocus value={query} onChange={event => { setQuery(event.target.value); if (!event.target.value) setResult(null); }} onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); setResult(null); setQuery(''); } }} placeholder={t('widgets.music.searchPlaceholder')} aria-label={t('widgets.music.search')} maxLength={80} />
-        {searching && <span className="nd-spinner ndw-music-searchbar-spin" aria-hidden="true" />}
-        <button type="button" className="ndw-music-searchbar-close" onClick={() => { setResult(null); setQuery(''); setOpen(false); }} aria-label={t('widgets.music.clearSearch')} title={t('widgets.music.clearSearch')}><X size={13} /></button>
+      <form onSubmit={event => { event.preventDefault(); void run(); }}>
+        <SearchField size="s" autoFocus value={query} busy={searching} maxLength={80} label={t('widgets.music.search')} placeholder={t('widgets.music.searchPlaceholder')}
+          onChange={value => { setQuery(value); if (!value) setResult(null); }} onClear={() => { setResult(null); setQuery(''); setOpen(false); }} />
       </form>
       {failed && <p className="ndw-note ndw-down">{t('widgets.music.error.search')}</p>}
       {empty && <p className="ndw-note">{t('widgets.music.noResult')}</p>}

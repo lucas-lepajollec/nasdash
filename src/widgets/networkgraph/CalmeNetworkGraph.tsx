@@ -85,7 +85,7 @@ export default function CalmeNetworkGraph({ editMode, isVisible = true }: { edit
                 <ReferenceLine y={average} stroke="var(--nd-text-dimmed)" strokeOpacity={0.45} strokeDasharray="2 5" />
                 <Tooltip
                   cursor={{ stroke: 'var(--nd-card-hover-border)', strokeWidth: 1 }}
-                  contentStyle={{ background: 'var(--nd-bg-surface)', border: '1px solid var(--nd-card-hover-border)', borderRadius: 6, fontSize: '0.72rem', padding: '6px 10px', boxShadow: 'none' }}
+                  contentStyle={{ background: 'var(--nd-bg-surface)', border: '1px solid var(--nd-card-hover-border)', borderRadius: 6, font: 'var(--nd-type-detail)', padding: '6px 10px', boxShadow: 'none' }}
                   itemStyle={{ color: 'var(--nd-text)' }}
                   labelStyle={{ color: 'var(--nd-text-dimmed)', marginBottom: 2 }}
                   formatter={(value) => [`${value} ms`, '']}

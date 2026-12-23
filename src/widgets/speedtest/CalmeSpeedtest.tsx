@@ -2,14 +2,18 @@
 
 import React from 'react';
 import { ArrowDown, ArrowUp, Gauge, Play } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { SpeedtestResult, SpeedtestSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useRelativeTime } from '@/components/widgets/content/kit';
-import { AreaChart, Figure } from '@/components/widgets/media/visual';
+import { AreaChart } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const STYLES = ['full', 'compact'] as const;
 const UNITS = ['bits', 'bytes'] as const;
@@ -39,26 +43,26 @@ export default function CalmeSpeedtest(props: { widgetId: string; settings: Widg
         return (
           <>
             <CalmeRow label={t('widgets.display')}>
-              <CalmeSegmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.speedtest.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
+              <Segmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.speedtest.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
             </CalmeRow>
             <CalmeRow label={t('widgets.speedtest.unit')}>
-              <CalmeSegmented label={t('widgets.speedtest.unit')} value={pick(draft.unit, UNITS, 'bits')} options={UNITS.map(value => ({ value, label: value === 'bits' ? 'Mbit/s' : 'MB/s' }))} onChange={value => change({ unit: value === 'bits' ? null : value })} />
+              <Segmented label={t('widgets.speedtest.unit')} value={pick(draft.unit, UNITS, 'bits')} options={UNITS.map(value => ({ value, label: value === 'bits' ? 'Mbit/s' : 'MB/s' }))} onChange={value => change({ unit: value === 'bits' ? null : value })} />
             </CalmeRow>
             {!compact && (
               <>
                 <CalmeRow label={t('widgets.speedtest.chart')}>
-                  <CalmeSegmented label={t('widgets.speedtest.chart')} value={pick(draft.chart === false ? 'none' : draft.chart, CHARTS, 'speed')} options={CHARTS.map(value => ({ value, label: t(`widgets.speedtest.chart.${value}`) }))} onChange={value => change({ chart: value === 'speed' ? null : value })} />
+                  <Segmented label={t('widgets.speedtest.chart')} value={pick(draft.chart === false ? 'none' : draft.chart, CHARTS, 'speed')} options={CHARTS.map(value => ({ value, label: t(`widgets.speedtest.chart.${value}`) }))} onChange={value => change({ chart: value === 'speed' ? null : value })} />
                 </CalmeRow>
                 {pick(draft.chart === false ? 'none' : draft.chart, CHARTS, 'speed') !== 'none' && (
                   <CalmeRow label={t('widgets.speedtest.count')}>
-                    <CalmeSegmented label={t('widgets.speedtest.count')} value={pick(String(draft.count ?? '25'), COUNTS, '25')} options={COUNTS.map(value => ({ value, label: value }))} onChange={value => change({ count: value === '25' ? null : Number(value) })} />
+                    <Segmented label={t('widgets.speedtest.count')} value={pick(String(draft.count ?? '25'), COUNTS, '25')} options={COUNTS.map(value => ({ value, label: value }))} onChange={value => change({ count: value === '25' ? null : Number(value) })} />
                   </CalmeRow>
                 )}
                 <CalmeRow label={t('widgets.speedtest.showJitter')}>
-                  <CalmeSwitch label={t('widgets.speedtest.showJitter')} checked={draft.jitter === true} onChange={on => change({ jitter: on || null })} />
+                  <Switch label={t('widgets.speedtest.showJitter')} checked={draft.jitter === true} onChange={on => change({ jitter: on || null })} />
                 </CalmeRow>
                 <CalmeRow label={t('widgets.speedtest.showServer')}>
-                  <CalmeSwitch label={t('widgets.speedtest.showServer')} checked={draft.server !== false} onChange={on => change({ server: on ? null : false })} />
+                  <Switch label={t('widgets.speedtest.showServer')} checked={draft.server !== false} onChange={on => change({ server: on ? null : false })} />
                 </CalmeRow>
               </>
             )}
@@ -91,9 +95,7 @@ function Speedtest({ data, tools, settings }: { data: SpeedtestSummary; tools: K
   const history = data.history.slice(-count);
   const series = (pickValue: (result: SpeedtestResult) => number) => history.map(pickValue);
   const run = data.canControl && (
-    <button type="button" className="ndc-icon-button" disabled={running} onClick={() => void tools.run('run')} aria-label={t('widgets.speedtest.run')} title={t('widgets.speedtest.run')}>
-      {running ? <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" /> : <Play size={12} />}
-    </button>
+    <IconButton label={t('widgets.speedtest.run')} busy={running} onClick={() => void tools.run('run')}><Play /></IconButton>
   );
   const state = (
     <span className={`ndw-kit-state ${latest?.failed ? 'is-bad' : running ? 'is-pending' : ''}`}>
@@ -120,12 +122,12 @@ function Speedtest({ data, tools, settings }: { data: SpeedtestSummary; tools: K
     <div className="ndw-kit ndw-speed">
       <div className="ndw-kit-head">{state}{run}</div>
       {!latest ? <span className="ndw-media-sub">{t('widgets.speedtest.none')}</span> : !latest.failed && (
-        <div className="ndw-mx-figures is-wrap">
-          <Figure size="large" label={t('widgets.speedtest.download')} value={down} unit={downUnit} />
-          <Figure size="large" label={t('widgets.speedtest.upload')} value={up} unit={upUnit} />
-          <Figure size="medium" tone="muted" label={t('widgets.speedtest.ping')} value={number(latest.pingMs)} unit="ms" />
-          {settings.jitter === true && latest.jitterMs !== undefined && <Figure size="medium" tone="muted" label={t('widgets.speedtest.jitter')} value={number(latest.jitterMs)} unit="ms" />}
-        </div>
+        <Figures>
+          <Figure size="l" label={t('widgets.speedtest.download')} value={down} unit={downUnit} />
+          <Figure size="l" label={t('widgets.speedtest.upload')} value={up} unit={upUnit} />
+          <Figure tone="muted" label={t('widgets.speedtest.ping')} value={number(latest.pingMs)} unit="ms" />
+          {settings.jitter === true && latest.jitterMs !== undefined && <Figure tone="muted" label={t('widgets.speedtest.jitter')} value={number(latest.jitterMs)} unit="ms" />}
+        </Figures>
       )}
       {share && latest && !latest.failed && <span className="ndw-media-sub">{t('widgets.speedtest.ofPlan', { share, plan: lineSpeed(plan!, unit, locale).join(' ') })}</span>}
       {chart !== 'none' && history.length > 1 && (

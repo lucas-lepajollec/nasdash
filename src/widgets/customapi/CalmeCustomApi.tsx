@@ -123,8 +123,10 @@ export function CustomApiBody({ data, display, fields, settings }: { data: Custo
           const shown = format(field, value);
           return (
             <div key={field.id} className="ndw-api-gauge">
-              {/* The ring names its value inside. */}
-              <RingGauge percent={shareOf(field, value)} color={tone ? TONE_COLOR[tone] : 'var(--nd-accent)'} label={field.label} size={92} text={shown.text} unit={shown.unit} />
+              {/* The ring names its value inside; words and dates have no share of a whole to draw, and would not fit in it. */}
+              {typeof value === 'number' && shown.text.length <= 6
+                ? <RingGauge percent={shareOf(field, value)} color={tone ? TONE_COLOR[tone] : 'var(--nd-accent)'} label={field.label} size={92} text={shown.text} unit={shown.unit} />
+                : <><Value field={field} value={value} format={format} compact /><span className="ndw-api-label">{field.label}</span></>}
             </div>
           );
         })}

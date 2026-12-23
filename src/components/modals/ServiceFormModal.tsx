@@ -3,13 +3,16 @@
 import { useEffect, useState } from 'react';
 import { Service } from '@/lib/types';
 import { X, Upload, Trash2 } from 'lucide-react';
+import { FilePick } from '@/components/ui/FilePick';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { demoFetch } from '@/lib/demoTransport';
 import { hasProxy, nameFor, type ServedName } from '@/lib/proxyNames';
+import { Switch } from '@/components/ui/Checks';
 
 
 interface ServiceFormModalProps {
@@ -68,21 +71,18 @@ export default function ServiceFormModal({ service, categoryId, onClose, onSave,
   const logoField = (label: string, value: string, setValue: (v: string) => void, upload: (file: File) => Promise<void>, detachLabel: string) => (
     <CalmeField label={label}>
       <div className="ndc-logo-field">
-        <span className="ndc-icon-pick ndc-logo-preview" aria-hidden="true">
+        <span className="nd-icon-pick ndc-logo-preview" aria-hidden="true">
           {value ? <img src={value} alt="" /> : <Upload size={14} />}
         </span>
         <input className="nd-input" value={value} onChange={(e) => setValue(e.target.value)} placeholder="https://cdn.example/logo.svg" aria-label={label} />
         {!demoMode && (
-          <label className="nd-btn" style={{ cursor: 'pointer' }}>
-            <Upload size={12} /> {t("Upload")}
-            <input type="file" accept="image/*" hidden onChange={async (e) => { const file = e.target.files?.[0]; if (file) await upload(file); e.target.value = ''; }} />
-          </label>
+          <FilePick accept="image/*" onFiles={([file]) => void upload(file)}>
+            {open => <Button onClick={open}><Upload />{t("Upload")}</Button>}
+          </FilePick>
         )}
-        {value && <button type="button" className="ndc-icon-button" title={detachLabel} aria-label={detachLabel} onClick={() => setValue('')}><X size={14} /></button>}
+        {value && <IconButton label={detachLabel} size="m" onClick={() => setValue('')}><X /></IconButton>}
         {value.startsWith('/api/logos/') && (
-          <button type="button" className="ndc-icon-button ndc-icon-danger" title={t("Supprimer définitivement le fichier du serveur")} aria-label={t("Supprimer définitivement le fichier du serveur")} onClick={() => deleteLogoFile(value, () => setValue(''))}>
-            <Trash2 size={13} />
-          </button>
+          <IconButton label={t("Supprimer définitivement le fichier du serveur")} size="m" tone="danger" onClick={() => deleteLogoFile(value, () => setValue(''))}><Trash2 /></IconButton>
         )}
       </div>
     </CalmeField>
@@ -97,13 +97,11 @@ export default function ServiceFormModal({ service, categoryId, onClose, onSave,
         subtitle={demoMode ? t("Ce formulaire modifie uniquement votre session de démo. Utilisez des URL fictives : NasDash ne doit recevoir ici aucune adresse privée ni information personnelle.") : undefined}
         onClose={onClose}
         danger={service && onDelete && (
-          <button type="button" className="nd-btn ndc-danger-ghost" onClick={() => onDelete(service.id)}><Trash2 size={12} /> {t("Supprimer")}</button>
+          <Button variant="danger-quiet" onClick={() => onDelete(service.id)}><Trash2 />{t("Supprimer")}</Button>
         )}
         footer={<>
-          <button type="button" className="nd-btn" onClick={onClose}>{t("Annuler")}</button>
-          <button type="button" className="nd-btn nd-btn-accent" onClick={handleSubmit} disabled={isSaving || !name.trim()}>
-            {isSaving ? t("Enregistrement…") : service ? t("Enregistrer") : t("Ajouter")}
-          </button>
+          <Button onClick={onClose}>{t("Annuler")}</Button>
+          <Button variant="primary" onClick={handleSubmit} busy={isSaving} disabled={!name.trim()}>{service ? t("Enregistrer") : t("Ajouter")}</Button>
         </>}
       >
         <CalmeField label={t("Nom")} htmlFor="service-name">
@@ -119,11 +117,11 @@ export default function ServiceFormModal({ service, categoryId, onClose, onSave,
           <CalmeField label={t('service.proxy.url')} info={t('service.proxy.urlInfo')} htmlFor="service-url3">
             <input id="service-url3" type={!showSensitive ? "password" : "text"} className="nd-input" value={proxyUrl} onChange={(e) => setProxyUrl(e.target.value)} placeholder="https://media.home.arpa" />
             {proxied.found && sameAddress(proxied.found.url, proxyUrl) === false && (
-              <button type="button" className="nd-btn nd-btn-compact ndc-proxy-suggestion" onClick={() => setProxyUrl(proxied.found!.url)}>{t('service.proxy.use', { url: showSensitive ? proxied.found.host : '•••', name: proxied.found.proxy })}</button>
+              <Button size="s" className="ndc-proxy-suggestion" onClick={() => setProxyUrl(proxied.found!.url)}>{t('service.proxy.use', { url: showSensitive ? proxied.found.host : '•••', name: proxied.found.proxy })}</Button>
             )}
           </CalmeField>
           <CalmeRow label={t('service.proxy.first')} info={t('service.proxy.firstInfo')}>
-            <CalmeSwitch label={t('service.proxy.first')} checked={proxyFirst && !!proxyUrl.trim()} disabled={!proxyUrl.trim()} onChange={setProxyFirst} />
+            <Switch label={t('service.proxy.first')} checked={proxyFirst && !!proxyUrl.trim()} disabled={!proxyUrl.trim()} onChange={setProxyFirst} />
           </CalmeRow>
         </>)}
         {logoField(t("Logo"), logo, setLogo, async file => setLogo(await onUploadLogo(file)), t("Détacher le logo du service"))}

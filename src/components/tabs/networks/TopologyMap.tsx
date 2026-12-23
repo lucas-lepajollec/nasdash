@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Link2, Plus, Sparkles } from 'lucide-react';
+import { IconPickButton } from '@/components/ui/IconPickButton';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { NetworkNode, NetworkGroup, NetworkConnection, NetworkTopology } from '@/lib/types';
 import ConfirmModal from '../../modals/ConfirmModal';
@@ -9,9 +11,11 @@ import CustomSelect from '../../shared/CustomSelect';
 import { Emoji } from '../../shared/Emoji';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeCheckRow, CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { TopologyCanvas } from './TopologyCanvas';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 interface TopologyMapProps {
   editMode: boolean;
@@ -643,10 +647,10 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
         {/* Edit tools live in the map, in edit mode only (no longer in the page header). */}
         {editMode && (
           <div className="ndc-map-edit" role="toolbar" aria-label={t('topology.edit.tools')}>
-            <button type="button" className="nd-btn nd-btn-compact" onClick={() => window.dispatchEvent(new Event('networkActionAddNode'))}><Plus size={12} />{t('topology.edit.node')}</button>
-            <button type="button" className="nd-btn nd-btn-compact" onClick={() => window.dispatchEvent(new Event('networkActionAddGroup'))}><Plus size={12} />{t('topology.edit.group')}</button>
-            <button type="button" className="nd-btn nd-btn-compact" disabled={topology.nodes.length < 2} onClick={() => window.dispatchEvent(new Event('networkActionAddLink'))}><Link2 size={12} />{t('topology.edit.link')}</button>
-            <button type="button" className="nd-btn nd-btn-compact" onClick={() => { setAutoImportGroupCategories(true); setShowAutoImportModal(true); }}><Sparkles size={12} />{t('topology.edit.generate')}</button>
+            <Button size="s" onClick={() => window.dispatchEvent(new Event('networkActionAddNode'))}><Plus />{t('topology.edit.node')}</Button>
+            <Button size="s" onClick={() => window.dispatchEvent(new Event('networkActionAddGroup'))}><Plus />{t('topology.edit.group')}</Button>
+            <Button size="s" disabled={topology.nodes.length < 2} onClick={() => window.dispatchEvent(new Event('networkActionAddLink'))}><Link2 />{t('topology.edit.link')}</Button>
+            <Button size="s" onClick={() => { setAutoImportGroupCategories(true); setShowAutoImportModal(true); }}><Sparkles />{t('topology.edit.generate')}</Button>
           </div>
         )}
 
@@ -715,23 +719,21 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
             title={editingNode ? t("Modifier le nœud") : t('topology.calme.newNode')}
             onClose={() => editingNode ? setEditingNode(null) : setShowAddNode(false)}
             danger={editingNode && (
-              <button type="button" className="nd-btn ndc-danger-ghost" onClick={() => { setPendingDeleteNode(editingNode); setEditingNode(null); }}>{t("Supprimer")}</button>
+              <Button variant="danger-quiet" onClick={() => { setPendingDeleteNode(editingNode); setEditingNode(null); }}>{t("Supprimer")}</Button>
             )}
             footer={<>
-              <button type="button" className="nd-btn" onClick={() => editingNode ? setEditingNode(null) : setShowAddNode(false)}>{t("Annuler")}</button>
-              <button type="button" className="nd-btn nd-btn-accent" onClick={handleCreateNode}>{editingNode ? t("Enregistrer") : t("Ajouter")}</button>
+              <Button onClick={() => editingNode ? setEditingNode(null) : setShowAddNode(false)}>{t("Annuler")}</Button>
+              <Button variant="primary" onClick={handleCreateNode}>{editingNode ? t("Enregistrer") : t("Ajouter")}</Button>
             </>}
           >
             <div className="ndc-field-inline">
-              <button type="button" className="ndc-icon-pick" onClick={() => setShowIconPicker(true)} title={t("Choisir une icône")} aria-label={t("Choisir une icône")}>
-                <Emoji emoji={nodeIcon || '📦'} />
-              </button>
+              <IconPickButton label={t("Choisir une icône")} onClick={() => setShowIconPicker(true)}><Emoji emoji={nodeIcon || '📦'} /></IconPickButton>
               <CalmeField label={t("Nom du Nœud")} htmlFor="topology-node-name">
                 <input id="topology-node-name" className="nd-input" value={nodeName} onChange={e => setNodeName(e.target.value)} placeholder={t("Ex: Proxmox Hypervisor, DNS local...")} />
               </CalmeField>
             </div>
             <CalmeField label={t("Type / Catégorie")}>
-              <CalmeSegmented label={t("Type / Catégorie")} value={nodeType} onChange={(val) => setNodeType(val)} options={[
+              <Segmented label={t("Type / Catégorie")} value={nodeType} onChange={(val) => setNodeType(val)} options={[
                   { value: 'infra', label: t('topology.calme.infra') },
                   { value: 'device', label: t('topology.calme.machines') },
                   { value: 'netsvc', label: t('topology.calme.network') },
@@ -815,18 +817,18 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
             title={editingGroup ? t("Modifier le groupe") : t("Créer un groupe de nœuds")}
             onClose={() => editingGroup ? setEditingGroup(null) : setShowAddGroup(false)}
             danger={editingGroup && (
-              <button type="button" className="nd-btn ndc-danger-ghost" onClick={() => { setPendingDeleteGroup(editingGroup); setEditingGroup(null); }}>{t("Supprimer")}</button>
+              <Button variant="danger-quiet" onClick={() => { setPendingDeleteGroup(editingGroup); setEditingGroup(null); }}>{t("Supprimer")}</Button>
             )}
             footer={<>
-              <button type="button" className="nd-btn" onClick={() => editingGroup ? setEditingGroup(null) : setShowAddGroup(false)}>{t("Annuler")}</button>
-              <button type="button" className="nd-btn nd-btn-accent" onClick={handleCreateGroup}>{editingGroup ? t("Enregistrer") : t("Créer")}</button>
+              <Button onClick={() => editingGroup ? setEditingGroup(null) : setShowAddGroup(false)}>{t("Annuler")}</Button>
+              <Button variant="primary" onClick={handleCreateGroup}>{editingGroup ? t("Enregistrer") : t("Créer")}</Button>
             </>}
           >
             <CalmeField label={t("Nom du groupe")} htmlFor="topology-group-name">
               <input id="topology-group-name" className="nd-input" value={groupName} onChange={e => setGroupName(e.target.value)} placeholder={t("Ex: Grappe PVE, Cluster Docker...")} />
             </CalmeField>
             <CalmeField label={t("Colonne / Catégorie cible")}>
-              <CalmeSegmented label={t("Colonne / Catégorie cible")} value={groupType} onChange={(val) => { setGroupType(val); setSelectedNodeIds([]); }} options={[
+              <Segmented label={t("Colonne / Catégorie cible")} value={groupType} onChange={(val) => { setGroupType(val); setSelectedNodeIds([]); }} options={[
                   { value: 'infra', label: t('topology.calme.infra') },
                   { value: 'device', label: t('topology.calme.machines') },
                   { value: 'netsvc', label: t('topology.calme.network') },
@@ -838,15 +840,15 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
                 {topology.nodes.filter(n => n.type === groupType).length === 0
                   ? <div className="ndc-set-empty">{t("Aucun nœud dans cette catégorie")}</div>
                   : topology.nodes.filter(n => n.type === groupType).map(n => (
-                    <CalmeCheckRow key={n.id} checked={selectedNodeIds.includes(n.id)} onChange={() => setSelectedNodeIds(prev => prev.includes(n.id) ? prev.filter(id => id !== n.id) : [...prev, n.id])}>
+                    <CheckRow key={n.id} checked={selectedNodeIds.includes(n.id)} onChange={() => setSelectedNodeIds(prev => prev.includes(n.id) ? prev.filter(id => id !== n.id) : [...prev, n.id])}>
                       <Emoji emoji={n.icon} /> {n.name}
-                    </CalmeCheckRow>
+                    </CheckRow>
                   ))}
               </div>
             </CalmeField>
             {selectedNodeIds.length > 0 && (
               <CalmeRow label={t('topology.calme.mergeLinks')} info={t("Redirige les connexions arrivant sur les éléments de ce groupe vers le groupe lui-même en les fusionnant (ex: ports multiples).")}>
-                <CalmeSwitch label={t('topology.calme.mergeLinks')} checked={mergeIncomingLinks} onChange={setMergeIncomingLinks} />
+                <Switch label={t('topology.calme.mergeLinks')} checked={mergeIncomingLinks} onChange={setMergeIncomingLinks} />
               </CalmeRow>
             )}
           </CalmeDialog>
@@ -866,19 +868,17 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
             width={500}
             onClose={() => { if (editingConnection) setEditingConnection(null); else setShowAddLink(false); }}
             danger={editingConnection && (
-              <button type="button" className="nd-btn ndc-danger-ghost" onClick={() => { handleDeleteConnection(editingConnection.id); setEditingConnection(null); }}>{t("Supprimer")}</button>
+              <Button variant="danger-quiet" onClick={() => { handleDeleteConnection(editingConnection.id); setEditingConnection(null); }}>{t("Supprimer")}</Button>
             )}
             footer={<>
-              <button
-                type="button"
-                className="nd-btn"
+              <Button
                 onClick={() => {
                   if (editingConnection) setEditingConnection(null);
                   else setShowAddLink(false);
                   setLinkFrom(''); setLinkTo(''); setLinkLabel(''); setLinkDir('directional'); setLinkFromPort('auto'); setLinkToPort('auto');
                 }}
-              >{t("Annuler")}</button>
-              <button type="button" className="nd-btn nd-btn-accent" onClick={handleCreateLink} disabled={!linkFrom || !linkTo}>{editingConnection ? t("Enregistrer") : t("Créer la liaison")}</button>
+              >{t("Annuler")}</Button>
+              <Button variant="primary" onClick={handleCreateLink} disabled={!linkFrom || !linkTo}>{editingConnection ? t("Enregistrer") : t("Créer la liaison")}</Button>
             </>}
           >
             {(() => {
@@ -918,12 +918,12 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
                 <input className="nd-input" value={linkLabel} onChange={e => setLinkLabel(e.target.value)} placeholder={t("Ex: 443, HTTP, Tunnel...")} />
               </CalmeField>
               <CalmeField label={t("Type de flux")}>
-                <CalmeSegmented label={t("Type de flux")} value={linkDir} onChange={(val) => setLinkDir(val)} options={[{ value: 'directional', label: t('topology.calme.oneWay') }, { value: 'bidirectional', label: t('topology.calme.twoWay') }]} />
+                <Segmented label={t("Type de flux")} value={linkDir} onChange={(val) => setLinkDir(val)} options={[{ value: 'directional', label: t('topology.calme.oneWay') }, { value: 'bidirectional', label: t('topology.calme.twoWay') }]} />
               </CalmeField>
             </div>
             <div className="ndc-field-grid">
               <CalmeField label={t("Point d'attache source")}>
-                <CalmeSegmented label={t("Point d'attache source")} value={linkFromPort} onChange={(val) => setLinkFromPort(val)} options={[
+                <Segmented label={t("Point d'attache source")} value={linkFromPort} onChange={(val) => setLinkFromPort(val)} options={[
                     { value: 'auto', label: t("Auto") },
                     { value: 'top', label: '↑' },
                     { value: 'right', label: '→' },
@@ -932,7 +932,7 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
                   ]} />
               </CalmeField>
               <CalmeField label={t("Point d'attache cible")}>
-                <CalmeSegmented label={t("Point d'attache cible")} value={linkToPort} onChange={(val) => setLinkToPort(val)} options={[
+                <Segmented label={t("Point d'attache cible")} value={linkToPort} onChange={(val) => setLinkToPort(val)} options={[
                     { value: 'auto', label: t("Auto") },
                     { value: 'top', label: '↑' },
                     { value: 'right', label: '→' },
@@ -998,8 +998,8 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
             width={420}
             onClose={() => setShowAutoImportModal(false)}
             footer={<>
-              <button type="button" className="nd-btn" onClick={() => setShowAutoImportModal(false)}>{t("Annuler")}</button>
-              <button type="button" className="nd-btn nd-btn-accent" disabled={!(config?.devices ?? []).length && !(config?.categories ?? []).some(category => category.services.length)} onClick={async () => { setShowAutoImportModal(false); await handleAutoImport(autoImportGroupCategories); }}>{t("Générer")}</button>
+              <Button onClick={() => setShowAutoImportModal(false)}>{t("Annuler")}</Button>
+              <Button variant="primary" disabled={!(config?.devices ?? []).length && !(config?.categories ?? []).some(category => category.services.length)} onClick={async () => { setShowAutoImportModal(false); await handleAutoImport(autoImportGroupCategories); }}>{t("Générer")}</Button>
             </>}
           >
             {(() => {
@@ -1013,7 +1013,7 @@ export function TopologyMap({ editMode, searchQuery, showSensitive }: TopologyMa
               );
             })()}
             <CalmeRow label={t("Regrouper par catégories du Dashboard")} info={t("Crée automatiquement des groupes basés sur vos catégories d'applications de l'onglet Accueil.")}>
-              <CalmeSwitch label={t("Regrouper par catégories du Dashboard")} checked={autoImportGroupCategories} onChange={setAutoImportGroupCategories} />
+              <Switch label={t("Regrouper par catégories du Dashboard")} checked={autoImportGroupCategories} onChange={setAutoImportGroupCategories} />
             </CalmeRow>
           </CalmeDialog>
         </div>,

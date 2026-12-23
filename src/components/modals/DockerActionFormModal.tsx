@@ -4,15 +4,18 @@ import { dockerJsonFetcher, dockerActionError } from '@/lib/dockerErrorContract'
 
 import React, { useState, useEffect } from 'react';
 import { Trash2 } from 'lucide-react';
+import { IconPickButton } from '@/components/ui/IconPickButton';
+import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { DockerActionConfig, DockerContainer } from '@/lib/types';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeCheckRow, CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeSegmented } from './settings/shared/CalmeControls';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { SettingsSearch, matches } from './settings/shared/SettingsSearch';
 import EmojiPickerModal from './EmojiPickerModal';
 import { DockerActionIcon } from '@/components/widgets/DockerWidget';
+import { CheckRow } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 interface DockerActionFormModalProps {
   action?: DockerActionConfig;
@@ -101,11 +104,11 @@ export default function DockerActionFormModal({ action, onClose, onSave, onDelet
         width={480}
         onClose={onClose}
         danger={action && onDelete && (
-          <button type="button" className="nd-btn ndc-danger-ghost" disabled={saving} onClick={async () => { setSaving(true); setSaveError(''); try { await onDelete(action.id); onClose(); } catch { setSaveError(t('docker.failure.save_action')); } finally { setSaving(false); } }}><Trash2 size={12} /> {t("Supprimer")}</button>
+          <Button variant="danger-quiet" disabled={saving} onClick={async () => { setSaving(true); setSaveError(''); try { await onDelete(action.id); onClose(); } catch { setSaveError(t('docker.failure.save_action')); } finally { setSaving(false); } }}><Trash2 />{t("Supprimer")}</Button>
         )}
         footer={<>
-          <button type="button" className="nd-btn" disabled={saving} onClick={onClose}>{t("Annuler")}</button>
-          <button type="button" className="nd-btn nd-btn-accent" onClick={handleSubmit} disabled={saving || !name.trim() || targets.length === 0}>{action ? t("Enregistrer") : t("Ajouter")}</button>
+          <Button disabled={saving} onClick={onClose}>{t("Annuler")}</Button>
+          <Button variant="primary" onClick={handleSubmit} disabled={saving || !name.trim() || targets.length === 0}>{action ? t("Enregistrer") : t("Ajouter")}</Button>
         </>}
       >
         {loadError && <p role="alert" className="ndc-dialog-hint" style={{ color: 'var(--nd-red)' }}>{loadError}</p>}
@@ -113,14 +116,12 @@ export default function DockerActionFormModal({ action, onClose, onSave, onDelet
         {/* Name and icon on one line, the icon chosen in the icon window (emoji, symbol or logo). */}
         <CalmeField label={t("Nom du bouton")} htmlFor="docker-action-name">
           <span className="ndc-bookmark-title-row">
-            <button type="button" className="ndc-bookmark-icon-pick ndc-action-icon-pick" onClick={() => setPicking(true)} aria-label={t("Icône")} title={t("Icône")}>
-              <DockerActionIcon icon={icon} size={16} />
-            </button>
+            <IconPickButton label={t("Icône")} onClick={() => setPicking(true)}><DockerActionIcon icon={icon} size={16} /></IconPickButton>
             <input id="docker-action-name" className="nd-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("ex: Redémarrer Supabase")} />
           </span>
         </CalmeField>
         <CalmeField label={t("Action (au clic)")} info={t('docker.calme.switchInfo')}>
-          <CalmeSegmented
+          <Segmented
             label={t("Action (au clic)")}
             value={actionType}
             onChange={(val) => setActionType(val)}
@@ -138,13 +139,13 @@ export default function DockerActionFormModal({ action, onClose, onSave, onDelet
             {filteredContainers.map(({ hostId, hostName, container }) => {
               const cname = (container.names?.[0] || container.id).replace(/^\//, '');
               return (
-                <CalmeCheckRow key={`${hostId}-${container.id}`} checked={isSelected(hostId, cname)} onChange={() => toggleTarget(hostId, cname)}>
+                <CheckRow key={`${hostId}-${container.id}`} checked={isSelected(hostId, cname)} onChange={() => toggleTarget(hostId, cname)}>
                   <span className="ndc-check-text">
                     <span>{cname}</span>
                     <span className="ndc-set-list-sub">{hostName}</span>
                   </span>
                   <span className={`ndc-dot ${container.state === 'running' ? 'ndc-dot--running' : ''}`} />
-                </CalmeCheckRow>
+                </CheckRow>
               );
             })}
           </div>

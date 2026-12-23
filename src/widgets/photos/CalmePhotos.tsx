@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Play, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { PHOTO_TYPES, type Photo, type PhotosResponse } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
@@ -9,13 +10,15 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { demoFetch } from '@/lib/demoTransport';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { CalmeWidget } from '../calme';
 import { bounded, chartHeight, DataError, pick, useBoxWidth, useFitGrid, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { packMosaic, wantedSpan } from './mosaic';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 export type PhotosDisplay = 'slideshow' | 'grid' | 'mosaic' | 'strip';
 const DISPLAYS: readonly PhotosDisplay[] = ['slideshow', 'grid', 'mosaic', 'strip'];
@@ -148,9 +151,9 @@ function PhotosBody({ photos, display, settings, width, visible, onOpen }: {
   );
   const pager = photos.length > perView && !auto && (
     <div className="ndw-pager">
-      <button type="button" className="ndc-icon-button" onClick={() => cycle.move(-1)} aria-label={t('widgets.photos.previous')} title={t('widgets.photos.previous')}><ChevronLeft size={14} /></button>
+      <IconButton label={t('widgets.photos.previous')} onClick={() => cycle.move(-1)}><ChevronLeft /></IconButton>
       <span className="ndw-pager-count">{t('widgets.grid.page', { current: Math.floor(cycle.start / perView) + 1, total: Math.ceil(photos.length / perView) })}</span>
-      <button type="button" className="ndc-icon-button" onClick={() => cycle.move(1)} aria-label={t('widgets.photos.next')} title={t('widgets.photos.next')}><ChevronRight size={14} /></button>
+      <IconButton label={t('widgets.photos.next')} onClick={() => cycle.move(1)}><ChevronRight /></IconButton>
     </div>
   );
 
@@ -222,8 +225,8 @@ function Slideshow({ photos, current, onMove, hover, captions, height, onOpen }:
       {captions && text && <span className="ndw-slide-caption">{text}</span>}
       {photos.length > 1 && (
         <>
-          <button type="button" className="ndw-slide-arrow is-prev" onClick={() => onMove(-1)} aria-label={t('widgets.photos.previous')} title={t('widgets.photos.previous')}><ChevronLeft size={16} /></button>
-          <button type="button" className="ndw-slide-arrow is-next" onClick={() => onMove(1)} aria-label={t('widgets.photos.next')} title={t('widgets.photos.next')}><ChevronRight size={16} /></button>
+          <IconButton label={t('widgets.photos.previous')} variant="on-image" size="m" round className="ndw-slide-arrow is-prev" onClick={() => onMove(-1)}><ChevronLeft /></IconButton>
+          <IconButton label={t('widgets.photos.next')} variant="on-image" size="m" round className="ndw-slide-arrow is-next" onClick={() => onMove(1)}><ChevronRight /></IconButton>
         </>
       )}
     </div>
@@ -258,10 +261,10 @@ function PhotoViewer({ photos, index, onIndex, onClose, provider }: { photos: Ph
           <div className="ndw-viewer-bar">
             <span className="ndw-viewer-text">{caption(photo)}<span className="ndw-viewer-count">{index + 1} / {photos.length}</span></span>
             <span className="ndw-viewer-tools">
-              {photo.link && <a className="nd-btn nd-btn-compact" href={photo.link} target="_blank" rel="noopener noreferrer"><ExternalLink size={12} />{t('widgets.photos.openIn', { name: provider === 'photoprism' ? 'PhotoPrism' : 'Immich' })}</a>}
-              {photos.length > 1 && <button type="button" className="ndc-icon-button" onClick={() => move(-1)} aria-label={t('widgets.photos.previous')} title={t('widgets.photos.previous')}><ChevronLeft size={16} /></button>}
-              {photos.length > 1 && <button type="button" className="ndc-icon-button" onClick={() => move(1)} aria-label={t('widgets.photos.next')} title={t('widgets.photos.next')}><ChevronRight size={16} /></button>}
-              <button type="button" className="ndc-icon-button" onClick={onClose} aria-label={t('Fermer')} title={t('Fermer')}><X size={16} /></button>
+              {photo.link && <Button size="s" href={photo.link} target="_blank" rel="noopener noreferrer"><ExternalLink />{t('widgets.photos.openIn', { name: provider === 'photoprism' ? 'PhotoPrism' : 'Immich' })}</Button>}
+              {photos.length > 1 && <IconButton label={t('widgets.photos.previous')} size="m" onClick={() => move(-1)}><ChevronLeft /></IconButton>}
+              {photos.length > 1 && <IconButton label={t('widgets.photos.next')} size="m" onClick={() => move(1)}><ChevronRight /></IconButton>}
+              <IconButton label={t('Fermer')} size="m" onClick={onClose}><X /></IconButton>
             </span>
           </div>
         </div>
@@ -282,7 +285,7 @@ function PhotosSettings({ draft, change }: { draft: WidgetSettings; change: (pat
         <ConnectionPicker types={TYPES} section="photos" value={typeof draft.integrationId === 'string' ? draft.integrationId : undefined} onChange={id => change({ integrationId: id, albumId: null })} />
       </CalmeField>
       <CalmeField label={t('widgets.photos.source')}>
-        <CalmeSegmented label={t('widgets.photos.source')} value={mode} options={MODES.map(value => ({ value, label: t(`widgets.photos.mode.${value}`) }))} onChange={value => change({ mode: value })} />
+        <Segmented label={t('widgets.photos.source')} value={mode} options={MODES.map(value => ({ value, label: t(`widgets.photos.mode.${value}`) }))} onChange={value => change({ mode: value })} />
       </CalmeField>
       {mode === 'album' && connection && (
         <CalmeField label={t('widgets.photos.album')}>
@@ -293,7 +296,7 @@ function PhotosSettings({ draft, change }: { draft: WidgetSettings; change: (pat
         <CalmeSlider label={t('widgets.photos.count')} value={bounded(draft.count, 4, 60, 12)} min={4} max={60} step={1} onChange={value => change({ count: value })} onCommit={value => change({ count: value })} format={String} />
       </CalmeRow>
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.photos.display.${value}`) }))} onChange={value => change({ display: value })} />
+        <Segmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.photos.display.${value}`) }))} onChange={value => change({ display: value })} />
       </CalmeField>
       {(display === 'grid' || display === 'mosaic') && (
         <CalmeRow label={t('widgets.photos.perPage')}>
@@ -301,16 +304,16 @@ function PhotosSettings({ draft, change }: { draft: WidgetSettings; change: (pat
         </CalmeRow>
       )}
       <CalmeRow label={t('widgets.photos.auto')} info={t(mode === 'random' ? 'widgets.photos.autoRandom' : 'widgets.photos.autoHint')}>
-        <CalmeSwitch label={t('widgets.photos.auto')} checked={autoOf(draft)} disabled={mode === 'random'} onChange={on => change({ auto: on ? null : false })} />
+        <Switch label={t('widgets.photos.auto')} checked={autoOf(draft)} disabled={mode === 'random'} onChange={on => change({ auto: on ? null : false })} />
       </CalmeRow>
       {autoOf(draft) && (
         <CalmeField label={t('widgets.photos.interval')}>
-          <CalmeSegmented label={t('widgets.photos.interval')} value={pick(String(draft.interval), INTERVALS, '30')} options={INTERVALS.map(value => ({ value, label: t(`widgets.photos.interval.${value}`) }))} onChange={value => change({ interval: Number(value) })} />
+          <Segmented label={t('widgets.photos.interval')} value={pick(String(draft.interval), INTERVALS, '30')} options={INTERVALS.map(value => ({ value, label: t(`widgets.photos.interval.${value}`) }))} onChange={value => change({ interval: Number(value) })} />
         </CalmeField>
       )}
       {display === 'slideshow' && (
         <CalmeRow label={t('widgets.photos.captions')}>
-          <CalmeSwitch label={t('widgets.photos.captions')} checked={draft.captions !== false} onChange={on => change({ captions: on ? null : false })} />
+          <Switch label={t('widgets.photos.captions')} checked={draft.captions !== false} onChange={on => change({ captions: on ? null : false })} />
         </CalmeRow>
       )}
     </>

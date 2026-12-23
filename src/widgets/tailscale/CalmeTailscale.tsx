@@ -3,6 +3,7 @@
 import React from 'react';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { ArrowUpRight, Laptop, Loader2, Monitor, Server, Smartphone } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
 import { listPagingOf, ListPagingSettings, PagedList, useFitGrid, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import type { WidgetSettings } from '@/lib/pages/types';
@@ -33,9 +34,7 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
   const fit = useFitGrid<HTMLUListElement>();
   const { devices, error, unconfigured, loading } = useTailscaleDevices(isVisible);
   const admin = (
-    <a className="ndc-link" href="https://login.tailscale.com/admin" target="_blank" rel="noopener noreferrer">
-      {t('calme.adminConsole')} <ArrowUpRight size={11} />
-    </a>
+    <Button variant="link" size="s" href="https://login.tailscale.com/admin" target="_blank" rel="noopener noreferrer">{t('calme.adminConsole')}<ArrowUpRight /></Button>
   );
 
   if (loading && !devices && !unconfigured && !error) {

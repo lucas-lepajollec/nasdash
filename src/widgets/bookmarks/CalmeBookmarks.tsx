@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ChevronRight, Folder, Search } from 'lucide-react';
+import { ChevronRight, Folder } from 'lucide-react';
 import { IconGlyph, isPictureIcon } from '@/components/shared/IconGlyph';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { BookmarkItem } from '@/lib/widgetData/contracts';
@@ -11,11 +11,14 @@ import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { Emoji } from '@/components/shared/Emoji';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { pick, SiteIcon, useFitGrid, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { descendantsOf, folderOptions, hostOf, indexByParent, pathTo } from './tree';
 import { BookmarkDragScope, type BookmarkDragProps, NO_DRAG, useBookmarkDragEnabled, useBookmarkZone, WithBookmarkDrag } from './dnd';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
+import { SearchField } from '@/components/ui/SearchField';
 
 export type BookmarksDisplay = 'tree' | 'tiles' | 'icons';
 const DISPLAYS: readonly BookmarksDisplay[] = ['tree', 'tiles', 'icons'];
@@ -63,10 +66,7 @@ export default function CalmeBookmarks({ widgetId, settings, editMode, onUpdateS
       ) : (
         <div className="ndw-bookmarks">
           {settings.search === true && (
-            <label className="ndw-bookmark-search">
-              <Search size={13} aria-hidden="true" />
-              <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('widgets.bookmarks.search')} aria-label={t('widgets.bookmarks.search')} />
-            </label>
+            <SearchField size="s" value={query} onChange={setQuery} label={t('widgets.bookmarks.search')} />
           )}
           {found
             ? (found.length ? <ul className="ndw-bookmark-list">{found.map(item => <li key={item.id}><BookmarkLink item={item} {...options} path={pathTo(items, item.parentId).map(folder => folder.title).join(' / ')} /></li>)}</ul>
@@ -243,16 +243,16 @@ function BookmarksSettings({ draft, change, items }: { draft: WidgetSettings; ch
         />
       </CalmeField>
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'tree')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.bookmarks.display.${value}`) }))} onChange={value => change({ display: value })} />
+        <Segmented label={t('widgets.display')} value={pick(draft.display, DISPLAYS, 'tree')} options={DISPLAYS.map(value => ({ value, label: t(`widgets.bookmarks.display.${value}`) }))} onChange={value => change({ display: value })} />
       </CalmeField>
       <CalmeRow label={t('widgets.bookmarks.searchBox')}>
-        <CalmeSwitch label={t('widgets.bookmarks.searchBox')} checked={draft.search === true} onChange={on => change({ search: on || null })} />
+        <Switch label={t('widgets.bookmarks.searchBox')} checked={draft.search === true} onChange={on => change({ search: on || null })} />
       </CalmeRow>
       <CalmeRow label={t('widgets.bookmarks.descriptions')}>
-        <CalmeSwitch label={t('widgets.bookmarks.descriptions')} checked={draft.descriptions === true} onChange={on => change({ descriptions: on || null })} />
+        <Switch label={t('widgets.bookmarks.descriptions')} checked={draft.descriptions === true} onChange={on => change({ descriptions: on || null })} />
       </CalmeRow>
       <CalmeRow label={t('widgets.bookmarks.newTab')}>
-        <CalmeSwitch label={t('widgets.bookmarks.newTab')} checked={draft.newTab !== false} onChange={on => change({ newTab: on ? null : false })} />
+        <Switch label={t('widgets.bookmarks.newTab')} checked={draft.newTab !== false} onChange={on => change({ newTab: on ? null : false })} />
       </CalmeRow>
     </>
   );

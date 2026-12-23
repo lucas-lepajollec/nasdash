@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, LogIn, LogOut, Pencil, Settings, User } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useShellControls } from '@/components/layout/ShellControls';
@@ -29,41 +30,18 @@ export default function PageActionsView({ instance, editMode }: WidgetViewProps)
     <CalmeWidget title={title} editMode={editMode} bare hideTitle>
       <div className={`nd-hw nd-hw--${align} nd-hw-actions`}>
         <div ref={row} className="nd-hw-actions-row">
-          <button
-            type="button"
-            data-tour="privacy"
-            className={`nd-btn ${!shell.showSensitive ? 'nd-btn-active' : ''}`}
-            onClick={shell.toggleSensitive}
-            title={shell.showSensitive ? t('Masquer les infos') : t('Afficher les infos')}
-            aria-label={shell.showSensitive ? t('Masquer les infos') : t('Afficher les infos')}
-            aria-pressed={!shell.showSensitive}
-          >
-            {shell.showSensitive ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
-          </button>
+          <IconButton label={shell.showSensitive ? t('Masquer les infos') : t('Afficher les infos')} variant="surface" size="l" pressed={!shell.showSensitive} data-tour="privacy" onClick={shell.toggleSensitive}>{shell.showSensitive ? <Eye /> : <EyeOff />}</IconButton>
           {isAdmin && (
             <>
-              <button
-                type="button"
-                data-tour="edit"
-                className={`nd-btn ${shell.editMode ? 'nd-btn-active' : ''}`}
-                onClick={shell.toggleEdit}
-                title={t('Mode édition')}
-                aria-label={t('Mode édition')}
-                aria-pressed={shell.editMode}
-              >
-                <Pencil size={14} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
+              <IconButton label={t('Mode édition')} variant="surface" size="l" pressed={shell.editMode} data-tour="edit" onClick={shell.toggleEdit}><Pencil /></IconButton>
+              <IconButton
+                label={t('Paramètres globaux')}
+                variant="surface"
+                size="l"
                 data-settings-trigger="true"
                 data-tour="settings"
-                className="nd-btn"
                 onClick={event => shell.openSettings(event.currentTarget)}
-                title={t('Paramètres globaux')}
-                aria-label={t('Paramètres globaux')}
-              >
-                <Settings size={14} aria-hidden="true" />
-              </button>
+              ><Settings /></IconButton>
             </>
           )}
           <span className="nd-hw-divider" aria-hidden="true" />
@@ -73,14 +51,10 @@ export default function PageActionsView({ instance, editMode }: WidgetViewProps)
                 <User size={13} aria-hidden="true" />
                 <span ref={shrinking} className="nd-hw-user-name">{user.username}</span>
               </span>
-              <button type="button" className="nd-btn nd-hw-logout" onClick={() => logout()} title={t('Se déconnecter')} aria-label={t('Se déconnecter')}>
-                <LogOut size={14} aria-hidden="true" />
-              </button>
+              <IconButton label={t('Se déconnecter')} variant="surface" size="l" className="nd-hw-logout" onClick={() => logout()}><LogOut /></IconButton>
             </span>
           ) : (
-            <a href="/login" className="nd-btn nd-hw-login" title={t('Se connecter')} aria-label={t('Se connecter')}>
-              <LogIn size={14} aria-hidden="true" />
-            </a>
+            <IconButton label={t('Se connecter')} variant="surface" size="l" className="nd-hw-login" href="/login"><LogIn /></IconButton>
           )}
         </div>
       </div>

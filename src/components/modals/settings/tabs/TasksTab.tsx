@@ -2,13 +2,15 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download, ExternalLink, Loader2, Trash2 } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { TASK_LIMITS, type BackupSchedule, type TaskId, type TaskRun, type TaskSettings } from '@/lib/tasks';
 import CustomSelect from '../../../shared/CustomSelect';
 import ConfirmModal from '../../ConfirmModal';
-import { CalmeHeading, CalmeRow, CalmeSegmented } from '../shared/CalmeControls';
+import { CalmeHeading, CalmeRow } from '../shared/CalmeControls';
 import { docsUrl } from './HelpTab';
+import { Segmented } from '@/components/ui/Choices';
 
 interface TaskStatus { id: TaskId; everySeconds?: number; idleSeconds?: number; schedule?: BackupSchedule; last: TaskRun | null }
 interface BackupInfo { name: string; size: number; createdAt: number; automatic: boolean }
@@ -142,14 +144,12 @@ export function TasksTab() {
         <CalmeHeading
           info={demo ? t('backups.demoDisabled') : t('backups.hint')}
           action={!demo && (
-            <button type="button" className="nd-btn nd-btn-accent ndc-backup-now" onClick={() => void backupNow()} disabled={busy}>
-              {busy && <Loader2 size={13} className="nd-spin" />}{t('backups.now')}
-            </button>
+            <Button variant="primary" className="ndc-backup-now" busy={busy} onClick={() => void backupNow()}>{t('backups.now')}</Button>
           )}
         >{t('backups.title')}</CalmeHeading>
 
         <CalmeRow label={t('backups.automatic')} info={t('backups.automaticHint')} value={nextText ? `${t('backups.next')} · ${nextText}` : undefined}>
-          <CalmeSegmented
+          <Segmented
             label={t('backups.automatic')}
             value={settings.backupSchedule}
             options={[{ value: 'off', label: t('backups.off') }, { value: 'daily', label: t('backups.daily') }, { value: 'weekly', label: t('backups.weekly') }]}
@@ -182,17 +182,15 @@ export function TasksTab() {
                     <span className="ndc-backup-sub">{[item.automatic ? t('backups.auto') : t('backups.manual'), size(item.size), relative(item.createdAt)].join(' · ')}</span>
                   </span>
                   <span className="ndc-backup-actions">
-                    <a className="ndc-icon-button" href={`/api/backups/${encodeURIComponent(item.name)}`} download title={t('backups.download')} aria-label={[t('backups.download'), item.name].join(' · ')}><Download size={14} /></a>
-                    <button type="button" className="ndc-icon-button ndc-danger" onClick={() => setRemoving(item)} title={t('Supprimer')} aria-label={[t('Supprimer'), item.name].join(' · ')}><Trash2 size={14} /></button>
+                    <IconButton label={[t('backups.download'), item.name].join(' · ')} title={t('backups.download')} size="m" href={`/api/backups/${encodeURIComponent(item.name)}`} download><Download /></IconButton>
+                    <IconButton label={[t('Supprimer'), item.name].join(' · ')} title={t('Supprimer')} size="m" tone="danger" onClick={() => setRemoving(item)}><Trash2 /></IconButton>
                   </span>
                 </li>
               ))}
             </ul>
           )}
           {backups.length > listed && (
-            <button type="button" className="ndc-link ndc-backups-more" onClick={() => setAllShown(shown => !shown)}>
-              {allShown ? t('backups.showFewer') : t('backups.showAll', { count: backups.length })}
-            </button>
+            <Button variant="link" size="s" className="ndc-backups-more" onClick={() => setAllShown(shown => !shown)}>{allShown ? t('backups.showFewer') : t('backups.showAll', { count: backups.length })}</Button>
           )}
         </section>
       )}
@@ -200,7 +198,7 @@ export function TasksTab() {
       <section className="ndc-set-block ndc-restore">
         <div className="ndc-restore-head">
           <span className="ndc-restore-title">{t('backups.restoreTitle')}</span>
-          <a className="ndc-link" href={docsUrl(language, 'operations/restore')} target="_blank" rel="noopener noreferrer">{t('backups.restoreDocs')} <ExternalLink size={11} /></a>
+          <Button variant="link" size="s" href={docsUrl(language, 'operations/restore')} target="_blank" rel="noopener noreferrer">{t('backups.restoreDocs')}<ExternalLink /></Button>
         </div>
         <ol className="ndc-restore-steps">
           <li>{t('backups.restoreStep1')}</li>

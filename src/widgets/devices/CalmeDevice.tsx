@@ -21,6 +21,7 @@ import { SettingsButton } from './SettingsButton';
 import { deviceGroupOrder, readingOrderId, moveMetricEntry, orderMetricEntries, type DeviceGroup } from './order';
 import { SortableMetrics } from './SortableMetrics';
 import { displayName } from './DeviceWidgetDialog';
+import { Legend } from '@/components/ui/Parts';
 
 /** GPUs of the machine left out of the widget (by metric key): an iGPU beside a GPU can be hidden. */
 export const hiddenGpus = (settings: WidgetSettings): string[] => (Array.isArray(settings.hiddenGpus) ? settings.hiddenGpus.filter((key): key is string => typeof key === 'string') : []);
@@ -141,10 +142,7 @@ function DeviceBody({ snapshot, look, size, range, onRange, deviceId, settings, 
   const chartGroup = (
     <div className="ndc-dev-charts">
       {needsRange && (
-        <div className="ndc-dev-range">
-          {historySeries.length > 0 && historySeries.map(item => <span key={item.id} className="ndc-legend-item"><span className="ndc-legend-mark" style={{ background: item.color }} />{item.label}</span>)}
-          <span className="ndc-legend-note"><RangeSwitch value={range} onChange={onRange} /></span>
-        </div>
+        <Legend items={historySeries}><span className="ndc-legend-note"><RangeSwitch value={range} onChange={onRange} /></span></Legend>
       )}
       {historySeries.length > 0 && (
         <TimeChart

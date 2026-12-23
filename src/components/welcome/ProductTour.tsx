@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { useI18n } from '@/i18n/I18nProvider';
 import '../../app/tour.css';
+import { Button } from '@/components/ui/Button';
 
 /**
  * A short tour of the dashboard's buttons: the page darkens, one button stays lit, and a bubble points at it.
@@ -143,15 +144,13 @@ export function ProductTour({ onEnterEdit, onLeaveEdit, onClose }: { onEnterEdit
       >
         <div className="nd-tour-head">
           <span className="nd-tour-count">{step.target ? t('tour.position', { current: position, total: counted.length }) : t('tour.eyebrow')}</span>
-          {!last && <button type="button" className="ndc-text-button nd-tour-skip" onClick={onClose}>{t('tour.skip')}</button>}
+          {!last && <Button variant="link" className="nd-tour-skip" onClick={onClose}>{t('tour.skip')}</Button>}
         </div>
         <h2 id="nd-tour-title" className="nd-tour-title">{t(`tour.${step.id}.title`)}</h2>
         <p id="nd-tour-text" className="nd-tour-text">{t(`tour.${step.id}.text`, { done: t('pages.editor.done') })}</p>
         <div className="nd-tour-actions">
-          {index > 0 && <button type="button" className="nd-btn" onClick={back}>{t('tour.back')}</button>}
-          <button ref={primary} type="button" className="nd-btn nd-btn-accent" onClick={next}>
-            {index === 0 ? t('tour.start') : last ? t('tour.done') : t('tour.next')}
-          </button>
+          {index > 0 && <Button onClick={back}>{t('tour.back')}</Button>}
+          <Button variant="primary" ref={primary} onClick={next}>{index === 0 ? t('tour.start') : last ? t('tour.done') : t('tour.next')}</Button>
         </div>
       </div>
     </div>,

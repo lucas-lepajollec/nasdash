@@ -2,12 +2,14 @@
 
 import React, { useMemo, useState } from 'react';
 import { CircleCheck } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick } from '@/components/widgets/content/kit';
+import { Segmented } from '@/components/ui/Choices';
 
 export const ROWS = { min: 3, max: 40, default: 6 } as const;
 const STYLES = ['list', 'summary', 'tile'] as const;
@@ -57,7 +59,7 @@ export default function CalmeProxyCertificates(props: { widgetId: string; settin
       extraSettings={(draft, change) => (
         <>
           <CalmeRow label={t('widgets.display')}>
-            <CalmeSegmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'list')} options={STYLES.map(value => ({ value, label: t(`widgets.certs.style.${value}`) }))} onChange={value => change({ style: value === 'list' ? null : value })} />
+            <Segmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'list')} options={STYLES.map(value => ({ value, label: t(`widgets.certs.style.${value}`) }))} onChange={value => change({ style: value === 'list' ? null : value })} />
           </CalmeRow>
           {pick(draft.style, STYLES, 'list') === 'list' && (
             <CalmeRow label={t('widgets.proxy.rows')} stacked>
@@ -104,9 +106,7 @@ function List({ rows, limit }: { rows: CertificateRow[]; limit: number }) {
         ))}
       </ul>
       {hidden > 0 && (
-        <button type="button" className="ndw-upd-more" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
-          {expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}
-        </button>
+        <Button variant="link" size="s" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>{expanded ? t('widgets.updates.less') : t('widgets.updates.more', { count: hidden })}</Button>
       )}
     </div>
   );

@@ -2,14 +2,17 @@
 
 import { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Ban, ImagePlus, Search, Palette } from 'lucide-react';
+import { X, Ban, ImagePlus, Palette } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
+import { FilePick } from '@/components/ui/FilePick';
+import { Button, IconButton } from '@/components/ui/Button';
 import { EMOJI_CATEGORIES } from '@/lib/constants';
 import { Emoji, EMOJI_TO_LUCIDE, normalizeEmoji } from '../shared/Emoji';
 import { useConfig } from '@/hooks/useConfig';
 import ThemeGalleryView from './ThemeGalleryView';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
+import { SearchField } from '@/components/ui/SearchField';
 
 interface EmojiPickerModalProps {
   initialEmoji?: string;
@@ -103,84 +106,43 @@ export default function EmojiPickerModal({
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={modalTitle} tabIndex={-1} className="nd-modal" onClick={(e) => e.stopPropagation()} style={{ width: 440, maxWidth: '95%', maxHeight: '80vh', display: 'flex', flexDirection: 'column', gap: 14 }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-          <h3 style={{ fontSize: '0.88rem', fontWeight: 700, margin: 0, color: 'var(--nd-text)' }}>{modalTitle}</h3>
-          <button aria-label={t("Fermer")} onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--nd-text-muted)', padding: 4 }}>
-            <X size={16} />
-          </button>
+          <h3 style={{ font: 'var(--nd-type-dialog-title)', margin: 0, color: 'var(--nd-text)' }}>{modalTitle}</h3>
+          <IconButton label={t("Fermer")} size="m" onClick={onClose}><X /></IconButton>
         </div>
 
         {/* Unified Search Input */}
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-          <Search size={14} style={{ position: 'absolute', left: 10, color: 'var(--nd-text-muted)' }} />
-          <input
-            type="text"
-            aria-label={isLucideActive ? t("Rechercher une icône") : t("Rechercher un émoji")}
-            data-dialog-autofocus
-            placeholder={isLucideActive ? t("Rechercher une icône (ex: server, cloud, home...)") : t("Rechercher un émoji (ex: maison, dev, café...)")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              height: 36,
-              paddingLeft: 32,
-              paddingRight: 10,
-              borderRadius: 10,
-              border: '1px solid var(--nd-card-border)',
-              background: 'var(--nd-subcard-bg)',
-              color: 'var(--nd-text)',
-              fontSize: '0.8rem',
-              outline: 'none',
-              transition: 'border-color 0.2s'
-            }}
-            className="nd-input-focus"
-            autoFocus
-          />
-        </div>
+        <SearchField
+          value={searchQuery}
+          onChange={setSearchQuery}
+          label={isLucideActive ? t("Rechercher une icône") : t("Rechercher un émoji")}
+          placeholder={isLucideActive ? t("Rechercher une icône (ex: server, cloud, home...)") : t("Rechercher un émoji (ex: maison, dev, café...)")}
+          data-dialog-autofocus
+          autoFocus
+        />
 
         {/* Scrollable grid area */}
         <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16, paddingLeft: 4, paddingRight: 8 }}>
           {allowLogo && !searchQuery && config?.demoMode !== true && (
-            <label className="nd-btn nd-icon-import" aria-busy={uploading || undefined}>
-              {uploading ? <span className="nd-spinner" aria-hidden="true" /> : <ImagePlus size={14} aria-hidden="true" />}
-              {t('icons.importLogo')}
-              <input type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.ico" hidden disabled={uploading} onChange={event => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void importLogo(file); }} />
-            </label>
+            <FilePick accept=".png,.jpg,.jpeg,.webp,.svg,.ico" onFiles={([file]) => void importLogo(file)}>
+              {open => <Button block busy={uploading} onClick={open}><ImagePlus />{t('icons.importLogo')}</Button>}
+            </FilePick>
           )}
           {uploadError && <p role="alert" className="ndc-dialog-hint" style={{ color: 'var(--nd-red)', margin: 0 }}>{uploadError}</p>}
           {allowNone && !searchQuery && (
-            <button 
-              onClick={() => handleSelect('')}
-              className="nd-btn" 
-              style={{ width: '100%', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: emoji === '' ? 'var(--nd-accent-glow)' : 'var(--nd-subcard-bg)', border: '1px solid var(--nd-card-border)', borderRadius: '8px', fontSize: '0.8rem', flexShrink: 0 }}
-            >
-              <Ban size={14} /> {t("Aucun")}
-            </button>
+            <Button block aria-pressed={emoji === ''} onClick={() => handleSelect('')}><Ban />{t("Aucun")}</Button>
           )}
 
           {/* Emojis View */}
           {!isLucideActive && filteredEmojis.length > 0 && (
             <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
+              <div className="nd-type-section" style={{ marginBottom: 8 }}>
                 {t("🎨 Emojis disponibles (")}{filteredEmojis.length})
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: 6 }}>
+              <div className="nd-icon-cells">
                 {filteredEmojis.map((e) => {
                   const isSelected = emoji === e;
                   return (
-                    <button
-                      key={e}
-                      onClick={() => handleSelect(e)}
-                      style={{
-                        width: 36, height: 36, borderRadius: '8px', fontSize: '1.2rem',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', border: '1px solid var(--nd-card-border)',
-                        background: isSelected ? 'var(--nd-accent-glow)' : 'var(--nd-subcard-bg)',
-                        outline: isSelected ? '1px solid var(--nd-accent)' : 'none',
-                        transition: 'all 0.1s ease-in-out'
-                      }}
-                    >
-                      <Emoji emoji={e} />
-                    </button>
+                    <button key={e} type="button" className="nd-icon-cell" aria-pressed={isSelected} aria-label={e} onClick={() => handleSelect(e)}><Emoji emoji={e} /></button>
                   );
                 })}
               </div>
@@ -190,10 +152,10 @@ export default function EmojiPickerModal({
           {/* Lucide Icons View */}
           {isLucideActive && filteredLucideIcons.length > 0 && (
             <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--nd-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
+              <div className="nd-type-section" style={{ marginBottom: 8 }}>
                 {t("✨ Icônes Vectorielles (Lucide) (")}{filteredLucideIcons.length})
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(36px, 1fr))', gap: 6 }}>
+              <div className="nd-icon-cells">
                 {filteredLucideIcons.map((name) => {
                   const iconKey = `lucide:${name}`;
                   const isSelected = emoji === iconKey;
@@ -202,24 +164,7 @@ export default function EmojiPickerModal({
                   if (!IconComp) return null;
 
                   return (
-                    <button
-                      key={name}
-                      onClick={() => handleSelect(iconKey)}
-                      title={name}
-                      style={{
-                        width: 36, height: 36, borderRadius: '8px',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', border: '1px solid var(--nd-card-border)',
-                        background: isSelected ? 'var(--nd-accent-glow)' : 'var(--nd-subcard-bg)',
-                        outline: isSelected ? '1px solid var(--nd-accent)' : 'none',
-                        color: isSelected ? 'var(--nd-accent)' : 'var(--nd-text-muted)',
-                        transition: 'all 0.1s ease-in-out'
-                      }}
-                      onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.color = 'var(--nd-text)'; }}
-                      onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.color = 'var(--nd-text-muted)'; }}
-                    >
-                      <IconComp size={18} strokeWidth={2} />
-                    </button>
+                    <button key={name} type="button" className="nd-icon-cell" aria-pressed={isSelected} aria-label={name} title={name} onClick={() => handleSelect(iconKey)}><IconComp size={18} strokeWidth={2} /></button>
                   );
                 })}
               </div>
@@ -227,7 +172,7 @@ export default function EmojiPickerModal({
           )}
 
           {((!isLucideActive && filteredEmojis.length === 0) || (isLucideActive && filteredLucideIcons.length === 0)) && (
-            <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--nd-text-muted)', fontSize: '0.78rem' }}>
+            <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--nd-text-muted)', font: 'var(--nd-type-note)' }}>
               {t("Aucun élément ne correspond à votre recherche \"")}{searchQuery}"
             </div>
           )}
@@ -243,32 +188,7 @@ export default function EmojiPickerModal({
           alignItems: 'center',
           flexShrink: 0
         }}>
-          <button
-            onClick={() => setShowGallery(true)}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--nd-text-muted)',
-              fontSize: '0.72rem',
-              fontWeight: 500,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 5,
-              opacity: 0.7,
-              transition: 'all 0.2s ease-in-out'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = 'var(--nd-accent)';
-              e.currentTarget.style.opacity = '1';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'var(--nd-text-muted)';
-              e.currentTarget.style.opacity = '0.7';
-            }}
-          >
-            <Palette size={12} /> {t("Galerie des bibliothèques d'icônes")}
-          </button>
+          <Button variant="link" size="s" onClick={() => setShowGallery(true)}><Palette />{t("Galerie des bibliothèques d'icônes")}</Button>
         </div>
 
         {showGallery && (

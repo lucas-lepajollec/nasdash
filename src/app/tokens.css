@@ -1,0 +1,114 @@
+/*
+ * NasDash design tokens: text. Every widget, dialog and page takes its text
+ * from the roles below; docs/DESIGN_SYSTEM.md says which role goes where.
+ * Colours live with the themes (design-calme.css, themes.css).
+ *
+ *   font: var(--nd-type-body);
+ *
+ * A role sets font, size, weight and line height at once. Titles, section
+ * titles, labels and figures also take their letter spacing (--nd-track-*).
+ * tokens.test.ts refuses text sizes, weights and spacings written by hand.
+ */
+:root {
+  /* Sizes. Used by the roles, and by icons and emoji drawn as text. */
+  --nd-fs-micro: 0.64rem;
+  --nd-fs-small: 0.7rem;
+  --nd-fs-note: 0.75rem;
+  --nd-fs-body: 0.8rem;
+  --nd-fs-lead: 0.86rem;
+  --nd-fs-title: 0.94rem;
+  --nd-fs-head-s: 1.1rem;
+  --nd-fs-head-m: 1.3rem;
+  --nd-fs-head-l: 1.5rem;
+  --nd-fs-figure: 1.95rem;
+  /* A unit beside its figure: half of it, never smaller than the micro size. */
+  --nd-fs-unit: max(0.5em, 0.64rem);
+
+  --nd-track-label: 0.07em;
+  --nd-track-title: -0.015em;
+  --nd-track-figure: -0.03em;
+
+  /* Text on a cover or a photo, whatever the theme. */
+  --nd-on-image: #fff;
+  --nd-on-image-muted: rgb(255 255 255 / 0.76);
+  --nd-on-image-dimmed: rgb(255 255 255 / 0.58);
+}
+
+/* What is written on the accent or on red: dark on a light tone, white on a
+   deep one, whatever the theme and the accent chosen by the user. */
+body { --nd-on-accent: hsl(222 40% 8%); --nd-on-danger: hsl(222 40% 8%); }
+body.light { --nd-on-accent: #fff; --nd-on-danger: #fff; }
+@supports (color: oklch(from red l c h)) {
+  body, body.light {
+    --nd-on-accent: oklch(from var(--nd-accent) clamp(0.18, (0.61 - l) * 1000, 1) 0 0);
+    --nd-on-danger: oklch(from var(--nd-red) clamp(0.18, (0.61 - l) * 1000, 1) 0 0);
+  }
+}
+
+/* Where the accent goes (Appearance > Accent presence). Always: the main button,
+   switches and boxes, links, charts, the page shown. The rest depends:
+   discreet: nothing else; balanced: the settings, dialogs and tabs of a page;
+   strong: the widgets, the play buttons and the field being typed in too. */
+body {
+  --nd-quiet: color-mix(in srgb, var(--nd-text) 17%, transparent);
+  --nd-chosen: var(--nd-accent); --nd-on-chosen: var(--nd-on-accent);
+  --nd-current: var(--nd-accent); --nd-on-current: var(--nd-on-accent);
+  --nd-focus: color-mix(in srgb, var(--nd-text) 30%, transparent);
+  --nd-play: #fff; --nd-on-play: #0b0c0e;
+}
+body.light { --nd-play: var(--nd-text); --nd-on-play: var(--nd-bg-surface, #fff); }
+body[data-accent="discreet"] { --nd-chosen: var(--nd-quiet); --nd-on-chosen: var(--nd-text); --nd-current: var(--nd-quiet); --nd-on-current: var(--nd-text); }
+body[data-accent="strong"] { --nd-focus: var(--nd-accent); --nd-play: var(--nd-accent); --nd-on-play: var(--nd-on-accent); }
+body:not([data-accent="strong"]) .nd-page-widget { --nd-chosen: var(--nd-quiet); --nd-on-chosen: var(--nd-text); }
+/* On a cover, always dark: white whatever the theme. */
+body.light:not([data-accent="strong"]) :is(.ndw-mx-hero, .ndw-music-now.is-large) { --nd-play: #fff; --nd-on-play: #0b0c0e; }
+
+/* On <body>, where the font files are declared (layout.tsx) and where the
+   chosen font lands (Appearance > Font; another one is set inline). */
+body {
+  --nd-font-ui: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
+  /* Titles and figures: the same in every interface font. */
+  --nd-font-figure: var(--font-geist), system-ui, sans-serif;
+  /* Code, addresses, logs and the terminal. */
+  --nd-font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+body[data-font="sans"] { --nd-font-ui: var(--font-outfit), system-ui, sans-serif; }
+
+body {
+  /* Titles */
+  --nd-type-large-title: 600 var(--nd-fs-figure)/1.15 var(--nd-font-figure);
+  --nd-type-page-title: 500 var(--nd-fs-head-l)/1.2 var(--nd-font-figure);
+  --nd-type-dialog-title: 500 var(--nd-fs-head-s)/1.35 var(--nd-font-figure);
+  --nd-type-part-title: 500 var(--nd-fs-title)/1.4 var(--nd-font-ui);
+  /* Upper case, with --nd-track-label */
+  --nd-type-section: 500 var(--nd-fs-small)/18px var(--nd-font-ui);
+  --nd-type-label: 500 var(--nd-fs-micro)/1.5 var(--nd-font-ui);
+
+  /* Text, from the most to the least important; -strong is the same step, stressed */
+  --nd-type-nav: 500 var(--nd-fs-lead)/1.5 var(--nd-font-ui);
+  --nd-type-body: 400 var(--nd-fs-body)/1.5 var(--nd-font-ui);
+  --nd-type-body-strong: 500 var(--nd-fs-body)/1.5 var(--nd-font-ui);
+  --nd-type-note: 400 var(--nd-fs-note)/1.5 var(--nd-font-ui);
+  --nd-type-note-strong: 500 var(--nd-fs-note)/1.5 var(--nd-font-ui);
+  --nd-type-detail: 400 var(--nd-fs-small)/1.5 var(--nd-font-ui);
+  --nd-type-detail-strong: 500 var(--nd-fs-small)/1.5 var(--nd-font-ui);
+  --nd-type-micro: 400 var(--nd-fs-micro)/1.5 var(--nd-font-ui);
+  --nd-type-micro-strong: 500 var(--nd-fs-micro)/1.5 var(--nd-font-ui);
+  /* Rows and fields on phones */
+  --nd-type-touch: 400 var(--nd-fs-title)/1.5 var(--nd-font-ui);
+
+  /* Figures, with --nd-track-figure (display follows the widget's width: add a clamp() size) */
+  --nd-type-display: 400 var(--nd-fs-figure)/1 var(--nd-font-figure);
+  --nd-type-figure-l: 500 var(--nd-fs-figure)/1 var(--nd-font-figure);
+  --nd-type-figure-m: 500 var(--nd-fs-head-m)/1 var(--nd-font-figure);
+  --nd-type-figure-s: 500 var(--nd-fs-head-s)/1.15 var(--nd-font-figure);
+  --nd-type-value: 500 var(--nd-fs-lead)/1.5 var(--nd-font-figure);
+
+  /* Code, addresses, versions */
+  --nd-type-code: 400 var(--nd-fs-small)/1.55 var(--nd-font-code);
+  --nd-type-code-small: 400 var(--nd-fs-micro)/1.5 var(--nd-font-code);
+}
+
+/* A small heading written straight in a component. */
+.nd-type-label { font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-dimmed); }
+.nd-type-section { font: var(--nd-type-section); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-muted); }

@@ -4,10 +4,14 @@ import { AppearanceProfile } from '@/lib/types';
 import CustomSelect from '../../../shared/CustomSelect';
 import { THEME_PRESETS } from '../../SettingsModal';
 
-import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
 import { Plus, X } from 'lucide-react';
+import ConfirmModal from '@/components/modals/ConfirmModal';
+import { FilePick } from '@/components/ui/FilePick';
+import { Button, IconButton } from '@/components/ui/Button';
 import { CalmeHeading, CalmeRow, CalmeSlider } from '../shared/CalmeControls';
+import { Choices } from '@/components/ui/Choices';
+import { WallpaperPreview } from '@/components/modals/ThemePreview';
 
 export function MobileTab() {
   const { t } = useI18n();
@@ -33,14 +37,6 @@ export function MobileTab() {
   // Delete Confirmations
   const [confirmDeleteMobileProfile, setConfirmDeleteMobileProfile] = useState<string | null>(null);
   const [isConfirmBgDeleteOpen, setIsConfirmBgDeleteOpen] = useState(false);
-  const profileDeleteDialogRef = useDialogAccessibility(
-    () => setConfirmDeleteMobileProfile(null),
-    Boolean(confirmDeleteMobileProfile),
-  );
-  const backgroundDeleteDialogRef = useDialogAccessibility(
-    () => { setIsConfirmBgDeleteOpen(false); setBgToDelete(null); },
-    isConfirmBgDeleteOpen,
-  );
 
   useEffect(() => {
     if (config) {
@@ -202,87 +198,65 @@ export function MobileTab() {
         <CalmeHeading
           info={demoMode ? t("Import de fond mobile désactivé dans la démo publique.") : undefined}
           action={!demoMode && (
-            <label className="ndc-text-button" style={{ cursor: 'pointer' }}>
-              <Plus size={12} style={{ verticalAlign: -2 }} /> {t('settings.calme.importImage')}
-              <input type="file" accept="image/*" hidden onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadMobileWallpaper(file); e.target.value = ''; }} />
-            </label>
+            <FilePick accept="image/*" onFiles={([file]) => void uploadMobileWallpaper(file)}>
+              {open => <Button variant="link" onClick={open}><Plus />{t('settings.calme.importImage')}</Button>}
+            </FilePick>
           )}
         >{t('settings.calme.mobileWallpaper')}</CalmeHeading>
         <div className="ndc-field">
           <span className="ndc-clearable">
             <input type="text" className="nd-input" placeholder="https://…" value={mobileWallpaper} onChange={(e) => setMobileWallpaper(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void handleSaveMobileWallpaper(); }} aria-label={t('settings.calme.mobileWallpaper')} />
-            {mobileWallpaper && <button type="button" className="ndc-clearable-button" aria-label={t("Effacer")} title={t("Effacer")} onClick={async () => { setMobileWallpaper(''); await updateConfig({ mobileWallpaper: '' }); }}><X size={13} /></button>}
+            {mobileWallpaper && <IconButton label={t("Effacer")} className="nd-field-end" onClick={async () => { setMobileWallpaper(''); await updateConfig({ mobileWallpaper: '' }); }}><X /></IconButton>}
           </span>
-          <button type="button" className="nd-btn" onClick={handleSaveMobileWallpaper}>{t("Enregistrer")}</button>
+          <Button onClick={handleSaveMobileWallpaper}>{t("Enregistrer")}</Button>
         </div>
         {uploadedBgs.length > 0 && (
-          <div className="ndc-wallpapers" style={{ marginTop: 12 }}>
-            {uploadedBgs.map(bg => (
-              <div
-                key={bg.name}
-                role="button"
-                tabIndex={0}
-                aria-pressed={mobileWallpaper === bg.url}
-                className="ndc-wallpaper"
-                style={{ backgroundImage: `url("${bg.url}")` }}
-                title={bg.name}
-                onClick={async () => { setMobileWallpaper(bg.url); await updateConfig({ mobileWallpaper: bg.url }); }}
-                onKeyDown={async (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMobileWallpaper(bg.url); await updateConfig({ mobileWallpaper: bg.url }); } }}
-              >
-                <button type="button" className="ndc-wallpaper-remove" aria-label={t("Supprimer l’image")} onClick={(e) => { e.stopPropagation(); setBgToDelete(bg.url); setIsConfirmBgDeleteOpen(true); }}><X size={11} /></button>
-              </div>
-            ))}
-          </div>
+          <Choices
+            label={t('settings.calme.mobileWallpaper')}
+            frame="picture"
+            min={96}
+            className="ndc-wallpapers"
+            value={mobileWallpaper}
+            onChange={async url => { setMobileWallpaper(url); await updateConfig({ mobileWallpaper: url }); }}
+            options={uploadedBgs.map(bg => ({ value: bg.url, label: bg.name, preview: <WallpaperPreview url={bg.url} />, onRemove: () => { setBgToDelete(bg.url); setIsConfirmBgDeleteOpen(true); }, removeLabel: t("Supprimer l’image") }))}
+          />
         )}
       </section>
 
       <section className="ndc-set-block">
         <CalmeHeading
           info={t("Sauvegardez votre configuration mobile.")}
-          action={!addingProfile && <button type="button" className="ndc-text-button" onClick={() => setAddingProfile(true)}><Plus size={12} style={{ verticalAlign: -2 }} /> {t('settings.calme.saveCurrent')}</button>}
+          action={!addingProfile && <Button variant="link" onClick={() => setAddingProfile(true)}><Plus />{t('settings.calme.saveCurrent')}</Button>}
         >{t('settings.calme.profiles')}</CalmeHeading>
         {addingProfile && (
           <div className="ndc-field" style={{ marginBottom: 6 }}>
             <input autoFocus type="text" className="nd-input" placeholder={t('settings.calme.profileName')} aria-label={t('settings.calme.profileName')} value={newMobileProfileName} onChange={(e) => setNewMobileProfileName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && newMobileProfileName.trim()) { void handleSaveMobileProfile(); setAddingProfile(false); } if (e.key === 'Escape') setAddingProfile(false); }} />
-            <button type="button" className="nd-btn nd-btn-accent" disabled={!newMobileProfileName.trim()} onClick={() => { void handleSaveMobileProfile(); setAddingProfile(false); }}>{t("Sauvegarder")}</button>
-            <button type="button" className="ndc-icon-button" aria-label={t("Annuler")} onClick={() => setAddingProfile(false)}><X size={14} /></button>
+            <Button variant="primary" disabled={!newMobileProfileName.trim()} onClick={() => { void handleSaveMobileProfile(); setAddingProfile(false); }}>{t("Sauvegarder")}</Button>
+            <IconButton label={t("Annuler")} size="m" onClick={() => setAddingProfile(false)}><X /></IconButton>
           </div>
         )}
         {mobileAppearanceProfiles.length === 0 && !addingProfile && <div className="ndc-set-empty">{t('settings.calme.noProfile')}</div>}
         {mobileAppearanceProfiles.map(profile => (
           <CalmeRow key={profile.id} label={profile.name} value={[profile.settings.mobileTheme || t("Hérité"), profile.settings.mobileGlobalFont || t("Hérité")].join(' · ')}>
-            <button type="button" className="nd-btn" onClick={() => handleApplyMobileProfile(profile)}>{t("Appliquer")}</button>
-            <button type="button" className="ndc-icon-button" aria-label={t("Supprimer le profil mobile")} title={t("Supprimer le profil mobile")} onClick={() => setConfirmDeleteMobileProfile(profile.id)}><X size={14} /></button>
+            <Button onClick={() => handleApplyMobileProfile(profile)}>{t("Appliquer")}</Button>
+            <IconButton label={t("Supprimer le profil mobile")} size="m" tone="danger" onClick={() => setConfirmDeleteMobileProfile(profile.id)}><X /></IconButton>
           </CalmeRow>
         ))}
       </section>
-      {confirmDeleteMobileProfile && (
-        <div className="nd-modal-overlay" style={{ zIndex: 1000002 }}>
-          <div ref={profileDeleteDialogRef} role="dialog" aria-modal="true" aria-label={t("Supprimer le profil mobile")} tabIndex={-1} className="nd-modal" style={{ maxWidth: 400 }}>
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1rem', color: 'var(--nd-red)' }}>{t("Supprimer le profil mobile ?")}</h3>
-            <p style={{ margin: '0 0 24px 0', fontSize: '0.85rem', color: 'var(--nd-text-muted)' }}>{t("Êtes-vous sûr de vouloir supprimer ce profil d&apos;apparence mobile ?")}</p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-              <button className="nd-btn" onClick={() => setConfirmDeleteMobileProfile(null)}>{t("Annuler")}</button>
-              <button className="nd-btn nd-btn-danger" onClick={() => handleDeleteMobileProfile(confirmDeleteMobileProfile)}>{t("Oui, supprimer")}</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isConfirmBgDeleteOpen && (
-        <div className="nd-modal-overlay" style={{ zIndex: 1000002 }}>
-          <div ref={backgroundDeleteDialogRef} role="dialog" aria-modal="true" aria-label={t("Supprimer l’image")} tabIndex={-1} className="nd-modal" style={{ maxWidth: 400 }}>
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1rem', color: 'var(--nd-red)' }}>{t("Supprimer l&apos;image ?")}</h3>
-            <p style={{ margin: '0 0 24px 0', fontSize: '0.85rem', color: 'var(--nd-text-muted)', lineHeight: 1.5 }}>
-              {t("Êtes-vous sûr de vouloir supprimer cette image ? Si elle est utilisée, elle disparaîtra.")}
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-              <button className="nd-btn" onClick={() => { setIsConfirmBgDeleteOpen(false); setBgToDelete(null); }}>{t("Annuler")}</button>
-              <button className="nd-btn nd-btn-danger" onClick={handleConfirmBgDelete}>{t("Oui, supprimer")}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={!!confirmDeleteMobileProfile}
+        onClose={() => setConfirmDeleteMobileProfile(null)}
+        onConfirm={() => { if (confirmDeleteMobileProfile) return handleDeleteMobileProfile(confirmDeleteMobileProfile); }}
+        title={t("Supprimer le profil mobile ?")}
+        description={t("Êtes-vous sûr de vouloir supprimer ce profil d&apos;apparence mobile ?")}
+      />
+      <ConfirmModal
+        isOpen={isConfirmBgDeleteOpen}
+        onClose={() => { setIsConfirmBgDeleteOpen(false); setBgToDelete(null); }}
+        onConfirm={handleConfirmBgDelete}
+        title={t("Supprimer l&apos;image ?")}
+        description={t("Êtes-vous sûr de vouloir supprimer cette image ? Si elle est utilisée, elle disparaîtra.")}
+      />
 
     </div>
   );

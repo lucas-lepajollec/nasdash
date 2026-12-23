@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Ban } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useTabs } from '@/hooks/useTabs';
 import { usePages } from '@/providers/PagesProvider';
 import EmojiPickerModal from '../../../EmojiPickerModal';
 import { Emoji } from '../../../../shared/Emoji';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeHeading, CalmeOrderList, CalmeRow, CalmeSegmented, CalmeSwitch } from '../../shared/CalmeControls';
+import { CalmeHeading, CalmeOrderList, CalmeRow } from '../../shared/CalmeControls';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 export function TabsGeneralTab() {
   const { t } = useI18n();
@@ -52,10 +55,10 @@ export function TabsGeneralTab() {
       <section className="ndc-set-block">
         <CalmeHeading>{t('settings.calme.dock')}</CalmeHeading>
         <CalmeRow label={t("Activer le Dock")} info={t("Affiche la barre de navigation principale (mode Dock).")}>
-          <CalmeSwitch label={t("Activer le Dock")} checked={!config?.settings?.hideDock} onChange={(val) => updateConfig({ hideDock: !val })} />
+          <Switch label={t("Activer le Dock")} checked={!config?.settings?.hideDock} onChange={(val) => updateConfig({ hideDock: !val })} />
         </CalmeRow>
         <CalmeRow label={t("Position du Dock")}>
-          <CalmeSegmented
+          <Segmented
             label={t("Position du Dock")}
             value={config?.settings?.dockPosition === 'right' ? 'right' : 'left'}
             options={[{ value: 'left', label: t("À gauche") }, { value: 'right', label: t("À droite") }]}
@@ -77,9 +80,7 @@ export function TabsGeneralTab() {
               enabled: !hiddenTabs.includes(tab.id),
               onToggle: () => { void handleToggleTabHidden(tab.id); },
               extra: (
-                <button type="button" className="ndc-icon-button ndc-order-icon" onClick={() => setIconPickerTabId(tab.id)} aria-label={t('tabs.chooseIcon', { name: t(tab.name) })} title={t('tabs.chooseIcon', { name: t(tab.name) })}>
-                  {icon ? <Emoji emoji={icon} /> : <Ban size={13} />}
-                </button>
+                <IconButton label={t('tabs.chooseIcon', { name: t(tab.name) })} size="m" className="ndc-order-icon" onClick={() => setIconPickerTabId(tab.id)}>{icon ? <Emoji emoji={icon} /> : <Ban />}</IconButton>
               ),
             };
           })}

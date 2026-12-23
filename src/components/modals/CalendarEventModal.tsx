@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import ConfirmModal from './ConfirmModal';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
@@ -7,7 +8,8 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { eventFormDate, eventSchedule } from '@/widgets/calendar/eventDates';
 import type { CalendarEventModalState } from '@/providers/ModalProvider';
-import { CalmeRow, CalmeSwitch } from './settings/shared/CalmeControls';
+import { CalmeRow } from './settings/shared/CalmeControls';
+import { Switch } from '@/components/ui/Checks';
 
 export default function CalendarEventModal() {
   const { calendarEventModal, user } = useConfig();
@@ -71,8 +73,8 @@ function CalendarEventForm({ modal }: { modal: CalendarEventModalState }) {
         width={420}
         onClose={closeModal}
         footer={<>
-          <button type="button" className="nd-btn" onClick={closeModal}>{t("Annuler")}</button>
-          <button type="button" className="nd-btn nd-btn-accent" onClick={handleSave} disabled={pending || !title.trim() || !date || (!isAllDay && !time)}>{t("Enregistrer")}</button>
+          <Button onClick={closeModal}>{t("Annuler")}</Button>
+          <Button variant="primary" onClick={handleSave} disabled={pending || !title.trim() || !date || (!isAllDay && !time)}>{t("Enregistrer")}</Button>
         </>}
       >
         {error && <p role="alert" className="ndc-dialog-hint">{error}</p>}
@@ -85,14 +87,17 @@ function CalendarEventForm({ modal }: { modal: CalendarEventModalState }) {
                   <div key={ev.id} className="ndc-event-row">
                     <span className="ndc-set-list-sub" style={{ minWidth: 42 }}>{!ev.isAllDay && ev.start ? new Date(ev.start).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false }) : '—'}</span>
                     <span className="ndc-sub-name">{t(ev.title)}</span>
-                    {isLocal && <button type="button" className="ndc-icon-button" disabled={pending} title={t('calendar.editEvent')} aria-label={t('calendar.editEvent')} onClick={() => {
+                    {isLocal && <IconButton
+                      label={t('calendar.editEvent')}
+                      size="m"
+                      disabled={pending}
+                      onClick={() => {
                       const local = config?.localEvents?.find(item => item.id === ev.id);
                       if (local) setCalendarEventModal({ open: true, date: eventFormDate(local), event: local });
-                    }}><Pencil size={13} /></button>}
+                    }}
+                    ><Pencil /></IconButton>}
                     {isLocal && (
-                      <button type="button" className="ndc-icon-button ndc-icon-danger" disabled={pending} onClick={(e) => { e.stopPropagation(); setConfirmDeleteEvent(ev.id); }} title={t("Supprimer cet événement")} aria-label={t("Supprimer cet événement")}>
-                        <Trash2 size={13} />
-                      </button>
+                      <IconButton label={t("Supprimer cet événement")} size="m" tone="danger" disabled={pending} onClick={(e) => { e.stopPropagation(); setConfirmDeleteEvent(ev.id); }}><Trash2 /></IconButton>
                     )}
                   </div>
                 );
@@ -108,7 +113,7 @@ function CalendarEventForm({ modal }: { modal: CalendarEventModalState }) {
         </CalmeField>
         <CalmeRow label={t("Toute la journée")}>
           {!isAllDay && <input type="time" className="nd-input" style={{ width: 120 }} value={time} disabled={pending} onChange={e => setTime(e.target.value)} aria-label={t('calendar.calme.time')} />}
-          <CalmeSwitch label={t("Toute la journée")} checked={isAllDay} onChange={setIsAllDay} />
+          <Switch label={t("Toute la journée")} checked={isAllDay} onChange={setIsAllDay} />
         </CalmeRow>
         <CalmeField label={t("Description (Optionnel)")} htmlFor="event-description">
           <textarea id="event-description" className="nd-input" value={description} disabled={pending} onChange={e => setDescription(e.target.value)} placeholder={t("Détails de l'événement...")} rows={3} style={{ resize: 'vertical' }} />

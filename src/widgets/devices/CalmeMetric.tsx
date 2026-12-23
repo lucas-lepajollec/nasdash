@@ -21,6 +21,7 @@ import { SettingsButton } from './SettingsButton';
 import { orderStorageEntries, storageOrder } from '../storage/order';
 import { readingOrderId, moveMetricEntry, orderMetricEntries } from './order';
 import { SortableMetrics } from './SortableMetrics';
+import { Legend } from '@/components/ui/Parts';
 
 /** Measures that have their own widget, and how each starts. */
 export const METRIC_WIDGET_DISPLAY: Partial<Record<MetricId, Display>> = {
@@ -123,10 +124,7 @@ export default function CalmeMetric({ metric: requestedMetric, devices, settings
         devices.length === 0 ? <SetupGuide kind="devices" /> : <div className="ndc-empty">{shown.length === 0 ? t('devices.calme.noDevice') : metric === 'disk' ? t('devices.calme.noDisk') : t('devices.calme.noData')}</div>
       ) : display === 'chart' ? (
         <div className="ndc-dev-chart ndc-dev-chart--multi">
-          <div className="ndc-legend">
-            {series.map(item => <span key={item.id} className="ndc-legend-item"><span className="ndc-legend-mark is-square" style={{ background: item.color }} />{item.label}</span>)}
-            <span className="ndc-legend-note"><RangeSwitch value={range} onChange={setRange} /></span>
-          </div>
+          <Legend items={series}><span className="ndc-legend-note"><RangeSwitch value={range} onChange={setRange} /></span></Legend>
           <TimeChart
             series={series}
             start={end - span}

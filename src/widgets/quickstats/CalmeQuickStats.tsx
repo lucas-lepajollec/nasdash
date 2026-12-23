@@ -25,12 +25,7 @@ export default function CalmeQuickStats({ categories, editMode }: { categories: 
           <span className="ndc-overview-label">{t('Services')}</span>
         </div>
         <dl className="ndc-overview-others">
-          {others.map(item => (
-            <div key={item.label}>
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
-            </div>
-          ))}
+          {others.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
         </dl>
       </div>
     </CalmeWidget>

@@ -2,16 +2,19 @@
 
 import { useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { HeaderAlign } from '@/lib/pages/header';
 import { MENU_LIMITS, MENU_STYLES, menuItems, type MenuGroup, type MenuSettings, type MenuStyle } from '@/lib/pages/menu';
 import type { TabDef } from '@/hooks/useTabs';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 import { CalmeDialog } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { DialogPortal } from '../devices/ColorDialog';
+import { Switch } from '@/components/ui/Checks';
+import { Chip, Chips, Choices, Segmented } from '@/components/ui/Choices';
 
 export type MenuPart = 'all' | 'first' | 'second';
 
@@ -42,9 +45,7 @@ export function MenuWidgetSettings({ title, settings, resolved, tabs, onSave }: 
   const label = t('pages.header.settingsOf', { name: title });
   return (
     <WidgetHeaderActions>
-      <button type="button" className="nd-action-icon accent" onClick={event => { event.stopPropagation(); setOpen(true); }} title={label} aria-label={label}>
-        <Pencil size={13} />
-      </button>
+      <IconButton label={label} onClick={event => { event.stopPropagation(); setOpen(true); }}><Pencil /></IconButton>
       {open && <Dialog label={label} own={settings.ownSettings === true} resolved={resolved} tabs={tabs} onSave={onSave} onClose={() => setOpen(false)} />}
     </WidgetHeaderActions>
   );
@@ -93,17 +94,17 @@ function Dialog({ label, own: initiallyOwn, resolved, tabs, onSave, onClose }: {
           title={label}
           onClose={onClose}
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="button" className="nd-btn nd-btn-accent" onClick={save}>{t('Enregistrer')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" onClick={save}>{t('Enregistrer')}</Button>
           </>}
         >
           <CalmeRow label={t('pages.header.ownSettings')} info={t('pages.header.ownSettingsInfo')}>
-            <CalmeSwitch label={t('pages.header.ownSettings')} checked={own} onChange={setOwn} />
+            <Switch label={t('pages.header.ownSettings')} checked={own} onChange={setOwn} />
           </CalmeRow>
           <MenuStylePicker value={draft.style} onChange={style => change({ style })} />
           {draft.style !== 'icons' && (
             <CalmeRow label={t('settings.calme.tabIcons')}>
-              <CalmeSwitch label={t('settings.calme.tabIcons')} checked={draft.icons} onChange={icons => change({ icons })} />
+              <Switch label={t('settings.calme.tabIcons')} checked={draft.icons} onChange={icons => change({ icons })} />
             </CalmeRow>
           )}
           {itemCount > 1 && (
@@ -135,7 +136,7 @@ function Dialog({ label, own: initiallyOwn, resolved, tabs, onSave, onClose }: {
             </CalmeRow>
           )}
           <CalmeRow label={t('pages.header.align')}>
-            <CalmeSegmented
+            <Segmented
               label={t('pages.header.align')}
               value={draft.align}
               options={[
@@ -170,7 +171,7 @@ function GroupsEditor({ tabs, groups, onChange }: { tabs: TabDef[]; groups: Menu
       <div className="nd-menu-groups-head">
         <span className="nd-menu-groups-title">{t('pages.header.groups')}</span>
         {groups.length < MENU_LIMITS.groups && (
-          <button type="button" className="ndc-text-button" onClick={add}><Plus size={12} aria-hidden="true" /> {t('pages.header.groupAdd')}</button>
+          <Button variant="link" onClick={add}><Plus />{t('pages.header.groupAdd')}</Button>
         )}
       </div>
       {groups.length === 0 && <p className="nd-menu-groups-empty">{t('pages.header.groupsInfo')}</p>}
@@ -185,18 +186,16 @@ function GroupsEditor({ tabs, groups, onChange }: { tabs: TabDef[]; groups: Menu
               aria-label={t('pages.header.groupName')}
               onChange={event => update(group.id, { name: event.target.value })}
             />
-            <button type="button" className="ndc-icon-button" onClick={() => onChange(groups.filter(candidate => candidate.id !== group.id))}
-              aria-label={t('pages.header.groupRemove')} title={t('pages.header.groupRemove')}>
-              <Trash2 size={13} />
-            </button>
+            <IconButton
+              label={t('pages.header.groupRemove')}
+              size="m"
+              tone="danger"
+              onClick={() => onChange(groups.filter(candidate => candidate.id !== group.id))}
+            ><Trash2 /></IconButton>
           </div>
-          <div className="nd-menu-group-pages" role="group" aria-label={group.name || t('pages.header.groupName')}>
-            {tabs.map(tab => (
-              <button key={tab.id} type="button" aria-pressed={group.pages.includes(tab.id)} className="nd-menu-group-page" onClick={() => toggle(group.id, tab.id)}>
-                {t(tab.name)}
-              </button>
-            ))}
-          </div>
+          <Chips label={group.name || t('pages.header.groupName')}>
+            {tabs.map(tab => <Chip key={tab.id} pressed={group.pages.includes(tab.id)} onClick={() => toggle(group.id, tab.id)}>{t(tab.name)}</Chip>)}
+          </Chips>
         </div>
       ))}
     </section>
@@ -214,10 +213,16 @@ function MenuStylePicker({ value, onChange }: { value: MenuStyle; onChange: (sty
   };
   const samples: [string, string][] = [['⌂', t('Home')], ['▶', t('Médias')], ['♪', t('Music')]];
   return (
-    <div className="nd-menu-styles" role="radiogroup" aria-label={t('pages.header.style')}>
-      {MENU_STYLES.map(style => (
-        <button key={style} type="button" role="radio" aria-checked={value === style} className="nd-menu-style" onClick={() => onChange(style)}>
-          <span className={`nd-menu-style-sample nd-hw-menu nd-hw-menu--${style}`} aria-hidden="true">
+    <Choices
+      label={t('pages.header.style')}
+      min={170}
+      value={value}
+      onChange={onChange}
+      options={MENU_STYLES.map(style => ({
+        value: style,
+        name: names[style],
+        preview: (
+          <span className={`nd-menu-style-sample nd-hw-menu nd-hw-menu--${style}`}>
             <span className="nd-header-menu">
               {samples.map(([icon, name], index) => (
                 <span key={name} className={`nd-header-tab-link ${index === 0 ? 'is-active' : ''}`}>
@@ -227,9 +232,8 @@ function MenuStylePicker({ value, onChange }: { value: MenuStyle; onChange: (sty
               ))}
             </span>
           </span>
-          <span className="nd-menu-style-name">{names[style]}</span>
-        </button>
-      ))}
-    </div>
+        ),
+      }))}
+    />
   );
 }

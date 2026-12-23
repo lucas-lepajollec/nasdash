@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import type { IntegrationInstance } from '@/lib/types';
 import type { SourceTarget } from '@/integrations/types';
 import { getDeviceIntegration } from '@/integrations/registry';
@@ -9,9 +10,10 @@ import { MASKED_SECRET } from '@/integrations/instances';
 import { connectionFields, machineFields, machineKey, SERVER_SOURCES } from '@/integrations/sources';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeCheckRow, CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { ConnectionFields, fieldDefaults, type FieldValues } from './ConnectionFields';
+import { CheckRow } from '@/components/ui/Checks';
 
 /** i18n key shown when the test request itself fails. */
 const TEST_FAILED = 'integrations.test.failed';
@@ -124,13 +126,11 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
           onClose={onClose}
           width={520}
           danger={
-            <button type="button" className="nd-btn" onClick={() => void runTest()} disabled={testing || !values.ip}>
-              {testing ? <Loader2 size={14} className="nd-spin" /> : server ? t('integrations.testList') : t('integrations.test')}
-            </button>
+            <Button busy={testing} onClick={() => void runTest()} disabled={testing || !values.ip}>{server ? t('integrations.testList') : t('integrations.test')}</Button>
           }
           footer={<>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
-            <button type="submit" form="nd-connection-form" className="nd-btn nd-btn-accent" disabled={saving}>{saving ? <Loader2 size={14} className="nd-spin" /> : t('Enregistrer')}</button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
+            <Button variant="primary" busy={saving} type="submit" form="nd-connection-form">{t('Enregistrer')}</Button>
           </>}
         >
           <form id="nd-connection-form" className="ndc-form" onSubmit={save}>
@@ -148,9 +148,9 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
             )}
 
             {!instance && !server && (
-              <CalmeCheckRow checked={createMachine} onChange={() => setCreateMachine(!createMachine)}>
+              <CheckRow checked={createMachine} onChange={() => setCreateMachine(!createMachine)}>
                 <span className="ndc-dlg-name">{t('integrations.createMachine')}</span>
-              </CalmeCheckRow>
+              </CheckRow>
             )}
 
             {offered.length > 0 && (
@@ -159,10 +159,10 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
                   {offered.map(target => {
                     const key = targetKey(target);
                     return (
-                      <CalmeCheckRow key={key} checked={picked.includes(key)} onChange={() => setPicked(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])}>
+                      <CheckRow key={key} checked={picked.includes(key)} onChange={() => setPicked(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])}>
                         <span className="ndc-dlg-name">{target.label}</span>
                         {target.detail && <span className="ndc-dlg-note">{target.detail}</span>}
-                      </CalmeCheckRow>
+                      </CheckRow>
                     );
                   })}
                 </div>

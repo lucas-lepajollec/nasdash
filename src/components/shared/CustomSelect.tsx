@@ -21,9 +21,11 @@ interface CustomSelectProps {
   ariaLabel?: string;
   ariaLabelledBy?: string;
   id?: string;
+  /** Inside a widget: only its words and a chevron, never a field; the list may be wider. */
+  inline?: boolean;
 }
 
-export default function CustomSelect({ value, options, onChange, className, style, disabled, ariaLabel, ariaLabelledBy, id: controlId }: CustomSelectProps) {
+export default function CustomSelect({ value, options, onChange, className, style, disabled, ariaLabel, ariaLabelledBy, id: controlId, inline }: CustomSelectProps) {
   const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [place, setPlace] = useState<{ left: number; width: number; top?: number; bottom?: number; maxHeight: number } | null>(null);
@@ -87,7 +89,7 @@ export default function CustomSelect({ value, options, onChange, className, styl
     const wanted = Math.min(280, 12 + options.length * 36);
     const up = below < wanted && above > below;
     const maxHeight = Math.max(36, Math.min(280, (up ? above : below) - 4));
-    const width = Math.min(Math.max(120, box.width), Math.max(0, window.innerWidth - margin * 2));
+    const width = Math.min(Math.max(inline ? 200 : 120, box.width), Math.max(0, window.innerWidth - margin * 2));
     setPlace({
       left: Math.max(margin, Math.min(box.left, window.innerWidth - width - margin)),
       width,
@@ -177,12 +179,12 @@ export default function CustomSelect({ value, options, onChange, className, styl
   };
 
   return (
-    <div ref={containerRef} style={{ position: 'relative', width: '100%', opacity: disabled ? 0.6 : 1, ...style }} className={`nd-custom-select ${className ?? ''}`}>
+    <div ref={containerRef} style={{ position: 'relative', width: inline ? undefined : '100%', opacity: disabled ? 0.6 : 1, ...style }} className={`nd-custom-select ${inline ? 'is-inline' : ''} ${className ?? ''}`}>
       <button
         id={controlId}
         ref={triggerRef}
         type="button"
-        className="nd-input" 
+        className={inline ? 'nd-select-inline' : 'nd-input'}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         data-dialog-escape-boundary={isOpen ? 'true' : undefined}
@@ -217,7 +219,7 @@ export default function CustomSelect({ value, options, onChange, className, styl
             closeMenu();
           }
         }}
-        style={{ 
+        style={inline ? undefined : { 
           width: '100%',
           display: 'flex', 
           alignItems: 'center', 
@@ -244,7 +246,7 @@ export default function CustomSelect({ value, options, onChange, className, styl
           position: 'fixed',
           ...(place.top !== undefined ? { top: place.top } : { bottom: place.bottom }),
           left: place.left,
-          width: place.width,
+          ...(inline ? { minWidth: place.width, maxWidth: `min(340px, calc(100vw - ${place.left + 8}px))` } : { width: place.width }),
           boxSizing: 'border-box',
           // Opaque, whatever the card opacity chosen in Appearance.
           background: 'var(--nd-bg-surface, var(--nd-bg))',
@@ -267,13 +269,9 @@ export default function CustomSelect({ value, options, onChange, className, styl
                 <div
                   key={opt.value}
                   role="presentation"
+                  className="nd-type-label"
                   style={{
                     padding: '8px 10px 4px 10px',
-                    fontSize: '0.62rem',
-                    fontWeight: 800,
-                    letterSpacing: '0.8px',
-                    color: 'var(--nd-text-dimmed)',
-                    textTransform: 'uppercase',
                     userSelect: 'none',
                     pointerEvents: 'none'
                   }}
@@ -303,8 +301,7 @@ export default function CustomSelect({ value, options, onChange, className, styl
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  fontSize: '0.78rem',
-                  fontWeight: isSelected ? 600 : 400,
+                  font: isSelected ? 'var(--nd-type-note-strong)' : 'var(--nd-type-note)',
                   color: isSelected ? 'var(--nd-accent)' : 'var(--nd-text)',
                   transition: 'all 0.15s ease'
                 }}

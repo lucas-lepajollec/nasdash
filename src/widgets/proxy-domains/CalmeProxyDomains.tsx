@@ -2,17 +2,20 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Clock3, Code2, Globe, Plus, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { Category, Device } from '@/lib/types';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { listPagingOf, ListPagingSettings, PagedList, pick } from '@/components/widgets/content/kit';
 import { AddNamesDialog, ConfigDialog } from './dialogs';
 import { cleanDomain, DEFAULT_DOMAIN, pendingNames, targetMachine, targetUrl, usualDomain, type PendingName } from './names';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 /** Names per page unless the widget chooses (an older "names shown" setting still counts). */
 export const PER_PAGE = 8;
@@ -52,14 +55,14 @@ export default function CalmeProxyDomains(props: { widgetId: string; settings: W
       extraSettings={(draft, change, data) => (
         <>
           <CalmeRow label={t('widgets.display')}>
-            <CalmeSegmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'list')} options={STYLES.map(value => ({ value, label: t(`widgets.proxy.style.${value}`) }))} onChange={value => change({ style: value === 'list' ? null : value })} />
+            <Segmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'list')} options={STYLES.map(value => ({ value, label: t(`widgets.proxy.style.${value}`) }))} onChange={value => change({ style: value === 'list' ? null : value })} />
           </CalmeRow>
           {pick(draft.style, STYLES, 'list') === 'list' && <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} legacy="rows" />}
           <CalmeField label={t('widgets.proxy.domain')} info={t('widgets.proxy.domainHint')}>
             <input className="nd-input" value={typeof draft.domain === 'string' ? draft.domain : ''} maxLength={200} placeholder={(data && usualDomain(data.routes)) ?? DEFAULT_DOMAIN} onChange={event => change({ domain: event.target.value || null })} />
           </CalmeField>
           <CalmeRow label={t('widgets.proxy.others')} info={t('widgets.proxy.othersHint')}>
-            <CalmeSwitch label={t('widgets.proxy.others')} checked={draft.others === true} onChange={on => change({ others: on || null })} />
+            <Switch label={t('widgets.proxy.others')} checked={draft.others === true} onChange={on => change({ others: on || null })} />
           </CalmeRow>
         </>
       )}>
@@ -106,8 +109,8 @@ function Domains({ data, settings, onUpdateSettings }: { data: ProxyDomainsSumma
         </span>
         {admin && (
           <span className="ndw-pxy-actions">
-            {pending.length > 0 && <button type="button" className="nd-btn nd-btn-compact" onClick={() => setDialog('config')}><Code2 size={13} aria-hidden="true" />{t('widgets.proxy.showConfig')}</button>}
-            <button type="button" className="nd-btn nd-btn-compact" onClick={() => setDialog('add')}><Plus size={13} aria-hidden="true" />{t('widgets.proxy.add')}</button>
+            {pending.length > 0 && <Button size="s" onClick={() => setDialog('config')}><Code2 />{t('widgets.proxy.showConfig')}</Button>}
+            <Button size="s" onClick={() => setDialog('add')}><Plus />{t('widgets.proxy.add')}</Button>
           </span>
         )}
       </div>
@@ -158,7 +161,7 @@ function List({ routes, pending, paging, categories, admin, onRemove }: { routes
           </span>
           <span className="ndw-upd-side">
             <span className="ndw-pxy-wait"><Clock3 size={12} aria-hidden="true" />{t('widgets.proxy.pending')}</span>
-            <span className="ndw-pxy-slot">{admin && <button type="button" className="ndc-icon-button" onClick={() => onRemove(name.id)} aria-label={t('widgets.proxy.remove', { name: name.host })} title={t('widgets.proxy.remove', { name: name.host })}><X size={13} /></button>}</span>
+            <span className="ndw-pxy-slot">{admin && <IconButton label={t('widgets.proxy.remove', { name: name.host })} tone="danger" onClick={() => onRemove(name.id)}><X /></IconButton>}</span>
           </span>
         </li>
       );

@@ -2,12 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import { Check, Copy, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import type { DeviceSsh } from '@/lib/types';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { copyText } from '@/lib/clipboard';
 import { useI18n } from '@/i18n/I18nProvider';
 import { DEMO_FINGERPRINT, DEMO_PUBLIC_KEY } from './demoShell';
+import { Switch } from '@/components/ui/Checks';
 
 /** What the fields hold while editing: the port as typed. */
 export interface SshDraft {
@@ -109,7 +111,7 @@ export function MachineSshFields({ draft, onChange, demoMode }: { draft: SshDraf
   return (
     <div className="ndc-ssh">
       <CalmeRow label={t('terminal.machine.title')} value={t('terminal.machine.hint')}>
-        <CalmeSwitch
+        <Switch
           checked={enabled}
           label={t('terminal.machine.title')}
           onChange={value => { setTest(null); onChange(value ? { address: '', port: '22', username: '' } : null); }}
@@ -134,22 +136,16 @@ export function MachineSshFields({ draft, onChange, demoMode }: { draft: SshDraf
             {publicKey ? (
               <>
                 <code className="ndc-ssh-command">{authorizeCommand(publicKey)}</code>
-                <button type="button" className="nd-btn" onClick={() => void copy()}>
-                  {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? t('terminal.machine.copied') : t('terminal.machine.copy')}
-                </button>
+                <Button onClick={() => void copy()}>{copied ? <Check /> : <Copy />}{copied ? t('terminal.machine.copied') : t('terminal.machine.copy')}</Button>
               </>
             ) : (
               <span className="ndc-callout-text">{keyError || <Loader2 size={13} className="nd-spin" />}</span>
             )}
           </div>
           <div className="ndc-dlg-inline">
-            <button type="button" className="nd-btn" disabled={!ready || test !== null && 'busy' in test} onClick={() => void runTest()}>
-              {test !== null && 'busy' in test ? <Loader2 size={14} className="nd-spin" /> : t('terminal.machine.test')}
-            </button>
+            <Button busy={test !== null && 'busy' in test} disabled={!ready || test !== null && 'busy' in test} onClick={() => void runTest()}>{t('terminal.machine.test')}</Button>
             {draft.hostKey && (
-              <button type="button" className="ndc-text-button" onClick={() => { setTest(null); onChange({ ...draft, hostKey: '' }); }}>
-                {t('terminal.machine.forget')}
-              </button>
+              <Button variant="link" onClick={() => { setTest(null); onChange({ ...draft, hostKey: '' }); }}>{t('terminal.machine.forget')}</Button>
             )}
           </div>
           {test && 'ok' in test && (

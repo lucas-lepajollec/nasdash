@@ -2,19 +2,21 @@
 
 import React, { useState } from 'react';
 import { RotateCw, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { VPN_TUNNEL_TYPES, type VpnTunnelSummary } from '@/lib/widgetData/contracts';
 import { demoFetch } from '@/lib/demoTransport';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { CalmeWidget } from '../calme';
 import { DataError, useWidgetData, WidgetDataError, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
-import { Stat } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 /**
  * A VPN gateway (Gluetun): whether the tunnel holds, where traffic leaves it
@@ -45,9 +47,7 @@ export default function CalmeVpn({ widgetId, settings, editMode, isVisible, onUp
   };
 
   const action = data?.canControl ? (
-    <button type="button" className="ndc-icon-button" disabled={busy} onClick={() => setConfirm(true)} aria-label={t('widgets.vpn.restart')} title={t('widgets.vpn.restart')}>
-      {busy ? <span className="nd-spinner" style={{ width: 11, height: 11 }} aria-hidden="true" /> : <RotateCw size={12} />}
-    </button>
+    <IconButton label={t('widgets.vpn.restart')} busy={busy} onClick={() => setConfirm(true)}><RotateCw /></IconButton>
   ) : undefined;
 
   return (
@@ -60,13 +60,13 @@ export default function CalmeVpn({ widgetId, settings, editMode, isVisible, onUp
                 <ConnectionPicker types={VPN_TUNNEL_TYPES} section="tunnel" value={typeof draft.integrationId === 'string' ? draft.integrationId : undefined} onChange={id => change({ integrationId: id })} />
               </CalmeField>
               <CalmeRow label={t('widgets.vpn.showAddress')}>
-                <CalmeSwitch label={t('widgets.vpn.showAddress')} checked={draft.address !== false} onChange={on => change({ address: on ? null : false })} />
+                <Switch label={t('widgets.vpn.showAddress')} checked={draft.address !== false} onChange={on => change({ address: on ? null : false })} />
               </CalmeRow>
               <CalmeRow label={t('widgets.vpn.showPort')}>
-                <CalmeSwitch label={t('widgets.vpn.showPort')} checked={draft.port !== false} onChange={on => change({ port: on ? null : false })} />
+                <Switch label={t('widgets.vpn.showPort')} checked={draft.port !== false} onChange={on => change({ port: on ? null : false })} />
               </CalmeRow>
               <CalmeRow label={t('widgets.vpn.showServices')} info={t('widgets.vpn.showServicesHint')}>
-                <CalmeSwitch label={t('widgets.vpn.showServices')} checked={draft.services !== false} onChange={on => change({ services: on ? null : false })} />
+                <Switch label={t('widgets.vpn.showServices')} checked={draft.services !== false} onChange={on => change({ services: on ? null : false })} />
               </CalmeRow>
             </>
           )}
@@ -80,7 +80,7 @@ export default function CalmeVpn({ widgetId, settings, editMode, isVisible, onUp
         {failed && <p className="ndw-note ndw-down" role="alert">{t(failed)}</p>}
       </div>
       <ConfirmModal isOpen={confirm} onClose={() => setConfirm(false)} onConfirm={() => { setConfirm(false); void restart(); }}
-        title={t('widgets.vpn.restart')} description={t('widgets.vpn.restartConfirm', { name: data?.name ?? '' })} confirmLabel={t('widgets.vpn.restartAction')} cancelLabel={t('Annuler')} />
+        title={t('widgets.vpn.restart')} description={t('widgets.vpn.restartConfirm', { name: data?.name ?? '' })} confirmLabel={t('widgets.vpn.restartAction')} tone="normal" cancelLabel={t('Annuler')} />
     </CalmeWidget>
   );
 }
@@ -114,10 +114,10 @@ function Tunnel({ data, address, port, services, action }: { data: VpnTunnelSumm
             </span>
           )}
           {(address || ports.length > 0) && (
-            <div className="ndw-mx-statrow">
-              {address && data.publicIp && <Stat value={<span className="ndw-vpn-ip">{data.publicIp}</span>} label={t('widgets.vpn.address')} />}
-              {ports.length > 0 && <Stat value={ports.join(', ')} label={t(ports.length > 1 ? 'widgets.vpn.ports' : 'widgets.vpn.port')} />}
-            </div>
+            <Figures>
+              {address && data.publicIp && <Figure value={<span className="ndw-vpn-ip">{data.publicIp}</span>} label={t('widgets.vpn.address')} />}
+              {ports.length > 0 && <Figure value={ports.join(', ')} label={t(ports.length > 1 ? 'widgets.vpn.ports' : 'widgets.vpn.port')} />}
+            </Figures>
           )}
           {data.organization && <span className="ndw-media-sub ndw-vpn-org" title={data.organization}>{data.organization}</span>}
         </>

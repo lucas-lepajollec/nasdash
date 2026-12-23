@@ -6,6 +6,7 @@ import { demoFetch } from '@/lib/demoTransport';
 
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Loader2, Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { IntegrationInstance } from '@/lib/types';
 import { selectableDeviceIntegrations } from '@/integrations/registry';
 import { devicesUsing, monitoringInstances } from '@/integrations/sources';
@@ -70,9 +71,9 @@ function Connection({ logo, name, details, status, onTest, onEdit, onRemove }: {
         </span>
       )}
       <span className="ndc-int-row-actions">
-        {onTest && <button type="button" className="ndc-icon-button" onClick={onTest} disabled={state === 'running'} title={t('integrations.test')} aria-label={t('integrations.test')}><RefreshCw size={13} /></button>}
-        {onEdit && <button type="button" className="ndc-icon-button" onClick={onEdit} title={t('Modifier')} aria-label={t('Modifier')}><Pencil size={13} /></button>}
-        <button type="button" className="ndc-icon-button" onClick={onRemove} title={t('Supprimer')} aria-label={t('Supprimer')}><Trash2 size={13} /></button>
+        {onTest && <IconButton label={t('integrations.test')} size="m" onClick={onTest} disabled={state === 'running'}><RefreshCw /></IconButton>}
+        {onEdit && <IconButton label={t('Modifier')} size="m" onClick={onEdit}><Pencil /></IconButton>}
+        <IconButton label={t('Supprimer')} size="m" tone="danger" onClick={onRemove}><Trash2 /></IconButton>
       </span>
     </div>
   );

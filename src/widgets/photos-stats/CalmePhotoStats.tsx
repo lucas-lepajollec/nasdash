@@ -6,14 +6,16 @@ import { PHOTO_STATS_TYPES, type PhotoStatsResponse } from '@/lib/widgetData/con
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { DataError, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { useByteFormat } from '@/components/widgets/media/arr';
-import { AreaChart, Stat, Track } from '@/components/widgets/media/visual';
+import { AreaChart, Track } from '@/components/widgets/media/visual';
 import { useAuth } from '@/providers/AuthProvider';
+import { Switch } from '@/components/ui/Checks';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const PARTS = ['figures', 'storage', 'years', 'added', 'users'] as const;
 type Part = typeof PARTS[number];
@@ -50,12 +52,12 @@ export default function CalmePhotoStats({ widgetId, settings, editMode, isVisibl
               </CalmeField>
               {PARTS.map(part => (
                 <CalmeRow key={part} label={t(`widgets.photoStats.part.${part}`)}>
-                  <CalmeSwitch label={t(`widgets.photoStats.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
+                  <Switch label={t(`widgets.photoStats.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
                 </CalmeRow>
               ))}
               {draft.users !== false && (
                 <CalmeRow label={t('widgets.media.showUsers')} info={t('widgets.photoStats.showUsersHint')}>
-                  <CalmeSwitch label={t('widgets.media.showUsers')} checked={draft.showUsers === true} onChange={on => change({ showUsers: on || null })} />
+                  <Switch label={t('widgets.media.showUsers')} checked={draft.showUsers === true} onChange={on => change({ showUsers: on || null })} />
                 </CalmeRow>
               )}
             </>
@@ -76,9 +78,9 @@ export default function CalmePhotoStats({ widgetId, settings, editMode, isVisibl
                     </div>
                   )}
                   {show('figures') && figures.length > 0 && (
-                    <div className="ndw-mx-statrow">
-                      {figures.map(([key, value]) => <Stat key={key} value={number.format(value!)} label={t(`widgets.photoStats.${key}`)} tone={value ? undefined : 'muted'} />)}
-                    </div>
+                    <Figures>
+                      {figures.map(([key, value]) => <Figure key={key} value={number.format(value!)} label={t(`widgets.photoStats.${key}`)} tone={value ? undefined : 'muted'} />)}
+                    </Figures>
                   )}
                   {show('storage') && (data.libraryBytes !== undefined || data.disk) && (
                     <div className="ndw-mx-section">

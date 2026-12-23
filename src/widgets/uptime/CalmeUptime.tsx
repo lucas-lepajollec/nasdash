@@ -5,9 +5,11 @@ import { CircleAlert, CircleCheck } from 'lucide-react';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { UptimeMonitor, UptimeSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { pick } from '@/components/widgets/content/kit';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 const STYLES = ['full', 'compact'] as const;
 
@@ -32,7 +34,7 @@ export default function CalmeUptime(props: { widgetId: string; settings: WidgetS
       extraSettings={(draft, change, data) => (
         <>
           <CalmeRow label={t('widgets.uptime.monitors')} info={t('widgets.uptime.monitorsHint')}>
-            <CalmeSegmented label={t('widgets.uptime.monitors')} value={pick(draft.choose, CHOICES, 'all')} options={CHOICES.map(value => ({ value, label: t(`widgets.uptime.monitors.${value}`) }))}
+            <Segmented label={t('widgets.uptime.monitors')} value={pick(draft.choose, CHOICES, 'all')} options={CHOICES.map(value => ({ value, label: t(`widgets.uptime.monitors.${value}`) }))}
               onChange={value => change(value === 'all' ? { choose: null } : { choose: value, monitors: Array.isArray(draft.monitors) ? draft.monitors : (data?.groups.flatMap(group => group.monitors.map(monitor => monitor.id)) ?? []) })} />
           </CalmeRow>
           {pick(draft.choose, CHOICES, 'all') === 'chosen' && data && (
@@ -41,23 +43,23 @@ export default function CalmeUptime(props: { widgetId: string; settings: WidgetS
                 const chosen = chosenMonitors(draft);
                 return (
                   <CalmeRow key={monitor.id} label={data.groups.length > 1 ? [monitor.name, group.name].join(' · ') : monitor.name}>
-                    <CalmeSwitch label={monitor.name} checked={chosen.has(monitor.id)} onChange={on => { const next = new Set(chosen); if (on) next.add(monitor.id); else next.delete(monitor.id); change({ monitors: [...next] }); }} />
+                    <Switch label={monitor.name} checked={chosen.has(monitor.id)} onChange={on => { const next = new Set(chosen); if (on) next.add(monitor.id); else next.delete(monitor.id); change({ monitors: [...next] }); }} />
                   </CalmeRow>
                 );
               }))}
             </div>
           )}
           <CalmeRow label={t('widgets.display')}>
-            <CalmeSegmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
+            <Segmented label={t('widgets.display')} value={pick(draft.style, STYLES, 'full')} options={STYLES.map(value => ({ value, label: t(`widgets.style.${value}`) }))} onChange={value => change({ style: value === 'full' ? null : value })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.uptime.problemsOnly')} info={t('widgets.uptime.problemsOnlyHint')}>
-            <CalmeSwitch label={t('widgets.uptime.problemsOnly')} checked={draft.problems === true} onChange={on => change({ problems: on || null })} />
+            <Switch label={t('widgets.uptime.problemsOnly')} checked={draft.problems === true} onChange={on => change({ problems: on || null })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.markets.alignColumns')} info={t('widgets.uptime.alignHint')}>
-            <CalmeSwitch label={t('widgets.markets.alignColumns')} checked={draft.align !== 'free'} onChange={on => change({ align: on ? null : 'free' })} />
+            <Switch label={t('widgets.markets.alignColumns')} checked={draft.align !== 'free'} onChange={on => change({ align: on ? null : 'free' })} />
           </CalmeRow>
           <CalmeRow label={t('widgets.uptime.showGroups')}>
-            <CalmeSwitch label={t('widgets.uptime.showGroups')} checked={draft.groups !== false} onChange={on => change({ groups: on ? null : false })} />
+            <Switch label={t('widgets.uptime.showGroups')} checked={draft.groups !== false} onChange={on => change({ groups: on ? null : false })} />
           </CalmeRow>
         </>
       )}>

@@ -6,12 +6,14 @@ import type { IndexersResponse } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSlider, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { bounded, ColumnRows, columnsOf, ColumnsSetting, DataError, Pager, useBoxWidth, usePage, useRelativeTime, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { chosenConnection, ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
 import { ArrSetup } from '@/components/widgets/media/arr';
-import { Bars, Stat } from '@/components/widgets/media/visual';
+import { Bars } from '@/components/widgets/media/visual';
+import { Switch } from '@/components/ui/Checks';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const PROWLARR = ['prowlarr'] as const;
 
@@ -51,7 +53,7 @@ export default function CalmeIndexers({ widgetId, settings, editMode, isVisible,
               </CalmeField>
               {(['summary', 'chart', 'list'] as const).map(part => (
                 <CalmeRow key={part} label={t(`widgets.arr.indexers.${part}`)}>
-                  <CalmeSwitch label={t(`widgets.arr.indexers.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
+                  <Switch label={t(`widgets.arr.indexers.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
                 </CalmeRow>
               ))}
               {draft.list !== false && (
@@ -60,7 +62,7 @@ export default function CalmeIndexers({ widgetId, settings, editMode, isVisible,
                     <CalmeSlider label={t('widgets.arr.perPage')} value={bounded(draft.count, 1, 30, 8)} min={1} max={30} step={1} onChange={value => change({ count: value })} onCommit={value => change({ count: value })} format={String} />
                   </CalmeRow>
                   <CalmeRow label={t('widgets.arr.onlyFailing')}>
-                    <CalmeSwitch label={t('widgets.arr.onlyFailing')} checked={draft.onlyFailing === true} onChange={on => change({ onlyFailing: on || null })} />
+                    <Switch label={t('widgets.arr.onlyFailing')} checked={draft.onlyFailing === true} onChange={on => change({ onlyFailing: on || null })} />
                   </CalmeRow>
                   <ColumnsSetting draft={draft} change={change} />
                 </>
@@ -76,12 +78,12 @@ export default function CalmeIndexers({ widgetId, settings, editMode, isVisible,
               : (
                 <div className="ndw-mx-stack">
                   {show.summary && (
-                    <div className="ndw-mx-statrow">
-                      <Stat value={<>{enabled - failing}<span className="ndw-mx-stat-of">/{enabled}</span></>} label={t('widgets.arr.indexers.working')} />
-                      <Stat value={number.format(data.totals.queries)} label={t('widgets.arr.totals.queries')} tone={data.totals.queries ? undefined : 'muted'} />
-                      <Stat value={number.format(data.totals.grabs)} label={t('widgets.arr.totals.grabs')} tone={data.totals.grabs ? undefined : 'muted'} />
-                      <Stat value={failing} label={t('widgets.arr.indexers.failing')} tone={failing ? 'bad' : 'muted'} />
-                    </div>
+                    <Figures>
+                      <Figure value={<>{enabled - failing}<small>/{enabled}</small></>} label={t('widgets.arr.indexers.working')} />
+                      <Figure value={number.format(data.totals.queries)} label={t('widgets.arr.totals.queries')} tone={data.totals.queries ? undefined : 'muted'} />
+                      <Figure value={number.format(data.totals.grabs)} label={t('widgets.arr.totals.grabs')} tone={data.totals.grabs ? undefined : 'muted'} />
+                      <Figure value={failing} label={t('widgets.arr.indexers.failing')} tone={failing ? 'bad' : 'muted'} />
+                    </Figures>
                   )}
                   {show.chart && data.hourly && data.hourly.some(Boolean) && (
                     <div className="ndw-mx-section">

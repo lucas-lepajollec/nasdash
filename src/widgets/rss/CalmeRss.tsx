@@ -7,9 +7,11 @@ import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { ColumnRows, listPagingOf, ListPagingSettings, PagedList, columnsOf, ColumnsSetting, DataError, GRID_MODES, type GridMode, PagedGrid, PagedGridSettings, perPageOf, pick, SiteIcon, SourceChoice, useBoxWidth, useRelativeTime, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented, Tabs } from '@/components/ui/Choices';
 
 export type RssDisplay = 'list' | 'headlines' | 'cards' | 'magazine';
 const DISPLAYS: readonly RssDisplay[] = ['list', 'headlines', 'cards', 'magazine'];
@@ -90,13 +92,7 @@ export default function CalmeRss({ widgetId, settings, editMode, isVisible, onUp
           : (
             <div ref={box} className={`ndw-rss ndw-rss--${display}`}>
               {tabs && feeds.length > 1 && (
-                <div className="ndw-tabs" role="tablist" aria-label={title}>
-                  {feeds.map((feed, index) => (
-                    <button key={feed.source} type="button" role="tab" className="ndw-tab" aria-selected={index === tab} onClick={() => setTab(index)}>
-                      {feed.title}
-                    </button>
-                  ))}
-                </div>
+                <Tabs size="s" label={title} value={String(tab)} options={feeds.map((feed, index) => ({ value: String(index), label: feed.title }))} onChange={index => setTab(Number(index))} className="ndw-rss-tabs" />
               )}
               {items.length === 0 ? <div className="ndc-empty">{t('widgets.rss.noItems')}</div> : display === 'cards' ? (
                 <RssItems entries={items} display={display} images={images} summaries={summaries} seen={seen} single={shown.length === 1} widgetId={widgetId} grid={{ perPage: perPageOf(settings), mode: pick(settings.gridMode, GRID_MODES, 'pages') }} columns={1} />
@@ -216,22 +212,22 @@ function RssSettings({ draft, change, saved }: { draft: WidgetSettings; change: 
         )}
       </CalmeField>
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.rss.display.${value}`) }))} onChange={value => change({ display: value })} />
+        <Segmented label={t('widgets.display')} value={display} options={DISPLAYS.map(value => ({ value, label: t(`widgets.rss.display.${value}`) }))} onChange={value => change({ display: value })} />
       </CalmeField>
       <CalmeField label={t('widgets.rss.grouping')}>
-        <CalmeSegmented label={t('widgets.rss.grouping')} value={draft.grouping === 'tabs' ? 'tabs' : 'merged'} options={[{ value: 'merged', label: t('widgets.rss.grouping.merged') }, { value: 'tabs', label: t('widgets.rss.grouping.tabs') }]} onChange={value => change({ grouping: value })} />
+        <Segmented label={t('widgets.rss.grouping')} value={draft.grouping === 'tabs' ? 'tabs' : 'merged'} options={[{ value: 'merged', label: t('widgets.rss.grouping.merged') }, { value: 'tabs', label: t('widgets.rss.grouping.tabs') }]} onChange={value => change({ grouping: value })} />
       </CalmeField>
       {display !== 'cards' && <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} legacy="limit" autoScroll={display !== 'magazine'} />}
       {display === 'cards' && <PagedGridSettings draft={draft} change={change} />}
       {(display === 'list' || display === 'headlines') && <ColumnsSetting draft={draft} change={change} />}
       {uses.images && (
         <CalmeRow label={t(display === 'magazine' ? 'widgets.rss.leadImage' : display === 'list' ? 'widgets.rss.thumbnails' : 'widgets.rss.images')}>
-          <CalmeSwitch label={t('widgets.rss.images')} checked={draft.images !== false} onChange={on => change({ images: on })} />
+          <Switch label={t('widgets.rss.images')} checked={draft.images !== false} onChange={on => change({ images: on })} />
         </CalmeRow>
       )}
       {uses.summaries && (
         <CalmeRow label={t('widgets.rss.summaries')}>
-          <CalmeSwitch label={t('widgets.rss.summaries')} checked={draft.summaries === true} onChange={on => change({ summaries: on })} />
+          <Switch label={t('widgets.rss.summaries')} checked={draft.summaries === true} onChange={on => change({ summaries: on })} />
         </CalmeRow>
       )}
     </>

@@ -2,16 +2,19 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Copy, Check } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { Quote, QuotesResponse } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { copyText } from '@/lib/clipboard';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { pick, StylePicker, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { EXAMPLE_QUOTES } from './examples';
+import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 
 export type QuoteRotation = 'day' | 'hour' | 'load';
 export type QuoteStyle = 'literary' | 'quill' | 'calligraphy' | 'pen' | 'typewriter' | 'modern';
@@ -127,9 +130,9 @@ export default function CalmeQuotes({ widgetId, settings, editMode, isVisible, o
           {showAuthor && quote.author && <span className="ndw-quote-author"><span className="ndw-quote-dash" aria-hidden="true" />{quote.author}{quote.work && <cite>{quote.work}</cite>}</span>}
           {credit && <a className="ndw-quote-credit" href={credit.url} target="_blank" rel="noopener noreferrer">{credit.label}</a>}
           <span className="ndw-quote-tools">
-            {quotes.length > 1 && <button type="button" className="ndc-icon-button" onClick={() => setOffset(offset - 1)} aria-label={t('widgets.quotes.previous')} title={t('widgets.quotes.previous')}><ChevronLeft size={14} /></button>}
-            {quotes.length > 1 && <button type="button" className="ndc-icon-button" onClick={() => setOffset(offset + 1)} aria-label={t('widgets.quotes.next')} title={t('widgets.quotes.next')}><ChevronRight size={14} /></button>}
-            <button type="button" className="ndc-icon-button" onClick={() => void copy()} aria-label={t('widgets.quotes.copy')} title={t(copied ? 'widgets.quotes.copied' : 'widgets.quotes.copy')}>{copied ? <Check size={13} /> : <Copy size={13} />}</button>
+            {quotes.length > 1 && <IconButton label={t('widgets.quotes.previous')} onClick={() => setOffset(offset - 1)}><ChevronLeft /></IconButton>}
+            {quotes.length > 1 && <IconButton label={t('widgets.quotes.next')} onClick={() => setOffset(offset + 1)}><ChevronRight /></IconButton>}
+            <IconButton label={t('widgets.quotes.copy')} title={t(copied ? 'widgets.quotes.copied' : 'widgets.quotes.copy')} onClick={() => void copy()}>{copied ? <Check /> : <Copy />}</IconButton>
           </span>
         </figcaption>
       </figure>
@@ -152,13 +155,13 @@ function QuotesSettings({ draft, change }: { draft: WidgetSettings; change: (pat
         />
       </CalmeField>
       <CalmeField label={t('widgets.quotes.align')}>
-        <CalmeSegmented label={t('widgets.quotes.align')} value={pick(draft.align, ALIGNS, 'center')} options={ALIGNS.map(value => ({ value, label: t(`widgets.quotes.align.${value}`) }))} onChange={value => change({ align: value })} />
+        <Segmented label={t('widgets.quotes.align')} value={pick(draft.align, ALIGNS, 'center')} options={ALIGNS.map(value => ({ value, label: t(`widgets.quotes.align.${value}`) }))} onChange={value => change({ align: value })} />
       </CalmeField>
       <CalmeField label={t('widgets.quotes.rotation')}>
-        <CalmeSegmented label={t('widgets.quotes.rotation')} value={pick(draft.rotation, ROTATIONS, 'day')} options={ROTATIONS.map(value => ({ value, label: t(`widgets.quotes.rotation.${value}`) }))} onChange={value => change({ rotation: value })} />
+        <Segmented label={t('widgets.quotes.rotation')} value={pick(draft.rotation, ROTATIONS, 'day')} options={ROTATIONS.map(value => ({ value, label: t(`widgets.quotes.rotation.${value}`) }))} onChange={value => change({ rotation: value })} />
       </CalmeField>
       <CalmeRow label={t('widgets.quotes.showAuthor')}>
-        <CalmeSwitch label={t('widgets.quotes.showAuthor')} checked={draft.showAuthor !== false} onChange={on => change({ showAuthor: on ? null : false })} />
+        <Switch label={t('widgets.quotes.showAuthor')} checked={draft.showAuthor !== false} onChange={on => change({ showAuthor: on ? null : false })} />
       </CalmeRow>
     </>
   );

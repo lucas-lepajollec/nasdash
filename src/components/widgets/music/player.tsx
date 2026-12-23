@@ -2,6 +2,7 @@
 
 import React, { useSyncExternalStore } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { MusicTrack, MusicTracksResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useAuth } from '@/providers/AuthProvider';
@@ -124,10 +125,9 @@ export function PlayButton({ label, onPlay, playingKey, size = 'small' }: { labe
   const active = !!playingKey && player.pending === playingKey;
   const current = !!playingKey && !player.pending && player.queue.length > 0 && player.source === playingKey;
   return (
-    <button type="button" className={`ndw-music-play is-${size} ${current && player.playing ? 'is-on' : ''}`}
-      onClick={event => { event.preventDefault(); event.stopPropagation(); if (current) musicPlayer.toggle(); else onPlay(); }}
-      aria-label={current && player.playing ? t('widgets.music.pause') : label} title={current && player.playing ? t('widgets.music.pause') : label}>
-      {active ? <span className="nd-spinner" aria-hidden="true" /> : current && player.playing ? <Pause size={size === 'large' ? 16 : 13} /> : <Play size={size === 'large' ? 16 : 13} />}
-    </button>
+    <IconButton label={current && player.playing ? t('widgets.music.pause') : label} variant="solid" size={size === 'large' ? 'l' : 'm'} round className={`ndw-music-play ${current && player.playing ? 'is-on' : ''}`}
+      onClick={event => { event.preventDefault(); event.stopPropagation(); if (current) musicPlayer.toggle(); else onPlay(); }}>
+      {active ? <span className="nd-spinner" aria-hidden="true" /> : current && player.playing ? <Pause /> : <Play />}
+    </IconButton>
   );
 }

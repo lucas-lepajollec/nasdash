@@ -4,8 +4,9 @@ import React from 'react';
 import type { ConnectionField, ConnectionFieldId } from '@/integrations/types';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { useI18n } from '@/i18n/I18nProvider';
+import { Switch } from '@/components/ui/Checks';
 
 export type FieldValues = Partial<Record<ConnectionFieldId, string>>;
 
@@ -76,7 +77,7 @@ export function ConnectionFields({ fields, values, onChange, editing, showSensit
                 <div key={field.id} style={{ flex: field.flex ?? 1, minWidth: 0 }}>
                   {field.kind === 'toggle' ? (
                     <CalmeRow label={t(field.label)} info={field.hint ? t(field.hint) : undefined}>
-                      <CalmeSwitch label={t(field.label)} checked={values[field.id] === 'true'} onChange={checked => onChange(field.id, checked ? 'true' : '')} />
+                      <Switch label={t(field.label)} checked={values[field.id] === 'true'} onChange={checked => onChange(field.id, checked ? 'true' : '')} />
                     </CalmeRow>
                   ) : (
                     <CalmeField label={t(field.label)} htmlFor={`connection-${field.id}`}>{control(field)}</CalmeField>

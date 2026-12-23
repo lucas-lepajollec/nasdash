@@ -2,16 +2,20 @@
 
 import React, { useMemo, useState } from 'react';
 import { ImagePlus, Upload, X } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaCounts, MediaLibrary, MediaLibraryResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeDialog, CalmeField, CalmeCheckRow } from '@/components/shared/CalmeDialog';
+import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
-import { CalmeRow, CalmeSegmented, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { DataError, pick, useBoxWidth, useWidgetData, WidgetSettingsButton } from '@/components/widgets/content/kit';
-import { Backdrop, Fan, Figure } from '@/components/widgets/media/visual';
+import { Backdrop, Fan } from '@/components/widgets/media/visual';
 import { MediaConnectionField, MediaSetup, useMediaConnection } from '@/components/widgets/media/shared';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import { Choices, Segmented } from '@/components/ui/Choices';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 type Count = keyof MediaCounts;
 const COUNTS: readonly Count[] = ['movies', 'series', 'episodes', 'artists', 'albums', 'tracks', 'books'];
@@ -55,10 +59,10 @@ export default function CalmeLibrary({ widgetId, settings, editMode, isVisible, 
             : !data ? <div className="ndw-skeleton" aria-hidden="true"><span className="ndw-skeleton-row" style={{ height: 64 }} /><span className="ndw-skeleton-row" style={{ height: 140 }} /></div>
               : (
                 <div className="ndw-mx-stack">
-                  <div className="ndw-mx-figures is-wrap">
-                    {shown.map(id => <Figure key={id} size="large" value={number.full.format(data.counts[id] ?? 0)} unit={t(`widgets.media.count.${id}`)} />)}
+                  <Figures>
+                    {shown.map(id => <Figure key={id} size="l" value={number.full.format(data.counts[id] ?? 0)} label={t(`widgets.media.count.${id}`)} />)}
                     {added > 0 && <span className="ndw-mx-figures-end"><span className="ndw-mx-meta">{t('widgets.media.addedWeek', { count: added })}</span></span>}
-                  </div>
+                  </Figures>
                   {display === 'shelves' && pictured.length > 0 && (
                     <div className={`ndw-mx-shelves is-${pick(settings.shelf, SHELF_SIZES, 'medium')}`} style={{ '--ndw-cols': Math.min(columns, pictured.length) } as React.CSSProperties}>
                       {pictured.map((library, index) => <Shelf key={library.name} library={library} own={own[library.kind]} offset={index * 4000} active={isVisible} number={number.full} />)}
@@ -139,9 +143,9 @@ function PlainLibrary({ library, number }: { library: MediaLibrary; number: Intl
         <span className="ndw-mx-title">{library.name}</span>
         <span className="ndw-media-sub">{library.added ? t('widgets.media.addedShort', { count: library.added }) : t('widgets.media.nothingThisWeek')}</span>
       </span>
-      <span className="ndw-mx-figures">
-        {figures.filter(([, value]) => value !== undefined).map(([id, value]) => <Figure key={id} size="medium" label={t(`widgets.media.count.${id}`)} value={number.format(value!)} />)}
-      </span>
+      <Figures>
+        {figures.filter(([, value]) => value !== undefined).map(([id, value]) => <Figure key={id} label={t(`widgets.media.count.${id}`)} value={number.format(value!)} />)}
+      </Figures>
     </div>
   );
 }
@@ -186,15 +190,15 @@ function LibrarySettings({ draft, change }: { draft: WidgetSettings; change: (pa
     <>
       <MediaConnectionField draft={draft} change={change} />
       <CalmeField label={t('widgets.display')}>
-        <CalmeSegmented label={t('widgets.display')} value={pick(draft.display, LIBRARY_DISPLAYS, 'shelves')} options={LIBRARY_DISPLAYS.map(value => ({ value, label: t(`widgets.media.library.${value}`) }))} onChange={value => change({ display: value === 'shelves' ? null : value })} />
+        <Segmented label={t('widgets.display')} value={pick(draft.display, LIBRARY_DISPLAYS, 'shelves')} options={LIBRARY_DISPLAYS.map(value => ({ value, label: t(`widgets.media.library.${value}`) }))} onChange={value => change({ display: value === 'shelves' ? null : value })} />
       </CalmeField>
       {pick(draft.display, LIBRARY_DISPLAYS, 'shelves') === 'shelves' && (
         <>
       <CalmeField label={t('widgets.media.cover')} info={t('widgets.media.coverHint')}>
-        <CalmeSegmented label={t('widgets.media.cover')} value={pick(draft.cover, COVERS, 'random')} options={COVERS.filter(value => value !== 'none').map(value => ({ value, label: t(`widgets.media.cover.${value}`) }))} onChange={value => change({ cover: value === 'random' ? null : value })} />
+        <Segmented label={t('widgets.media.cover')} value={pick(draft.cover, COVERS, 'random')} options={COVERS.filter(value => value !== 'none').map(value => ({ value, label: t(`widgets.media.cover.${value}`) }))} onChange={value => change({ cover: value === 'random' ? null : value })} />
       </CalmeField>
       <CalmeField label={t('widgets.media.shelfSize')}>
-        <CalmeSegmented label={t('widgets.media.shelfSize')} value={pick(draft.shelf, SHELF_SIZES, 'medium')} options={SHELF_SIZES.map(value => ({ value, label: t(`widgets.media.size.${value}`) }))} onChange={value => change({ shelf: value === 'medium' ? null : value })} />
+        <Segmented label={t('widgets.media.shelfSize')} value={pick(draft.shelf, SHELF_SIZES, 'medium')} options={SHELF_SIZES.map(value => ({ value, label: t(`widgets.media.size.${value}`) }))} onChange={value => change({ shelf: value === 'medium' ? null : value })} />
       </CalmeField>
       <CalmeField label={t('widgets.media.ownImages')} info={t('widgets.media.ownImagesHint')}>
         <div className="ndw-media-shelf-picks">
@@ -207,7 +211,7 @@ function LibrarySettings({ draft, change }: { draft: WidgetSettings; change: (pa
                   : <ImagePlus size={15} aria-hidden="true" />}
               </button>
               <span className="ndw-media-shelf-pick-name">{t(`widgets.media.shelf.${id}`)}</span>
-              {images[id] && <button type="button" className="ndc-icon-button" onClick={() => change({ images: { ...images, [id]: null } as WidgetSettings[string] })} aria-label={t('widgets.media.autoImage')} title={t('widgets.media.autoImage')}><X size={12} /></button>}
+              {images[id] && <IconButton label={t('widgets.media.autoImage')} tone="danger" onClick={() => change({ images: { ...images, [id]: null } as WidgetSettings[string] })}><X /></IconButton>}
             </span>
           ))}
         </div>
@@ -217,18 +221,18 @@ function LibrarySettings({ draft, change }: { draft: WidgetSettings; change: (pa
       <CalmeField label={t('widgets.media.counts')}>
         <div className="ndc-dlg-stack">
           {COUNTS.map(id => (
-            <CalmeCheckRow key={id} checked={current ? current.includes(id) : true} onChange={() => {
+            <CheckRow key={id} checked={current ? current.includes(id) : true} onChange={() => {
               const base = current ?? [...COUNTS];
               const next = base.includes(id) ? base.filter(item => item !== id) : COUNTS.filter(item => item === id || base.includes(item));
               change({ counts: next.length === COUNTS.length ? null : next });
             }}>
               <span className="ndc-dlg-name">{t(`widgets.media.count.${id}`)}</span>
-            </CalmeCheckRow>
+            </CheckRow>
           ))}
         </div>
       </CalmeField>
       <CalmeRow label={t('widgets.media.hideZeros')} info={t('widgets.media.hideZerosHint')}>
-        <CalmeSwitch label={t('widgets.media.hideZeros')} checked={draft.zeros !== true} onChange={on => change({ zeros: on ? null : true })} />
+        <Switch label={t('widgets.media.hideZeros')} checked={draft.zeros !== true} onChange={on => change({ zeros: on ? null : true })} />
       </CalmeRow>
       {picking && <ImagePicker title={t('widgets.media.chooseImage', { shelf: t(`widgets.media.shelf.${picking}`) })} current={images[picking]} onClose={() => setPicking(null)} onPick={url => { change({ images: { ...images, [picking]: url } as WidgetSettings[string] }); setPicking(null); }} />}
     </>
@@ -263,8 +267,8 @@ function ImagePicker({ title, current, onClose, onPick }: { title: string; curre
       {ref => (
         <CalmeDialog dialogRef={ref} label={title} title={title} onClose={onClose} width={620}
           footer={<>
-            <button type="button" className="nd-btn" onClick={() => input.current?.click()}><Upload size={13} />{t('widgets.media.uploadImage')}</button>
-            <button type="button" className="nd-btn" onClick={onClose}>{t('Annuler')}</button>
+            <Button onClick={() => input.current?.click()}><Upload />{t('widgets.media.uploadImage')}</Button>
+            <Button onClick={onClose}>{t('Annuler')}</Button>
           </>}>
           <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={event => { void upload(event.target.files?.[0]); event.target.value = ''; }} />
           {failed ? <p className="ndw-note ndw-down">{t('widgets.media.imagesFailed')}</p>
@@ -272,12 +276,16 @@ function ImagePicker({ title, current, onClose, onPick }: { title: string; curre
               : files.length === 0 ? <p className="ndw-note">{t('widgets.media.noImages')}</p>
                 : (
                   <div className="ndw-media-image-grid">
-                    {files.filter(file => OWN_IMAGE.test(file.url)).map(file => (
-                      <button key={file.url} type="button" className={`ndw-media-image-choice ${file.url === current ? 'is-current' : ''}`} onClick={() => onPick(file.url)} title={file.name}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={file.url} alt={file.name} loading="lazy" />
-                      </button>
-                    ))}
+                    <Choices
+                      label={title}
+                      frame="picture"
+                      min={120}
+                      follow={false}
+                      value={current}
+                      onChange={onPick}
+                      // eslint-disable-next-line @next/next/no-img-element
+                      options={files.filter(file => OWN_IMAGE.test(file.url)).map(file => ({ value: file.url, label: file.name, preview: <img src={file.url} alt="" loading="lazy" /> }))}
+                    />
                   </div>
                 )}
         </CalmeDialog>

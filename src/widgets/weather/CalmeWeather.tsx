@@ -2,17 +2,19 @@
 
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import type { WidgetSettings } from '@/lib/pages/types';
-import { CalmeRow, CalmeSegmented } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { pick, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { CalmeWidget } from '../calme';
 
 const STYLES = ['inherit', 'minimal', 'currentOnly', 'default', 'extended'] as const;
 import CalmeWeatherIcon from './CalmeWeatherIcon';
 import { rainOf, skyOf, timeOfDay, useWeather, weatherLabelKey } from './useWeather';
+import { Segmented } from '@/components/ui/Choices';
 
 /**
  * Calme weather. Styles (Settings → Weather): "minimal" = temperature and sky,
@@ -31,7 +33,7 @@ export default function CalmeWeather({ editMode, isVisible = true, settings = {}
     <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.weather.name') })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-weather', label: t('widget.weather.name') }}>
       {(draft, change) => (
         <CalmeRow label={t('Style du Widget Météo')} stacked>
-          <CalmeSegmented label={t('Style du Widget Météo')} value={pick(draft.style, STYLES, 'inherit')}
+          <Segmented label={t('Style du Widget Météo')} value={pick(draft.style, STYLES, 'inherit')}
             options={[{ value: 'inherit', label: t('widgets.styleInherit') }, { value: 'minimal', label: t('settings.calme.weatherMinimal') }, { value: 'currentOnly', label: t('settings.calme.weatherNow') }, { value: 'default', label: t('settings.calme.weather3') }, { value: 'extended', label: t('settings.calme.weather5') }]}
             onChange={value => change({ style: value === 'inherit' ? null : value })} />
         </CalmeRow>
@@ -101,9 +103,9 @@ export default function CalmeWeather({ editMode, isVisible = true, settings = {}
         </div>
 
         <div className="ndc-weather-line">
-          {many && <button type="button" className="ndc-icon-button" onClick={previous} aria-label={t('weather.calme.previousPlace')}><ChevronLeft size={13} /></button>}
+          {many && <IconButton label={t('weather.calme.previousPlace')} onClick={previous}><ChevronLeft /></IconButton>}
           <span className="ndc-weather-place" title={location.name}>{location.name}</span>
-          {many && <button type="button" className="ndc-icon-button" onClick={next} aria-label={t('weather.calme.nextPlace')}><ChevronRight size={13} /></button>}
+          {many && <IconButton label={t('weather.calme.nextPlace')} onClick={next}><ChevronRight /></IconButton>}
         </div>
 
         {(style === 'currentOnly' || style === 'extended') && (

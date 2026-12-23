@@ -2,6 +2,7 @@
 
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { List, Map as MapIcon, Maximize2, Minus, Plus } from 'lucide-react';
+import { IconButton } from '@/components/ui/Button';
 import type { NetworkConnection, NetworkGroup, NetworkNode, NetworkTopology } from '@/lib/types';
 import { useI18n } from '@/i18n/I18nProvider';
 import { Emoji } from '../../shared/Emoji';
@@ -160,13 +161,13 @@ export function TopologyCanvas({ topology, serviceUrls, editMode, searchQuery = 
   return (
     <div ref={root} className={`ndc-map ${editMode ? 'is-editing' : ''} ndc-map--${size}`}>
       <div className="ndc-map-tools" aria-label={t('topology.calme.zoom')}>
-        <button type="button" className={`ndc-icon-button ${shownView === 'list' ? 'is-on' : ''}`} onClick={() => setView('list')} aria-pressed={shownView === 'list'} aria-label={t('topology.calme.listView')} title={t('topology.calme.listView')}><List size={14} /></button>
-        <button type="button" className={`ndc-icon-button ${shownView === 'map' ? 'is-on' : ''}`} onClick={() => setView('map')} aria-pressed={shownView === 'map'} aria-label={t('topology.calme.mapView')} title={t('topology.calme.mapView')}><MapIcon size={14} /></button>
+        <IconButton label={t('topology.calme.listView')} pressed={shownView === 'list'} onClick={() => setView('list')} aria-pressed={shownView === 'list'}><List /></IconButton>
+        <IconButton label={t('topology.calme.mapView')} pressed={shownView === 'map'} onClick={() => setView('map')} aria-pressed={shownView === 'map'}><MapIcon /></IconButton>
         {shownView === 'map' && <>
         <span className="ndc-map-tools-sep" aria-hidden="true" />
-        <button type="button" className="ndc-icon-button" onClick={() => zoomBy(1 / 1.2)} aria-label={t('topology.calme.zoomOut')} title={t('topology.calme.zoomOut')}><Minus size={14} /></button>
-        <button type="button" className="ndc-icon-button" onClick={() => setZoom(null)} aria-label={t('topology.calme.fit')} title={t('topology.calme.fit')}><Maximize2 size={13} /></button>
-        <button type="button" className="ndc-icon-button" onClick={() => zoomBy(1.2)} aria-label={t('topology.calme.zoomIn')} title={t('topology.calme.zoomIn')}><Plus size={14} /></button>
+        <IconButton label={t('topology.calme.zoomOut')} onClick={() => zoomBy(1 / 1.2)}><Minus /></IconButton>
+        <IconButton label={t('topology.calme.fit')} onClick={() => setZoom(null)}><Maximize2 /></IconButton>
+        <IconButton label={t('topology.calme.zoomIn')} onClick={() => zoomBy(1.2)}><Plus /></IconButton>
         </>}
       </div>
 

@@ -4,11 +4,12 @@ import React, { useMemo } from 'react';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MusicLibraryResponse } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
-import { CalmeRow, CalmeSwitch } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
 import { DataError, useWidgetData, WidgetSettingsButton, useStableGrid } from '@/components/widgets/content/kit';
-import { Stat } from '@/components/widgets/media/visual';
 import { Cover, MusicServerField, MusicSetup, useMusicConnection } from '@/components/widgets/music/shared';
+import { Switch } from '@/components/ui/Checks';
+import { Figure, Figures } from '@/components/ui/Parts';
 
 const PARTS = ['figures', 'genres', 'week'] as const;
 
@@ -35,7 +36,7 @@ export default function CalmeMusicLibrary({ widgetId, settings = {}, editMode, i
               <MusicServerField draft={draft} change={change} />
               {PARTS.map(part => (
                 <CalmeRow key={part} label={t(`widgets.music.part.${part}`)}>
-                  <CalmeSwitch label={t(`widgets.music.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
+                  <Switch label={t(`widgets.music.part.${part}`)} checked={draft[part] !== false} onChange={on => change({ [part]: on ? null : false })} />
                 </CalmeRow>
               ))}
             </>
@@ -49,9 +50,9 @@ export default function CalmeMusicLibrary({ widgetId, settings = {}, editMode, i
               : (
                 <div className="ndw-mx-stack">
                   {show('figures') && figures.length > 0 && (
-                    <div className="ndw-mx-statrow">
-                      {figures.map(([key, value]) => <Stat key={key} value={key === 'hours' ? t('widgets.music.hoursValue', { count: number.format(value!) }) : number.format(value!)} label={t(`widgets.music.count.${key}`)} tone={value ? undefined : 'muted'} />)}
-                    </div>
+                    <Figures>
+                      {figures.map(([key, value]) => <Figure key={key} value={key === 'hours' ? t('widgets.music.hoursValue', { count: number.format(value!) }) : number.format(value!)} label={t(`widgets.music.count.${key}`)} tone={value ? undefined : 'muted'} />)}
+                    </Figures>
                   )}
                   {show('genres') && genres.length > 0 && (
                     <div className="ndw-mx-section">

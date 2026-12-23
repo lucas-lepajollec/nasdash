@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { CalendarDisplayEvent } from '@/lib/types';
@@ -109,12 +110,10 @@ export default function CalmeCalendar({ editMode, isVisible = true }: { editMode
           <div className="ndc-cal-head">
             <span className="ndc-cal-label">{monthLabel}</span>
             {!isCurrentMonth && (
-              <button type="button" className="ndc-cal-today" onClick={() => setCurrent(new Date(now.getFullYear(), now.getMonth(), 1))} title={t('Revenir au mois en cours')}>
-                {t('Revenir')}
-              </button>
+              <Button variant="link" size="s" onClick={() => setCurrent(new Date(now.getFullYear(), now.getMonth(), 1))} title={t('Revenir au mois en cours')}>{t('Revenir')}</Button>
             )}
-            <button type="button" className="ndc-icon-button" aria-label={t('Mois précédent')} onClick={() => setCurrent(new Date(year, month - 1, 1))}><ChevronLeft size={14} /></button>
-            <button type="button" className="ndc-icon-button" aria-label={t('Mois suivant')} onClick={() => setCurrent(new Date(year, month + 1, 1))}><ChevronRight size={14} /></button>
+            <IconButton label={t('Mois précédent')} onClick={() => setCurrent(new Date(year, month - 1, 1))}><ChevronLeft /></IconButton>
+            <IconButton label={t('Mois suivant')} onClick={() => setCurrent(new Date(year, month + 1, 1))}><ChevronRight /></IconButton>
           </div>
           <div className="ndc-cal-grid ndc-cal-weekdays" aria-hidden="true">
             {weekdays.map((day, index) => <span key={index}>{day}</span>)}
@@ -125,9 +124,9 @@ export default function CalmeCalendar({ editMode, isVisible = true }: { editMode
         {(upcoming.length > 0 || editMode) && (
           <div className="ndc-cal-agenda">
             <div className="ndc-cal-agenda-head">
-              <span className="ndc-sub">{t('calendar.calme.upcoming')}</span>
+              <span className="nd-type-label">{t('calendar.calme.upcoming')}</span>
               {editMode && (
-                <button type="button" className="ndc-icon-button" onClick={addToday} title={t('Ajouter un événement')} aria-label={t('Ajouter un événement')}><Plus size={13} /></button>
+                <IconButton label={t('Ajouter un événement')} onClick={addToday}><Plus /></IconButton>
               )}
             </div>
             <ul className="ndc-cal-list">
