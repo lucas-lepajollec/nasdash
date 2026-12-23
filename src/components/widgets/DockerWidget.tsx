@@ -101,7 +101,7 @@ function SortableActionItem({ action, display, state, editMode, onEdit, onExecut
         <span className="ndc-action-control" onClick={event => event.stopPropagation()}>
           {action.actionType === 'switch' && state
             ? <Switch label={name} checked={mostlyRunning(state)} busy={isLoading} onChange={run} />
-            : <IconButton label={name} title={t(action.actionType === 'stop' ? 'Arrêter' : action.actionType === 'start' ? 'Démarrer' : 'docker.calme.switch')} variant="soft" size="m" round busy={isLoading} disabled={done} onClick={run}>
+            : <IconButton label={name} title={t(action.actionType === 'stop' ? 'Arrêter' : action.actionType === 'start' ? 'Démarrer' : 'docker.calme.switch')} variant="soft" size="m" busy={isLoading} disabled={done} onClick={run}>
                 {action.actionType === 'stop' ? <Square /> : action.actionType === 'start' ? <Play /> : <Power />}
               </IconButton>}
         </span>

@@ -113,6 +113,14 @@ body {
 /* ---------- Tiles: a small card inside a widget, a dialog or the settings ---------- */
 :is(.ndw-bookmark-tiles .ndw-bookmark, .ndw-market-tile, .ndw-rss-card, .ndw-notif-bubble, .ndc-int-tile, .ndc-help-card, .ndc-media-item, .nd-option-card, .ndw-family, .ndw-help, .ndw-mx-tile, .ndw-api-explorer, .ndc-int-rows, .ndc-setup-step, .ndc-restore, .ndc-callout, .nd-menu-group, .ndc-swatch-button) { border: 1px solid transparent; border-radius: var(--nd-tile-radius, 8px); background: var(--nd-fill); }
 :is(.ndw-bookmark-tiles .ndw-bookmark, a.ndw-market-tile, .ndw-rss-card, .ndc-int-tile, .ndc-help-card, .ndc-setup-step, .ndc-swatch-button, .nd-option-card:not(:disabled)):hover { border-color: transparent; background: var(--nd-fill-strong); }
+/* The integrations page holds dozens of them: frames without a ground, which leave the logos the colour. */
+.ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step), .ndc-int-page .ndc-page-search { border: 1px solid var(--nd-card-border); }
+.ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step) { border-radius: 10px; background: transparent; }
+.ndc-int-page .ndc-int-row + .ndc-int-row { border-top-color: var(--nd-card-border); }
+.ndc-int-page .ndc-setup-step.is-done { border-color: color-mix(in srgb, var(--nd-green) 35%, var(--nd-card-border)); }
+.ndc-int-page .ndc-setup-step.is-next { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-card-border)); }
+.ndc-int-page .ndc-setup-step:hover { border-color: var(--nd-card-hover-border); }
+.ndc-int-page .ndc-int-tile:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-card-border)); background: color-mix(in srgb, var(--nd-accent) 5%, transparent); }
 .nd-option-card.is-picked, .nd-option-card.is-picked:hover:not(:disabled) { border-color: var(--nd-accent); }
 .nd-option-card.is-dashed { border-color: color-mix(in srgb, var(--nd-text) 18%, transparent); background: transparent; }
 

@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Dialogs put each setting on one line, its name on the left and what sets it on the right, without lines or full-width bars: they are shorter and read faster.
 - One Containers widget replaces "Container list" and "Docker containers": a standard and a compact style, a number of rows, automatic scrolling, an optional search field, and its own host when the page has no Docker hosts widget. The ones already on your pages stay where they are, with their settings. The images and volumes sit on a surface with their title and search.
 - Docker actions show whether their containers run and are quiet tiles: a switch for the ones that toggle, a start or stop button for the others, which rests when there is nothing left to do. The buttons and icons displays follow, without blocks of accent colour.
+- Docker explorer: **Prune** removes every unused image or volume at once, after a window that lists them and the space it frees.
 - Containers and ports lists: rows are as wide as the search field above them, and a fade replaces the scrollbar that covered them.
 - One search field and one field look in the whole interface, light themes included.
 - Red is kept for what takes something away: starting a server, updating containers or approving a request are confirmed with the main colour.

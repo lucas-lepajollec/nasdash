@@ -2625,7 +2625,7 @@ body.light {
 /* First steps inside a widget */
 
 /* Integrations page, second pass: connections set up, then the tiles to add one. */
-.ndc-int-page .ndc-setup-step { width: 100%;  font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ndc-int-page .ndc-setup-step { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .ndc-setup-step.is-next { border-color: var(--nd-accent); }
 .ndc-setup-step.is-next .ndc-setup-number { background: var(--nd-accent); color: var(--nd-bg); }
 .ndc-setup-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
@@ -2975,7 +2975,7 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-docker-resource-heading, .nd-docker-resource-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .nd-docker-resource-heading { justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
 .nd-docker-resource-heading-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; min-width: 0; max-width: 100%; margin-left: auto; }
-.nd-docker-resource-heading-actions > button { flex-shrink: 0; }
+.nd-docker-resource-heading-buttons { display: inline-flex; flex-shrink: 0; gap: 8px; }
 .nd-docker-resource-title h3 { margin: 0; font: var(--nd-type-part-title); }
 .nd-docker-resource-title > span { color: var(--nd-text-muted); font: var(--nd-type-note); font-variant-numeric: tabular-nums; }
 .nd-docker-resource-summary { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; font: var(--nd-type-note); color: var(--nd-text-muted); }

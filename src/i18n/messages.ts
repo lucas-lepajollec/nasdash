@@ -2833,6 +2833,10 @@ const en: Dictionary = {
   'docker.calme.running': "Running",
   'docker.calme.stopped': "Stopped",
   'docker.calme.runningOf': "{running} of {total} running",
+  'docker.resources.prune': "Prune",
+  'docker.resources.pruneImages': "Remove every unused image",
+  'docker.resources.pruneVolumes': "Remove every unused volume",
+  'docker.resources.frees': "Frees up to {size}.",
 };
 
 const fr: Dictionary = {
@@ -5652,6 +5656,10 @@ const fr: Dictionary = {
   'docker.calme.running': "En marche",
   'docker.calme.stopped': "À l’arrêt",
   'docker.calme.runningOf': "{running} sur {total} en marche",
+  'docker.resources.prune': "Nettoyer (prune)",
+  'docker.resources.pruneImages': "Supprimer toutes les images inutilisées",
+  'docker.resources.pruneVolumes': "Supprimer tous les volumes inutilisés",
+  'docker.resources.frees': "Libère jusqu’à {size}.",
 };
 
 const es: Dictionary = {
@@ -8471,6 +8479,10 @@ const es: Dictionary = {
   'docker.calme.running': "En marcha",
   'docker.calme.stopped': "Parado",
   'docker.calme.runningOf': "{running} de {total} en marcha",
+  'docker.resources.prune': "Limpiar (prune)",
+  'docker.resources.pruneImages': "Eliminar todas las imágenes sin usar",
+  'docker.resources.pruneVolumes': "Eliminar todos los volúmenes sin usar",
+  'docker.resources.frees': "Libera hasta {size}.",
 };
 
 const de: Dictionary = {
@@ -11290,6 +11302,10 @@ const de: Dictionary = {
   'docker.calme.running': "Läuft",
   'docker.calme.stopped': "Gestoppt",
   'docker.calme.runningOf': "{running} von {total} laufen",
+  'docker.resources.prune': "Bereinigen (prune)",
+  'docker.resources.pruneImages': "Alle ungenutzten Images entfernen",
+  'docker.resources.pruneVolumes': "Alle ungenutzten Volumes entfernen",
+  'docker.resources.frees': "Gibt bis zu {size} frei.",
 };
 
 const it: Dictionary = {
@@ -14108,6 +14124,10 @@ const it: Dictionary = {
   'docker.calme.running': "In esecuzione",
   'docker.calme.stopped': "Fermo",
   'docker.calme.runningOf': "{running} di {total} in esecuzione",
+  'docker.resources.prune': "Pulisci (prune)",
+  'docker.resources.pruneImages': "Rimuovi tutte le immagini inutilizzate",
+  'docker.resources.pruneVolumes': "Rimuovi tutti i volumi inutilizzati",
+  'docker.resources.frees': "Libera fino a {size}.",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

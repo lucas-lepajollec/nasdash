@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowDownWideNarrow, ArrowUpWideNarrow, Box, ChevronDown, ChevronLeft, ChevronRight, HardDrive, Loader2, RotateCcw, Trash2, X } from 'lucide-react';
+import { AlertCircle, ArrowDownWideNarrow, ArrowUpWideNarrow, Box, BrushCleaning, ChevronDown, ChevronLeft, ChevronRight, HardDrive, Loader2, RotateCcw, Trash2, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
@@ -61,6 +61,9 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
   const pageSelected = pageIds.filter(value => selectedIds.includes(value)).length;
   const allSelected = pageIds.length > 0 && pageSelected === pageIds.length;
   const unavailable = loading || !!errorNotice;
+  const unused = rows.filter(row => !row.used);
+  // Shared layers and unreported sizes make it an upper bound.
+  const freed = rows.filter(row => targets?.some(target => target.id === row.id)).reduce((total, row) => total + Math.max(0, row.size ?? 0), 0);
   const blocked = targets?.some(target => !rows.some(row => row.id === target.id && !row.used)) || unavailable;
   const resetSelection = () => { setSelected([]); setPage(1); };
   const openDelete = (ids: string[]) => {
@@ -100,9 +103,12 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
       <div className="nd-docker-resource-heading-actions">
         <p className="nd-docker-resource-summary">
           <span>{t('docker.resources.usedCount', { count: rows.filter(row => row.used).length })}</span>
-          <span>{t('docker.resources.unusedCount', { count: rows.filter(row => !row.used).length })}</span>
+          <span>{t('docker.resources.unusedCount', { count: unused.length })}</span>
         </p>
-        <Button onClick={refresh} disabled={loading || deleting}><RotateCcw />{t('docker.resources.refresh')}</Button>
+        <span className="nd-docker-resource-heading-buttons">
+          <Button title={t(imageMode ? 'docker.resources.pruneImages' : 'docker.resources.pruneVolumes')} disabled={unavailable || deleting || !unused.length} onClick={() => openDelete(unused.map(row => row.id))}><BrushCleaning />{t('docker.resources.prune')}</Button>
+          <Button onClick={refresh} disabled={loading || deleting}><RotateCcw />{t('docker.resources.refresh')}</Button>
+        </span>
       </div>
     </div>
     <div className="nd-docker-resource-tools">
@@ -171,9 +177,9 @@ export function DockerResourceBrowser({ kind, rows, hostId, loading, errorNotice
       <CalmeDialog dialogRef={dialogRef} label={t(imageMode ? targets.length > 1 ? 'docker.deleteImagesTitle' : 'docker.deleteImageTitle' : targets.length > 1 ? 'docker.deleteVolumesTitle' : 'docker.deleteVolumeTitle')} title={t(imageMode ? targets.length > 1 ? 'docker.deleteImagesTitle' : 'docker.deleteImageTitle' : targets.length > 1 ? 'docker.deleteVolumesTitle' : 'docker.deleteVolumeTitle')} onClose={() => { if (!deleting) setTargets(null); }} className="nd-docker-resource-confirm" footer={<>
         <Button disabled={deleting} onClick={() => setTargets(null)}>{t('Annuler')}</Button><Button variant="danger" busy={deleting} disabled={deleting || blocked} onClick={() => { void handleDelete(); }}><Trash2 />{t('Supprimer')}</Button>
       </>}>
-        <p className="ndc-dialog-hint">{demoMode ? t(imageMode ? 'Cette action est simulée et temporaire.' : 'Cette suppression est simulée et réversible en réinitialisant la démo. Aucun volume ni fichier réel ne sera touché.') : t(imageMode ? 'docker.confirmImageDelete' : 'docker.confirmVolumeDelete', { target: t(imageMode ? 'docker.imagesCount' : 'docker.volumesCount', { count: targets.length }) })}</p>
+        <p className="ndc-dialog-hint">{demoMode ? t(imageMode ? 'Cette action est simulée et temporaire.' : 'Cette suppression est simulée et réversible en réinitialisant la démo. Aucun volume ni fichier réel ne sera touché.') : t(imageMode ? 'docker.confirmImageDelete' : 'docker.confirmVolumeDelete', { target: t(imageMode ? 'docker.imagesCount' : 'docker.volumesCount', { count: targets.length }) })}{freed > 0 && <> {t('docker.resources.frees', { size: formatSize(freed) })}</>}</p>
         <ul className="nd-docker-resource-targets">{targets.map(target => <li key={target.id}><Icon size={16} /><span>{target.name}</span></li>)}</ul>
-        {blocked && <p role="alert" className="nd-docker-resource-error"><AlertCircle size={16} />{t('docker.resources.changed')}</p>}
+        {blocked && !deleting && <p role="alert" className="nd-docker-resource-error"><AlertCircle size={16} />{t('docker.resources.changed')}</p>}
         {failures.length > 0 && <div role="alert" className="nd-docker-resource-error"><AlertCircle size={16} /><div><p>{t('docker.resources.retryFailed')}</p>{failures.map(failure => <p key={failure.id}><strong>{failure.name}</strong><br />{failure.message}</p>)}</div></div>}
       </CalmeDialog>
     </div>, document.body)}
