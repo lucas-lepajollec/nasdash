@@ -35,7 +35,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - When a service stops answering, its widget keeps the last data, without colour, with a red dot and since when. The same for a machine that is off: its gauges stay at their last values, greyed (after a restart of NasDash too), and its dot turns red.
 - RomM: a platform whose newest games have no cover looks at more of them, then at screenshots; one without any picture shows its logo instead of a black card. These pictures are read once an hour rather than every two minutes.
 - Bookmarks and feeds find many more site icons: written in the page itself, mislabelled by the server, up to 1 MB, at the link's own address when several applications share a name, and, for an application behind a sign-in page, its logo found by the link's title or address.
-- Ports widget: each port with the services behind it.
+- Overview widget: the whole dashboard at a glance. Its main figure says whether all is well (or shows services, machines, containers or free space), what needs attention is listed under it, then the figures you choose, in your order, on a line, in tiles or as a list: services that answer, machines on, containers running, free space, updates, downloads, the hottest processor, latency, the next event…
+- Ports widget: each port with the services behind it, and settings: labels or a list, with or without the names, by number or by service, a number per page, automatic scrolling.
+- "Recently played" (Jellyfin, Emby, Plex) is now "Recently watched".
+- The terminal scrolls with fingers, with momentum.
 - Network ports widget: its settings, in edit mode, show or hide the availability checker and the free port generator.
 - Containers and ports lists: rows are as wide as the search field above them, and a fade replaces the scrollbar that covered them.
 - One search field and one field look in the whole interface, light themes included.
@@ -62,6 +65,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- A long scroll inside a widget (a terminal, logs, a list) no longer carries the whole page away once it reaches the end; the page scrolls again after a short pause.
+- Posters and backdrops reach the right edge of their card: a dark strip was left there.
 - Leaving edit mode with an automatically scrolling list no longer sends the widgets under it far down the page.
 - Containers widget with automatic scrolling: after edit mode, or a visit to another page, it could show every container at once, without scrolling, until the page was reloaded.
 - With a background blur, a widget no longer shows a straight cut, lighter on one side, when the pointer goes from one widget to another.

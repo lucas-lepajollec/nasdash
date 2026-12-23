@@ -2,6 +2,7 @@
 
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
+import { holdInnerScrolls } from '@/lib/scrollHold';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { ShellControlsContext, type ShellControls } from '@/components/layout/ShellControls';
 import DemoExperience from '@/components/demo/DemoExperience';
@@ -48,6 +49,7 @@ export default function Shell() {
 
   // A new installation's administrator goes through the first-run guide first (it can be skipped there).
   const setupPending = config?.settings?.setupPending === true && user?.role === 'admin' && !user.isAnonymous;
+  useEffect(() => holdInnerScrolls(), []);
   useEffect(() => {
     if (setupPending) window.location.replace('/setup');
   }, [setupPending]);

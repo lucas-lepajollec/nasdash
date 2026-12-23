@@ -546,10 +546,12 @@ export function ListPagingSettings({ draft, change, fallback, legacy, autoScroll
 }) {
   const { t } = useI18n();
   const chosen = draft.itemsPerPage;
-  const value = chosen === 'all' ? 'all' : typeof chosen === 'number' ? String(chosen) : 'default';
+  // A widget that shows everything by default needs no "Default" entry.
+  const unlimited = fallback === Number.MAX_SAFE_INTEGER;
+  const value = chosen === 'all' ? 'all' : typeof chosen === 'number' ? String(chosen) : unlimited ? 'all' : 'default';
   const sizes = [...new Set([...PAGE_SIZES, ...(typeof chosen === 'number' ? [chosen] : [])])].sort((a, b) => a - b);
   const options = [
-    { value: 'default', label: t('widgets.paging.default', { count: listPagingOf({ [legacy ?? '']: draft[legacy ?? ''] }, fallback, legacy).perPage }) },
+    ...(unlimited ? [] : [{ value: 'default', label: t('widgets.paging.default', { count: listPagingOf({ [legacy ?? '']: draft[legacy ?? ''] }, fallback, legacy).perPage }) }]),
     { value: 'all', label: t('widgets.paging.all') },
     ...sizes.map(count => ({ value: String(count), label: t('widgets.paging.count', { count }) })),
   ];

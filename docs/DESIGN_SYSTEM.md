@@ -229,6 +229,7 @@ A row that is open beside its details (a container) takes `--nd-fill-strong`.
 | a choice of host, machine or client at the top of a widget | `<CustomSelect inline />`: the name and a chevron | a field, a ground, even under the pointer |
 | a list that loops | its container goes 8 px past the text on both sides (`parts.css`, "Rows"), so the lit row is never cut | |
 | a list that scrolls under a search field (containers, ports) | rows as wide as the field, their text under its icon; a fade where there is more | a scrollbar over the rows, a lit row wider than the field |
+| anything that scrolls inside a widget | nothing to do: `src/lib/scrollHold.ts` stops a gesture at its end, and lets the page scroll after a pause | `overscroll-behavior: contain`, which keeps fingers prisoner of a list as wide as the phone |
 | something to start or stop (a Docker action) | a tile: icon, name, state under it, and its control at the end (`Switch` when it goes both ways, a soft button otherwise) | a square of accent behind the icon |
 
 The category reachability marks (tick and cross), the Overview (one number, the others on a line) and the framed tiles of Settings → Integrations are chosen exceptions.

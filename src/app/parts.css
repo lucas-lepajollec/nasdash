@@ -95,7 +95,7 @@ body {
 .nd-port-row { padding: 6px 11px; border-radius: 6px; }
 /* No scrollbar over the rows: a fade says there is more, on the side where there is
    (browsers without scroll timelines keep a thin bar, beside the rows). */
-:is(.nd-docker-container-list-scroll, .nd-ports-list) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nd-text) 18%, transparent) transparent; }
+:is(.nd-docker-container-list-scroll, .nd-ports-list) { overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nd-text) 18%, transparent) transparent; }
 @property --nd-fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --nd-fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @supports (animation-timeline: scroll(self)) {

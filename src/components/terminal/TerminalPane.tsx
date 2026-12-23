@@ -5,6 +5,7 @@ import type { Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 import { TerminalLink, type LinkState } from './link';
 import { createDemoShell, type DemoMachine } from './demoShell';
+import { terminalScroll } from './terminalScroll';
 
 export interface TerminalPaneHandle {
   reconnect(): void;
@@ -73,7 +74,7 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
   useEffect(() => {
     let disposed = false;
     let observer: ResizeObserver | null = null;
-    let stopWheel = () => {};
+    let stopScroll = () => {};
     void Promise.all([import('@xterm/xterm'), import('@xterm/addon-fit')]).then(([{ Terminal }, { FitAddon }]) => {
       const element = host.current;
       if (disposed || !element) return;
@@ -93,13 +94,11 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
         });
       };
       // Scrolling up by hand stops following; back at the last line, it follows again.
-      const onWheel = () => setTimeout(() => {
+      stopScroll = terminalScroll(element, term, () => {
         const buffer = term.buffer.active;
         const atEnd = buffer.viewportY >= buffer.baseY;
         if (atEnd !== followRef.current) followChangeRef.current(atEnd);
-      }, 0);
-      element.addEventListener('wheel', onWheel, { passive: true, capture: true });
-      stopWheel = () => element.removeEventListener('wheel', onWheel, { capture: true });
+      });
       const refit = () => { if (element.offsetWidth > 0) { try { fit.fit(); } catch { /* not laid out yet */ } } };
       refit();
       observer = new ResizeObserver(refit);
@@ -129,7 +128,7 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
     return () => {
       disposed = true;
       observer?.disconnect();
-      stopWheel();
+      stopScroll();
       link.current?.dispose();
       link.current = null;
       terminal.current?.dispose();
