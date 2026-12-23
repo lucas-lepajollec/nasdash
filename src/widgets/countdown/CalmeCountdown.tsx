@@ -237,8 +237,6 @@ function Timer({ widgetId, settings, style, editMode, isVisible, onUpdateSetting
         {durations.map(seconds => (
           <Chip
             key={seconds}
-            tone="accent"
-            pressed={state?.seconds === seconds && !over ? true : undefined}
             onClick={() => { set(runFrom(seconds, seconds * 1000)); setCustom(''); }}
             aria-label={t('widgets.countdown.startFor', { duration: durationLabel(seconds) })}
             onRemove={editMode && durations.length > 1 ? () => save(durations.filter(value => value !== seconds)) : undefined}

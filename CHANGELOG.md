@@ -24,16 +24,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Every text of the interface follows one shared set of roles (`docs/DESIGN_SYSTEM.md`): the same kind of text now has the same font, size, weight, spacing and colour in every widget, dialog, setting, guide and on phones. One font for code and addresses, and fewer different inner corners.
 - The clock fits narrow widgets.
 - Every button comes from one set: the same action has the same look, size and place in widgets, dialogs, settings, the guide and on phones. A button that is working shows a spinner and cannot be pressed twice; one that cannot be used yet is dimmed; what is written on it is readable in every theme.
-- What is chosen is filled with the accent everywhere: values, chips, tabs of a page, the settings' current page, drop-down lists. The arrow keys move inside a group. On phones a long row of choices takes a second line instead of being cut, and a wallpaper of yours can be deleted by touch.
+- Appearance has an "Accent presence": discreet (main buttons, switches, links, charts), balanced (also what is chosen in the settings and windows, by default) or strong (also in widgets, play buttons and the field you type in). The arrow keys move inside a group. On phones a long row of choices takes a second line instead of being cut, and a wallpaper of yours can be deleted by touch.
 - Widgets share the same parts: a number always sits over what it is, a state is one dot before the name, bars, chart keys, tiles, covers and tags look the same, and lists are apart by space instead of lines. Notifications show a dot instead of a coloured edge.
 - Dialogs put each setting on one line, its name on the left and what sets it on the right, without lines or full-width bars: they are shorter and read faster.
-- The containers of a Docker host are one list instead of separate cards, and the images and volumes sit on a surface with their title and search.
+- One Containers widget replaces "Container list" and "Docker containers": a standard and a compact style, a number of rows, automatic scrolling, an optional search field, and its own host when the page has no Docker hosts widget. The ones already on your pages stay where they are, with their settings. The images and volumes sit on a surface with their title and search.
 - One search field and one field look in the whole interface, light themes included.
 - Red is kept for what takes something away: starting a server, updating containers or approving a request are confirmed with the main colour.
 - The icon of a machine is chosen in the icon window, like those of pages and categories.
 - Secondary text is easier to read in every theme, in the theme's own tones.
 - Widget and category titles take the same height, so blocks side by side start on the same line; the Fleet widget's rows start at the same distance from the edge as other widgets.
-- The Docker hosts widget picks its host from a list (edit mode keeps the chips to reorder, edit or remove hosts). A container's logs show an auto-scroll switch instead of a checkbox, in the monospace font of the terminal.
+- The Docker hosts widget picks its host from a list, in edit mode too, where the one shown can be moved, edited or removed. The terminal's machine and the download client are chosen the same way. A container's logs show an auto-scroll switch instead of a checkbox, in the monospace font of the terminal.
 - Lists no longer light up their border when clicked; the keyboard still shows where focus is. Every switch has the same size (the edit bar's magnet was smaller).
 
 - Settings → Users and access: what a viewer may see is ticked in two lists instead of bubbles. Pages are the dashboard's real pages, in menu order with their icons; widgets are grouped by kind, searchable, with a count, and shared permissions say which widgets they open. Everything ticked is saved as no restriction, so pages and widgets added later are open too.
@@ -52,6 +52,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- With a background blur, a widget no longer shows a straight cut, lighter on one side, when the pointer goes from one widget to another.
 - The pause menu of the ad blocking widget no longer goes under the next widget.
 - Docker images and volumes use NasDash's own boxes, filled in light themes too, and their headings are translated in every language.
 - The timer's durations are readable in light themes.

@@ -115,6 +115,14 @@ function Appearance(props: CalmeAppearanceProps) {
           {ACCENTS.map(color => <Swatch key={color} color={color} label={color} checked={accent.toLowerCase() === color} onSelect={() => updateConfig({ accentColor: color })} />)}
           <span className="ndc-swatch-value">{accent ? accent.toUpperCase() : t('settings.calme.accentTheme')}</span>
         </div>
+        <CalmeRow label={t('settings.calme.accentPresence')} info={t('settings.calme.accentPresenceHint')} className="ndc-accent-presence">
+          <Segmented
+            label={t('settings.calme.accentPresence')}
+            value={settings?.accentPresence ?? 'balanced'}
+            options={(['discreet', 'balanced', 'strong'] as const).map(value => ({ value, label: t(`settings.calme.accentPresence.${value}`) }))}
+            onChange={value => updateConfig({ accentPresence: value })}
+          />
+        </CalmeRow>
       </section>
 
       <section className="ndc-set-block">

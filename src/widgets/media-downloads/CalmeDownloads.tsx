@@ -14,8 +14,8 @@ import { bounded, DataError, useRelativeTime, useShowMore, useWidgetData, Widget
 import { AreaChart, Ring } from '@/components/widgets/media/visual';
 import { ArrSetup, chosenSources, FailuresNote, SourcesField, useByteFormat, useConnections, useEta } from '@/components/widgets/media/arr';
 import { Switch } from '@/components/ui/Checks';
-import { Segmented } from '@/components/ui/Choices';
 import { Figure, Figures } from '@/components/ui/Parts';
+import CustomSelect from '@/components/shared/CustomSelect';
 
 /** Speed samples kept per client for the curve (one per refresh, 3 s apart: three minutes). */
 const SAMPLES = 60;
@@ -78,10 +78,10 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
                   <div className="ndw-mx-stack">
                     <header className="ndw-mx-head">
                       <IntegrationLogo id={client.type} size={20} bare />
-                      <span className="ndw-mx-title">{client.name}</span>
                       {clients.length > 1
-                        ? <Segmented size="s" label={t('widgets.arr.client')} value={client.id} options={clients.map(item => ({ value: item.id, label: item.name }))} onChange={setChosen} />
-                        : <span className="ndw-mx-meta is-quiet">{state(client, t)}</span>}
+                        ? <CustomSelect inline ariaLabel={t('widgets.arr.client')} value={client.id} options={clients.map(item => ({ value: item.id, label: item.name }))} onChange={setChosen} />
+                        : <span className="ndw-mx-title">{client.name}</span>}
+                      <span className="ndw-mx-meta is-quiet">{state(client, t)}</span>
                       {client.canControl && (
                         <IconButton
                           label={t(client.clientPaused ? 'widgets.arr.resumeAll' : 'widgets.arr.pauseAll')}

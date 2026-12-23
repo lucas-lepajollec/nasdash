@@ -304,6 +304,8 @@ export interface DashboardConfig {
     theme?: string;
     /** Accent colour (#rrggbb) replacing the theme's; empty = the theme's own. */
     accentColor?: string;
+    /** How far the accent goes: only the essential, the settings too (default), or everywhere. */
+    accentPresence?: 'discreet' | 'balanced' | 'strong';
     /** Colours kept in the colour picker of the widgets (#rrggbb). */
     favoriteColors?: string[];
     mode?: 'light' | 'dark';

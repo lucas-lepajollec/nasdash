@@ -21,6 +21,13 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   },
   {
     tab: "apparence",
+    label: "settings.calme.accentPresence",
+    words: [
+      "settings.calme.accentPresenceHint"
+    ]
+  },
+  {
+    tab: "apparence",
     label: "settings.calme.display",
     words: []
   },

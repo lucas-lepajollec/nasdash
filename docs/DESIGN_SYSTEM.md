@@ -101,7 +101,7 @@ button **does**.
 | `variant` | For | Where it goes |
 | --- | --- | --- |
 | `primary` | the one thing this view is for: save, add, continue | last, on the right. One per dialog or widget |
-| `secondary` (default) | another way out or a lesser action: cancel, test, refresh | before the primary one |
+| `secondary` (default), a grey ground without outline | another way out or a lesser action: cancel, test, refresh | before the primary one |
 | `quiet` | an action in a bar that already has its own frame | editor bar, demo bar |
 | `danger` | the last click before something is lost | confirmations only (`ConfirmModal`) |
 | `danger-quiet` | starts taking something away, and asks first | alone on the left of a dialog |
@@ -122,7 +122,7 @@ button **does**.
 | `plain` (default) | almost everywhere |
 | `soft` | an action that must be seen at rest, at the end of a row |
 | `surface` | the header: it follows the corners, opacity, blur and outlines of the widgets |
-| `solid` | start and pause |
+| `solid` | start and pause: white, dark in light themes |
 | `on-image` | over a cover or a photo, whatever the theme |
 
 | `size` | Side | For |
@@ -184,15 +184,25 @@ Never a hand-made `role="tab"`, `role="radio"`, switch or box: a component of
 - `Tabs`: `m` when they split the whole widget, `s` for one part of it or for a list the user makes longer (feeds). `variant="surface"` only where there is no card behind, on the page itself; `end` holds what sits beside them. `count` for a number, never a bracket in the label.
 - `Segmented`: `m` in dialogs and settings, `s` inside a widget. It is as wide as its words, at the end of the line of its name; when that does not fit it goes under it.
 - `Choices`: `frame="picture"` fills the frame, `sample` (default) centres a sample on a quiet ground. `min` sets how many fit on a line. `follow={false}` when choosing closes the window.
-- `Chip`: `pressed` for a choice; without it, a shortcut (`tone="accent"` when it must be seen). `onRemove` adds the cross.
+- `Chip`: `pressed` for a choice; without it, a shortcut (the durations of the timer). `onRemove` adds the cross.
 - `Switch`: `label` when a row already says what it does, or the words as children.
 
-### What is chosen looks the same everywhere
+### Where the accent goes
 
-- **Filled with the accent**, with `--nd-on-accent` on it: a value (`Segmented`), a chip, the tabs of a page, the current page of the settings, the current step of the guide, an entry of a drop-down list, a ticked box, a switch that is on.
-- **Ringed with the accent** when it shows a picture or a sentence (`Choices`, `OptionCard`), so as to leave it clean.
-- **Underlined with the accent** for the tabs of a widget.
-- Never a tint of the accent with coloured text. A row that is open beside its details (a container) takes `--nd-fill-strong`.
+The accent is the user's colour, and how far it goes is their choice too
+(Appearance → Accent presence, `body[data-accent]`). Use the token of the
+**place**, never `--nd-accent` for something chosen:
+
+| | Tokens | discreet | balanced (default) | strong |
+| --- | --- | --- | --- | --- |
+| Main button, switches, ticked boxes, links, charts, underline of the current tab, ring around a chosen picture | `--nd-accent` | accent | accent | accent |
+| A value chosen in a dialog or the settings, an entry of a list | `--nd-chosen`, `--nd-on-chosen` | grey | accent | accent |
+| The same inside a widget (a period, a symbol) | the same, reset by `.nd-page-widget` | grey | grey | accent |
+| Where you are: page of the settings, step of the guide, tabs of a page | `--nd-current`, `--nd-on-current` | grey | accent | accent |
+| Play and pause of a content or a timer | `--nd-play`, `--nd-on-play` | white (dark in light themes) | white | accent |
+| The field being typed in | `--nd-focus` | grey | grey | accent |
+
+A row that is open beside its details (a container) takes `--nd-fill-strong`.
 
 ### Rules
 
@@ -215,13 +225,17 @@ Never a hand-made `role="tab"`, `role="radio"`, switch or box: a component of
 | a cover, a photo | `--nd-cover-radius` | a radius by hand |
 | a picture behind a title, a shelf | `--nd-tile-radius` | |
 | a word in a box (a page, a port, "demo") | a tag, `ndc-tag` | upper case, a coloured word or ground |
-| playing from a list | `IconButton variant="soft" round`; `solid` for the one player | a white or coloured disc per row |
+| playing something | `IconButton variant="solid" round`, in a list as in the player | another colour per place |
+| a choice of host, machine or client at the top of a widget | `<CustomSelect inline />`: the name and a chevron | a field, a ground, even under the pointer |
+| a list that scrolls or loops | its container goes 8 px past the text on both sides (`parts.css`, "Rows"), so the lit row is never cut | a scrollbar over the rows |
 
-The category reachability marks (tick and cross) and the tinted durations of the timer are chosen exceptions.
+The category reachability marks (tick and cross) and the Overview (one number, the others on a line) are chosen exceptions.
+
+Before a change is done, look at it **under the pointer and in edit mode** too, not only at rest.
 
 ## Fields
 
-- `.nd-input` for a field or a drop-down list, `<SearchField>` to find something: `--nd-fill`, no outline, the accent around it when typing. 36 high, 32 in a widget, 40 to 44 on phones.
+- `.nd-input` for a field or a drop-down list, `<SearchField>` to find something: `--nd-fill`, no outline, a quiet line (`--nd-focus`) around it when typing. 36 high, 32 in a widget, 40 to 44 on phones.
 - Only what sits on the page itself (the header's search) takes the surface of the widgets.
 
 ## Dialogs and settings

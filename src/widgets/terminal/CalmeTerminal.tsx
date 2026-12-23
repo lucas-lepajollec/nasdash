@@ -128,7 +128,7 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
       <div className={`ndw-terminal is-${background}`} style={{ '--ndw-terminal-height': `${height}px` } as React.CSSProperties}>
         <div className="ndw-terminal-bar" data-no-widget-drag>
           <CustomSelect
-            className="ndw-terminal-machine"
+            inline
             value={current.id}
             onChange={choose}
             ariaLabel={t('widgets.terminal.machine')}

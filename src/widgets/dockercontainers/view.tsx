@@ -1,11 +1,7 @@
-import { WidgetContainer } from '@/components/widgets/WidgetContainer';
+import { ContainersWidget } from '@/components/widgets/docker/ContainersWidget';
 import type { WidgetViewProps } from '../types';
-import CalmeDockerContainers from './CalmeDockerContainers';
 
-export default function DockerContainersView({ instance, editMode, isVisible, onUpdateSettings }: WidgetViewProps) {
-  return (
-    <WidgetContainer>
-      <CalmeDockerContainers editMode={editMode} widgetProps={instance.settings} onUpdateProps={settings => onUpdateSettings(settings)} isVisible={isVisible} />
-    </WidgetContainer>
-  );
+/** The former "Docker containers" widget: the Containers widget in its compact style. */
+export default function DockerContainersView({ instance, editMode, searchQuery, onUpdateSettings }: WidgetViewProps) {
+  return <ContainersWidget compactByDefault editMode={editMode} searchQuery={searchQuery} settings={instance.settings} onUpdateSettings={onUpdateSettings} />;
 }

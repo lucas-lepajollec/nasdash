@@ -59,7 +59,7 @@ body.light .ndw-surface { border-color: rgb(255 255 255 / 0.6); }
 .ndw-guide .ndc-settings-nav { width: 232px; flex: none; box-sizing: border-box; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--nd-card-border); }
 .ndw-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .ndw-step { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; font: var(--nd-type-body); color: var(--nd-text-dimmed); }
-.ndw-step.is-now { background: var(--nd-accent); color: var(--nd-on-accent); }
+.ndw-step.is-now { background: var(--nd-current); color: var(--nd-on-current); }
 .ndw-step.is-done { color: var(--nd-text-muted); }
 .ndw-step-mark { width: 18px; flex: none; font: var(--nd-type-detail); text-align: center; color: inherit; }
 .ndw-step.is-done .ndw-step-mark { color: var(--nd-accent); }

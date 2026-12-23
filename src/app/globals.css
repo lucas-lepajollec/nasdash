@@ -371,19 +371,15 @@ body {
   transition: border-color var(--nd-transition);
 }
 
-.nd-card:has(.nd-service:hover) {
-  z-index: 50 !important;
-}
-
 .nd-card {
   position: relative;
   transition: border-color var(--nd-transition), box-shadow var(--nd-transition), z-index 0s;
 }
 
-.nd-card:hover, .nd-card:has(.nd-service:hover) {
-  border-color: var(--nd-card-hover-border);
-  z-index: 50 !important;
-}
+/* Only a card whose tooltip is open comes to the front: moving every card under
+   the pointer made the browser redraw its neighbours by halves (see the end of
+   parts.css). */
+.nd-card:has(.nd-service[data-secondary-open="true"]) { z-index: 50 !important; }
 
 .nd-sidebar-card:hover {
   border-color: var(--nd-card-hover-border);

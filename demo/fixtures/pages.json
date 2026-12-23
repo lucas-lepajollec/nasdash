@@ -843,10 +843,11 @@
         },
         {
           "id": "docker-containers",
-          "type": "dockercontainers",
+          "type": "docker-container-list",
           "settings": {
-            "autoScroll": true,
-            "itemsPerPage": 4
+            "style": "compact",
+            "visibleRows": 4,
+            "autoScroll": true
           },
           "x": 12,
           "y": 190,

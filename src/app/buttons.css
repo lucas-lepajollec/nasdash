@@ -4,9 +4,10 @@
  * other stylesheets only place them. Loaded before the other sheets, so a
  * widget can still set the colour of a button on a cover.
  */
+/* Other sheets may place a button (a corner, the end of a field): this never wins over them. */
+:where(.nd-button, .nd-icon-button) { position: relative; }
 .nd-button, .nd-icon-button {
   --icon: 14px;
-  position: relative;
   box-sizing: border-box;
   display: inline-flex;
   flex-shrink: 0;
@@ -39,8 +40,8 @@
 .nd-button.is-busy { --label: var(--nd-text-muted); color: transparent; }
 .nd-button.is-busy > .nd-spinner { position: absolute; color: var(--label); }
 
-.nd-button--secondary { border-color: color-mix(in srgb, var(--nd-text) 13%, transparent); background: var(--nd-card-bg); }
-.nd-button--secondary:hover:not(:disabled) { border-color: var(--nd-card-hover-border); background: color-mix(in srgb, var(--nd-text) 6%, var(--nd-card-bg)); color: var(--nd-text); }
+.nd-button--secondary { background: color-mix(in srgb, var(--nd-text) 9%, transparent); color: var(--nd-text); }
+.nd-button--secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--nd-text) 15%, transparent); }
 
 .nd-button--primary { background: var(--nd-accent); color: var(--nd-on-accent); }
 .nd-button--danger { background: var(--nd-red); color: var(--nd-on-danger); }
@@ -72,9 +73,9 @@
 .nd-icon-button--soft { background: color-mix(in srgb, var(--nd-text) 8%, transparent); color: var(--nd-text); }
 .nd-icon-button--soft:hover:not(:disabled) { background: color-mix(in srgb, var(--nd-text) 15%, transparent); }
 
-.nd-icon-button--solid { background: var(--nd-accent); color: var(--nd-on-accent); }
+.nd-icon-button--solid { background: var(--nd-play); color: var(--nd-on-play); }
 .nd-icon-button--solid > svg { fill: currentColor; }
-.nd-icon-button--solid:hover:not(:disabled) { background: var(--nd-accent); color: var(--nd-on-accent); filter: brightness(1.08); }
+.nd-icon-button--solid:hover:not(:disabled) { background: var(--nd-play); color: var(--nd-on-play); filter: brightness(0.92); }
 
 .nd-icon-button--on-image { background: rgb(0 0 0 / 0.5); color: var(--nd-on-image); }
 .nd-icon-button--on-image:hover:not(:disabled) { background: rgb(0 0 0 / 0.72); color: var(--nd-on-image); }

@@ -57,11 +57,10 @@ What each widget must be checked for.
 | device | pick one of several, blocks and tiles, list rows, states, bars and rings, charts |
 | devices | blocks and tiles, list rows, states, bars and rings |
 | dns | switches and boxes, blocks and tiles, states, bars and rings, charts, list rows, tabs and navigation |
-| docker-container-list | icon buttons, fields, blocks and tiles, states |
+| docker-container-list | icon buttons, fields, list rows, states; also draws the former `dockercontainers` |
 | docker-explorer | icon buttons, tabs and navigation, switches and boxes, blocks and tiles, states, badges and counts + one of a kind |
 | docker-hosts | drop-down lists, blocks and tiles, states |
 | dockeractions | icon buttons, blocks and tiles, list rows, icons and logos, text buttons |
-| dockercontainers | icon buttons, blocks and tiles, list rows, states |
 | game-servers | text buttons, blocks and tiles, list rows, bars and rings, icons and logos |
 | markets | pick one of several, blocks and tiles, badges and counts, charts, list rows, bars and rings, icon buttons + one of a kind |
 | media-arr | text buttons, blocks and tiles, states, bars and rings, icons and logos, list rows |

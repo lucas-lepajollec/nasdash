@@ -58,7 +58,7 @@ describe('moveChoice', () => {
 describe('single choices', () => {
   it('a chip tells whether it is chosen, unless it is a shortcut', () => {
     expect(renderToStaticMarkup(<Chip pressed={false}>Docker</Chip>)).toContain('aria-pressed="false"');
-    expect(renderToStaticMarkup(<Chip tone="accent">5 min</Chip>)).not.toContain('aria-pressed');
+    expect(renderToStaticMarkup(<Chip>5 min</Chip>)).not.toContain('aria-pressed');
     expect(renderToStaticMarkup(<Chip onRemove={none} removeLabel="Remove 5 min">5 min</Chip>)).toContain('aria-label="Remove 5 min"');
   });
   it('a card is a toggle, or one radio of a group', () => {

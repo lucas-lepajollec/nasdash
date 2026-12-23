@@ -1,25 +1,22 @@
 'use client';
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
 import type { WidgetSettings } from '@/lib/pages/types';
-import { ContainerListOptions, visibleRowsOf } from './ContainerListOptions';
-import { AlertCircle, Container, Database, Hash, Layers, Loader2, Pencil, Play, Plus, RefreshCw, RotateCcw, SlidersHorizontal, Square, Trash2, X } from 'lucide-react';
+import { AlertCircle, ChevronDown, ChevronUp, Container, Database, Hash, Layers, Loader2, Pencil, Plus, RefreshCw, SlidersHorizontal, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
-import { SortableMetrics } from '@/widgets/devices/SortableMetrics';
 import { useI18n } from '@/i18n/I18nProvider';
 import { Emoji } from '../../shared/Emoji';
 import { ContainerDetailView, DockerErrorNotice, ImagesTab, VolumesTab } from './DockerViews';
 import { useDockerWorkspace } from './DockerWorkspace';
+import { NoHostCallToAction } from './NoHost';
 import { WidgetHeaderActions } from '../WidgetHeaderActions';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { CalmeWidget } from '@/widgets/calme';
 import { WidgetSettingsButton } from '../content/kit';
 import { TerminalBackgroundField, terminalBackgroundOf } from '@/components/terminal/TerminalControls';
-import { Chip, Tabs } from '@/components/ui/Choices';
+import { Tabs } from '@/components/ui/Choices';
 import { Figure, Figures, StatusDot } from '@/components/ui/Parts';
-import { SearchField } from '@/components/ui/SearchField';
 
 /**
  * The historical Docker page, split into linked widgets. Their markup and
@@ -32,11 +29,6 @@ interface DockerWidgetProps {
   searchQuery?: string;
   showSensitive?: boolean;
   isVisible?: boolean;
-}
-
-/** No Docker engine yet: the first step, linking to the Integrations page. */
-function NoHostCallToAction() {
-  return <div className="nd-card ndc-box"><SetupGuide kind="docker" /></div>;
 }
 
 /** Running and stopped containers of the active host; a dash while they load. */
@@ -57,8 +49,8 @@ function DockerCounters({ loading }: { loading: boolean }) {
 
 /**
  * The Docker hosts and, under them, the containers of the chosen one
- * (running / stopped). In edit mode a host can be edited, removed or dragged
- * to a new place; the host being opened or removed shows a spinner.
+ * (running / stopped). In edit mode the one shown can be edited, removed or
+ * moved in the list; the host being opened or removed shows a spinner.
  */
 export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }: DockerWidgetProps & { settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
   const { t } = useI18n();
@@ -91,23 +83,10 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
     );
   };
   const choose = (id: string) => { setActiveHostId(id); setSelectedContainerId(null); };
-  const chip = (host: typeof hosts[number]) => {
-    const active = activeHostId === host.id;
-    const removing = removingHostIds.includes(host.id);
-    return (
-      <span className={`ndc-host ${removing ? 'is-busy' : ''}`}>
-        <Chip pressed={active} disabled={removing} onClick={() => choose(host.id)}>{hostLabel(host)}</Chip>
-        {editMode && (
-          <>
-            <IconButton label={t('docker.hosts.editNamed', { name: host.name })} disabled={removing} onClick={() => openHostForm(host)}><Pencil /></IconButton>
-            <IconButton label={[t("Supprimer l'hôte Docker"), host.name].join(' · ')} title={t("Supprimer l'hôte Docker")} tone="danger" disabled={removing} onClick={() => requestHostRemoval({ id: host.id, name: host.name })}><X /></IconButton>
-          </>
-        )}
-      </span>
-    );
-  };
-  // Calme shell: the title follows "hide titles" and can be renamed. The host is
-  // chosen from a list; in edit mode hosts become chips to reorder, edit or remove.
+  const shown = hosts.find(host => host.id === activeHostId) ?? hosts[0];
+  const removing = removingHostIds.includes(shown.id);
+  const position = hosts.indexOf(shown);
+  // The host is chosen from the same list in edit mode, where the one shown can also be edited, removed or moved.
   return (
     <CalmeWidget title={t('Hôtes Docker')} editMode={editMode}>
       {editMode && (
@@ -120,23 +99,27 @@ export function DockerHostsWidget({ editMode, settings = {}, onUpdateSettings }:
           <IconButton label={t('Ajouter un hôte Docker')} onClick={() => openHostForm()}><Plus /></IconButton>
         </WidgetHeaderActions>
       )}
-      {editMode ? (
-        <SortableMetrics
-          className="ndc-hosts is-editing"
-          enabled
-          items={hosts.map(host => ({ id: host.id, label: host.name, content: chip(host) }))}
-          onMove={moveHost}
+      <div className="ndc-hosts">
+        <CustomSelect
+          inline
+          value={shown.id}
+          onChange={choose}
+          ariaLabel={t('Hôtes Docker')}
+          options={hosts.map(host => ({ value: host.id, label: hostLabel(host) }))}
         />
-      ) : (
-        <div className="ndc-hosts ndc-hosts--select">
-          <CustomSelect
-            value={activeHostId ?? hosts[0].id}
-            onChange={choose}
-            ariaLabel={t('Hôtes Docker')}
-            options={hosts.map(host => ({ value: host.id, label: hostLabel(host) }))}
-          />
-        </div>
-      )}
+        {editMode && (
+          <span className="ndc-host-tools">
+            {hosts.length > 1 && (
+              <>
+                <IconButton label={t('Monter')} disabled={position === 0} onClick={() => moveHost(shown.id, hosts[position - 1].id)}><ChevronUp /></IconButton>
+                <IconButton label={t('Descendre')} disabled={position === hosts.length - 1} onClick={() => moveHost(shown.id, hosts[position + 1].id)}><ChevronDown /></IconButton>
+              </>
+            )}
+            <IconButton label={t('docker.hosts.editNamed', { name: shown.name })} disabled={removing} onClick={() => openHostForm(shown)}><Pencil /></IconButton>
+            <IconButton label={[t("Supprimer l'hôte Docker"), shown.name].join(' · ')} title={t("Supprimer l'hôte Docker")} tone="danger" disabled={removing} onClick={() => requestHostRemoval({ id: shown.id, name: shown.name })}><X /></IconButton>
+          </span>
+        )}
+      </div>
       {showCounters && <DockerCounters loading={loading} />}
     </CalmeWidget>
   );
@@ -158,110 +141,6 @@ export function DockerSummaryWidget({ editMode, onRemove }: Partial<DockerWidget
         </p>
       )}
     </CalmeWidget>
-  );
-}
-
-export function DockerContainerListWidget({ editMode, searchQuery = '', settings = {}, onUpdateSettings }: DockerWidgetProps & { settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
-  const { t } = useI18n();
-  const {
-    hosts, visibleContainers, containersError, containersLoading,
-    selectedContainerId, setSelectedContainerId, requestAction, actionLoading,
-  } = useDockerWorkspace();
-  const [localSearch, setLocalSearch] = useState('');
-  const rows = visibleRowsOf(settings);
-  const list = useRef<HTMLDivElement>(null);
-  const [rowsHeight, setRowsHeight] = useState<number | null>(null);
-  const search = (searchQuery || localSearch).toLowerCase();
-  const filtered = visibleContainers.filter(container => !search
-    || container.names?.some(name => name.toLowerCase().includes(search))
-    || container.image?.toLowerCase().includes(search)
-    || container.id?.toLowerCase().includes(search));
-  // Exactly the chosen number of cards, measured: the next one starts below the fold, not half visible.
-  useLayoutEffect(() => {
-    const element = list.current;
-    if (!element || rows === 'all') return;
-    const measure = () => {
-      const cards = element.querySelectorAll<HTMLElement>('.nd-container-card');
-      const last = cards[Math.min(rows, cards.length) - 1];
-      if (!last || cards.length <= rows) { setRowsHeight(null); return; }
-      setRowsHeight(Math.ceil(last.getBoundingClientRect().bottom - element.getBoundingClientRect().top + element.scrollTop + 4));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [rows, filtered.length]);
-  if (hosts.length === 0) return null;
-
-  return (
-    <div className="nd-docker-container-list nd-docker-detail">
-      {editMode && onUpdateSettings && (
-        <WidgetHeaderActions><ContainerListOptions settings={settings} onUpdate={onUpdateSettings} /></WidgetHeaderActions>
-      )}
-      <SearchField size="s" value={localSearch} onChange={setLocalSearch} label={t('Filtrer les conteneurs...')} />
-      <div
-        ref={list}
-        className={`nd-mobile-scroll nd-docker-container-list-scroll ${rows === 'all' ? 'is-unbounded' : ''}`}
-        style={{ display: 'flex', flexDirection: 'column', ...(rows !== 'all' ? { '--nd-list-rows': rows } : {}), ...(rowsHeight ? { maxHeight: rowsHeight } : {}) } as React.CSSProperties}
-      >
-        {containersLoading && visibleContainers.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 20 }}>
-            <Loader2 size={16} className="nd-spin" style={{ color: 'var(--nd-text-dimmed)' }} />
-          </div>
-        )}
-        {containersError && <DockerErrorNotice error={containersError} compact />}
-        {!containersError && filtered.map(container => {
-          const name = container.names[0] || container.id;
-          return (
-            <div
-              key={container.id}
-              role="button"
-              tabIndex={0}
-              aria-pressed={selectedContainerId === container.fullId}
-              className={`nd-container-card ${selectedContainerId === container.fullId ? 'is-selected' : ''}`}
-              onClick={() => setSelectedContainerId(container.fullId)}
-              onKeyDown={event => {
-                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
-                  event.preventDefault();
-                  setSelectedContainerId(container.fullId);
-                }
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span className={`nd-status-dot nd-status-dot--${container.state}`} />
-                    <span style={{ font: 'var(--nd-type-body)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
-                  </div>
-                  <div style={{ font: 'var(--nd-type-code-small)', color: 'var(--nd-text-dimmed)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {container.image}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                  {container.state === 'running' ? (
-                    <>
-                      <IconButton label={t('docker.restartNamed', { name })} title={t('Redémarrer')} onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'restart', name); }} disabled={!!actionLoading}><RotateCcw /></IconButton>
-                      <IconButton label={t('docker.stopNamed', { name })} title={t('Arrêter')} tone="danger" onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'stop', name); }} disabled={!!actionLoading}><Square /></IconButton>
-                    </>
-                  ) : (
-                    <>
-                      <IconButton label={t('docker.startNamed', { name })} title={t('Démarrer')} onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'start', name); }} disabled={!!actionLoading}><Play /></IconButton>
-                      <IconButton label={t('docker.removeNamed', { name })} title={t('Supprimer')} tone="danger" onClick={event => { event.stopPropagation(); requestAction(container.fullId, 'remove', name); }} disabled={!!actionLoading}><Trash2 /></IconButton>
-                    </>
-                  )}
-                </div>
-              </div>
-              <div style={{ font: 'var(--nd-type-detail)', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>{container.status}</div>
-            </div>
-          );
-        })}
-        {!containersError && !containersLoading && filtered.length === 0 && (
-          <div style={{ textAlign: 'center', padding: 16, font: 'var(--nd-type-note)', color: 'var(--nd-text-muted)' }}>
-            {search ? t('Aucun conteneur correspondant') : t('Aucun conteneur')}
-          </div>
-        )}
-      </div>
-    </div>
   );
 }
 

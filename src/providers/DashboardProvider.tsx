@@ -220,6 +220,9 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('nd-theme', 'dark');
     }
 
+    // How far the accent goes (tokens.css).
+    document.body.setAttribute('data-accent', config.settings?.accentPresence ?? 'balanced');
+
     // Outlines and background blur of surfaces (Appearance).
     if (config.settings?.hideOutlines) document.body.setAttribute('data-outlines', 'off');
     else document.body.removeAttribute('data-outlines');

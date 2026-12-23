@@ -22,6 +22,9 @@ body {
 .nd-figure--l .nd-figure-value { font: var(--nd-type-figure-l); letter-spacing: var(--nd-track-figure); font-variant-numeric: tabular-nums; }
 .nd-figure-value > small { margin-left: 3px; color: var(--nd-text-dimmed); font-size: var(--nd-fs-unit); font-weight: 400; letter-spacing: 0; }
 .nd-figure-label { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--nd-text-dimmed); font: var(--nd-type-detail); text-overflow: ellipsis; white-space: nowrap; }
+/* Each in its own tile, when they are read one by one. */
+.nd-figures.is-tiles { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.nd-figures.is-tiles > .nd-figure { padding: 13px 14px; border-radius: var(--nd-tile-radius); background: var(--nd-fill); }
 .nd-figure.is-muted .nd-figure-value { color: var(--nd-text-muted); }
 .nd-figure.is-warn .nd-figure-value { color: var(--nd-yellow); }
 .nd-figure.is-bad .nd-figure-value { color: var(--nd-red); }
@@ -60,6 +63,43 @@ body {
 :is(.ndw-upd-row, .nd-port-row, .ndc-cal-event, a.ndw-rss-row, a.ndw-rss-headline, .ndw-bookmark):hover { background: var(--nd-fill); }
 :is(.ndc-cal-event, .ndw-bookmark-list > li > .ndw-bookmark) { box-sizing: border-box; width: calc(100% + 16px); }
 
+/* What cuts its content leaves that room too, or the lit row is cut at its edges. */
+:is(.nd-ports-list, .ndw-loop, .ndw-columns-clip, .nd-docker-container-list-scroll) { margin-inline: -8px; padding-inline: 8px; }
+
+/* ---------- Containers (Docker) ---------- */
+.nd-containers { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.nd-containers-grid { position: relative; display: grid; gap: 2px 18px; }
+.nd-containers-grid.is-compact { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.nd-container-card { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-width: 0; margin-inline: -8px; padding: 8px; border-radius: 6px; transition: background 0.15s ease; }
+.nd-container-card[role="button"] { cursor: pointer; }
+.nd-container-card:hover { background: var(--nd-fill); }
+.nd-container-card.is-selected { background: var(--nd-fill-strong); }
+.nd-container-card:focus-visible { outline: 2px solid var(--nd-focus); outline-offset: -2px; }
+.nd-container-card.is-compact { padding-block: 5px; }
+.nd-container-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.nd-container-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--nd-text); font: var(--nd-type-body); }
+.nd-container-name > span:first-child, .nd-container-image { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-container-image { color: var(--nd-text-dimmed); font: var(--nd-type-code-small); }
+.nd-container-status { flex-shrink: 0; color: var(--nd-text-dimmed); font: var(--nd-type-detail); white-space: nowrap; }
+.nd-container-actions { display: inline-flex; flex-shrink: 0; gap: 2px; }
+/* Compact: the actions take the place of the state under the pointer. */
+@media (hover: hover) {
+  .nd-container-card.is-compact:not(:hover, :focus-within) .nd-container-actions { display: none; }
+  .nd-container-card.is-compact:is(:hover, :focus-within):has(.nd-container-actions) .nd-container-status { display: none; }
+}
+/* A thin bar against the edge of the block, out of the way of the rows. */
+:is(.nd-docker-container-list-scroll, .nd-ports-list) { overflow-y: auto; margin-right: -14px; padding-right: 14px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+:is(.nd-docker-container-list-scroll, .nd-ports-list):hover { scrollbar-color: color-mix(in srgb, var(--nd-text) 22%, transparent) transparent; }
+.nd-docker-container-list-scroll.is-unbounded { max-height: none; }
+
+/* ---------- A drop-down list inside a widget: words and a chevron ---------- */
+.nd-custom-select.is-inline { max-width: 100%; }
+.ndw-mx-head > .nd-custom-select.is-inline { margin-right: auto; }
+.nd-select-inline { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--nd-text); font: var(--nd-type-body-strong); text-align: start; cursor: pointer; }
+.nd-select-inline > svg { transition: opacity 0.15s ease, transform 0.2s ease; }
+.nd-select-inline:hover > svg { opacity: 1 !important; }
+.nd-select-inline:focus-visible { outline: 2px solid var(--nd-focus); outline-offset: 3px; }
+
 /* ---------- Tiles: a small card inside a widget, a dialog or the settings ---------- */
 :is(.ndw-bookmark-tiles .ndw-bookmark, .ndw-market-tile, .ndw-rss-card, .ndw-notif-bubble, .ndc-int-tile, .ndc-help-card, .ndc-media-item, .nd-option-card, .ndw-family, .ndw-help, .ndw-mx-tile, .ndw-api-explorer, .ndc-int-rows, .ndc-setup-step, .ndc-restore, .ndc-callout, .nd-menu-group, .ndc-swatch-button) { border: 1px solid transparent; border-radius: var(--nd-tile-radius, 8px); background: var(--nd-fill); }
 :is(.ndw-bookmark-tiles .ndw-bookmark, a.ndw-market-tile, .ndw-rss-card, .ndc-int-tile, .ndc-help-card, .ndc-setup-step, .ndc-swatch-button, .nd-option-card:not(:disabled)):hover { border-color: transparent; background: var(--nd-fill-strong); }
@@ -78,7 +118,7 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
 /* ---------- Fields ---------- */
 :is(.nd-input, .nd-search-field, .ndc-code-field) { box-sizing: border-box; border: 1px solid transparent; border-radius: 6px; background: var(--nd-fill); box-shadow: none; color: var(--nd-text); transition: border-color 0.15s ease, background 0.15s ease; }
 :is(.nd-input:not(button), .nd-search-field):hover, button.nd-input:hover { background: var(--nd-fill-strong); }
-.nd-input:not(button):focus, .nd-search-field:focus-within, button.nd-input:focus-visible { border-color: var(--nd-accent); background: var(--nd-fill); }
+.nd-input:not(button):focus, .nd-search-field:focus-within, button.nd-input:focus-visible { border-color: var(--nd-focus); background: var(--nd-fill); }
 .nd-input:disabled { opacity: 0.5; }
 .nd-search-field { display: flex; align-items: center; gap: 8px; min-width: 0; height: 36px; padding: 0 5px 0 11px; }
 .nd-search-field > svg { flex-shrink: 0; width: 14px; height: 14px; color: var(--nd-text-dimmed); }
@@ -121,4 +161,14 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
   .nd-search-field--s { height: 40px; }
   .nd-search-field > input { font: var(--nd-type-touch); }
   :is(.ndw-upd-row, .nd-port-row, .ndc-cal-event, .ndw-rss-row, .ndw-rss-headline, .ndw-bookmark-list > li > .ndw-bookmark) { padding-block: 8px; }
+}
+
+/* ---------- Blurred surfaces are redrawn whole ----------
+   When two places change at once (the pointer goes from one card to another,
+   two widgets refresh), Chrome redraws the box that holds both, and a blurred
+   card half inside it is blurred again from half its background: a straight
+   cut appears across it, lighter on one side. A last layer that also reads
+   what is behind it makes that box the whole window. It draws nothing. */
+@media (hover: hover) {
+  body[data-blur="on"]::after { content: ''; position: fixed; inset: 0; z-index: 9000; pointer-events: none; -webkit-backdrop-filter: drop-shadow(0 0 0 transparent); backdrop-filter: drop-shadow(0 0 0 transparent); }
 }

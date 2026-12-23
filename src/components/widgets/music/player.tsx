@@ -125,7 +125,7 @@ export function PlayButton({ label, onPlay, playingKey, size = 'small' }: { labe
   const active = !!playingKey && player.pending === playingKey;
   const current = !!playingKey && !player.pending && player.queue.length > 0 && player.source === playingKey;
   return (
-    <IconButton label={current && player.playing ? t('widgets.music.pause') : label} variant={size === 'large' ? 'solid' : 'soft'} size={size === 'large' ? 'l' : 'm'} round className={`ndw-music-play ${current && player.playing ? 'is-on' : ''}`}
+    <IconButton label={current && player.playing ? t('widgets.music.pause') : label} variant="solid" size={size === 'large' ? 'l' : 'm'} round className={`ndw-music-play ${current && player.playing ? 'is-on' : ''}`}
       onClick={event => { event.preventDefault(); event.stopPropagation(); if (current) musicPlayer.toggle(); else onPlay(); }}>
       {active ? <span className="nd-spinner" aria-hidden="true" /> : current && player.playing ? <Pause /> : <Play />}
     </IconButton>

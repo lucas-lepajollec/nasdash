@@ -455,7 +455,7 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
 
         {/* Stats */}
         {detail.stats && isRunning && (
-          <Figures className="nd-docker-stats">
+          <Figures className="is-tiles nd-docker-stats">
             <Figure value={detail.stats.cpuPercent} unit="%" label="CPU" />
             <Figure value={detail.stats.memPercent} unit="%" label={t('docker.stats.memory', { used: formatBytes(detail.stats.memUsage), limit: formatBytes(detail.stats.memLimit) })} />
             <Figure value={formatBytes(detail.stats.netInput)} label={t("↓ Réseau (IN)")} />

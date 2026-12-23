@@ -71,6 +71,10 @@ test.describe.serial('critical self-hosted paths', () => {
     const visibleDockerRequest = page.waitForRequest(request => (
       new URL(request.url()).pathname.startsWith('/api/docker/')
     ));
+    // Twelve fictional containers: no Docker engine answers here.
+    await page.route(/\/api\/docker\/[^/]+\/containers\?/, route => route.fulfill({ json: Array.from({ length: 12 }, (_, index) => ({
+      id: `fixture-${index}`, fullId: `fixture-${index}`, names: [`fixture-${index}`], image: 'example/fixture:1', state: 'running', status: 'Up 3 hours',
+    })) }));
     await page.evaluate(() => localStorage.setItem('nasdash-active-tab', 'docker'));
     await page.reload();
     await visibleDockerRequest;
@@ -83,7 +87,7 @@ test.describe.serial('critical self-hosted paths', () => {
     // Exactly seven cards are visible: the eighth starts below the list's edge.
     await expect.poll(() => containerList.evaluate(el => {
       const cards = el.querySelectorAll('.nd-container-card');
-      if (cards.length < 8) return true;
+      if (cards.length < 8) return false;
       const bottom = el.getBoundingClientRect().bottom;
       return cards[6].getBoundingClientRect().bottom <= bottom && cards[7].getBoundingClientRect().top >= bottom - 6;
     })).toBe(true);

@@ -103,8 +103,6 @@ export function Segmented<T extends string>({ label, value, options, onChange, s
 export type ChipProps = Omit<React.ComponentPropsWithRef<'button'>, 'className'> & {
   /** Chosen or not. Left out, the chip is a shortcut that does something at once. */
   pressed?: boolean;
-  /** `accent`: a shortcut meant to be seen (the durations of the timer). */
-  tone?: 'accent';
   /** Taken out of the list, with what the cross says. */
   onRemove?: () => void;
   removeLabel?: string;
@@ -112,9 +110,9 @@ export type ChipProps = Omit<React.ComponentPropsWithRef<'button'>, 'className'>
 };
 
 /** A short name to pick among many. */
-export function Chip({ pressed, tone, onRemove, removeLabel, className, children, ...props }: ChipProps) {
+export function Chip({ pressed, onRemove, removeLabel, className, children, ...props }: ChipProps) {
   const chip = (
-    <button type="button" {...props} aria-pressed={pressed} className={classes('nd-chip', tone && `is-${tone}`, onRemove && 'has-remove', !onRemove && className)}>
+    <button type="button" {...props} aria-pressed={pressed} className={classes('nd-chip', onRemove && 'has-remove', !onRemove && className)}>
       {children}
     </button>
   );

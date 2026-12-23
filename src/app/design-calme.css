@@ -1027,7 +1027,6 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 /* Beside a name over a second line, the dot sits on the name's line, not between the two, 1 px under the line's
    centre: the letters' visual centre (x-height) is lower than the line box's. */
 :is(.ndc-fleet-id, .ndc-mesh-device) > .ndc-dot { align-self: flex-start; margin-top: calc(9.6px - 2px); }
-.ndc-ctr > .ndc-dot { transform: translateY(-8.7px); }
 .ndc-dev-head.is-compact > .ndc-dot { align-self: flex-start; margin-top: calc(9.2px - 2px); }
 
 .ndc-pager {
@@ -1040,87 +1039,13 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 }
 
 /* ---------- Docker containers ---------- */
-.ndc-ctrs { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-
-.ndc-ctrs-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.ndc-ctrs-grid {
-  display: grid;
-  --fit-min: 240px;
-  --fit-max: 340px;
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--fit-min), 100%), 1fr));
-  gap: 6px 18px;
-}
 
 /* The hover takes the status dot in, with room around it (the list's
    viewport clips anything outside the widget). */
-.ndc-ctr {
-  height: 46px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 -8px; padding: 0 8px;
-  border-radius: 8px;
-  min-width: 0;
-}
-
-.ndc-ctr:hover { background: var(--nd-subcard-bg); }
-
-.ndc-ctr-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-
-.ndc-ctr-name,
-.ndc-ctr-image {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ndc-ctr-name { font: var(--nd-type-body); color: var(--nd-text); }
-.ndc-ctr-image { font: var(--nd-type-detail); color: var(--nd-text-dimmed); }
-
-.ndc-ctr-status {
-  flex-shrink: 0;
-  font: var(--nd-type-detail);
-  color: var(--nd-text-dimmed);
-  white-space: nowrap;
-}
 
 /* Start/stop appears with the row (always on touch screens). */
-.ndc-ctr-action { opacity: 0; }
-.ndc-ctr:hover .ndc-ctr-action,
-.ndc-ctr-action:focus-visible,
-.ndc-ctr-action:disabled { opacity: 1; }
-@media (hover: none) { .ndc-ctr-action { opacity: 1; } }
-
-@container (max-width: 300px) {
-  .ndc-ctr-status { display: none; }
-}
 
 /* Automatic scrolling: an endless, slow loop that pauses under the mouse. */
-.ndc-ctrs-viewport {
-  height: calc(var(--ndc-rows, 6) * 52px);
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 12px), transparent);
-}
-
-.ndc-ctrs-loop { animation: ndc-loop linear infinite; }
-.ndc-ctrs-viewport:hover .ndc-ctrs-loop { animation-play-state: paused; }
-
-@keyframes ndc-loop {
-  from { transform: translateY(0); }
-  to { transform: translateY(calc(-50% - 1px)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ndc-ctrs-loop { animation: none; }
-  .ndc-ctrs-viewport { overflow-y: auto; }
-}
 
 /* ---------- Docker actions ---------- */
 .ndc-actions {
@@ -1248,7 +1173,7 @@ body[data-design="calme"] :is(.nd-service--bento, .nd-service--bento-logo-large,
 }
 
 /* ---------- Network page tools ---------- */
-.nd-ports-list { display: flex; flex-direction: column; gap: 2px; max-height: 380px; padding-right: 2px; overflow-y: auto; scrollbar-width: thin; }
+.nd-ports-list { display: flex; flex-direction: column; gap: 2px; max-height: 380px; }
 .nd-port-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: default; }
 .nd-port-row--stopped { opacity: 0.6; }
 .nd-port-group { padding: 10px 0 4px; font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-dimmed); }
@@ -1336,7 +1261,7 @@ body[data-design="calme"] .nd-settings-modal.ndc-settings {
 }
 
 .ndc-settings-nav-item:hover { color: var(--nd-text); }
-.ndc-settings-nav-item.is-active { background: var(--nd-accent); color: var(--nd-on-accent); }
+.ndc-settings-nav-item.is-active { background: var(--nd-current); color: var(--nd-on-current); }
 
 .ndc-settings-nav-empty { padding: 16px 10px; font: var(--nd-type-note); color: var(--nd-text-dimmed); }
 
@@ -2687,8 +2612,8 @@ body.light {
 .ndc-m--value.ndc-m--network .ndc-m-big { font: var(--nd-type-value); font-variant-numeric: tabular-nums; white-space: normal; }
 /* Very narrow blocks: nothing forces a minimum width. */
 .ndc-fleet.is-stacked .ndc-fleet-row > .ndc-fleet-id { min-width: 0; }
-.ndc-action-text, .ndc-ctr-text { min-width: 0; overflow: hidden; }
-.ndc-action-name, .ndc-ctr-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ndc-action-text { min-width: 0; overflow: hidden; }
+.ndc-action-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Rings: centred in their cell, the name of a machine or disk under the ring. */
 .ndc-m--ring { justify-content: flex-start; width: 100%; }
@@ -2798,13 +2723,6 @@ body[data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-search input, .nd-hw-u
 /* Widgets grow with their content (no page-level inner scroll), so long
    lists cap themselves: the Docker container list shows seven rows (or its
    setting) and scrolls inside. Guarded by e2e/critical-paths.spec.ts. */
-.nd-docker-container-list-scroll {
-  /* Until the cards are measured (exact height of N cards): about 80 px a row. */
-  max-height: calc(var(--nd-list-rows, 7) * 80px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.nd-docker-container-list-scroll.is-unbounded { max-height: none; }
 
 /* Edit mode: a widget title is renamed in place. */
 .ndc-title-edit {
@@ -2843,17 +2761,13 @@ body[data-outlines="off"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-s
 }
 
 /* Docker hosts widget: host chips. */
-.ndc-hosts { display: flex; flex-wrap: wrap; gap: 6px; }
-.ndc-hosts.is-editing { gap: 8px 10px; }
-.ndc-hosts .ndc-m-drag { top: 2px; }
-.ndc-host { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-width: 0; }
-.ndc-hosts > .ndc-m-sortable { display: flex; min-width: 0; max-width: 100%; }
+.ndc-hosts { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.ndc-host-tools { display: inline-flex; flex-shrink: 0; gap: 2px; }
 .ndc-host-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndc-host-error { color: var(--nd-red); flex-shrink: 0; }
-.ndc-host .nd-spin { color: var(--nd-text-dimmed); flex-shrink: 0; }
+.ndc-hosts .nd-spin { color: var(--nd-text-dimmed); flex-shrink: 0; }
 .ndc-hosts .nd-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Counters under the hosts, in the same widget. */
-.ndc-hosts--select > .nd-custom-select { flex: 0 1 300px; }
 .ndc-host-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 .ndc-merge-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 0; font: var(--nd-type-detail); color: var(--nd-text-dimmed); }
 
@@ -3139,7 +3053,7 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-docker-resource-actions { white-space: nowrap; }
 .nd-docker-resource-actions svg.is-open { transform: rotate(180deg); }
 .nd-docker-resource-details-row > td { padding: 0; }
-.nd-docker-resource-details { padding: 18px 24px 18px 58px; border-top: 1px solid var(--nd-card-border); background: var(--nd-bg); }
+.nd-docker-resource-details { padding: 18px 24px 18px 58px; border-top: 1px solid var(--nd-line); background: var(--nd-fill); }
 .nd-docker-resource-details dl { margin: 0; display: flex; flex-direction: column; gap: 14px; }
 .nd-docker-resource-details dl > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 16px; }
 .nd-docker-resource-details dt { color: var(--nd-text-dimmed); font: var(--nd-type-detail); }
@@ -3205,7 +3119,7 @@ button.nd-page-signature.is-revealed { opacity: 1; color: var(--nd-accent); }
 .nd-custom-select-menu { color: var(--nd-text); font-family: inherit; overscroll-behavior: contain; }
 .nd-custom-select-option { min-width: 0; min-height: 36px; gap: 10px; background: transparent; outline-offset: -2px; }
 .nd-custom-select-option > span { min-width: 0; overflow-wrap: anywhere; }
-.nd-custom-select-option.is-selected { background: var(--nd-accent) !important; color: var(--nd-on-accent) !important; }
+.nd-custom-select-option.is-selected { background: var(--nd-chosen) !important; color: var(--nd-on-chosen) !important; }
 .nd-custom-select-option:not(.is-selected):hover,
 .nd-custom-select-option:not(.is-selected):focus-visible { background: var(--nd-subcard-bg); }
 .nd-custom-select-option:focus-visible { outline: 1px solid var(--nd-accent); }
@@ -3219,8 +3133,6 @@ body[data-design="calme"] .nd-custom-select > .nd-input:focus:not(:focus-visible
   .nd-docker-resource-tools > .nd-custom-select,
   .nd-docker-resource-sort { grid-column: 1 / -1; }
 }
-
-.ndc-ctrs-bar > .nd-custom-select { flex: 1; min-width: 0; }
 
 /* A forecast still shown while its refresh fails: a quiet amber dot by the title. */
 
@@ -3539,7 +3451,6 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 /* Terminal widget: a bar (machine, state, one action) above the screen. */
 .ndw-terminal { display: flex; flex-direction: column; min-width: 0; }
 .ndw-terminal-bar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 10px 6px 12px; }
-.ndw-terminal-machine { flex: 0 1 240px; min-width: 140px; }
 .ndw-terminal-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* The session's state, a dot after each machine's name. */
 .ndw-terminal-dot { background: var(--nd-green); }
@@ -3595,13 +3506,24 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
   .ndc-set-row:has(> .ndc-set-row-control > .nd-switch:only-child) { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
 }
 
-/* ---------- The containers of a host: a list in one surface ---------- */
-.nd-docker-container-list { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
-.nd-container-card { padding: 9px 10px; border-radius: 6px; cursor: pointer; transition: background 0.15s ease; }
-.nd-container-card:hover { background: var(--nd-fill); }
-.nd-container-card.is-selected { background: var(--nd-fill-strong); }
-.nd-container-card:focus-visible { outline: 2px solid var(--nd-accent); outline-offset: -2px; }
 .nd-docker-stats { margin-bottom: 18px; }
 .nd-docker-resource-list { min-width: 0; overflow: hidden; margin-top: 4px; }
 .nd-ports-search { margin-bottom: 8px; }
 .ndc-counters[aria-busy="true"] { opacity: 0.5; }
+
+/* ---------- Overview: the one number, then the others on a line ---------- */
+.ndc-overview { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ndc-overview-main { display: flex; align-items: baseline; gap: 8px; }
+.ndc-overview-value { color: var(--nd-text); font: var(--nd-type-display); letter-spacing: var(--nd-track-figure); font-size: clamp(2rem, 16cqi, 2.8rem); font-variant-numeric: tabular-nums; }
+.ndc-overview-label { color: var(--nd-text-muted); font: var(--nd-type-body); }
+.ndc-overview-others { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font: var(--nd-type-note); }
+.ndc-overview-others > div { display: flex; gap: 6px; }
+.ndc-overview-others dt { color: var(--nd-text-dimmed); }
+.ndc-overview-others dd { margin: 0; color: var(--nd-text); font-variant-numeric: tabular-nums; }
+
+/* ---------- The unfolded page menu in edit mode: pencil and bin at the end of each line ---------- */
+.nd-header-menu.is-editing .nd-header-more-panel .nd-header-tab-link, .nd-header-more-panel .nd-header-tab:has(> .nd-header-tab-rename) > .nd-header-tab-link { padding-right: 56px; }
+.nd-header-more-panel .nd-header-tab { position: relative; }
+.nd-header-more-panel :is(.nd-header-tab-rename, .nd-header-tab-delete) { opacity: 1; pointer-events: auto; }
+.nd-header-more-panel .is-active ~ :is(.nd-header-tab-rename, .nd-header-tab-delete) { color: var(--nd-on-accent); }
+.nd-header-more-panel .is-active ~ .nd-icon-button:hover { background: color-mix(in srgb, var(--nd-on-accent) 14%, transparent) !important; color: var(--nd-on-accent) !important; }

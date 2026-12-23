@@ -11,7 +11,7 @@ export function DockerContainersWidgetTab() {
 
   return (
     <div className="ndc-set-page">
-      <WidgetPlacementNote type="dockercontainers" />
+      <WidgetPlacementNote type="docker-container-list" />
       <section className="ndc-set-block">
         <CalmeHeading>{t('settings.calme.display')}</CalmeHeading>
         <CalmeRow label={t("Boutons d'action (Start/Stop)")} info={t("Affiche les boutons pour contrôler les conteneurs. Désactivez-le pour un design plus épuré sur les petits widgets.")}>

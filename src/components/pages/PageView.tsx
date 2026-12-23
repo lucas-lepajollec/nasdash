@@ -180,7 +180,7 @@ export function PageView(props: PageViewProps) {
   const hasDocker = page.widgets.some(widget => !widget.hidden && getWidgetCatalogEntry(widget.type)?.linkGroup === 'docker');
 
   return (
-    <DockerWorkspaceProvider enabled={isVisible && hasDocker} summaryOnPage={page.widgets.some(widget => !widget.hidden && widget.type === 'docker-summary')}>
+    <DockerWorkspaceProvider enabled={isVisible && hasDocker} widgetTypes={page.widgets.filter(widget => !widget.hidden).map(widget => widget.type)}>
       <DndContext sensors={sensors} collisionDetection={innerCollision} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setInnerDrag(null)}>
         <div className={`nd-page ${editMode ? 'nd-page--editing' : ''}`} data-page-id={page.id}>
           {shown.length === 0 && (user?.role === 'admin' ? (
@@ -985,7 +985,7 @@ const REVEAL_CAP_MS = 120;
 
 /** Widgets without a title of their own get one in edit mode, like the others. Network tools has its section titles. */
 const UNTITLED_TYPES = new Set([
-  'docker-summary', 'docker-container-list', 'docker-explorer', 'network-topology', 'network-tools', 'spacer',
+  'docker-summary', 'docker-explorer', 'network-topology', 'network-tools', 'spacer',
 ]);
 /** Widgets that have their own title in the Calme style. */
 const CALME_TITLED_TYPES = new Set(['docker-summary']);
