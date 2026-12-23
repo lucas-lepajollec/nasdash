@@ -99,7 +99,7 @@ describe('product audit access and recovery regressions', () => {
     expect(readConfig().settings.securityMode).toBe('private');
   });
 
-  it('serves authenticated private logos without cache reuse and denies the next unauthenticated request', async () => {
+  it('asks again for private logos kept by the browser, and denies the next unauthenticated request', async () => {
     const { readConfig, writeConfig, getLogosDir } = await import('./config');
     const config = readConfig();
     config.settings.securityMode = 'private';
@@ -110,12 +110,17 @@ describe('product audit access and recovery regressions', () => {
     const params = { params: Promise.resolve({ filename: 'private.svg' }) };
     const authorized = await GET(new NextRequest('http://nasdash.invalid/api/logos/private.svg'), params);
     expect(authorized.status).toBe(200);
-    expect(authorized.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(authorized.headers.get('Cache-Control')).toBe('private, no-cache');
+    const tag = authorized.headers.get('ETag')!;
+    const again = new NextRequest('http://nasdash.invalid/api/logos/private.svg', { headers: { 'if-none-match': tag } });
+    expect((await GET(again, params)).status).toBe(304);
     expect(authorized.headers.get('Vary')?.split(/,\s*/)).toContain('Cookie');
     expect(authorized.headers.get('Content-Security-Policy')).toContain('sandbox');
     auth.session = null;
     const denied = await GET(new NextRequest('http://nasdash.invalid/api/logos/private.svg'), params);
     expect(denied.status).toBe(401);
+    // The copy in the browser is of no use either once signed out.
+    expect((await GET(again, params)).status).toBe(401);
     expect(await denied.text()).not.toContain('<svg');
     expect((await GET(new NextRequest('http://nasdash.invalid/api/logos/missing.svg'), {
       params: Promise.resolve({ filename: 'missing.svg' }),
@@ -164,10 +169,10 @@ describe('product audit persistence regressions', () => {
     expect(response.status).toBe(200);
     const { filename } = await response.json() as { filename: string };
     expect(Buffer.byteLength(filename)).toBeLessThanOrEqual(100);
-    expect(fs.readFileSync(path.join(directory, 'logos', filename), 'utf8')).toBe(image);
+    expect(fs.readFileSync(path.join(directory, 'wallpapers', filename), 'utf8')).toBe(image);
     const { createBackup, backupPath } = await import('./backups');
     const archive = createBackup({ dataDirectory: directory });
-    const restored = execFileSync('tar', ['-xOzf', backupPath(archive.name, directory)!, `data/logos/${filename}`], { encoding: 'utf8' });
+    const restored = execFileSync('tar', ['-xOzf', backupPath(archive.name, directory)!, `data/wallpapers/${filename}`], { encoding: 'utf8' });
     expect(restored).toBe(image);
   });
 

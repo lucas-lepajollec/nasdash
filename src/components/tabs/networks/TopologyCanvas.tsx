@@ -6,6 +6,7 @@ import { IconButton } from '@/components/ui/Button';
 import type { NetworkConnection, NetworkGroup, NetworkNode, NetworkTopology } from '@/lib/types';
 import { useI18n } from '@/i18n/I18nProvider';
 import { Emoji } from '../../shared/Emoji';
+import { onWidth } from '@/lib/keepSize';
 import {
   autoCardSize, layoutTopology, PHONE_LAYOUT_PX, roundedPath,
   type TopologyCardSize,
@@ -60,7 +61,7 @@ export function TopologyCanvas({ topology, serviceUrls, editMode, searchQuery = 
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const observer = new ResizeObserver(entries => setWidth(Math.round(entries[0]?.contentRect.width ?? 0)));
+    const observer = new ResizeObserver(onWidth(setWidth));
     observer.observe(el);
     return () => observer.disconnect();
   }, []);

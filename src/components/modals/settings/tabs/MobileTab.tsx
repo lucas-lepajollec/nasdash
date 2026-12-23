@@ -7,11 +7,9 @@ import { THEME_PRESETS } from '../../SettingsModal';
 import { useI18n } from '@/i18n/I18nProvider';
 import { Plus, X } from 'lucide-react';
 import ConfirmModal from '@/components/modals/ConfirmModal';
-import { FilePick } from '@/components/ui/FilePick';
 import { Button, IconButton } from '@/components/ui/Button';
 import { CalmeHeading, CalmeRow, CalmeSlider } from '../shared/CalmeControls';
-import { Choices } from '@/components/ui/Choices';
-import { WallpaperPreview } from '@/components/modals/ThemePreview';
+import { WallpaperGallery } from '../shared/WallpaperGallery';
 
 export function MobileTab() {
   const { t } = useI18n();
@@ -19,24 +17,20 @@ export function MobileTab() {
   const demoMode = config?.demoMode === true;
   
   // Local States initialized from Config
-  const [mobileWallpaper, setMobileWallpaper] = useState('');
+  const saved = config?.settings;
+  const [mobileWallpaper, setMobileWallpaper] = useState(saved?.mobileWallpaper ?? '');
+  const [mobileTheme, setMobileTheme] = useState(saved?.mobileTheme ?? '');
+  const [mobileGlobalFont, setMobileGlobalFont] = useState(saved?.mobileGlobalFont ?? '');
+  const [mobileBorderRadius, setMobileBorderRadius] = useState<number | ''>(saved?.mobileBorderRadius ?? '');
+  const [mobileCardOpacity, setMobileCardOpacity] = useState<number | ''>(saved?.mobileCardOpacity ?? '');
   
-  const [mobileTheme, setMobileTheme] = useState('');
-  const [mobileGlobalFont, setMobileGlobalFont] = useState('');
-  const [mobileBorderRadius, setMobileBorderRadius] = useState<number | ''>('');
-  const [mobileCardOpacity, setMobileCardOpacity] = useState<number | ''>('');
-  
-
-  const [uploadedBgs, setUploadedBgs] = useState<{ name: string; url: string }[]>([]);
-  const [bgToDelete, setBgToDelete] = useState<string | null>(null);
 
   // Appearance Profiles
-  const [mobileAppearanceProfiles, setMobileAppearanceProfiles] = useState<AppearanceProfile[]>([]);
+  const [mobileAppearanceProfiles, setMobileAppearanceProfiles] = useState<AppearanceProfile[]>(saved?.mobileAppearanceProfiles ?? []);
   const [newMobileProfileName, setNewMobileProfileName] = useState('');
 
   // Delete Confirmations
   const [confirmDeleteMobileProfile, setConfirmDeleteMobileProfile] = useState<string | null>(null);
-  const [isConfirmBgDeleteOpen, setIsConfirmBgDeleteOpen] = useState(false);
 
   useEffect(() => {
     if (config) {
@@ -49,49 +43,8 @@ export function MobileTab() {
     }
   }, [config]);
 
-  const fetchUploadedBgs = async () => {
-    try {
-      const params = new URLSearchParams();
-      params.append('type', 'background');
-      if (mobileWallpaper) params.append('currentMobile', mobileWallpaper);
-
-      const res = await fetch(`/api/logos?${params.toString()}`);
-      const data = await res.json();
-      if (data && data.files) {
-        setUploadedBgs(data.files);
-      }
-    } catch (err) {
-      console.error('Failed to fetch background images:', err);
-    }
-  };
-
-  useEffect(() => {
-    fetchUploadedBgs();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
   const handleSaveMobileWallpaper = async () => {
     await updateConfig({ mobileWallpaper });
-  };
-
-  const handleConfirmBgDelete = async () => {
-    const targetUrl = bgToDelete || mobileWallpaper;
-    if (targetUrl && targetUrl.startsWith('/api/logos/')) {
-      const filename = targetUrl.replace('/api/logos/', '');
-      try {
-        await fetch(`/api/logos/${filename}`, { method: 'DELETE' });
-      } catch (err) {
-        console.error('Failed to delete background file:', err);
-      }
-    }
-    
-    if (targetUrl === mobileWallpaper) {
-      setMobileWallpaper('');
-      await updateConfig({ mobileWallpaper: '' });
-    }
-
-    fetchUploadedBgs();
-    setBgToDelete(null);
-    setIsConfirmBgDeleteOpen(false);
   };
 
   const handleSaveMobileProfile = async () => {
@@ -131,22 +84,6 @@ export function MobileTab() {
 
   const [addingProfile, setAddingProfile] = useState(false);
   const inherit = t("Hériter de Desktop");
-  const uploadMobileWallpaper = async (file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('type', 'background');
-    try {
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
-      if (data.url) {
-        setMobileWallpaper(data.url);
-        await updateConfig({ mobileWallpaper: data.url });
-        fetchUploadedBgs();
-      }
-    } catch (err) {
-      console.error('Failed to upload background:', err);
-    }
-  };
   return (
     <div className="ndc-set-page">
 
@@ -194,15 +131,12 @@ export function MobileTab() {
         </CalmeRow>
       </section>
 
-      <section className="ndc-set-block">
-        <CalmeHeading
-          info={demoMode ? t("Import de fond mobile désactivé dans la démo publique.") : undefined}
-          action={!demoMode && (
-            <FilePick accept="image/*" onFiles={([file]) => void uploadMobileWallpaper(file)}>
-              {open => <Button variant="link" onClick={open}><Plus />{t('settings.calme.importImage')}</Button>}
-            </FilePick>
-          )}
-        >{t('settings.calme.mobileWallpaper')}</CalmeHeading>
+      <WallpaperGallery
+        title={t('settings.calme.mobileWallpaper')}
+        info={demoMode ? t("Import de fond mobile désactivé dans la démo publique.") : undefined}
+        value={mobileWallpaper}
+        onPick={async url => { setMobileWallpaper(url); await updateConfig({ mobileWallpaper: url }); }}
+      >
         <div className="ndc-field">
           <span className="ndc-clearable">
             <input type="text" className="nd-input" placeholder="https://…" value={mobileWallpaper} onChange={(e) => setMobileWallpaper(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void handleSaveMobileWallpaper(); }} aria-label={t('settings.calme.mobileWallpaper')} />
@@ -210,18 +144,7 @@ export function MobileTab() {
           </span>
           <Button onClick={handleSaveMobileWallpaper}>{t("Enregistrer")}</Button>
         </div>
-        {uploadedBgs.length > 0 && (
-          <Choices
-            label={t('settings.calme.mobileWallpaper')}
-            frame="picture"
-            min={96}
-            className="ndc-wallpapers"
-            value={mobileWallpaper}
-            onChange={async url => { setMobileWallpaper(url); await updateConfig({ mobileWallpaper: url }); }}
-            options={uploadedBgs.map(bg => ({ value: bg.url, label: bg.name, preview: <WallpaperPreview url={bg.url} />, onRemove: () => { setBgToDelete(bg.url); setIsConfirmBgDeleteOpen(true); }, removeLabel: t("Supprimer l’image") }))}
-          />
-        )}
-      </section>
+      </WallpaperGallery>
 
       <section className="ndc-set-block">
         <CalmeHeading
@@ -249,13 +172,6 @@ export function MobileTab() {
         onConfirm={() => { if (confirmDeleteMobileProfile) return handleDeleteMobileProfile(confirmDeleteMobileProfile); }}
         title={t("Supprimer le profil mobile ?")}
         description={t("Êtes-vous sûr de vouloir supprimer ce profil d&apos;apparence mobile ?")}
-      />
-      <ConfirmModal
-        isOpen={isConfirmBgDeleteOpen}
-        onClose={() => { setIsConfirmBgDeleteOpen(false); setBgToDelete(null); }}
-        onConfirm={handleConfirmBgDelete}
-        title={t("Supprimer l&apos;image ?")}
-        description={t("Êtes-vous sûr de vouloir supprimer cette image ? Si elle est utilisée, elle disparaîtra.")}
       />
 
     </div>

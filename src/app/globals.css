@@ -2262,8 +2262,7 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
 
 .nd-page-settings-note {
   color: var(--nd-text-muted);
-  border: 1px solid color-mix(in srgb, var(--nd-accent) 30%, transparent);
-  background: var(--nd-accent-glow);
+  background: var(--nd-fill);
 }
 
 .nd-page-settings-create-row {

@@ -1367,7 +1367,7 @@ body[data-design="calme"] .ndc-settings .nd-settings-content button[style*="var(
 /* Theme thumbnails */
 
 .ndc-theme-mini { display: block; box-sizing: border-box; height: 78px; padding: 9px; }
-.ndc-wallpaper { display: block; height: 58px; background-position: center; background-size: cover; }
+.nd-choice-frame > .ndc-wallpaper { height: 58px; background: var(--nd-fill); }
 
 .ndc-theme-bar { display: flex; gap: 5px; margin-bottom: 8px; }
 .ndc-theme-bar > span { height: 4px; border-radius: 2px; }
@@ -1375,6 +1375,8 @@ body[data-design="calme"] .ndc-settings .nd-settings-content button[style*="var(
 .ndc-theme-cards > span { height: 44px; border-radius: 3px; }
 
 .ndc-field { display: flex; gap: 8px; width: 100%; }
+/* The pictures, or the list, that come with a field or a list do not touch it. */
+.ndc-field + .nd-choices, .ndc-set-block > .ndc-dialog-hint:not(:first-child), .ndc-access + .ndc-dialog-hint { margin-top: 14px; }
 .ndc-field .nd-input { flex: 1; min-width: 0; }
 .ndc-clearable { position: relative; display: flex; flex: 1; min-width: 0; }
 .ndc-clearable .nd-input { padding-right: 34px; }
@@ -2772,7 +2774,7 @@ body[data-design="calme"] .nd-service-tooltip-host { font: var(--nd-type-micro);
 body[data-design="calme"] .nd-service-tooltip-arrow { color: var(--nd-text-dimmed); flex-shrink: 0; transition: color 0.14s ease; }
 
 /* Settings → Media: the logo library. */
-.ndc-media-bar { margin-bottom: 10px; }
+.ndc-media-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .ndc-media-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px; }
 .ndc-media-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 8px 8px 8px; }
 .ndc-media-thumb { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: 6px; background: var(--nd-icon-bg); overflow: hidden; }

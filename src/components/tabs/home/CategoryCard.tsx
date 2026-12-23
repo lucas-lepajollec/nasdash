@@ -14,6 +14,7 @@ import { stableColumns } from '../../widgets/content/kit';
 import { useMobileLayout } from '../../layout/MobilePager';
 import { WidgetTitleContext, WidgetTitlePlacement, WidgetTitleVisibility } from '@/widgets/calme';
 import { prepareSearchText, searchTerms, textMatches } from '@/lib/search/match';
+import { onWidth } from '@/lib/keepSize';
 
 /**
  * Tile grids (with names, or logos only): smallest tile (sets the column
@@ -84,7 +85,7 @@ export default function CategoryCard({
     const element = gridNode.current;
     if (!element || !tileGrid) return;
     setGridWidth(element.clientWidth);
-    const observer = new ResizeObserver(entries => setGridWidth(Math.round(entries[0]?.contentRect.width ?? 0)));
+    const observer = new ResizeObserver(onWidth(setGridWidth));
     observer.observe(element);
     return () => observer.disconnect();
   }, [tileGrid]);

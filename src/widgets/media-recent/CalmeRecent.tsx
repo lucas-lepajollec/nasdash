@@ -110,7 +110,7 @@ function PosterRow({ items, now, width = 112, small = false }: { items: MediaIte
   const [ends, setEnds] = useState({ start: true, end: true });
   const measure = useCallback(() => {
     const el = row.current;
-    if (el) setEnds({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
+    if (el?.clientWidth) setEnds({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
   }, []);
   useEffect(() => {
     const el = row.current;
@@ -143,7 +143,7 @@ function Hero({ items, width, now, rest: restDisplay }: { items: MediaItem[]; wi
     <>
       {first.backdrop && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="ndw-media-hero-art" src={first.backdrop} alt="" decoding="async" />
+        <img className="ndw-media-hero-art" src={first.backdrop} alt="" decoding="sync" />
       )}
       <span className="ndw-media-hero-shade" aria-hidden="true" />
       <span className="ndw-media-hero-body">

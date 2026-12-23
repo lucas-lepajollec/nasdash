@@ -330,7 +330,7 @@ function ChipStrip({ label, children }: { label: string; children: React.ReactNo
   const [edges, setEdges] = useState({ start: false, end: false });
   const measure = () => {
     const element = strip.current;
-    if (element) setEdges({ start: element.scrollLeft > 2, end: element.scrollLeft + element.clientWidth < element.scrollWidth - 2 });
+    if (element?.clientWidth) setEdges({ start: element.scrollLeft > 2, end: element.scrollLeft + element.clientWidth < element.scrollWidth - 2 });
   };
   useEffect(() => {
     measure();

@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Upgrading from 0.5.0
+
+- Uploaded wallpapers move from `data/logos/` to `data/wallpapers/` on the first start, and the settings that name them are updated; nothing to do. An older address (in a widget or custom CSS) still works. An older version does not look in the new folder: to roll back, restore the backup made before the upgrade.
+
+### Added
+
+- Settings → Media: every unused logo can be deleted at once, after a confirmation.
+
+### Changed
+
+- Logos and wallpapers are two separate libraries, in the settings and on disk. Large pictures imported before wallpapers were told apart, which nothing uses, join the wallpapers.
+- The wallpaper gallery opens on small versions of the pictures, and an uploaded picture is no longer downloaded again at every visit: the browser keeps it and asks whether it changed (signed out, it gets nothing).
+- A bookmarks folder that holds only folders shows them, as it shows sites; a single one is centred.
+- The access list of a user names every widget a permission opens, Docker and network map included.
+- Settings: room between a field, a list and what follows them; the edit mode note is quieter.
+
+### Fixed
+
+- Coming back to a page with covers, charts or tiles drew it for an instant at the wrong width before it settled; the first settings page did the same with its themes.
+- A logo used by a page, a widget or a bookmark was listed as unused in Settings → Media.
+
 ## [0.5.0] - 2026-12-23
 
 ### Upgrading from 0.4.5

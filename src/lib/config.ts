@@ -12,6 +12,7 @@ import { getDemoSessionConfig, setDemoSessionConfig } from './demoSession';
 import { createRollingDemoCalendar } from './demoCalendar';
 import { mapInstanceSecrets, migrateLegacyIntegrations } from '@/integrations/instances';
 import { migrateDeviceConnections } from '@/integrations/sources';
+import { migrateWallpapers } from './uploads';
 
 function hasLegacyIntegrationSettings(config: { settings?: object }): boolean {
   return Boolean(config.settings && ('tailscaleTailnet' in config.settings || 'tailscaleClientId' in config.settings || 'tailscaleClientSecret' in config.settings));
@@ -311,6 +312,9 @@ export function readConfig(): DashboardConfig {
         migrated = true;
       }
     }
+
+    // G. Fonds d'écran : data/logos → data/wallpapers.
+    if (!isDemoMode() && migrateWallpapers(configData)) migrated = true;
 
     if (migrated && canPersistRecoveredConfig) {
       try {

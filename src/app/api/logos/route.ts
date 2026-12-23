@@ -1,57 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getLogosDir } from '@/lib/config';
 import { checkAdmin } from '@/lib/auth';
-import fs from 'fs';
-import path from 'path';
+import { readConfig } from '@/lib/config';
+import { refuseChange } from '@/lib/uploadResponse';
+import { deleteUpload, listUploads, usedUploads } from '@/lib/uploads';
 
-export async function GET(req: NextRequest) {
-  const authError = checkAdmin(req);
+/** The logos and icons, each with whether something saved still uses it. */
+export async function GET(request: NextRequest) {
+  const authError = checkAdmin(request);
   if (authError) return authError;
-
   try {
-    const dir = getLogosDir();
-    if (!fs.existsSync(dir)) {
-      return NextResponse.json({ files: [] });
-    }
-    const { searchParams } = new URL(req.url);
-    const type = searchParams.get('type');
-    const current = searchParams.get('current');
-    const currentTablet = searchParams.get('currentTablet');
-    const currentMobile = searchParams.get('currentMobile');
-
-    const files = fs.readdirSync(dir);
-    
-    // Filter for image files
-    const imageExtensions = ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico'];
-    const images = files
-      .filter((file) => {
-        const ext = path.extname(file).toLowerCase();
-        if (!imageExtensions.includes(ext)) return false;
-
-        const fileUrl = `/api/logos/${file}`;
-        
-        // If query wants backgrounds, keep bg_ prefix or the currently selected background
-        if (type === 'background') {
-          return file.startsWith('bg_') || (current && fileUrl === current) || (currentTablet && fileUrl === currentTablet) || (currentMobile && fileUrl === currentMobile);
-        }
-
-        // Otherwise (listing logos), hide files that start with bg_ prefix
-        return !file.startsWith('bg_');
-      })
-      .map((file) => {
-        const filePath = path.join(dir, file);
-        const stat = fs.statSync(filePath);
-        return {
-          name: file,
-          url: `/api/logos/${file}`,
-          mtime: stat.mtimeMs,
-        };
-      })
-      .sort((a, b) => b.mtime - a.mtime); // Newest first
-
-    return NextResponse.json({ files: images });
+    const files = listUploads('logos');
+    const used = usedUploads(files.map(file => file.name), readConfig());
+    return NextResponse.json({ files: files.map(file => ({ ...file, used: used.has(file.name) })) });
   } catch (error) {
-    console.error('Failed to list background images:', error);
+    console.error('Failed to list logos:', error);
     return NextResponse.json({ error: 'Failed to list files' }, { status: 500 });
+  }
+}
+
+/** Deletes the logos of `names` that nothing uses any more: checked here again, whatever the page believed. */
+export async function DELETE(request: NextRequest) {
+  const refused = refuseChange(request, 'La suppression de fichiers est désactivée dans le bac à sable.');
+  if (refused) return refused;
+  const body = await request.json().catch(() => null) as { names?: unknown } | null;
+  if (!Array.isArray(body?.names) || !body.names.every(name => typeof name === 'string')) {
+    return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+  }
+  try {
+    const asked = new Set<string>(body.names);
+    const files = listUploads('logos').map(file => file.name).filter(name => asked.has(name));
+    const used = usedUploads(files, readConfig());
+    const deleted = files.filter(name => !used.has(name) && deleteUpload('logos', name));
+    return NextResponse.json({ deleted });
+  } catch (error) {
+    console.error('Failed to delete unused logos:', error);
+    return NextResponse.json({ error: 'Failed to delete files' }, { status: 500 });
   }
 }

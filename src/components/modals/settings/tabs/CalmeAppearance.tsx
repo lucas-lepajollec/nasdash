@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { applySoftEdges, applyWallpaperDim } from '@/lib/appearance';
 import { ArrowRight, Plus, X } from 'lucide-react';
-import { FilePick } from '@/components/ui/FilePick';
 import { Button, IconButton } from '@/components/ui/Button';
 import type { AppearanceProfile } from '@/lib/types';
 import { useConfig } from '@/hooks/useConfig';
@@ -13,6 +12,7 @@ import CustomSelect from '../../../shared/CustomSelect';
 import { Emoji } from '../../../shared/Emoji';
 import { THEME_GALLERY } from '../../ThemeGalleryView';
 import { CalmeHeading, CalmeRow, CalmeSlider } from '../shared/CalmeControls';
+import { WallpaperGallery } from '../shared/WallpaperGallery';
 import { BUNDLED_WALLPAPERS, resolveWallpaper } from '@/lib/wallpapers';
 import { Switch } from '@/components/ui/Checks';
 import { Choices, Segmented, Swatch, moveChoice } from '@/components/ui/Choices';
@@ -42,10 +42,7 @@ export interface CalmeAppearanceProps {
   setBackgroundImage: (value: string) => void;
   onSaveBackground: () => void;
   onClearBackground: () => void;
-  uploadedBgs: { name: string; url: string }[];
   onPickBackground: (url: string) => void;
-  onRequestBackgroundDelete: (url: string) => void;
-  onUploadBackground: (file: File) => void;
   profiles: AppearanceProfile[];
   onSaveProfile: (name: string) => void;
   onApplyProfile: (profile: AppearanceProfile) => void;
@@ -322,24 +319,7 @@ function Wallpaper(props: CalmeAppearanceProps) {
         />
       </section>
 
-      <section className="ndc-set-block">
-        <CalmeHeading action={!demoMode && (
-          <FilePick accept="image/*" onFiles={([file]) => props.onUploadBackground(file)}>
-            {open => <Button variant="link" onClick={open}><Plus />{t('settings.calme.importImage')}</Button>}
-          </FilePick>
-        )}>{t('settings.calme.gallery')}</CalmeHeading>
-        {props.uploadedBgs.length === 0 ? <div className="ndc-set-empty">{t('settings.calme.noWallpaper')}</div> : (
-          <Choices
-            label={t('settings.calme.gallery')}
-            frame="picture"
-            min={96}
-            className="ndc-wallpapers"
-            value={props.backgroundImage}
-            onChange={props.onPickBackground}
-            options={props.uploadedBgs.map(bg => ({ value: bg.url, label: bg.name, preview: <WallpaperPreview url={bg.url} />, onRemove: () => props.onRequestBackgroundDelete(bg.url), removeLabel: t("Supprimer l'image de fond") }))}
-          />
-        )}
-      </section>
+      <WallpaperGallery title={t('settings.calme.gallery')} empty={t('settings.calme.noWallpaper')} value={props.backgroundImage} onPick={props.onPickBackground} />
     </div>
   );
 }

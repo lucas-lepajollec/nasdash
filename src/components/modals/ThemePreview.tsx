@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { THEME_GALLERY } from './ThemeGalleryView';
 
 /** A theme drawn small: its header and three cards. The frame around it comes from <Choices>. */
@@ -17,6 +18,7 @@ export function ThemePreview({ theme }: { theme: (typeof THEME_GALLERY)[number] 
 }
 
 /** A wallpaper in its frame. */
-export function WallpaperPreview({ url }: { url: string }) {
-  return <span className="ndc-wallpaper" style={{ backgroundImage: `url("${url}")` }} />;
+export function WallpaperPreview({ url, onLoad }: { url: string; onLoad?: React.ReactEventHandler<HTMLImageElement> }) {
+  // eslint-disable-next-line @next/next/no-img-element -- an upload, or a small scene shipped with NasDash
+  return <img className="ndc-wallpaper" src={url} alt="" decoding="sync" onLoad={onLoad} />;
 }

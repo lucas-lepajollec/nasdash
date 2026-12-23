@@ -173,7 +173,9 @@ function useRotation(count: number, offset: number, active: boolean): number {
   return count ? index % count : 0;
 }
 /** Uploaded pictures only (this NasDash's own files). */
-const OWN_IMAGE = /^\/api\/logos\/[A-Za-z0-9._-]+$/;
+const OWN_IMAGE = /^\/api\/(?:logos|wallpapers)\/[A-Za-z0-9._-]+$/;
+/** The file of an upload's address: pictures chosen before wallpapers had their own folder keep their old address. */
+const fileOf = (url: string | undefined) => url?.split('/').pop();
 
 /** Pictures chosen per shelf in the widget's settings. */
 function imagesOf(settings: WidgetSettings): Partial<Record<string, string>> {
@@ -248,7 +250,7 @@ function ImagePicker({ title, current, onClose, onPick }: { title: string; curre
   const input = React.useRef<HTMLInputElement>(null);
   const load = React.useCallback(async () => {
     try {
-      const [backgrounds, logos] = await Promise.all(['/api/logos?type=background', '/api/logos'].map(async url => ((await (await fetch(url)).json()) as { files?: { name: string; url: string }[] }).files ?? []));
+      const [backgrounds, logos] = await Promise.all(['/api/wallpapers', '/api/logos'].map(async url => ((await (await fetch(url)).json()) as { files?: { name: string; url: string }[] }).files ?? []));
       setFiles([...backgrounds, ...logos]);
     } catch { setFailed(true); }
   }, []);
@@ -282,10 +284,10 @@ function ImagePicker({ title, current, onClose, onPick }: { title: string; curre
                       frame="picture"
                       min={120}
                       follow={false}
-                      value={current}
+                      value={files.find(file => file.name === fileOf(current))?.url}
                       onChange={onPick}
                       // eslint-disable-next-line @next/next/no-img-element
-                      options={files.filter(file => OWN_IMAGE.test(file.url)).map(file => ({ value: file.url, label: file.name, preview: <img src={file.url} alt="" loading="lazy" /> }))}
+                      options={files.filter(file => OWN_IMAGE.test(file.url)).map(file => ({ value: file.url, label: file.name, preview: <img src={file.url.startsWith('/api/wallpapers/') ? `${file.url}?preview=1` : file.url} alt="" loading="lazy" /> }))}
                     />
                   </div>
                 )}

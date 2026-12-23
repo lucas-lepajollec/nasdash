@@ -34,8 +34,8 @@ export const BUNDLED_WALLPAPERS = SCENE_WALLPAPERS.map(scene => ({ id: scene, sr
 export const DEFAULT_WALLPAPER = BUNDLED_WALLPAPERS[0].src;
 export const isBundledWallpaper = (value: unknown): value is string => typeof value === 'string' && (BUNDLED_WALLPAPERS.some(item => item.src === value) || RETIRED_WALLPAPERS.includes(value));
 
-/** An image uploaded in Appearance: `/api/logos/<file>`. */
-const UPLOADED = /^\/api\/logos\/([A-Za-z0-9._-]+)$/;
+/** An uploaded image: `/api/wallpapers/<file>`, or `/api/logos/<file>` as versions before 0.5.1 saved it. */
+const UPLOADED = /^\/api\/(?:wallpapers|logos)\/([A-Za-z0-9._-]+)$/;
 export function uploadedWallpaperFile(value: unknown): string | null {
   return typeof value === 'string' ? UPLOADED.exec(value)?.[1] ?? null : null;
 }

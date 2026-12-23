@@ -16,7 +16,7 @@ export function Backdrop({ src, className = '', blur }: { src?: string; classNam
     // eslint-disable-next-line @next/next/no-img-element
     <img
       className={`ndw-mx-backdrop ${blur ? 'is-blurred' : ''} ${state.src === src && state.ok ? 'is-loaded' : ''} ${className}`}
-      src={src} alt="" loading="lazy" decoding="async"
+      src={src} alt="" loading="lazy" decoding="sync"
       onLoad={() => setState({ src, ok: true })}
       onError={() => { failed.add(src); setState({ src, ok: false }); }}
     />
@@ -104,7 +104,7 @@ export function Fan({ urls, under }: { urls: string[]; under?: boolean }) {
     <span className={`ndw-mx-fan-set ${under ? 'is-under' : ''} ${loaded >= urls.length ? 'is-loaded' : ''}`}>
       {urls.map((url, position) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={`${url}-${position}`} className={`is-${urls.length === 3 ? position : 1}`} src={url} alt="" decoding="async" onLoad={() => setLoaded(value => value + 1)} onError={() => setLoaded(value => value + 1)} />
+        <img key={`${url}-${position}`} className={`is-${urls.length === 3 ? position : 1}`} src={url} alt="" decoding="sync" onLoad={() => setLoaded(value => value + 1)} onError={() => setLoaded(value => value + 1)} />
       ))}
     </span>
   );

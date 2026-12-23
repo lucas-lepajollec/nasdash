@@ -17,6 +17,7 @@ import { useOpenSettings } from '@/components/integrations/useOpenSettings';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Chip, Chips, Choices, Segmented } from '@/components/ui/Choices';
 import { OfflineLine, WidgetState } from '@/components/ui/WidgetState';
+import { onWidth } from '@/lib/keepSize';
 export { useRelativeTime } from './relativeTime';
 
 /**
@@ -195,7 +196,7 @@ export function SiteIcon({ url, name, widget, size = 18, className = '' }: { url
       {(!source || failed === source || loaded !== source) && <span className="ndw-site-letter" style={{ fontSize: Math.max(9, size * 0.5) }}>{letter}</span>}
       {source && failed !== source && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={source} alt="" loading="lazy" decoding="async" onLoad={() => setLoaded(source)} onError={() => setFailed(source)} style={loaded === source ? undefined : { position: 'absolute', opacity: 0 }} />
+        <img src={source} alt="" loading="lazy" decoding="sync" onLoad={() => setLoaded(source)} onError={() => setFailed(source)} style={loaded === source ? undefined : { position: 'absolute', opacity: 0 }} />
       )}
     </span>
   );
@@ -234,7 +235,7 @@ export function useBoxWidth<T extends HTMLElement>(): [React.RefObject<T | null>
     const element = ref.current;
     if (!element) return;
     setWidth(element.clientWidth);
-    const observer = new ResizeObserver(entries => setWidth(Math.round(entries[0]?.contentRect.width ?? 0)));
+    const observer = new ResizeObserver(onWidth(setWidth));
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -265,6 +266,8 @@ export function stableColumns(width: number, count: number, min: number, max: nu
  * leave a single column in a widget that has room for two.
  */
 export function fitGrid(element: HTMLElement) {
+  // Out of sight (another page): the columns it had stay.
+  if (!element.clientWidth) return;
   const style = getComputedStyle(element);
   const min = parseFloat(style.getPropertyValue('--fit-min'));
   const max = parseFloat(style.getPropertyValue('--fit-max'));
@@ -497,9 +500,9 @@ export function PagedList<T>({ items, perPage, autoScroll = false, keyOf, render
     const measure = () => {
       const rows = rowsOf(track.current);
       const children = rows ? Array.from(rows.children) as HTMLElement[] : [];
-      if (children.length <= looped.length) return;
+      if (children.length <= looped.length || !rows!.clientWidth) return;
       const top = children[0].offsetTop;
-      if (rows!.clientWidth) setColumns(Math.max(1, children.findIndex(child => child.offsetTop !== top)));
+      setColumns(Math.max(1, children.findIndex(child => child.offsetTop !== top)));
       const height = (children[Math.min(perPage, children.length - 1)]?.offsetTop ?? top) - top;
       const shift = children[looped.length].offsetTop - top;
       // At once too: the page may measure this widget before React draws the new size, and

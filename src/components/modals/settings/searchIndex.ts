@@ -112,13 +112,6 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     ]
   },
   {
-    tab: "apparence",
-    label: "settings.calme.gallery",
-    words: [
-      "settings.calme.importImage"
-    ]
-  },
-  {
     tab: "developer",
     label: "settings.calme.performance",
     words: []
@@ -195,14 +188,6 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     words: [
       "settings.calme.inheritHint",
       "Hérité"
-    ]
-  },
-  {
-    tab: "mobile",
-    label: "settings.calme.mobileWallpaper",
-    words: [
-      "Import de fond mobile désactivé dans la démo publique.",
-      "settings.calme.importImage"
     ]
   },
   {
