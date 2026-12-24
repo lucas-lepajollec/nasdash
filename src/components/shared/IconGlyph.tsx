@@ -4,7 +4,7 @@ import React from 'react';
 import { Emoji } from './Emoji';
 
 /** An imported logo (or a picture address) rather than an emoji or a symbol. */
-export const isPictureIcon = (icon: string) => /^(\/api\/logos\/|https?:\/\/)/.test(icon);
+export const isPictureIcon = (icon: string) => /^(\/api\/(logos|wallpapers)\/|https?:\/\/)/.test(icon);
 
 /**
  * An icon chosen in the icon window: an emoji, a `lucide:` symbol (drawn in

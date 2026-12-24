@@ -94,7 +94,7 @@ function ServerIcon({ server, url }: { server: GameServer; url: (icon: string) =
   return (
     <span className="ndw-game-icon" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- the server's icon relayed by NasDash */}
-      <img src={url(server.icon)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      <img src={url(server.icon)} alt="" loading="lazy" decoding="sync" onError={() => setFailed(true)} />
     </span>
   );
 }

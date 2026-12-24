@@ -147,7 +147,7 @@ function PhotosBody({ photos, display, settings, width, visible, onOpen }: {
   const thumb = (photo: Photo, index: number, className: string, style?: React.CSSProperties) => (
     <button key={photo.id} type="button" className={`ndw-photo ${className}`} style={style} onClick={() => onOpen(index)} title={caption(photo) || undefined} aria-label={caption(photo) || t('widgets.photos.open')}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={photo.thumb} alt="" loading="lazy" decoding="async" />
+      <img src={photo.thumb} alt="" loading="lazy" decoding="sync" />
       {photo.video && <span className="ndw-photo-video" aria-hidden="true"><Play size={12} /></span>}
     </button>
   );

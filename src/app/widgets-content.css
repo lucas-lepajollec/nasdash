@@ -892,7 +892,8 @@ a.ndw-pxy-chip:hover, a.ndw-pxy-chip:focus-visible { background: color-mix(in sr
   box-sizing: border-box; border-radius: min(var(--nd-card-radius), 8px); background: color-mix(in srgb, var(--nd-text) 8%, transparent);
 }
 .ndw-bookmark-folder-preview > * { margin: 0; }
-.ndw-bookmark-folder-empty { grid-column: 1 / -1; justify-self: center; color: var(--nd-text-dimmed); }
+.ndw-bookmark-folder-preview.is-alone { place-content: center; }
+.ndw-bookmark-folder-empty { place-self: center; color: var(--nd-text-dimmed); }
 .ndw-bookmark-emoji { display: inline-flex; color: var(--nd-accent); align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; }
 .ndw-bookmark-nested { margin-inline-start: 14px; padding-inline-start: 6px; border-inline-start: 1px solid var(--nd-card-border); }
 .ndw-bookmark-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--nd-text-dimmed); font: var(--nd-type-detail); }

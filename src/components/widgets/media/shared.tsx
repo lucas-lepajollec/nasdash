@@ -83,11 +83,11 @@ export function MediaPoster({ item, width, className = '', eager, frame }: { ite
       {source ? <span className="ndw-media-poster-loading" /> : <span className="ndw-media-poster-fallback"><Icon size={Math.round(width / 4)} /><span>{(item.title.trim()[0] ?? '?').toUpperCase()}</span></span>}
       {source && framed && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="ndw-media-poster-blur" src={source} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+        <img className="ndw-media-poster-blur" src={source} alt="" loading={eager ? 'eager' : 'lazy'} decoding="sync" />
       )}
       {source && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className={framed ? 'ndw-media-poster-cover' : undefined} src={source} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" onLoad={() => setLoaded(source)} onError={() => setFailed(source)} />
+        <img className={framed ? 'ndw-media-poster-cover' : undefined} src={source} alt="" loading={eager ? 'eager' : 'lazy'} decoding="sync" onLoad={() => setLoaded(source)} onError={() => setFailed(source)} />
       )}
     </span>
   );

@@ -126,7 +126,7 @@ function RssItems({ entries, display, images, summaries, seen, single, widgetId,
     : <div key={key} className={className}>{children}</div>;
   const thumb = (item: FeedItem, className = 'ndw-rss-thumb') => images && item.image
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img className={className} src={item.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = 'none'; }} />
+    ? <img className={className} src={item.image} alt="" loading="lazy" decoding="sync" referrerPolicy="no-referrer" onError={event => { event.currentTarget.style.display = 'none'; }} />
     : null;
   const icon = (feed: Feed) => <SiteIcon url={feed.source} name={sourceName(feed)} widget={{ id: widgetId, type: 'rss' }} size={16} />;
 

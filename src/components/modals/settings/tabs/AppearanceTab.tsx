@@ -16,24 +16,22 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
   const { t } = useI18n();
   const { config, updateConfig } = useConfig();
   // Local States initialized from Config
-  const [mode, setMode] = useState<'light' | 'dark'>('dark');
-  const [theme, setTheme] = useState('nasdash');
-  const [backgroundImage, setBackgroundImage] = useState('');
+  // From the first drawing on: set afterwards, the page would open on the default theme for a blink.
+  const saved = config?.settings;
+  const [mode, setMode] = useState<'light' | 'dark'>(() => document.body.classList.contains('light') ? 'light' : 'dark');
+  const [theme, setTheme] = useState(saved?.theme || 'nasdash');
+  const [backgroundImage, setBackgroundImage] = useState(saved?.backgroundImage ?? '');
   
-  const [uploadedBgs, setUploadedBgs] = useState<{ name: string; url: string }[]>([]);
-  const [bgToDelete, setBgToDelete] = useState<string | null>(null);
-
   // Appearance Profiles
-  const [appearanceProfiles, setAppearanceProfiles] = useState<AppearanceProfile[]>([]);
+  const [appearanceProfiles, setAppearanceProfiles] = useState<AppearanceProfile[]>(config?.appearanceProfiles ?? []);
 
   // Delete Confirmations
   const [confirmDeleteProfile, setConfirmDeleteProfile] = useState<string | null>(null);
-  const [isConfirmBgDeleteOpen, setIsConfirmBgDeleteOpen] = useState(false);
 
   // Design system states
-  const [globalFont, setGlobalFont] = useState('Outfit');
-  const [borderRadius, setBorderRadius] = useState(12);
-  const [cardOpacity, setCardOpacity] = useState(0.8);
+  const [globalFont, setGlobalFont] = useState(saved?.globalFont || 'Outfit');
+  const [borderRadius, setBorderRadius] = useState(saved?.borderRadius ?? 12);
+  const [cardOpacity, setCardOpacity] = useState(saved?.cardOpacity ?? 0.8);
 
   useEffect(() => {
     if (config) {
@@ -46,14 +44,6 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
       if (config.appearanceProfiles) setAppearanceProfiles(config.appearanceProfiles);
     }
   }, [config]);
-
-  useEffect(() => {
-    if (document.body.classList.contains('light')) {
-      setMode('light');
-    } else {
-      setMode('dark');
-    }
-  }, []);
 
   const toggleMode = async () => {
     const newMode = mode === 'light' ? 'dark' : 'light';
@@ -89,26 +79,6 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
     }
     await updateConfig({ theme: newTheme });
   };
-
-  const fetchUploadedBgs = async () => {
-    try {
-      const params = new URLSearchParams();
-      params.append('type', 'background');
-      if (backgroundImage) params.append('current', backgroundImage);
-
-      const res = await fetch(`/api/logos?${params.toString()}`);
-      const data = await res.json();
-      if (data && data.files) {
-        setUploadedBgs(data.files);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  useEffect(() => {
-    fetchUploadedBgs();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Outfit and Geist Mono ship with NasDash: they are the interface's own font
   // (`interfaceFont`); any other one is loaded by name (`globalFont`).
@@ -148,27 +118,6 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
     await updateConfig({ backgroundImage });
   };
 
-  const handleConfirmBgDelete = async () => {
-    const targetUrl = bgToDelete || backgroundImage;
-    if (targetUrl && targetUrl.startsWith('/api/logos/')) {
-      const filename = targetUrl.replace('/api/logos/', '');
-      try {
-        await fetch(`/api/logos/${filename}`, { method: 'DELETE' });
-      } catch (err) {
-        console.error('Failed to delete background file:', err);
-      }
-    }
-    
-    if (targetUrl === backgroundImage) {
-      setBackgroundImage('');
-      await updateConfig({ backgroundImage: '' });
-    }
-
-    fetchUploadedBgs();
-    setBgToDelete(null);
-    setIsConfirmBgDeleteOpen(false);
-  };
-
   const handleApplyProfile = async (profile: AppearanceProfile) => {
     const { settings } = profile;
     if (settings.theme !== undefined) setTheme(settings.theme);
@@ -179,23 +128,6 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
 
     
     await updateConfig(settings);
-  };
-
-  const uploadBackground = async (file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('type', 'background');
-    try {
-      const res = await fetch('/api/upload', { method: 'POST', body: formData });
-      const data = await res.json();
-      if (data.url) {
-        setBackgroundImage(data.url);
-        await updateConfig({ backgroundImage: data.url });
-        fetchUploadedBgs();
-      }
-    } catch (err) {
-      console.error('Failed to upload background:', err);
-    }
   };
 
   const pickBackground = (url: string) => {
@@ -227,14 +159,6 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
         title={t("Supprimer le profil")}
         description={t("Êtes-vous sûr de vouloir supprimer ce profil d'apparence ? Cette action est irréversible.")}
       />
-
-      <ConfirmModal
-        isOpen={isConfirmBgDeleteOpen}
-        onClose={() => setIsConfirmBgDeleteOpen(false)}
-        onConfirm={handleConfirmBgDelete}
-        title={t("Supprimer l'image de fond")}
-        description={t("Êtes-vous sûr de vouloir supprimer cette image ? Elle sera supprimée du serveur.")}
-      />
     </>
   );
 
@@ -259,10 +183,7 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
         setBackgroundImage={setBackgroundImage}
         onSaveBackground={handleSaveBackground}
         onClearBackground={async () => { setBackgroundImage(''); await updateConfig({ backgroundImage: '' }); }}
-        uploadedBgs={uploadedBgs}
         onPickBackground={pickBackground}
-        onRequestBackgroundDelete={url => { setBgToDelete(url); setIsConfirmBgDeleteOpen(true); }}
-        onUploadBackground={uploadBackground}
         profiles={appearanceProfiles}
         onSaveProfile={async name => {
           if (!name.trim()) return;

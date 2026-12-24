@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getLogosDir } from '@/lib/config';
+import { ensureUploadsDirectory } from '@/lib/uploads';
 import { checkAdmin } from '@/lib/auth';
 import path from 'path';
 import { randomUUID } from 'node:crypto';
@@ -58,11 +58,12 @@ export async function POST(req: NextRequest) {
   }
 
   // Bound generated filenames for both the filesystem and portable backup headers.
-  const baseName = path.basename(file.name, ext).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 48) || 'image';
-  const prefix = type === 'background' ? 'bg_' : '';
-  const safeName = `${prefix}${baseName}_${randomUUID().replaceAll('-', '')}${ext}`;
-  const filePath = path.join(getLogosDir(), safeName);
+  // Not starting with `bg_`: that is how wallpapers of earlier versions are recognised.
+  const baseName = path.basename(file.name, ext).replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^(bg_)+/, '').slice(0, 48) || 'image';
+  const kind = type === 'background' ? 'wallpapers' : 'logos';
+  const safeName = `${baseName}_${randomUUID().replaceAll('-', '')}${ext}`;
+  const filePath = path.join(ensureUploadsDirectory(kind), safeName);
   fs.writeFileSync(filePath, buffer, { flag: 'wx', mode: 0o600 });
 
-  return NextResponse.json({ filename: safeName, url: `/api/logos/${safeName}` });
+  return NextResponse.json({ filename: safeName, url: `/api/${kind}/${safeName}` });
 }

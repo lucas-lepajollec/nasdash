@@ -74,6 +74,7 @@ function useShortName(name: React.RefObject<HTMLSpanElement | null>): boolean {
     const chip = text?.parentElement;
     if (!text || !chip) return;
     const check = () => {
+      if (!chip.clientWidth) return;
       const style = getComputedStyle(chip);
       const icon = chip.querySelector('svg')?.getBoundingClientRect().width ?? 0;
       const needed = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + icon + (parseFloat(style.columnGap) || 0) + text.scrollWidth;

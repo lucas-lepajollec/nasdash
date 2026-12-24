@@ -198,7 +198,7 @@ Development binds to `127.0.0.1:2499` by default. Use `npm run dev:lan` only whe
 
 ## Configuration and persistence
 
-- The default `./data` folder contains configuration, users, password hashes, encryption material, and uploaded logos.
+- The default `./data` folder contains configuration, users, password hashes, encryption material, and uploaded logos and wallpapers.
 - Keep persisted keys and any existing `NASDASH_JWT_SECRET` configuration stable. Adding or changing an override can invalidate sessions and make saved integration credentials unreadable.
 - Back up the entire data store before upgrades; never run `docker compose down -v` unless deleting all NasDash state is intentional.
 - Before updating, record the current NasDash image digest and run the documented backup. Pull and recreate the stack, then verify `docker compose ps` and `/api/health`. Roll back by changing the `image:` line to the previous version or `sha-<full-commit>` tag and recreating without removing the data directory.

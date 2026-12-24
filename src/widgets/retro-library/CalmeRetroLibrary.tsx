@@ -172,7 +172,7 @@ function PlatformLogo({ src }: { src?: string }) {
   return (
     <span className="ndw-retro-logo" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- served by NasDash from RomM */}
-      {src && failed !== src ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(src)} /> : <Gamepad2 />}
+      {src && failed !== src ? <img src={src} alt="" loading="lazy" decoding="sync" onError={() => setFailed(src)} /> : <Gamepad2 />}
     </span>
   );
 }
@@ -189,7 +189,7 @@ function Art({ game, url }: { game: RetroGame; url: (cover: string) => string })
     <span className="ndw-read-cover" aria-hidden="true">
       {game.cover && !failed
         // eslint-disable-next-line @next/next/no-img-element -- a cover relayed by NasDash, with a fallback
-        ? <img src={url(game.cover)} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+        ? <img src={url(game.cover)} alt="" loading="lazy" decoding="sync" onError={() => setFailed(true)} />
         : <Gamepad2 size={16} />}
     </span>
   );

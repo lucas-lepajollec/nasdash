@@ -182,19 +182,21 @@ function useOpenFolders(widgetId: string): [Set<string>, (id: string) => void] {
 }
 
 /**
- * A folder showing what it holds: the icons of its first four sites in a
- * small square, as on a phone's home screen.
+ * A folder showing what it holds: the icons of its first four sites in a small square, as on a phone's home screen.
+ * Folders inside it take the places left; a single thing, or nothing, is drawn alone in the middle.
  */
 function FolderPreview({ folderId, widget, size }: { folderId: string; widget?: LinkOptions['widget']; size: number }) {
   const { config } = useConfig();
-  const sites = (config?.settings?.bookmarks ?? []).filter(item => item.parentId === folderId && item.kind === 'link').slice(0, 4);
+  const inside = (config?.settings?.bookmarks ?? []).filter(item => item.parentId === folderId);
+  const shown = [...inside.filter(item => item.kind === 'link'), ...inside.filter(item => item.kind === 'folder')].slice(0, 4);
   const pad = size < 28 ? 2 : 3, gap = size < 28 ? 1 : 3;
   const cell = Math.floor((size - pad * 2 - gap) / 2);
+  const folder = (room: number, key?: string) => <Folder key={key} size={room} fill="currentColor" className="ndw-bookmark-folder-empty" />;
+  const alone = Math.round(size * 0.5);
   return (
-    <span className="ndw-bookmark-folder-preview" style={{ width: size, height: size, padding: pad, gap, gridTemplate: `repeat(2, ${cell}px) / repeat(2, ${cell}px)` }} aria-hidden="true">
-      {sites.length === 0
-        ? <Folder size={Math.round(size * 0.5)} fill="currentColor" className="ndw-bookmark-folder-empty" />
-        : sites.map(site => <BookmarkIcon key={site.id} item={site} widget={widget} size={cell} />)}
+    <span className={`ndw-bookmark-folder-preview ${shown.length < 2 ? 'is-alone' : ''}`} style={{ width: size, height: size, padding: pad, gap, ...(shown.length < 2 ? {} : { gridTemplate: `repeat(2, ${cell}px) / repeat(2, ${cell}px)` }) }} aria-hidden="true">
+      {shown.length === 0 ? folder(alone)
+        : shown.map(item => item.kind === 'folder' ? folder(shown.length < 2 ? alone : cell, item.id) : <BookmarkIcon key={item.id} item={item} widget={widget} size={shown.length < 2 ? alone : cell} />)}
     </span>
   );
 }

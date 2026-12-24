@@ -2,6 +2,7 @@
 
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { areaPath, downsample, nearestIndex, scaleFor, smoothPath, tooltipLeft, type Point } from './chartMath';
+import { onWidth } from '@/lib/keepSize';
 
 export interface ChartSeries {
   id: string;
@@ -60,7 +61,7 @@ export function TimeChart({ series, start, end, height, max, formatValue, format
     const element = box.current;
     if (!element) return;
     setWidth(element.clientWidth);
-    const observer = new ResizeObserver(entries => setWidth(Math.round(entries[0]?.contentRect.width ?? 0)));
+    const observer = new ResizeObserver(onWidth(setWidth));
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
