@@ -523,6 +523,13 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     ]
   },
   {
+    tab: "widget-services",
+    label: "settings.services.aside",
+    words: [
+      "settings.services.asideHint"
+    ]
+  },
+  {
     tab: "widget-topology",
     label: "settings.calme.display",
     words: []

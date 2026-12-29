@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import useSWR from 'swr';
 import { useConfig } from '@/hooks/useConfig';
-import { useVisibleCategories } from '@/hooks/useVisibleCategories';
+import { usePlacedCategories } from '@/hooks/useVisibleCategories';
 import { usePages } from '@/providers/PagesProvider';
 import { dockerJsonFetcher } from '@/lib/dockerErrorContract';
 import type { DockerContainer } from '@/lib/types';
@@ -17,7 +17,7 @@ import { overviewProblems, serviceHealth, type OverviewHost, type OverviewItem, 
 /** Everything the overview reads. Nothing is asked for what it does not show (`needs`). */
 export function useOverview(needs: { items: ReadonlySet<OverviewItem>; problems: boolean }, isVisible: boolean) {
   const { config, pingResults, showSecretSections } = useConfig();
-  const categories = useVisibleCategories();
+  const categories = usePlacedCategories();
   const { pages } = usePages();
   const services = useMemo(() => categories.flatMap(category => category.services), [categories]);
 
