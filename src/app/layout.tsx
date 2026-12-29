@@ -11,6 +11,7 @@ import './widgets-content.css';
 import './parts.css';
 import './mobile.css';
 import './widget-look.css';
+import './windows.css';
 import { ConfigProvider } from '@/providers/ConfigProvider';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { messages } from '@/i18n/messages';

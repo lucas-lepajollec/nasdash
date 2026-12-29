@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readUsers, getSessionFromRequest, generateToken, isSecureRequest } from '@/lib/auth';
 
+import { demoAccountCookie } from '@/lib/demoAccounts';
+import { isDemoMode } from '@/lib/demoMode';
+
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
+    if (isDemoMode()) {
+      const response = NextResponse.json({ success: true });
+      response.cookies.set(demoAccountCookie('viewer', isSecureRequest(req)));
+      return response;
+    }
     const payload = getSessionFromRequest(req);
     if (payload?.role !== 'admin') {
       return NextResponse.json({ error: 'Seul un administrateur peut basculer en mode spectateur.' }, { status: 403 });

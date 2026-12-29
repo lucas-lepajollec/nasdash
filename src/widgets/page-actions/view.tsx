@@ -6,6 +6,7 @@ import { Button, IconButton } from '@/components/ui/Button';
 import { Menu } from '@/components/ui/Menu';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useShellControls } from '@/components/layout/ShellControls';
 import { useFitWidth } from '@/components/widgets/WidgetFit';
@@ -40,10 +41,11 @@ export default function PageActionsView({ instance, editMode, onUpdateSettings }
 
 function ActionsRow({ buttons }: { buttons: ButtonsSettings }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const { user, logout } = useConfig();
   const shell = useShellControls();
   const isAdmin = user?.role === 'admin';
-  const account = user && !user.isAnonymous ? user.username : '';
+  const account = user && !user.isAnonymous ? hide(user.username) : '';
   const { row, shrinking, short } = useFitWidth<HTMLDivElement, HTMLSpanElement>([isAdmin, account, shell.showSensitive, buttons.eye, buttons.bell, t]);
   const [menu, setMenu] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);

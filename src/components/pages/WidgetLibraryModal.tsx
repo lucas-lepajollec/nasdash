@@ -49,7 +49,7 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
   const dialogRef = useDialogAccessibility(onClose);
   const page = getPage(target.pageId);
   const [query, setQuery] = useState('');
-  const [section, setSection] = useState<string>('all');
+  const [section, setSection] = useState<string>(target.section ?? 'all');
   const body = useRef<HTMLDivElement>(null);
   const [picked, setPicked] = useState<Pick[]>([]);
   const widgetName = useWidgetName();

@@ -2,15 +2,14 @@
 
 import { takeBoot } from '@/lib/bootFetch';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { applyAccent, applyCardOpacity, applySoftEdges, applyWallpaperDim } from '@/lib/appearance';
+import { applyDashboardLook } from '@/lib/dashboardLook';
 import { DashboardConfig, Category, Service, Device, DockerActionConfig, DockerHost, LocalCalendarEvent, type IntegrationInstance } from '@/lib/types';
 import { isCustomCssSafeMode, sanitizeCustomCss } from '@/lib/sanitizeCss';
 import { AuthContext } from './AuthProvider';
 import { fetchPingBatches } from '@/lib/pingBatches';
 import { taskSettings } from '@/lib/tasks';
-import { applyThemeClass, applyThemeRules, draftWallpaperTheme, isLightTheme, knownTheme, readCustomThemes, themeRule, wallpaperTheme, type ThemeDraft } from '@/lib/customThemes';
-import { resolveWallpaper } from '@/lib/wallpapers';
-import { useI18n } from '@/i18n/I18nProvider';
+import type { ThemeDraft } from '@/lib/customThemes';
+import { inSameLanguage, useI18n } from '@/i18n/I18nProvider';
 import { activateDemoTransport, demoFetch } from '@/lib/demoTransport';
 
 export interface DashboardContextType {
@@ -162,118 +161,16 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     const securityMode = config.settings?.securityMode || 'public';
     const isLoginPage = window.location.pathname === '/login';
     
-    if (securityMode === 'private' && !user && !isLoginPage) {
+    // The demo has nobody but its fictional administrator.
+    if ((securityMode === 'private' || config.demoMode) && !user && !isLoginPage) {
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign(`/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      window.location.assign(config.demoMode ? inSameLanguage('/login') : `/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
     }
   }, [config, user, loading, authLoading]);
 
-  // Custom CSS, fonts, and background themes injection
+  // Appearance: the same for the dashboard and for what comes before it.
   useEffect(() => {
-    if (!config) return;
-
-    const customThemes = readCustomThemes(config.settings?.customThemes);
-    const activeTheme = knownTheme((isMobile && config.settings?.mobileTheme) || config.settings?.theme, customThemes);
-    if (!themeDraft) applyThemeRules(customThemes);
-    // Values equal to the historical defaults (written into every
-    // configuration by config.example.json) count as "not customised", so the
-    // interface's own radius, opacity and font show. Values the user actually
-    // chose still win.
-    const custom = <T,>(value: T | undefined, legacyDefault: T): T | undefined => (value === legacyDefault ? undefined : value);
-    // Phones: their own value when one was chosen, otherwise the general one
-    // (a phone value left at that default inherits, it does not reset it).
-    const phoneFirst = <T,>(phone: T | undefined, general: T | undefined, legacyDefault: T): T | undefined =>
-      (isMobile ? custom(phone || phone === 0 ? phone : undefined, legacyDefault) : undefined) ?? custom(general, legacyDefault);
-    const activeRadius = phoneFirst(config.settings?.mobileBorderRadius, config.settings?.borderRadius, 12);
-    const activeOpacity = phoneFirst(config.settings?.mobileCardOpacity, config.settings?.cardOpacity, 0.8);
-    const activeFont = phoneFirst(config.settings?.mobileGlobalFont, config.settings?.globalFont, 'Outfit');
-    // The wallpaper that follows the theme becomes that theme's picture (light or dark for NasDash's own theme).
-    const activeBg = resolveWallpaper((isMobile && config.settings?.mobileWallpaper) ? config.settings.mobileWallpaper : (config.settings?.backgroundImage || ''),
-      themeDraft ? draftWallpaperTheme(themeDraft) : wallpaperTheme(activeTheme, customThemes), isMobile, themeDraft ? themeDraft.light : (config.settings?.mode || 'dark') === 'light');
-    
-    setActiveBgUrl(activeBg);
-    if (!activeBg) document.documentElement.style.removeProperty('--nd-boot-wallpaper');
-    if (!themeDraft && typeof window !== 'undefined') {
-      localStorage.setItem('nd-theme-preset', activeTheme);
-      const own = customThemes.find(theme => theme.id === activeTheme);
-      if (own) localStorage.setItem('nd-theme-css', themeRule(own));
-      else localStorage.removeItem('nd-theme-css');
-      if (activeBg) {
-        localStorage.setItem('nd-bg-preset', activeBg);
-      } else {
-        localStorage.removeItem('nd-bg-preset');
-      }
-    }
-    
-    if (activeBg) {
-      document.body.style.backgroundColor = 'transparent';
-    } else {
-      document.body.style.backgroundColor = '';
-    }
-    document.body.style.backgroundImage = '';
-    document.body.style.backgroundSize = '';
-    document.body.style.backgroundAttachment = '';
-    document.body.style.backgroundPosition = '';
-    document.body.style.backgroundRepeat = '';
-
-    const activeMode = config?.settings?.mode || (typeof window !== 'undefined' ? localStorage.getItem('nd-theme') : 'dark');
-    if (!themeDraft) {
-      const light = isLightTheme(activeTheme, activeMode, customThemes);
-      applyThemeClass(activeTheme, light);
-      localStorage.setItem('nd-theme', light ? 'light' : 'dark');
-    }
-
-    // How far the accent goes (tokens.css).
-    document.body.setAttribute('data-accent', config.settings?.accentPresence ?? 'balanced');
-
-    // Outlines and background blur of surfaces (Appearance).
-    if (config.settings?.hideOutlines) document.body.setAttribute('data-outlines', 'off');
-    else document.body.removeAttribute('data-outlines');
-    const blur = config.settings?.surfaceBlur ?? 0;
-    if (blur > 0) {
-      document.body.style.setProperty('--nd-surface-blur', `${blur}px`);
-      document.body.setAttribute('data-blur', 'on');
-    } else {
-      document.body.style.removeProperty('--nd-surface-blur');
-      document.body.removeAttribute('data-blur');
-    }
-
-    applySoftEdges(config.settings?.softEdges ?? 0);
-    applyWallpaperDim(config.settings?.wallpaperDim ?? 0);
-
-    // Accent colour chosen in Appearance; otherwise the theme's own accent.
-    if (!themeDraft) applyAccent(config.settings?.accentColor);
-
-    if (activeRadius !== undefined) {
-      document.body.style.setProperty('--nd-card-radius', `${activeRadius}px`);
-    } else {
-      document.body.style.removeProperty('--nd-card-radius');
-    }
-
-    applyCardOpacity(activeOpacity);
-
-    // The interface's own font (Outfit or Geist Mono), kept for the next visit's first paint.
-    const sans = config.settings?.interfaceFont === 'sans';
-    if (sans) document.body.setAttribute('data-font', 'sans');
-    else document.body.removeAttribute('data-font');
-    try { localStorage.setItem('nd-font', sans ? 'sans' : 'mono'); } catch { /* private mode */ }
-
-    const fontId = 'dynamic-google-font';
-    let linkEl = document.getElementById(fontId) as HTMLLinkElement | null;
-    if (activeFont) {
-      if (!linkEl) {
-        linkEl = document.createElement('link');
-        linkEl.id = fontId;
-        linkEl.rel = 'stylesheet';
-        document.head.appendChild(linkEl);
-      }
-      const encodedFont = encodeURIComponent(activeFont);
-      linkEl.href = `https://fonts.googleapis.com/css2?family=${encodedFont}:wght@300;400;500;600;700;800&display=swap`;
-      document.body.style.setProperty('--nd-font-ui', `"${activeFont}", sans-serif`);
-    } else {
-      if (linkEl) linkEl.remove();
-      document.body.style.removeProperty('--nd-font-ui');
-    }
+    if (config) setActiveBgUrl(applyDashboardLook(config.settings ?? {}, isMobile, themeDraft));
   }, [config, isMobile, themeDraft]);
 
   useEffect(() => {

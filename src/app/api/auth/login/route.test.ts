@@ -7,6 +7,7 @@ vi.mock('@/lib/auth', () => ({
   isSecureRequest: vi.fn(),
 }));
 
+import { generateToken, readUsers } from '@/lib/auth';
 import { POST } from './route';
 
 const originalDemoMode = process.env.NASDASH_DEMO_MODE;
@@ -16,16 +17,16 @@ afterEach(() => {
   else process.env.NASDASH_DEMO_MODE = originalDemoMode;
 });
 describe('public demo login', () => {
-  it('does not expose an authentication surface', async () => {
+  it('plays signing in without ever looking at a real account', async () => {
     process.env.NASDASH_DEMO_MODE = 'true';
-    const response = await POST(new Request('http://localhost/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ username: 'admin', password: 'admin' }),
-    }) as never);
-
-    expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({
-      error: 'La connexion est désactivée sur la démonstration publique.',
-    });
+    const signIn = (username: string, password: string) => POST(new Request('http://localhost/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) }) as never);
+    expect((await signIn('admin', 'admin')).status).toBe(401);
+    const response = await signIn('demo', 'demo');
+    expect(response.status).toBe(200);
+    // Who the visitor pretends to be, and no session.
+    expect(response.headers.get('set-cookie')).toContain('nasdash_demo_account=demo');
+    expect(response.headers.get('set-cookie')).not.toContain('nasdash_session');
+    expect(readUsers).not.toHaveBeenCalled();
+    expect(generateToken).not.toHaveBeenCalled();
   });
 });

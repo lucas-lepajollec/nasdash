@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { NotificationItem, NotificationsSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useFitGrid, useRelativeTime } from '@/components/widgets/content/kit';
@@ -82,6 +83,7 @@ function Notifications({ data, settings, widgetId }: { data: NotificationsSummar
   const ago = useRelativeTime();
   const [expanded, setExpanded] = useState(false);
   const { locale } = useI18n();
+  const { hideIn } = useHidden();
   const style = pick(settings.style, STYLES, 'full');
   const compact = style === 'compact';
   const text = compact ? 'none' : pick(settings.text, TEXTS, 'short');
@@ -101,8 +103,8 @@ function Notifications({ data, settings, widgetId }: { data: NotificationsSummar
   const today = new Date().toDateString();
   const row = (message: NotificationItem) => {
     const fresh = settings.markNew !== false && seen > 0 && message.time > seen;
-    const title = message.title || message.message;
-    const body = text !== 'none' && message.title ? <span className={`ndw-notif-text ${text === 'full' ? 'is-full' : ''}`}>{message.message}</span> : null;
+    const title = hideIn(message.title || message.message);
+    const body = text !== 'none' && message.title ? <span className={`ndw-notif-text ${text === 'full' ? 'is-full' : ''}`}>{hideIn(message.message)}</span> : null;
     const link = message.link && <a className="ndw-notif-link" href={message.link} target="_blank" rel="noreferrer noopener" aria-label={t('widgets.notifications.open')} title={t('widgets.notifications.open')}><ExternalLink size={11} /></a>;
     const dot = fresh && <span className="ndw-notif-new" title={t('widgets.notifications.new')} aria-label={t('widgets.notifications.new')} />;
     // Bubbles: one rounded card each, like on a phone — its source and age above the title.

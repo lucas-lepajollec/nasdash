@@ -1,28 +1,42 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useI18n } from '@/i18n/I18nProvider';
-import { applyThemeClass, applyThemeRules, isLightTheme, knownTheme, themeRule, wallpaperTheme, type CustomTheme } from '@/lib/customThemes';
-import { resolveWallpaper } from '@/lib/wallpapers';
+import { readRequestedLanguage, useI18n } from '@/i18n/I18nProvider';
+import { UI_LANGUAGES } from '@/i18n/messages';
+import { applyDashboardLook, type DashboardLook } from '@/lib/dashboardLook';
+import { demoSettings } from '@/lib/demoTransport';
 
-/** How the dashboard's surfaces look (Appearance), so the screens before it look the same. */
-export interface SetupGlass { opacity: number; blur: number; dim: number }
-/** `wallpaper`: the dashboard's own, or null when it has none (the theme's background shows). */
-export interface SetupStatus { pending: boolean; wallpaper: string | null; mobileWallpaper?: string; theme?: string; customTheme?: CustomTheme; mode: 'light' | 'dark'; language: string | null; glass?: SetupGlass; font?: 'sans' | 'mono' }
-export const DEFAULT_GLASS: SetupGlass = { opacity: 0.6, blur: 24, dim: 0.15 };
+/** `look`: what Appearance decides, as the dashboard wears it. `demo`: the public showcase. */
+export interface SetupStatus { pending: boolean; demo?: boolean; language: string | null; look: Partial<DashboardLook> }
 
-/** Whether this installation is new, and its sign-in wallpaper (`/api/setup`, readable before signing in). */
+/** Whether this installation is new, and how it is dressed (`/api/setup`, readable before signing in). */
 export function useSetupStatus(): SetupStatus | null {
   const [status, setStatus] = useState<SetupStatus | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch('/api/setup', { cache: 'no-store' })
       .then(response => response.ok ? response.json() as Promise<SetupStatus> : Promise.reject(new Error(String(response.status))))
-      .then(value => { if (!cancelled) setStatus(value); })
-      .catch(() => { if (!cancelled) setStatus({ pending: false, wallpaper: null, mode: 'dark', language: null, glass: DEFAULT_GLASS }); });
+      .then(value => {
+        if (cancelled) return;
+        // The demo lives in this tab: what the visitor changed is worn here too, and the first start can be played again.
+        const own = value.demo ? demoSettings() : undefined;
+        setStatus(value.demo ? { ...value, look: own ?? value.look, language: own?.uiLanguage ?? value.language, pending: window.location.pathname === '/setup' || new URLSearchParams(window.location.search).has('setup') } : value);
+      })
+      .catch(() => { if (!cancelled) setStatus({ pending: false, language: null, look: {} }); });
     return () => { cancelled = true; };
   }, []);
   return status;
+}
+
+/** Before the dashboard's settings can be read: the installation's language, or the browser's while it has none. */
+export function useWelcomeLanguage(status: SetupStatus | null) {
+  const { setLanguage } = useI18n();
+  useEffect(() => {
+    if (!status || readRequestedLanguage()) return;
+    const known = (value: string | null | undefined) => UI_LANGUAGES.find(item => item.id === value)?.id;
+    const own = navigator.languages.map(value => known(value.slice(0, 2).toLowerCase())).find(Boolean);
+    setLanguage((status.pending ? own : known(status.language)) ?? 'en');
+  }, [status, setLanguage]);
 }
 
 /** `abcd efgh jkmn` or `ABCDEFGHJKMN` → `ABCD-EFGH-JKMN`; anything else is returned as typed (trimmed). */
@@ -42,7 +56,8 @@ function Clock() {
     const timer = window.setInterval(tick, 30_000);
     return () => { window.clearTimeout(first); window.clearInterval(timer); };
   }, []);
-  if (!now) return null;
+  // Its place is kept while it is read, so that the window under it does not move.
+  if (!now) return <div className="ndw-clock" aria-hidden="true"><span className="ndw-clock-time">{'\u00a0'}</span><span className="ndw-clock-date">{'\u00a0'}</span></div>;
   return (
     <div className="ndw-clock" aria-hidden="true">
       <span className="ndw-clock-time">{now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</span>
@@ -52,14 +67,12 @@ function Clock() {
 }
 
 /**
- * The wallpaper with its veil, the name and the time, around NasDash's own surfaces. The glass (opacity, blur,
- * veil) is the dashboard's, from Appearance, so arriving on the dashboard changes nothing but the content.
+ * The dashboard's wallpaper under its own veil, and over it one of NasDash's windows, drawn as every other: what
+ * comes before the dashboard is already the dashboard. Signing in also shows the time, as the clock widget does.
  */
-export function WelcomeShell({ wallpaper, mobileWallpaper, theme: savedTheme, customTheme, mode, glass = DEFAULT_GLASS, font, children }: {
-  wallpaper: string | null; mobileWallpaper?: string; theme?: string; customTheme?: CustomTheme; mode: 'light' | 'dark'; glass?: SetupGlass; font?: 'sans' | 'mono'; children: React.ReactNode;
-}) {
+export function WelcomeShell({ look, clock, children }: { look: Partial<DashboardLook>; clock?: boolean; children: React.ReactNode }) {
   const [phone, setPhone] = useState(false);
-  const theme = savedTheme && knownTheme(savedTheme, customTheme && [customTheme]);
+  const [image, setImage] = useState('');
   useEffect(() => {
     const query = window.matchMedia('(max-width: 768px)');
     const update = () => setPhone(query.matches);
@@ -67,41 +80,25 @@ export function WelcomeShell({ wallpaper, mobileWallpaper, theme: savedTheme, cu
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   }, []);
-  const image = resolveWallpaper((phone && mobileWallpaper) || wallpaper, wallpaperTheme(theme, customTheme && [customTheme]), phone, mode === 'light') || null;
-  // Before signing in the dashboard's settings are not readable: its theme, light or dark and wallpaper come from
-  // /api/setup. They are also kept for the loading screen that follows signing in.
-  useEffect(() => {
-    const body = document.body;
-    const own = customTheme && customTheme.id === theme ? customTheme : undefined;
-    if (own) applyThemeRules([own]);
-    const light = isLightTheme(theme, mode, own && [own]);
-    if (theme) applyThemeClass(theme, light);
-    else body.classList.toggle('light', light);
-    if (font === 'sans') body.setAttribute('data-font', 'sans');
-    else if (font) body.removeAttribute('data-font');
-    try {
-      if (font) localStorage.setItem('nd-font', font);
-      if (theme) localStorage.setItem('nd-theme-preset', theme);
-      if (own) localStorage.setItem('nd-theme-css', themeRule(own)); else if (theme) localStorage.removeItem('nd-theme-css');
-      if (image) localStorage.setItem('nd-bg-preset', image); else localStorage.removeItem('nd-bg-preset');
-    } catch { /* Restricted browser storage. */ }
-  }, [theme, customTheme, mode, image, font]);
-  const style = {
-    '--ndw-opacity': String(glass.opacity),
-    '--ndw-blur': `${glass.blur}px`,
-    '--nd-wallpaper-dim': String(glass.dim),
-  } as React.CSSProperties;
+  // Also kept for the loading screen that follows signing in.
+  useEffect(() => { setImage(applyDashboardLook(look, phone)); }, [look, phone]);
   return (
-    <main className={`ndw ${image ? '' : 'is-plain'}`} style={style}>
+    <main className={`ndw ${image ? '' : 'is-plain'}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a full-screen image, already sized */}
       {image && <img className="ndw-wallpaper" src={image} alt="" />}
-      <div className="ndw-brand">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
-        <img src="/logo.svg" alt="" width={18} height={18} />
-        NasDash
-      </div>
-      <Clock />
+      {clock && <Clock />}
       {children}
     </main>
+  );
+}
+
+/** The logo beside the title of a window, before the dashboard is there to say where one is. */
+export function WelcomeTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="ndw-title">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
+      <img src="/logo.svg" alt="" width={20} height={20} />
+      {children}
+    </span>
   );
 }

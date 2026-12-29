@@ -5,7 +5,7 @@ import { ArrowUpRight, BookOpen, Bug, ClipboardList, LifeBuoy, MousePointerClick
 import { useConfig } from '@/hooks/useConfig';
 import { PROBLEM_SHORTCUT, requestProblemReport } from '@/components/shared/ProblemReporter';
 import { requestProductTour } from '@/components/welcome/ProductTour';
-import { useI18n } from '@/i18n/I18nProvider';
+import { inSameLanguage, useI18n } from '@/i18n/I18nProvider';
 import type { UiLanguage } from '@/i18n/messages';
 import { CalmeHeading } from '../shared/CalmeControls';
 
@@ -30,7 +30,7 @@ const TOPICS = [
 /** Help: the main topics of the documentation, and where to report a problem. */
 export function HelpTab() {
   const { t, language } = useI18n();
-  const { setSettingsModal } = useConfig();
+  const { config, setSettingsModal } = useConfig();
   return (
     <div className="ndc-set-page">
       <section className="ndc-set-block">
@@ -47,6 +47,15 @@ export function HelpTab() {
               <span className="ndc-help-desc">{t('tour.help.replayHint')}</span>
             </span>
           </button>
+          {config?.demoMode && (
+            <a className="ndc-help-card" href={inSameLanguage('/login?setup')}>
+              <span className="ndc-help-icon"><Rocket size={16} /></span>
+              <span className="ndc-help-text">
+                <span className="ndc-help-title">{t('tour.help.firstStart')}</span>
+                <span className="ndc-help-desc">{t('tour.help.firstStartHint')}</span>
+              </span>
+            </a>
+          )}
         </div>
       </section>
       <section className="ndc-set-block">

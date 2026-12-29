@@ -5,6 +5,7 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import { PHOTO_STATS_TYPES, type PhotoStatsResponse } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
@@ -30,6 +31,7 @@ export default function CalmePhotoStats({ widgetId, settings, editMode, isVisibl
   widgetId: string; settings: WidgetSettings; editMode: boolean; isVisible: boolean; onUpdateSettings: (settings: WidgetSettings) => void;
 }) {
   const { t, locale } = useI18n();
+  const { hidden } = useHidden();
   const { config } = useConfig();
   const { user } = useAuth();
   const connection = chosenConnection(config?.integrations, PHOTO_STATS_TYPES, settings.integrationId);
@@ -111,7 +113,7 @@ export default function CalmePhotoStats({ widgetId, settings, editMode, isVisibl
                       <div className="ndw-mx-lines">
                         {data.users!.map((user, index) => (
                           <div key={index} className="ndw-mx-line">
-                            <span className="ndw-mx-line-name">{user.name ?? t('widgets.photoStats.account', { number: index + 1 })}</span>
+                            <span className="ndw-mx-line-name">{(!hidden && user.name) || t('widgets.photoStats.account', { number: index + 1 })}</span>
                             <span className="ndw-mx-line-end">{[t('widgets.photoStats.photosCount', { count: number.format(user.photos) }), user.videos ? t('widgets.photoStats.videosCount', { count: number.format(user.videos) }) : '', user.bytes ? bytes.size(user.bytes) : ''].filter(Boolean).join(' · ')}</span>
                           </div>
                         ))}

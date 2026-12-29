@@ -21,7 +21,7 @@ export function activateDemoTransport(config: DashboardConfig): boolean {
 
 export function demoFetch(url: string, options: RequestInit = {}): Promise<Response> {
   const path = new URL(url, typeof location === 'undefined' ? 'http://localhost' : location.href);
-  const supported = /^\/api\/(?:config(?:\/(?:calendar|topology))?|pages|devices\/[^/]+(?:\/history)?|docker\/[^/]+\/(?:containers(?:\/[^/]+(?:\/logs)?)?|images|stats|volumes))$/.test(path.pathname);
+  const supported = /^\/api\/(?:config(?:\/(?:calendar|topology))?|auth\/users|pages|devices\/[^/]+(?:\/history)?|docker\/[^/]+\/(?:containers(?:\/[^/]+(?:\/logs)?)?|images|stats|volumes))$/.test(path.pathname);
   // The dashboard's first read of its pages may already be on its way (outside the demo only).
   const early = !workspace && !options.method && `${path.pathname}${path.search}` === '/api/pages' ? takeBoot('/api/pages') : undefined;
   if (early) return early;
@@ -39,6 +39,11 @@ export function demoFetch(url: string, options: RequestInit = {}): Promise<Respo
   const result = queue.then(run, run);
   queue = result.catch(() => undefined);
   return result;
+}
+
+/** The visitor's own settings in this tab, before the dashboard is loaded (signing in, the first-start guide). */
+export function demoSettings(): DashboardConfig['settings'] | undefined {
+  try { return (JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as DemoWorkspace | null)?.config?.settings; } catch { return undefined; }
 }
 
 export async function resetDemoTransport(): Promise<void> {

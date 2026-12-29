@@ -9,6 +9,7 @@ import { useRelativeTime } from '@/components/widgets/content/relativeTime';
 import type { KitTools } from '@/components/widgets/content/KitWidget';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { demoFetch } from '@/lib/demoTransport';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { guestAccessId } from '@/lib/terminal/machines';
@@ -99,6 +100,7 @@ export const Facts = ({ facts }: { facts: readonly [string, React.ReactNode][] }
 /** One guest at a glance, drawn as the Docker explorer draws a container: now, then what it is. Its curves are the machines widgets'. */
 export function GuestOverview({ guest, source, detail, offerAccess = false, counts = true, load = true, facts: about = true }: { /** Its processor, memory and traffic now. */ load?: boolean; /** What it is: address, system, disk, tags… */ facts?: boolean; /** How many snapshots it has: left out where they are listed. */ counts?: boolean; guest: ProxmoxGuest; source: GuestSource; detail?: ProxmoxGuestDetail; /** Where nothing else leads to the terminal access. */ offerAccess?: boolean }) {
   const { t, language } = useI18n();
+  const { hide, hideIn } = useHidden();
   const { config, user } = useConfig();
   const ago = useRelativeTime();
   const { data: saved } = useGuestReading<ProxmoxGuestBackup>(source, guest.id, { part: 'backup' });
@@ -110,7 +112,7 @@ export function GuestOverview({ guest, source, detail, offerAccess = false, coun
   const backup = saved?.backup;
   const tags = (list: readonly string[]) => list.length > 0 && <span className="ndw-pve-tags">{list.map(item => <span key={item} className="nd-port-pill">{item}</span>)}</span>;
   const facts: [string, React.ReactNode][] = [
-    [t('widgets.proxmox.fact.address'), tags(detail?.addresses ?? [])],
+    [t('widgets.proxmox.fact.address'), tags((detail?.addresses ?? []).map(hide))],
     [t('widgets.proxmox.fact.system'), os],
     [t('widgets.proxmox.fact.disk'), guest.diskBytes ? usedOf(guest.diskBytes, guest.diskTotal, language) : guest.diskTotal ? usedOf(undefined, guest.diskTotal, language).replace(/^– \/ /, '') : ''],
     [t('widgets.proxmox.fact.backup'), backup?.lastAt ? ago(backup.lastAt) : backup?.scheduled === false ? t('widgets.proxmox.unscheduled') : ''],
@@ -130,7 +132,7 @@ export function GuestOverview({ guest, source, detail, offerAccess = false, coun
         <Figure value={running ? sent.value : '–'} unit={running ? sent.unit : undefined} label={t('↑ Réseau (OUT)')} />
       </Figures>}
       {about && <Facts facts={facts} />}
-      {about && detail?.notes && <p className="ndw-pve-notes">{detail.notes}</p>}
+      {about && detail?.notes && <p className="ndw-pve-notes">{hideIn(detail.notes)}</p>}
       {editingAccess && <GuestAccessDialog integrationId={connection} guest={guest.id} name={guest.name} addresses={detail?.addresses} onClose={() => setEditingAccess(false)} />}
     </>
   );

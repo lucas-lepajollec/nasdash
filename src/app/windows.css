@@ -1,0 +1,20 @@
+/* ---------- Windows ----------
+   Whatever opens over the page: dialogs, settings, panels, menus, lists, toasts. Appearance dresses them too, for what
+   does not make them harder to read: outlines and corners (their ground stays opaque). Add a new one to both lists.
+   Loaded after the stylesheets that draw them (src/app/layout.tsx). */
+body {
+  /* The corners of the widgets, a little wider since a window is larger: 8 px as it comes, square when they are. */
+  --nd-window-radius: min(calc(var(--nd-card-radius) * 4 / 3), 20px);
+}
+body[data-design="calme"] :is(.nd-modal, .nd-modal.ndc-dialog, .nd-settings-modal, .nd-settings-modal.ndc-settings, .nd-page-library, .nd-look-panel, .nd-notif-panel, .nd-toast, .nd-tour-card, .ndw-guide, .nd-demo-dialog, .nd-page-editor-alert) { border-radius: var(--nd-window-radius); }
+:is(.nd-menu, .nd-popover, .nd-custom-select-menu, .nd-header-more-panel) { border-radius: min(var(--nd-window-radius), 12px) !important; }
+
+body[data-outlines="off"] :is(.nd-modal, .nd-settings-modal, .ndc-dialog, .nd-page-library, .nd-look-panel, .nd-notif-panel, .nd-toast, .nd-tour-card, .ndw-guide, .nd-demo-dialog, .nd-menu, .nd-popover, .nd-custom-select-menu, .nd-header-more-panel, .nd-page-editor-alert, .ndc-info-bubble, .nd-service-tooltip, .nd-demo-chip) { border-color: transparent !important; }
+
+/* Inside them, what was only a frame gets a quiet ground instead: a tile stays a tile, a button a button. */
+body[data-outlines="off"] { --nd-outline: transparent; }
+body[data-outlines="off"] :is(.ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step), .ndc-dialog-foot .nd-button--secondary, .nd-icon-pick) { background: var(--nd-fill); }
+body[data-outlines="off"] :is(.ndc-int-page .ndc-int-tile, .ndc-dialog-foot .nd-button--secondary, .nd-icon-pick):hover:not(:disabled) { background: var(--nd-fill-strong); }
+body[data-outlines="off"] .ndc-int-page .ndc-int-row + .ndc-int-row { border-top-color: var(--nd-line); }
+body[data-outlines="off"] :is(.ndc-dialog, .nd-settings-modal, .nd-look-panel, .ndw-guide) :is(.ndw-api-field, .ndc-market-results, .nd-docker-resource-targets, .ndc-int-empty) { border-color: transparent; background: var(--nd-fill); }
+body[data-outlines="off"] :is(.nd-modal-overlay, .ndw-guide) :is(.nd-search-field:not(:focus-within), .ndc-setup-step, .ndw-media-shelf-thumb, .nd-header-menu) { border-color: transparent !important; }

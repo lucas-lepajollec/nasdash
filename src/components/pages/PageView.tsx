@@ -63,6 +63,8 @@ const gridstackModule = typeof window === 'undefined' ? null : import('gridstack
 
 export interface LibraryTarget {
   pageId: string;
+  /** The family it opens on; all of them otherwise. */
+  section?: string;
 }
 
 interface PageViewProps {

@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
@@ -41,6 +42,7 @@ export default function CalmeWeather({ editMode, isVisible = true, settings = {}
       )}
     </WidgetSettingsButton>
   ) : null;
+  const { hide } = useHidden();
   const { locations, location, weather, loading, error, stale, previous, next } = useWeather(isVisible);
   const round = (value: number) => Math.round(value);
 
@@ -105,7 +107,7 @@ export default function CalmeWeather({ editMode, isVisible = true, settings = {}
 
         <div className="ndc-weather-line">
           {many && <IconButton label={t('weather.calme.previousPlace')} onClick={previous}><ChevronLeft /></IconButton>}
-          <span className="ndc-weather-place" title={location.name}>{location.name}</span>
+          <span className="ndc-weather-place" title={hide(location.name)}>{hide(location.name)}</span>
           {many && <IconButton label={t('weather.calme.nextPlace')} onClick={next}><ChevronRight /></IconButton>}
         </div>
 

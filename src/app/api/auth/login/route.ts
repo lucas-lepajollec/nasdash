@@ -1,23 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readUsers, verifyPassword, generateToken, isSecureRequest } from '@/lib/auth';
 import { RequestValidationError, readJsonObject, readString } from '@/lib/requestValidation';
+import { demoAccountCookie, demoSignIn } from '@/lib/demoAccounts';
 import { isDemoMode } from '@/lib/demoMode';
 import { clearLoginFailures, loginBlocked, recordFailedLogin } from '@/lib/loginAttempts';
 
 const MAX_LOGIN_BODY_BYTES = 8 * 1024;
 
 export async function POST(req: NextRequest) {
-  if (isDemoMode()) {
-    return NextResponse.json(
-      { error: 'La connexion est désactivée sur la démonstration publique.' },
-      { status: 403 },
-    );
-  }
-
   try {
     const body = await readJsonObject(req, MAX_LOGIN_BODY_BYTES);
     const username = readString(body, 'username', { required: true, maxLength: 64 });
     const password = readString(body, 'password', { required: true, maxLength: 1024, trim: false });
+
+    // The demo has no account to protect: its names and their password are written on the screen.
+    if (isDemoMode()) {
+      const account = demoSignIn(username!, password!);
+      if (!account) return NextResponse.json({ error: 'Nom d\'utilisateur ou mot de passe incorrect.' }, { status: 401 });
+      const response = NextResponse.json({ success: true, ...account });
+      response.cookies.set(demoAccountCookie(account.username, isSecureRequest(req)));
+      return response;
+    }
 
     if (loginBlocked(username!)) return NextResponse.json({ error: 'Trop de requêtes. Veuillez patienter.' }, { status: 429, headers: { 'Retry-After': '60' } });
     const users = readUsers();

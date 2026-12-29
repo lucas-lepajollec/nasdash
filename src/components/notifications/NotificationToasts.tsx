@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { StatusDot } from '@/components/ui/Parts';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { eventDetail, eventTitle, type NotificationEvent } from '@/lib/notifications/rules';
 import { eventTone, NotificationPanel } from './NotificationPanel';
 import { browserNotificationsOn, OPEN_NOTIFICATIONS, useNotifications } from './useNotifications';
@@ -19,6 +20,7 @@ const SHOWN = 3, STAYS = 10_000;
  */
 export function NotificationToasts() {
   const { t } = useI18n();
+  const { hideIn } = useHidden();
   const { feed } = useNotifications();
   const [cards, setCards] = useState<NotificationEvent[]>([]);
   const [panel, setPanel] = useState(false);
@@ -67,7 +69,7 @@ export function NotificationToasts() {
           <div key={event.id} className="nd-toast">
             <button type="button" className="nd-toast-open" onClick={() => { setCards([]); setPanel(true); }}>
               <StatusDot state={eventTone(event)} />
-              <span className="nd-notif-text"><span className="nd-notif-title">{eventTitle(event, t)}</span>{event.detail && <span className="nd-notif-detail">{eventDetail(event, t)}</span>}</span>
+              <span className="nd-notif-text"><span className="nd-notif-title">{eventTitle(event, t)}</span>{event.detail && <span className="nd-notif-detail">{hideIn(eventDetail(event, t))}</span>}</span>
             </button>
             <IconButton label={t('Fermer')} onClick={() => setCards(current => current.filter(item => item.id !== event.id))}><X /></IconButton>
           </div>

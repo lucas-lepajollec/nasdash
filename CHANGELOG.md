@@ -33,6 +33,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Signing in and the first-start guide look like the rest of NasDash: the dialogs' window under the time for the first, the settings' window for the second. The guide speaks the browser's language from the first screen and keeps it, and its integrations step is the page of the settings itself: everything NasDash connects to is there, with its search and its tests.
+- The guided tour is new. It opens the real screens one after the other (edit mode, the library, integrations, appearance, notifications, access, backups…) and explains them in a card that stays in the same place, on phones too. Nothing it opens is changed. Settings → Help shows it again.
+- **Hide information** (the eye) hides all of it: places (weather, VPN), public address, domains and certificates, DNS clients and requests, people (who is watching, requesting or playing, the account's name), the network map's ports, terminals, and the addresses inside notifications. It used to leave many of these in sight. It stays on after a reload.
+- Outlines and corners (Settings → Appearance) also dress what opens over the page: dialogs, settings, panels, menus, toasts. Signing in and the first-start guide wear everything Appearance decides, accent, outlines and fonts included.
+- The demo lets you sign out and in again (demo / demo, or as a viewer), manage fictional accounts and play the first start.
 - The Proxmox widgets have their own family in the widget library.
 - Logos and wallpapers are two separate libraries, in the settings and on disk. Large pictures imported before wallpapers were told apart, which nothing uses, join the wallpapers.
 - The wallpaper gallery opens on small versions of the pictures, and an uploaded picture is no longer downloaded again at every visit: the browser keeps it and asks whether it changed (signed out, it gets nothing).
@@ -48,6 +53,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - The access to a Proxmox server is tried before it is saved, and NasDash checks that the server gives exactly what was chosen (the logs alone, or the terminal too): what does not match is said in the window. A successful test says that the access still has to be saved. The logs connect again by themselves after a change, or when you come back to the page.
 - Logs that cannot be read say why in their place, instead of a message drawn over the widget. A container whose system journal does not run shows `/var/log/syslog` when it has one.
+- Longer languages and the monospaced font: choices that ran out of the theme editor, labels under figures and entries of the settings that were cut now take a second line. A few messages of Settings → Users and access were only in French.
 - Choices that jumped back for a moment: several changes made quickly in the notification settings, and any setting changed while the dashboard was reading them again. Changing the period of a machine's chart, or the tab of the Docker explorer, no longer takes the widget apart and back.
 - A category taken off its page kept its services in the overview, the ports and the notifications, with nowhere to find it. They are no longer counted nor watched; Settings → Widgets → Services lists these categories, to delete the ones no longer needed.
 - A service behind a bot check that redirects to itself (some public sites) was shown as not answering.

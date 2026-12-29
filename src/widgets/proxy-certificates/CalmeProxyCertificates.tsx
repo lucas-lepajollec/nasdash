@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick } from '@/components/widgets/content/kit';
@@ -89,6 +90,7 @@ function Certificates({ data, settings }: { data: ProxyDomainsSummary; settings:
 
 function List({ rows, limit }: { rows: CertificateRow[]; limit: number }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const timeLeft = useTimeLeft();
   const [expanded, setExpanded] = useState(false);
   const hidden = Math.max(0, rows.length - limit);
@@ -98,7 +100,7 @@ function List({ rows, limit }: { rows: CertificateRow[]; limit: number }) {
         {(expanded ? rows : rows.slice(0, limit)).map(row => (
           <li key={row.host} className={`ndw-cert-row is-${row.state}`}>
             <span className="ndw-cert-main">
-              <span className="ndw-cert-host">{row.host}</span>
+              <span className="ndw-cert-host">{hide(row.host)}</span>
               {row.issuer && <span className="ndw-media-sub">{row.issuer}</span>}
             </span>
             <span className="ndw-cert-bar" aria-hidden="true"><span style={{ width: `${Math.round(row.share * 100)}%` }} /></span>
@@ -115,6 +117,7 @@ function List({ rows, limit }: { rows: CertificateRow[]; limit: number }) {
 
 function Summary({ rows, problems, unread }: { rows: CertificateRow[]; problems: CertificateRow[]; unread: number }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const timeLeft = useTimeLeft();
   const valid = rows.length - rows.filter(row => row.state === 'expired').length;
   const radius = 26, circumference = 2 * Math.PI * radius;
@@ -134,7 +137,7 @@ function Summary({ rows, problems, unread }: { rows: CertificateRow[]; problems:
       {problems.length > 0 ? (
         <ul className="ndw-cert-problems">
           {problems.slice(0, 4).map(row => (
-            <li key={row.host} className={`is-${row.state}`}><span className="ndw-cert-host">{row.host}</span><span>{row.state === 'expired' ? t('widgets.certs.expired') : t('widgets.certs.endsIn', { time: timeLeft(row.left) })}</span></li>
+            <li key={row.host} className={`is-${row.state}`}><span className="ndw-cert-host">{hide(row.host)}</span><span>{row.state === 'expired' ? t('widgets.certs.expired') : t('widgets.certs.endsIn', { time: timeLeft(row.left) })}</span></li>
           ))}
         </ul>
       ) : <span className="ndw-kit-state"><CircleCheck size={13} aria-hidden="true" /><span className="ndw-kit-word">{t('widgets.certs.allGood', { time: timeLeft(rows[0].left) })}</span></span>}
@@ -146,6 +149,7 @@ function Summary({ rows, problems, unread }: { rows: CertificateRow[]; problems:
 /** One figure, the next certificate to end, and a strip with one segment per certificate. */
 function Tile({ rows, problems }: { rows: CertificateRow[]; problems: CertificateRow[] }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const timeLeft = useTimeLeft();
   const valid = rows.length - rows.filter(row => row.state === 'expired').length;
   const issuers = [...new Set(rows.map(row => row.issuer).filter(Boolean))];
@@ -159,13 +163,13 @@ function Tile({ rows, problems }: { rows: CertificateRow[]; problems: Certificat
             <span className="ndw-cert-figure">{valid}<small> / {rows.length}</small></span>
             <span className="ndw-media-sub">{issuers.length === 1 ? t('widgets.certs.validBy', { issuer: issuers[0]! }) : problems.length ? t('widgets.certs.toCheck') : t('widgets.certs.valid')}</span>
           </span>
-          <span className="ndw-cert-next" title={next.host}>
-            <b>{next.state === 'expired' ? t('widgets.certs.expired') : timeLeft(next.left)}</b>{next.host.split('.')[0]}
+          <span className="ndw-cert-next" title={hide(next.host)}>
+            <b>{next.state === 'expired' ? t('widgets.certs.expired') : timeLeft(next.left)}</b>{hide(next.host.split('.')[0])}
           </span>
         </div>
         <ul className="ndw-cert-strip" aria-label={t('widgets.certs.validOf', { count: valid, total: rows.length })}>
           {rows.map(row => (
-            <li key={row.host} className={`is-${row.state}`} title={row.host}>
+            <li key={row.host} className={`is-${row.state}`} title={hide(row.host)}>
               <span style={{ height: `${Math.max(row.state === 'expired' ? 0 : 12, Math.round(row.share * 100))}%` }} />
             </li>
           ))}

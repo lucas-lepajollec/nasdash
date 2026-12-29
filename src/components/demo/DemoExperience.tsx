@@ -5,7 +5,7 @@ import { resetDemoTransport } from '@/lib/demoTransport';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CircleHelp, RotateCcw } from 'lucide-react';
-import { useI18n } from '@/i18n/I18nProvider';
+import { inSameLanguage, useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { LIGHT_THEMES } from '@/lib/themes';
 import { requestProductTour } from '@/components/welcome/ProductTour';
@@ -181,6 +181,7 @@ export default function DemoExperience() {
             <nav className="nd-demo-links" aria-label={t('demo.public')}>
               <Button variant="link" href={`${LINKS.site}${language === 'en' ? '' : `/${language}`}`} target="_blank" rel="noreferrer">{t('demo.site')}</Button>
               <Button variant="link" href={`${LINKS.docs}/${language}/docs`} target="_blank" rel="noreferrer">{t('demo.docs')}</Button>
+              <Button variant="link" href={inSameLanguage('/login?setup')}>{t('demo.firstStart')}</Button>
               <Button variant="link" href={LINKS.source} target="_blank" rel="noreferrer">{t('demo.source')}</Button>
             </nav>
             <div className="nd-demo-actions">

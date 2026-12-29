@@ -6,6 +6,7 @@ import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { SpeedtestResult, SpeedtestSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
@@ -81,6 +82,7 @@ export default function CalmeSpeedtest(props: { widgetId: string; settings: Widg
 
 function Speedtest({ data, tools, settings }: { data: SpeedtestSummary; tools: KitTools; settings: WidgetSettings }) {
   const { t, locale } = useI18n();
+  const { hide } = useHidden();
   const ago = useRelativeTime();
   const latest = data.latest;
   const running = data.running || tools.busy === 'run';
@@ -139,7 +141,7 @@ function Speedtest({ data, tools, settings }: { data: SpeedtestSummary; tools: K
           <span className="ndw-media-sub">{t(chart === 'ping' ? 'widgets.speedtest.recentPing' : 'widgets.speedtest.recent', { count: history.length })}</span>
         </div>
       )}
-      {settings.server !== false && latest?.server && <span className="ndw-media-sub" title={latest.isp}>{[latest.server, latest.isp].filter(Boolean).join(' · ')}</span>}
+      {settings.server !== false && latest?.server && <span className="ndw-media-sub" title={hide(latest.isp)}>{hide([latest.server, latest.isp].filter(Boolean).join(' · '))}</span>}
     </div>
   );
 }

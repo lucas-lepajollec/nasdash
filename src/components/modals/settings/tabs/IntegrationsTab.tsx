@@ -88,8 +88,10 @@ function Connection({ logo, name, details, status, onTest, onEdit, onRemove }: {
  * machine monitoring, Docker engines, private network. Widgets and dialogs
  * link to a category of this page.
  */
-export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = false }: {
+export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = false, guide = false }: {
   targetSection?: string;
+  /** In the first-start guide: without the way to the machines, which comes later. */
+  guide?: boolean;
   /** Opens another settings tab (the machines). */
   onOpenTab: (tab: string) => void;
   showSensitive?: boolean;
@@ -190,7 +192,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
   return (
     <div className="ndc-set-page ndc-int-page">
       <SettingsSearch value={query} onChange={setQuery} label={t('settings.search.integrations')} placeholder={t('settings.search.integrationsPlaceholder')} />
-      {!searching && <section className="ndc-set-block">
+      {!searching && !guide && <section className="ndc-set-block">
         <div className="ndc-setup">
           <button type="button" className={`ndc-setup-step ${instances.length ? 'is-done' : 'is-next'}`} onClick={() => scrollTo('monitoring')}>
             <span className="ndc-setup-number" aria-hidden="true">{instances.length ? <CheckCircle2 size={15} /> : 1}</span>

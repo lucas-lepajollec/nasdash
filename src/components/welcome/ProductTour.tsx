@@ -3,154 +3,131 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '@/i18n/I18nProvider';
+import { WIDGET_CATALOG } from '@/lib/widgets/catalog';
 import '../../app/tour.css';
 import { Button } from '@/components/ui/Button';
 
 /**
- * A short tour of the dashboard's buttons: the page darkens, one button stays lit, and a bubble points at it.
- * Shown once after the first-run guide, and again from Settings → Help.
+ * The guided tour: it opens the real screens one after the other (edit mode, the library, a page of the settings)
+ * and says in a card, always in the same place, what they are for. Nothing is pointed at from afar, so nothing can
+ * be missed, and nothing it opens is changed. Shown once after the first-run guide, and again from Settings → Help.
  */
+
+/** What the dashboard shows during a step (`src/app/page.tsx` opens it). */
+export type TourPlace = { edit?: boolean; library?: string; settings?: string };
 interface TourStep {
   id: string;
-  /** `[data-tour="…"]` anchor, or a selector; none for the welcome bubble in the middle of the screen. */
-  target?: string;
-  /** The step shows a button of edit mode. */
-  edit?: boolean;
-  /** On a small screen the button sits in the menu: this step points at the menu instead. */
-  inMenu?: boolean;
+  place?: TourPlace;
+  /** `[data-tour="…"]` lit on the dashboard itself; the menu instead when it is in there (phones). */
+  light?: string | readonly string[];
 }
 
-const STEPS: readonly TourStep[] = [
+/** Add a step for what is worth showing to a newcomer: its two texts, `tour.<id>.title` and `.text`, and where it is. */
+export const TOUR_STEPS: readonly TourStep[] = [
   { id: 'welcome' },
-  { id: 'pages', target: '[data-tour="pages"]' },
-  { id: 'widget', target: '.nd-tab-view .nd-page-widget' },
-  { id: 'edit', target: '[data-tour="edit"]', inMenu: true },
-  { id: 'addWidget', target: '[data-tour="add-widget"]', edit: true },
-  { id: 'settings', target: '[data-tour="settings"]', inMenu: true },
-  { id: 'privacy', target: '[data-tour="privacy"]', inMenu: true },
+  { id: 'pages', light: 'pages' },
+  { id: 'edit', place: { edit: true }, light: ['edit', 'edit-bar'] },
+  { id: 'library', place: { edit: true, library: 'all' } },
+  { id: 'settings', light: 'settings' },
+  { id: 'integrations', place: { settings: 'integrations' } },
+  { id: 'servers', place: { edit: true, library: 'docker' } },
+  { id: 'media', place: { edit: true, library: 'media' } },
+  { id: 'look', place: { settings: 'apparence' } },
+  { id: 'notifications', place: { settings: 'notifications' } },
+  { id: 'access', place: { settings: 'security' } },
+  { id: 'backups', place: { settings: 'tasks' } },
+  { id: 'privacy', light: 'privacy' },
+  { id: 'end', place: { settings: 'help' } },
 ];
 
-const MENU = '[data-tour="menu"]';
 const SPOT_PADDING = 6;
-const GAP = 14;
-const MARGIN = 16;
 
-/** The first anchor matching the selector that is on screen (the header renders desktop and mobile variants). */
-function visible(selector: string): HTMLElement | null {
-  return Array.from(document.querySelectorAll<HTMLElement>(selector)).find(element => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
-  }) ?? null;
-}
+/** The first one on screen: the header is drawn for computers and for phones. */
+const onScreen = (name: string) => Array.from(document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)).find(element => {
+  const box = element.getBoundingClientRect();
+  return box.width > 0 && box.height > 0;
+});
 
-/** Steps for this screen: those inside the menu become one menu step on a phone; missing anchors are skipped. */
-function stepsForScreen(): TourStep[] {
-  const steps: TourStep[] = [];
-  for (const step of STEPS) {
-    if (!step.target || step.edit || visible(step.target)) steps.push(step);
-    else if (step.inMenu && visible(MENU) && !steps.some(item => item.id === 'menu')) steps.push({ id: 'menu', target: MENU });
-  }
-  return steps;
-}
-
-interface Placement { spot: DOMRect | null; top: number; left: number; arrow: number; side: 'above' | 'below' | 'none' }
-
-export function ProductTour({ onEnterEdit, onLeaveEdit, onClose }: { onEnterEdit: () => void; onLeaveEdit: () => void; onClose: () => void }) {
+export function ProductTour({ onGo, onClose }: { onGo: (place: TourPlace) => void; onClose: () => void }) {
   const { t } = useI18n();
-  const [steps] = useState(stepsForScreen);
   const [index, setIndex] = useState(0);
-  const [placement, setPlacement] = useState<Placement | null>(null);
-  const bubble = useRef<HTMLDivElement>(null);
-  const primary = useRef<HTMLButtonElement>(null);
-  const step = steps[index];
-  const editing = useRef(false);
-  const editCallbacks = useRef({ onEnterEdit, onLeaveEdit });
-  useEffect(() => { editCallbacks.current = { onEnterEdit, onLeaveEdit }; });
+  const [spots, setSpots] = useState<readonly DOMRect[]>([]);
+  const card = useRef<HTMLDivElement>(null);
+  const step = TOUR_STEPS[index], last = index === TOUR_STEPS.length - 1;
 
-  // Edit mode only for the steps that show its buttons, and never left on after the tour.
+  const go = useRef(onGo);
+  useEffect(() => { go.current = onGo; });
+  useEffect(() => { go.current(step.place ?? {}); }, [step]);
+  // Whatever the way out, the dashboard is left as it was.
   useEffect(() => {
-    if (step.edit && !editing.current) { editing.current = true; editCallbacks.current.onEnterEdit(); }
-    if (!step.edit && editing.current) { editing.current = false; editCallbacks.current.onLeaveEdit(); }
-  }, [step]);
-  useEffect(() => () => { if (editing.current) editCallbacks.current.onLeaveEdit(); }, []);
+    // The settings open next time where they were left, not where the tour was.
+    const KEY = 'nd_settings_last_tab', left = localStorage.getItem(KEY);
+    document.body.classList.add('is-touring');
+    return () => {
+      document.body.classList.remove('is-touring');
+      go.current({});
+      if (left) localStorage.setItem(KEY, left); else localStorage.removeItem(KEY);
+    };
+  }, []);
 
-  const place = useCallback(() => {
-    const box = bubble.current?.getBoundingClientRect();
-    const width = box?.width ?? 320;
-    const height = box?.height ?? 180;
-    const target = step.target ? visible(step.target) : null;
-    if (!target) {
-      setPlacement({ spot: null, top: Math.max(MARGIN, (window.innerHeight - height) / 2), left: Math.max(MARGIN, (window.innerWidth - width) / 2), arrow: 0, side: 'none' });
-      return;
-    }
-    const rect = target.getBoundingClientRect();
-    const below = rect.bottom + SPOT_PADDING + GAP + height <= window.innerHeight - MARGIN || rect.top < height + GAP + MARGIN;
-    const top = below ? rect.bottom + SPOT_PADDING + GAP : rect.top - SPOT_PADDING - GAP - height;
-    const center = rect.left + rect.width / 2;
-    const left = Math.min(Math.max(MARGIN, center - width / 2), window.innerWidth - width - MARGIN);
-    setPlacement({ spot: rect, top, left, arrow: Math.min(Math.max(18, center - left), width - 18), side: below ? 'below' : 'above' });
-  }, [step]);
-
-  // Anchors of edit mode appear a moment after it starts: look again for a short while.
+  // What is lit may be drawn a moment later, or move with the window: followed while its step lasts.
   useLayoutEffect(() => {
-    let frame = 0;
-    let tries = 0;
-    const seek = () => {
-      place();
-      if (step.target && !visible(step.target) && tries++ < 40) frame = window.requestAnimationFrame(seek);
+    if (!step.light) { setSpots([]); return; }
+    const wanted = [step.light].flat();
+    let frame = 0, before = '';
+    const follow = () => {
+      const boxes = [...new Set(wanted.flatMap(name => onScreen(name) ?? onScreen('menu') ?? []))].map(element => element.getBoundingClientRect()), now = boxes.map(box => [box.top, box.left, box.width, box.height].join()).join(';');
+      if (now !== before) { before = now; setSpots(boxes); }
+      frame = window.requestAnimationFrame(follow);
     };
-    seek();
-    window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
-    return () => { window.cancelAnimationFrame(frame); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
-  }, [place, step]);
+    follow();
+    return () => window.cancelAnimationFrame(frame);
+  }, [step]);
 
-  useEffect(() => { primary.current?.focus({ preventScroll: true }); }, [index]);
-
-  const next = useCallback(() => { if (index >= steps.length - 1) onClose(); else setIndex(index + 1); }, [index, steps.length, onClose]);
-  const back = useCallback(() => setIndex(current => Math.max(0, current - 1)), []);
+  const move = useCallback((by: number) => {
+    if (index + by >= TOUR_STEPS.length) onClose();
+    else setIndex(Math.max(0, index + by));
+  }, [index, onClose]);
   useEffect(() => {
+    const own = card.current;
+    own?.querySelector<HTMLElement>('[data-next]')?.focus({ preventScroll: true });
+    // Before the dialogs it opens: they would close on Escape, and keep the focus for themselves.
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); onClose(); }
-      else if (event.key === 'ArrowRight') { event.preventDefault(); next(); }
-      else if (event.key === 'ArrowLeft') { event.preventDefault(); back(); }
+      const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (event.key === 'Escape') onClose();
+      else if (by) move(by);
+      else if (event.key === 'Tab') {
+        const buttons = Array.from(own?.querySelectorAll<HTMLElement>('button') ?? []), at = buttons.indexOf(document.activeElement as HTMLElement);
+        buttons[(at + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length]?.focus();
+      } else if ((event.key === 'Enter' || event.key === ' ') && own?.contains(document.activeElement)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [next, back, onClose]);
+    // A dialog takes the focus as it opens: given back to the card.
+    const onFocus = (event: FocusEvent) => { if (own && event.target instanceof Node && !own.contains(event.target)) own.querySelector<HTMLElement>('[data-next]')?.focus({ preventScroll: true }); };
+    window.addEventListener('keydown', onKey, true);
+    document.addEventListener('focusin', onFocus);
+    return () => { window.removeEventListener('keydown', onKey, true); document.removeEventListener('focusin', onFocus); };
+  }, [move, onClose]);
 
-  const counted = steps.filter(item => item.target);
-  const position = counted.indexOf(step) + 1;
-  const last = index === steps.length - 1;
-  const spot = placement?.spot;
-
+  // Over what is lit at the bottom of the screen (the edit bar, the page dots).
+  const low = spots.find(spot => spot.top > window.innerHeight / 2);
+  const pad = (value: number) => value - SPOT_PADDING;
   return createPortal(
     <div className="nd-tour" role="presentation">
-      {/* Catches clicks: the page waits while the tour talks about it. */}
-      <div className="nd-tour-blocker" />
-      <div
-        className={`nd-tour-spot ${spot ? '' : 'is-hidden'}`}
-        style={spot ? { top: spot.top - SPOT_PADDING, left: spot.left - SPOT_PADDING, width: spot.width + SPOT_PADDING * 2, height: spot.height + SPOT_PADDING * 2 } : undefined}
-        aria-hidden="true"
-      />
-      <div
-        ref={bubble}
-        className={`nd-tour-bubble is-${placement?.side ?? 'none'}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="nd-tour-title"
-        aria-describedby="nd-tour-text"
-        style={{ top: placement?.top ?? -9999, left: placement?.left ?? -9999, ['--nd-tour-arrow' as string]: `${placement?.arrow ?? 0}px` }}
-      >
-        <div className="nd-tour-head">
-          <span className="nd-tour-count">{step.target ? t('tour.position', { current: position, total: counted.length }) : t('tour.eyebrow')}</span>
-          {!last && <Button variant="link" className="nd-tour-skip" onClick={onClose}>{t('tour.skip')}</Button>}
+      {/* The page waits while it is shown: a click would leave the tour behind. */}
+      <div className={`nd-tour-blocker ${step.place && !spots.length ? '' : 'is-dim'}`} />
+      {spots.map((spot, at) => <div key={at} className="nd-tour-spot" aria-hidden="true" style={{ top: pad(spot.top), left: pad(spot.left), width: spot.width + SPOT_PADDING * 2, height: spot.height + SPOT_PADDING * 2 }} />)}
+      <div ref={card} className={`nd-tour-card ${low ? 'is-raised' : ''}`} role="dialog" aria-modal="true" aria-labelledby="nd-tour-title" aria-describedby="nd-tour-text" style={low ? { bottom: window.innerHeight - low.top + 20 } : undefined}>
+        <div className="nd-tour-words" aria-live="polite">
+          <h2 id="nd-tour-title">{t(`tour.${step.id}.title`)}</h2>
+          <p id="nd-tour-text">{t(`tour.${step.id}.text`, { count: WIDGET_CATALOG.filter(entry => !entry.internal).length, done: t('pages.editor.done') })}</p>
         </div>
-        <h2 id="nd-tour-title" className="nd-tour-title">{t(`tour.${step.id}.title`)}</h2>
-        <p id="nd-tour-text" className="nd-tour-text">{t(`tour.${step.id}.text`, { done: t('pages.editor.done') })}</p>
-        <div className="nd-tour-actions">
-          {index > 0 && <Button onClick={back}>{t('tour.back')}</Button>}
-          <Button variant="primary" ref={primary} onClick={next}>{index === 0 ? t('tour.start') : last ? t('tour.done') : t('tour.next')}</Button>
+        <div className="nd-tour-foot">
+          <span className="nd-tour-progress" role="img" aria-label={t('tour.position', { current: index + 1, total: TOUR_STEPS.length })}>{TOUR_STEPS.map((item, at) => <i key={item.id} className={at <= index ? 'is-on' : ''} />)}</span>
+          {!last && <Button variant="link" onClick={onClose}>{t('tour.skip')}</Button>}
+          {index > 0 && <Button onClick={() => move(-1)}>{t('tour.back')}</Button>}
+          <Button variant="primary" data-next onClick={() => move(1)}>{t(index === 0 ? 'tour.start' : last ? 'tour.done' : 'tour.next')}</Button>
         </div>
       </div>
     </div>,

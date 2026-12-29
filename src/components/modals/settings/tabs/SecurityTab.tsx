@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useConfig } from '@/hooks/useConfig';
+import { demoFetch } from '@/lib/demoTransport';
 import { User, Plus, Trash2, Eye, EyeOff, Pencil, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { permissionSelection, savedPermissions } from '@/lib/permissions';
@@ -61,7 +62,7 @@ export function SecurityTab() {
   const fetchUsers = async () => {
     try {
       setLoadingUsers(true);
-      const res = await fetch('/api/auth/users');
+      const res = await demoFetch('/api/auth/users');
       if (res.ok) {
         const data = await res.json();
         setUsers(data);
@@ -85,9 +86,9 @@ export function SecurityTab() {
       setActionSuccess(null);
       setActionError(null);
       if (!await updateConfig({ securityMode: mode })) throw new Error(t('Impossible d’enregistrer la configuration.'));
-      setActionSuccess(`Mode de sécurité mis à jour : ${mode === 'private' ? 'Privé strict' : 'Public'}`);
+      setActionSuccess(t('security.modeSaved', { mode: t(mode === 'private' ? 'settings.calme.private' : 'settings.calme.public') }));
     } catch (error: unknown) {
-      setActionError(getErrorMessage(error, 'Erreur lors du changement de mode.'));
+      setActionError(getErrorMessage(error, 'security.failed'));
     }
   };
 
@@ -102,10 +103,10 @@ export function SecurityTab() {
         window.location.assign('/');
       } else {
         const data = await res.json();
-        throw new Error(data.error || 'Erreur lors du basculement');
+        throw new Error(data.error || 'security.failed');
       }
     } catch (error: unknown) {
-      setActionError(getErrorMessage(error, 'Erreur de basculement.'));
+      setActionError(getErrorMessage(error, 'security.failed'));
     }
   };
 
@@ -117,7 +118,7 @@ export function SecurityTab() {
       && currentUser?.username.toLowerCase() === username.toLowerCase();
     
     if (!username || (!password && !isEdit)) {
-      setActionError('Le nom d\'utilisateur et le mot de passe sont obligatoires.');
+      setActionError(t('security.required'));
       return;
     }
 
@@ -126,7 +127,7 @@ export function SecurityTab() {
     setAddingUser(true);
 
     try {
-      const res = await fetch('/api/auth/users', {
+      const res = await demoFetch('/api/auth/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -142,7 +143,7 @@ export function SecurityTab() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Erreur lors de la configuration de l\'utilisateur');
+        throw new Error(data.error || 'security.failed');
       }
 
       if (changesCurrentPassword) {
@@ -150,7 +151,7 @@ export function SecurityTab() {
         return;
       }
 
-      setActionSuccess(`Utilisateur ${username} enregistré avec succès.`);
+      setActionSuccess(t('security.userSaved', { name: username }));
       setUsername('');
       setPassword('');
       setRole('viewer');
@@ -159,7 +160,7 @@ export function SecurityTab() {
       setEditorOpen(false);
       fetchUsers();
     } catch (error: unknown) {
-      setActionError(getErrorMessage(error, 'Une erreur est survenue.'));
+      setActionError(getErrorMessage(error, 'security.failed'));
     } finally {
       setAddingUser(false);
     }
@@ -174,24 +175,24 @@ export function SecurityTab() {
     setActionSuccess(null);
 
     try {
-      const res = await fetch(`/api/auth/users?username=${encodeURIComponent(userToDelete)}`, {
+      const res = await demoFetch(`/api/auth/users?username=${encodeURIComponent(userToDelete)}`, {
         method: 'DELETE'
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Erreur lors de la suppression');
+        throw new Error(data.error || 'security.failed');
       }
 
-      setActionSuccess(`Utilisateur ${userToDelete} supprimé.`);
+      setActionSuccess(t('security.userDeleted', { name: userToDelete }));
       fetchUsers();
     } catch (error: unknown) {
-      setActionError(getErrorMessage(error, 'Une erreur est survenue.'));
+      setActionError(getErrorMessage(error, 'security.failed'));
     }
   };
 
-  const isDefaultAccount = username.toLowerCase() === 'admin' || username.toLowerCase() === 'viewer';
+  const isDefaultAccount = ['admin', 'viewer', ...(demoMode ? ['demo'] : [])].includes(username.toLowerCase());
 
   const resetForm = () => {
     setUsername(''); setPassword(''); setRole('viewer'); setSelectedTabs([]); setSelectedWidgets([]);
@@ -222,19 +223,19 @@ export function SecurityTab() {
       </section>
 
       {(actionError || actionSuccess) && (
-        <div role="status" className={`ndc-set-note ${actionError ? 'is-error' : 'is-ok'}`}>{actionError || actionSuccess}</div>
+        <div role="status" className={`ndc-set-note ${actionError ? 'is-error' : 'is-ok'}`}>{actionError ? t(actionError) : actionSuccess}</div>
       )}
 
       <section className="ndc-set-block">
         <CalmeHeading
-          info={demoMode ? t("Une installation NasDash complète permet de créer des administrateurs et observateurs, puis de limiter leurs onglets et widgets. La création de comptes, les mots de passe, la suppression et le test d&apos;une session viewer sont désactivés ici afin de ne jamais recueillir de véritables identifiants.") : undefined}
-          action={!demoMode && !editorOpen && (
+          info={demoMode ? t('security.demoUsers') : undefined}
+          action={!editorOpen && (
             <Button variant="link" onClick={() => { resetForm(); setEditorOpen(true); }}><Plus />{t('settings.calme.addUser')}</Button>
           )}
         >{t('settings.calme.users')}</CalmeHeading>
-        {!demoMode && (loadingUsers ? <div className="ndc-set-empty">{t("Chargement…")}</div> : users.map(u => {
+        {(loadingUsers ? <div className="ndc-set-empty">{t("Chargement…")}</div> : users.map(u => {
           const isCurrent = currentUser?.username.toLowerCase() === u.username.toLowerCase();
-          const isSystemUser = u.username.toLowerCase() === 'admin' || u.username.toLowerCase() === 'viewer';
+          const isSystemUser = ['admin', 'viewer', ...(demoMode ? ['demo'] : [])].includes(u.username.toLowerCase());
           return (
             <div key={u.username} className="ndc-lib-row ndc-lib-row--actions">
               <span className="ndc-lib-icon"><User size={15} /></span>
@@ -258,13 +259,13 @@ export function SecurityTab() {
         }))}
       </section>
 
-      {!demoMode && editorOpen && (
+      {editorOpen && (
         <form className="ndc-set-block" onSubmit={async event => { await handleAddUser(event); }}>
           <CalmeHeading action={<IconButton label={t("Annuler")} size="m" onClick={() => { resetForm(); setEditorOpen(false); }}><X /></IconButton>}>
             {editing ? t('security.editAccess', { name: username }).replace(/^[^\p{L}]+/u, '') : t('settings.calme.newUser')}
           </CalmeHeading>
           <CalmeRow label={t("Nom d'utilisateur")}>
-            <input id="security-username" aria-label={t("Nom d'utilisateur")} type="text" className="nd-input" style={{ width: 240 }} value={username} disabled={isDefaultAccount} onChange={e => setUsername(e.target.value)} placeholder={t("Ex: lucas")} />
+            <input id="security-username" aria-label={t("Nom d'utilisateur")} type="text" className="nd-input" style={{ width: 240 }} value={username} disabled={isDefaultAccount} onChange={e => setUsername(e.target.value)} placeholder={t('security.usernameExample')} />
           </CalmeRow>
           <CalmeRow label={t("Mot de passe")} info={isDefaultAccount || editing ? t("Laisser vide si inchangé") : undefined}>
             <span className="ndc-password" style={{ width: 240 }}>

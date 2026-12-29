@@ -47,9 +47,9 @@ export function PageEditorBar({ onAddWidget }: { onAddWidget: () => void }) {
 
   return (
     <>
-      <div className="nd-page-editor-bar" role="toolbar" aria-label={t('pages.editor.toolbar')}>
+      <div className="nd-page-editor-bar" data-tour="edit-bar" role="toolbar" aria-label={t('pages.editor.toolbar')}>
         <div className="nd-page-editor-group">
-          <Button variant="quiet" className="nd-page-editor-add" data-tour="add-widget" onClick={onAddWidget} disabled={saving} title={t('pages.editor.addWidget')} aria-label={t('pages.editor.addWidget')}><Plus /><span className="nd-page-editor-label">{t('pages.editor.addWidget')}</span></Button>
+          <Button variant="quiet" className="nd-page-editor-add" onClick={onAddWidget} disabled={saving} title={t('pages.editor.addWidget')} aria-label={t('pages.editor.addWidget')}><Plus /><span className="nd-page-editor-label">{t('pages.editor.addWidget')}</span></Button>
           <Button variant="quiet" className="nd-page-editor-look" onClick={() => setPickedWidgets(looking ? null : [])} aria-pressed={looking} disabled={saving} title={t('pages.look.title')} aria-label={t('pages.look.title')}><Palette /><span className="nd-page-editor-label">{t('settings.calme.appearance')}</span></Button>
         </div>
         <div className="nd-page-editor-group">

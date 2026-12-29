@@ -6,6 +6,7 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import { CUSTOM_API_TYPES, type CustomApiDisplay, type CustomApiField, type CustomApiResponse, type CustomApiValue } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { useAuth } from '@/providers/AuthProvider';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
 import { RingGauge } from '@/components/charts/Gauges';
@@ -175,6 +176,7 @@ function linkOf(value: CustomApiValue): { href: string; label: string } | undefi
 
 /** A formatted value, its unit set smaller, coloured by its thresholds; long text and addresses never overflow. */
 function Value({ field, value, format, compact }: { field: CustomApiField; value: CustomApiValue; format: ReturnType<typeof useFormat>; compact?: boolean }) {
+  const { hide, hideIn } = useHidden();
   const shown = format(field, value);
   const tone = toneOf(field, value);
   const link = linkOf(value);
@@ -182,11 +184,11 @@ function Value({ field, value, format, compact }: { field: CustomApiField; value
   const text = !link && typeof value === 'string' && !/^-?[\d.,]+$/.test(shown.text) && shown.text.length > 10;
   const className = `ndw-api-value ${compact ? 'is-compact' : ''} ${text ? 'is-text' : ''} ${link ? 'is-link' : ''} ${tone ? `is-${tone}` : ''}`;
   if (link) {
-    return <a className={className} href={link.href} target="_blank" rel="noopener noreferrer" title={link.href}><span className="ndw-api-link-text">{link.label}</span><ExternalLink size={11} aria-hidden="true" /></a>;
+    return <a className={className} href={link.href} target="_blank" rel="noopener noreferrer" title={hide(link.href)}><span className="ndw-api-link-text">{hide(link.label)}</span><ExternalLink size={11} aria-hidden="true" /></a>;
   }
   return (
-    <span className={className} title={value === null ? undefined : String(value)}>
-      {shown.text}{shown.unit && <span className="ndw-api-unit">{shown.unit}</span>}
+    <span className={className} title={value === null ? undefined : hideIn(String(value))}>
+      {hideIn(shown.text)}{shown.unit && <span className="ndw-api-unit">{shown.unit}</span>}
     </span>
   );
 }
