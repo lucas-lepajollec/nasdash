@@ -18,6 +18,8 @@ interface DemoSessionState {
   removedContainers: Set<string>;
   removedImages: Set<string>;
   removedVolumes: Set<string>;
+  /** What the visitor asked of the fictional virtual machines (integrations/proxmox/demo.ts). */
+  guestActions?: Map<string, unknown>;
   expiresAt: number;
 }
 
@@ -179,6 +181,13 @@ export function removeDemoVolume(name: string): void {
 
 export function isDemoVolumeRemoved(name: string): boolean {
   return currentSession()?.removedVolumes.has(name) || false;
+}
+
+/** The visitor's own actions on virtual machines: nobody else sees them. */
+export function demoGuestActions<T>(): Map<string, T> {
+  const session = currentSession();
+  if (!session) return new Map();
+  return (session.guestActions ??= new Map()) as Map<string, T>;
 }
 
 export function normalizeDemoContainerId(id: string): string {

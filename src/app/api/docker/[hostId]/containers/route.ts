@@ -15,7 +15,7 @@ import {
 } from '@/lib/dockerClient';
 import { isDemoMode } from '@/lib/demoMode';
 import { getDemoContainerState, isDemoContainerRemoved, withDemoSession } from '@/lib/demoSession';
-import { DEMO_DOCKER_SERVICES, demoContainerStatus } from '@/lib/demoDockerFixtures';
+import { demoServicesOf, demoContainerStatus, demoStackOf } from '@/lib/demoDockerFixtures';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,7 +78,7 @@ async function handleGET(
     // Return mock data for demo/mock hosts
     const isMockMode = isDemoMode();
     if (isMockMode) {
-      const mockContainers = DEMO_DOCKER_SERVICES.map((service, index) => {
+      const mockContainers = demoServicesOf(hostId).map((service, index) => {
         const state = getDemoContainerState(service.id, service.defaultState);
         return {
           id: service.id,
@@ -92,7 +92,7 @@ async function handleGET(
           ports: service.ports,
           mounts: service.mounts,
           labels: {
-            'com.docker.compose.project': 'nasdash-demo',
+            'com.docker.compose.project': demoStackOf(service.name),
             'com.docker.compose.service': service.name,
             'io.nasdash.demo.service-id': service.serviceId,
           },

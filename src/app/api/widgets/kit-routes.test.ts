@@ -68,6 +68,20 @@ describe('integration kit route', () => {
     expect(response.status).toBe(200);
     expect(json.mock.calls.map(([, path, options]) => [path, options?.method])).toEqual([['/api/v1/speedtests/run', 'POST'], ['/api/v1/results?sort=-created_at', undefined]]);
   });
+  it('reads the connection chosen on the page, for a widget of a family that chooses there and has none of its own', async () => {
+    state.demo = true; state.admin = false;
+    state.instances.push(instance('proxmox-1', 'proxmox'), instance('proxmox-2', 'proxmox'));
+    const asked = async (widget: string, connection: string) => { const response = await GET(new NextRequest(`${get(widget).url}&connection=${connection}`)); return response.ok ? (await response.json()) : response.status; };
+    state.settings = {};
+    expect(await asked('proxmox-guests', 'proxmox-2')).toMatchObject({ connection: 'proxmox-2', nodes: [{ id: 'atlas' }] });
+    // Never a connection of another kind, nor another one than the widget's own.
+    expect(await asked('proxmox-guests', 'dns-one')).toBe(404);
+    state.settings = { integrationId: 'proxmox-1' };
+    expect(await asked('proxmox-guests', 'proxmox-2')).toMatchObject({ connection: 'proxmox-1', name: 'Fictional proxmox-1' });
+    // Other families have no such choice.
+    state.settings = { integrationId: 'speed-one' };
+    expect(await asked('speedtest', 'speed-two')).toMatchObject({ name: 'Fictional speed-one' });
+  });
   it('answers fictional data in the public demo, without any request', async () => {
     state.demo = true; state.admin = true;
     state.settings = { integrationId: 'syncthing-abc123' };

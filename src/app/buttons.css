@@ -98,8 +98,14 @@ body[data-soft-edges="on"] .nd-icon-button--surface { box-shadow: 0 0 calc(var(-
 /* ---------- A menu of actions (src/components/ui/Menu.tsx) ---------- */
 .nd-menu { position: fixed; z-index: 100001; box-sizing: border-box; display: flex; flex-direction: column; min-width: 160px; max-height: calc(100vh - 16px); padding: 4px; overflow-y: auto; border: 1px solid var(--nd-card-border); border-radius: var(--nd-ui-radius); background: var(--nd-bg-surface, var(--nd-bg)); box-shadow: 0 12px 32px rgb(0 0 0 / 0.32); }
 .nd-menu-title { padding: 6px 10px 4px; }
-.nd-menu-item { padding: 7px 10px; border: none; border-radius: 6px; background: transparent; color: var(--nd-text-muted); font: var(--nd-type-note); text-align: start; cursor: pointer; }
+.nd-menu-item { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border: none; border-radius: 6px; background: transparent; color: var(--nd-text-muted); font: var(--nd-type-note); text-align: start; cursor: pointer; }
+.nd-menu-item > svg { flex-shrink: 0; width: 14px; height: 14px; }
 .nd-menu-item:is(:hover, :focus-visible) { background: var(--nd-subcard-bg); color: var(--nd-text); outline: none; }
+
+/* ---------- A few choices opened by a button (src/components/ui/Popover.tsx) ---------- */
+.nd-popover { position: fixed; z-index: 100001; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; width: min(330px, calc(100vw - 16px)); max-height: calc(100vh - 16px); padding: 12px; overflow-y: auto; border: 1px solid var(--nd-card-border); border-radius: var(--nd-ui-radius); background: var(--nd-bg-surface, var(--nd-bg)); box-shadow: 0 12px 32px rgb(0 0 0 / 0.32); outline: none; }
+.nd-popover .ndc-set-row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 0; border: 0; }
+.nd-popover-foot { display: flex; justify-content: flex-end; gap: 6px; padding-top: 4px; }
 
 /* ---------- In a field: clear it, show what is typed ---------- */
 .nd-field-end { position: absolute; z-index: 1; top: 50%; right: 5px; transform: translateY(-50%); }

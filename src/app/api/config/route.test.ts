@@ -13,7 +13,7 @@ vi.mock('@/lib/config', () => ({
 
 import { checkAdmin } from '@/lib/auth';
 import { readConfig, writeConfig, writeServices } from '@/lib/config';
-import { PUT } from './route';
+import { DELETE, PUT } from './route';
 import type { DockerHost } from '@/lib/types';
 import { buildConfigForPrincipal } from '@/lib/configAccess';
 
@@ -335,5 +335,56 @@ describe('a machine’s terminal access', () => {
     expect(saved()).toBeUndefined();
     await put({ type: 'reorderDevices', devices: [{ id: 'nas', name: 'NAS', host: '', icon: '🖥️', ssh: { address: '10.0.0.9', username: 'root', hostKey: trusted } }] });
     expect(saved()).toEqual({ address: '192.168.1.20', username: 'admin', hostKey: trusted });
+  });
+});
+
+describe('the terminal access of a Proxmox guest', () => {
+  const trusted = `SHA256:${'A'.repeat(43)}`;
+  const saved = () => mockedWriteConfig.mock.calls.at(-1)![0].guestAccess;
+  const put = (body: object) => PUT(new Request('http://localhost/api/config', { method: 'PUT', body: JSON.stringify({ type: 'guestAccess', integrationId: 'pve', guest: 'lxc.101', ...body }) }) as never);
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mockedCheckAdmin.mockReturnValue(null);
+    mockedWriteConfig.mockReturnValue(true);
+    mockedReadConfig.mockImplementation(() => ({
+      version: 1, categories: [], settings: { title: 'NasDash' },
+      integrations: [{ id: 'pve', type: 'proxmox', name: 'Lab', settings: {} }],
+      guestAccess: [{ id: 'pve:lxc.101', integrationId: 'pve', guest: 'lxc.101', name: 'web', ssh: { address: '192.168.1.20', username: 'root', hostKey: trusted } }],
+    }) as never);
+  });
+
+  it('adds one, edits it with the rules of a machine, and removes it', async () => {
+    expect((await put({ guest: 'qemu.100', name: 'db', ssh: { address: '192.168.1.30', port: 22, username: 'debian' } })).status).toBe(200);
+    expect(saved()).toHaveLength(2);
+    expect(saved()![1]).toEqual({ id: 'pve:qemu.100', integrationId: 'pve', guest: 'qemu.100', name: 'db', ssh: { address: '192.168.1.30', username: 'debian' } });
+    await put({ ssh: { address: '192.168.1.20', username: 'admin' } });
+    expect(saved()).toEqual([{ id: 'pve:lxc.101', integrationId: 'pve', guest: 'lxc.101', name: 'web', ssh: { address: '192.168.1.20', username: 'admin', hostKey: trusted } }]);
+    await put({ ssh: { address: '192.168.1.21', username: 'root', hostKey: trusted } });
+    expect(saved()![0].ssh).toEqual({ address: '192.168.1.21', username: 'root' });
+    await put({ guest: 'node.pve-1', name: 'pve-1', ssh: { address: '192.168.1.5', username: 'root' } });
+    expect(saved()![1]).toMatchObject({ id: 'pve:node.pve-1', guest: 'node.pve-1' });
+    await put({ ssh: null });
+    expect(saved()).toEqual([]);
+  });
+
+  it('keeps an access to the logs alone, and protects a machine against accidents', async () => {
+    await put({ guest: 'node.pve', name: 'pve', ssh: { address: '192.168.1.5', username: 'root', only: 'logs' } });
+    expect(saved()![1].ssh).toEqual({ address: '192.168.1.5', username: 'root', only: 'logs' });
+    expect((await put({ guest: 'node.pve', ssh: { address: '192.168.1.5', username: 'root', only: 'more' } })).status).toBe(400);
+    const protect = (body: object) => PUT(new Request('http://localhost/api/config', { method: 'PUT', body: JSON.stringify({ type: 'guestProtection', integrationId: 'pve', guest: 'lxc.101', on: true, ...body }) }) as never);
+    expect((await protect({})).status).toBe(200);
+    expect(mockedWriteConfig.mock.calls.at(-1)![0].integrations![0].settings.protected).toBe('lxc.101');
+    for (const body of [{ guest: 'node.pve' }, { guest: 'lxc.1,lxc.2' }, { on: 'yes' }]) expect((await protect(body)).status).toBe(400);
+    expect((await protect({ integrationId: 'other' })).status).toBe(404);
+  });
+
+  it('refuses an unknown connection or guest, and goes with its connection', async () => {
+    expect((await put({ integrationId: 'other', ssh: null })).status).toBe(404);
+    expect((await put({ guest: '../lxc.101', ssh: null })).status).toBe(400);
+    expect((await put({})).status).toBe(400);
+    expect(mockedWriteConfig).not.toHaveBeenCalled();
+    await DELETE(new Request('http://localhost/api/config?type=integration&id=pve', { method: 'DELETE' }) as never);
+    expect(saved()).toEqual([]);
   });
 });

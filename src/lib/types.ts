@@ -98,6 +98,23 @@ export interface DeviceSsh {
   username: string;
   /** The machine's host key fingerprint (`SHA256:…`), trusted on the first connection. */
   hostKey?: string;
+  /** A Proxmox server that lets NasDash read logs only: no shell is ever opened with it. */
+  only?: 'logs';
+}
+
+/**
+ * SSH access to one virtual machine or container of a Proxmox connection,
+ * for the terminal and the system logs. Same rules as a machine's own `ssh`.
+ */
+export interface GuestAccess {
+  /** `<integrationId>:<guest>`: what the terminal routes call this machine. */
+  id: string;
+  integrationId: string;
+  /** Proxmox's guest, `qemu.100` or `lxc.101`; or one of its servers, `node.pve`, which then opens all its guests. */
+  guest: string;
+  /** Its name when it was saved, for the terminal's list. */
+  name: string;
+  ssh: DeviceSsh;
 }
 
 // ==================== DOCKER ====================
@@ -260,8 +277,12 @@ export interface DashboardConfig {
   version: number;
   /** Runtime-only flag exposed by the API; never persisted in config.json. */
   demoMode?: boolean;
+  /** Demo only: what the bundled dashboard holds. A browser's copy of an older one is dropped (demoTransport.ts). */
+  demoRevision?: string;
   categories: Category[];
   devices?: Device[];
+  /** Terminal access to Proxmox's virtual machines and containers. */
+  guestAccess?: GuestAccess[];
   dockerHosts?: DockerHost[];
   dockerActions?: DockerActionConfig[];
   appearanceProfiles?: AppearanceProfile[];
@@ -292,6 +313,8 @@ export interface DashboardConfig {
       align?: 'start' | 'center' | 'end';
       groups?: { id: string; name: string; pages: string[] }[];
     };
+    /** Settings shared by the buttons of every page (src/lib/pages/buttons.ts). */
+    pageButtons?: { style?: 'separate' | 'bar' | 'menu'; eye?: boolean; bell?: boolean; name?: boolean };
     showPingDetails?: boolean;
     /** Latency graph: show average, range, jitter and quality (off by default). */
     networkGraphStats?: boolean;
@@ -302,6 +325,8 @@ export interface DashboardConfig {
     dockPosition?: 'left' | 'right';
 
     theme?: string;
+    /** Themes made by the user; `theme` and `mobileTheme` name one by its id. */
+    customThemes?: import('./customThemes').CustomTheme[];
     /** Accent colour (#rrggbb) replacing the theme's; empty = the theme's own. */
     accentColor?: string;
     /** How far the accent goes: only the essential, the settings too (default), or everywhere. */

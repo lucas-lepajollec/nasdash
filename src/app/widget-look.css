@@ -1,0 +1,122 @@
+/*
+ * A widget's own look (src/lib/pages/look.ts): its variables are set on its
+ * element, and what the body works out from them is worked out again here.
+ * Loaded after the other stylesheets: a widget's choice wins over Appearance.
+ */
+.nd-page-widget[data-look] {
+  --ndc-surface: var(--nd-card-bg);
+  --ndc-surface-line: var(--nd-card-border);
+  --ndc-well: color-mix(in srgb, #000 28%, var(--ndc-surface));
+  --ndc-terminal-dark: color-mix(in srgb, #000 50%, var(--ndc-surface));
+  --nd-field-radius: min(var(--nd-card-radius), 18px);
+  --nd-nested-radius: max(2px, calc(var(--nd-card-radius) - 4px));
+  --nd-content-radius: max(4px, calc(var(--nd-card-radius) - 10px));
+  --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px));
+  --nd-cover-radius: max(4px, min(var(--nd-content-radius), 10px));
+}
+body.light .nd-page-widget[data-look] { --ndc-well: color-mix(in srgb, #000 5%, var(--ndc-surface)); --ndc-terminal-dark: color-mix(in srgb, #000 7%, var(--ndc-surface)); }
+
+/* ---------- Accent ---------- */
+.nd-page-widget[data-look-accent] { --nd-on-accent: hsl(222 40% 8%); --nd-progress-fill: var(--nd-accent); --nd-current: var(--nd-accent); --nd-on-current: var(--nd-on-accent); }
+@supports (color: oklch(from red l c h)) {
+  .nd-page-widget[data-look-accent] { --nd-on-accent: oklch(from var(--nd-accent) clamp(0.18, (0.61 - l) * 1000, 1) 0 0); }
+}
+body[data-accent="strong"] .nd-page-widget[data-look-accent] { --nd-chosen: var(--nd-accent); --nd-on-chosen: var(--nd-on-accent); --nd-focus: var(--nd-accent); --nd-play: var(--nd-accent); --nd-on-play: var(--nd-on-accent); }
+
+/* ---------- Blur ---------- */
+body[data-design="calme"] .nd-page-widget[data-look-blur="on"] { --nd-card-border: rgb(255 255 255 / 0.08); --nd-card-hover-border: rgb(255 255 255 / 0.16); }
+body[data-design="calme"].light .nd-page-widget[data-look-blur="on"] { --nd-card-border: rgb(255 255 255 / 0.6); --nd-card-hover-border: rgb(15 23 42 / 0.16); }
+body[data-design="calme"] .nd-page-widget[data-look-blur="on"] :is(.ndc-box:not(:has(> .ndw-terminal)), .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-icon-button--surface, .nd-tabs--surface, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu),
+body[data-design="calme"] .nd-page-widget[data-look-blur="on"] .nd-sidebar-card:not(.nd-sidebar-card .nd-sidebar-card)::before {
+  -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
+  backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%) !important;
+}
+/* The terminal's blur sits on a layer behind it, as in design-calme.css. */
+body[data-design="calme"] .nd-page-widget[data-look-blur="on"] .ndc-box:has(> .ndw-terminal) { position: relative; isolation: isolate; background: transparent !important; }
+body[data-design="calme"] .nd-page-widget[data-look-blur="on"] .ndc-box:has(> .ndw-terminal)::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none; border-radius: inherit; background: var(--ndc-surface);
+  -webkit-backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%); backdrop-filter: blur(var(--nd-surface-blur)) saturate(160%);
+}
+body[data-design="calme"] .nd-page-widget[data-look-blur="off"] :is(.ndc-box, .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-icon-button--surface, .nd-tabs--surface, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu),
+body[data-design="calme"] .nd-page-widget[data-look-blur="off"] :is(.ndc-box, .nd-sidebar-card:not(.nd-sidebar-card .nd-sidebar-card))::before {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ---------- Outline ---------- */
+body[data-design="calme"] .nd-page-widget[data-look-outline="on"] :is(.ndc-box, .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-icon-button--surface, .nd-tabs--surface, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu),
+body[data-design="calme"] .nd-page-widget[data-look-outline="on"] .nd-sidebar-card:not(.nd-sidebar-card .nd-sidebar-card)::before {
+  border-color: var(--ndc-surface-line, var(--nd-card-border)) !important;
+}
+/* Asked for, it must be seen: a little firmer than the general one. */
+.nd-page-widget[data-look-outline="on"] { --ndc-surface-line: var(--nd-card-hover-border); }
+body[data-design="calme"] .nd-page-widget[data-look-outline="off"] :is(.ndc-box, .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-icon-button--surface, .nd-tabs--surface, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu),
+body[data-design="calme"] .nd-page-widget[data-look-outline="off"] .nd-sidebar-card:not(.nd-sidebar-card .nd-sidebar-card)::before {
+  border-color: transparent !important;
+}
+
+/* ---------- Soft edges: outermost surfaces only ---------- */
+body[data-design="calme"] .nd-page-widget[data-look-soft="on"] :is(.ndc-box, .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas):not(:is(.ndc-box, .nd-card, .nd-docker-detail, .nd-topology-canvas, .nd-terminal) *),
+body[data-design="calme"] .nd-page-widget[data-look-soft="on"] .nd-sidebar-card:not(.nd-sidebar-card .nd-sidebar-card)::before {
+  border-color: transparent !important;
+  box-shadow: 0 0 var(--nd-soft-edge) calc(var(--nd-soft-edge) * 0.45) var(--ndc-surface) !important;
+}
+body[data-design="calme"] .nd-page-widget[data-look-soft="on"] :is(.nd-icon-button--surface, .nd-tabs--surface, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu) {
+  border-color: transparent !important;
+  box-shadow: 0 0 calc(var(--nd-soft-edge) * 0.5) calc(var(--nd-soft-edge) * 0.2) var(--ndc-surface) !important;
+}
+body[data-design="calme"] .nd-page-widget[data-look-soft="off"] :is(.ndc-box, .nd-card, .nd-docker-detail, .nd-terminal, .nd-topology-canvas, .nd-icon-button--surface, .nd-tabs--surface, .nd-search input, .nd-hw-user, .nd-hw-menu--segmented .nd-header-menu):not(:is(.ndc-box, .nd-card, .nd-docker-detail, .nd-topology-canvas, .nd-terminal) *),
+body[data-design="calme"] .nd-page-widget[data-look-soft="off"] .nd-sidebar-card:not(.nd-sidebar-card .nd-sidebar-card)::before {
+  box-shadow: none !important;
+}
+
+/* ---------- Choosing the widgets to dress (edit mode) ---------- */
+.nd-look-pick { position: absolute; inset: -4px; z-index: 320; padding: 0; border: 0; border-radius: calc(var(--nd-card-radius) + 4px); background: transparent; outline: 1px solid color-mix(in srgb, var(--nd-text) 22%, transparent); outline-offset: -1px; cursor: pointer; transition: outline-color 0.15s ease, background 0.15s ease; }
+.nd-look-pick:hover { background: color-mix(in srgb, var(--nd-text) 5%, transparent); outline-color: color-mix(in srgb, var(--nd-text) 45%, transparent); }
+/* The dashboard's own accent, whatever this widget's. */
+.nd-look-pick[aria-pressed="true"], .nd-look-pick[aria-pressed="true"]:hover { outline: 2px solid var(--nd-look-ring); outline-offset: -2px; }
+.nd-look-pick:focus-visible { background: color-mix(in srgb, var(--nd-look-ring) 12%, transparent); }
+.nd-look-tick { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--nd-bg) 70%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nd-text) 40%, transparent); color: transparent; }
+.nd-look-tick > svg { width: 12px; height: 12px; }
+.nd-look-pick:not([aria-pressed="true"], :hover, :focus-visible) > .nd-look-tick { opacity: 0; }
+.nd-look-pick[aria-pressed="true"] > .nd-look-tick { background: var(--nd-look-ring); box-shadow: none; color: var(--nd-look-ring-text); }
+/* It has a look of its own: a dashed frame, and in its corner the way back (the tick then sits beside it). */
+.nd-look-pick.is-own:not([aria-pressed="true"]) { outline: 1.5px dashed color-mix(in srgb, var(--nd-look-ring) 75%, transparent); }
+.nd-look-pick.is-own > .nd-look-tick { right: 38px; }
+.nd-look-reset { position: absolute; top: 1px; right: 2px; z-index: 321; }
+.nd-look-reset > .nd-icon-button { --side: 26px; border-radius: 50%; background: var(--nd-bg-surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--nd-text) 16%, transparent); color: var(--nd-text); }
+.nd-look-own { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.nd-look-own > li { display: flex; align-items: center; gap: 8px; }
+.nd-look-own .nd-button { flex: 1; min-width: 0; justify-content: flex-start; margin-left: -10px; padding: 0 10px; }
+.nd-look-own .nd-button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body { --nd-look-ring: var(--nd-accent); --nd-look-ring-text: var(--nd-on-accent); }
+.nd-page-grid--looking .nd-page-widget-actions { display: none !important; }
+.nd-page-grid--looking :is(.ndc-title-eye, .lucide-grip-vertical) { visibility: hidden; }
+/* The panel: beside the page on a computer, a sheet at the bottom on phones. Moved by its title. */
+.nd-look-panel { position: fixed; top: 76px; right: 20px; z-index: 10040; display: flex; flex-direction: column; box-sizing: border-box; width: 300px; max-height: calc(100svh - 170px); border: 1px solid var(--nd-card-hover-border); border-radius: 12px; background: var(--nd-bg-surface); box-shadow: 0 24px 64px -24px rgb(0 0 0 / 0.6); }
+.nd-look-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 12px 10px 18px; cursor: grab; touch-action: none; user-select: none; }
+.nd-look-head:active { cursor: grabbing; }
+.nd-look-head h2 { margin: 0; font: var(--nd-type-part-title); color: var(--nd-text); }
+.nd-look-head p { margin: 1px 0 0; font: var(--nd-type-detail); color: var(--nd-text-dimmed); }
+.nd-look-body { display: flex; flex-direction: column; gap: 16px; padding: 4px 18px 18px; overflow-y: auto; scrollbar-width: thin; }
+.nd-look-body > .is-off { opacity: 0.45; pointer-events: none; }
+.nd-look-rows { display: flex; flex-direction: column; gap: 14px; }
+.nd-look-row { display: flex; flex-direction: column; gap: 7px; }
+.nd-look-row-head { display: flex; align-items: center; gap: 6px; min-height: 18px; font: var(--nd-type-note); color: var(--nd-text); }
+.nd-look-row-head > small { margin-left: auto; font: var(--nd-type-detail); font-variant-numeric: tabular-nums; color: var(--nd-text-dimmed); }
+.nd-look-row .ndc-slider { width: 100%; }
+.nd-look-row .ndc-slider-value { display: none; }
+.nd-look-row.is-general .ndc-slider input { opacity: 0.5; }
+.nd-look-rows .nd-segmented { display: flex; }
+.nd-look-rows .nd-segmented > button { flex: 1; padding: 0 6px; }
+.nd-look-row .nd-swatches { gap: 8px; }
+.nd-look-free { width: 24px; height: 24px; padding: 0; overflow: hidden; border: 0; border-radius: 50%; background: conic-gradient(#e96a6a, #e6c35c, #67c587, #5fb7e6, #9d8cff, #e96a6a); cursor: pointer; }
+.nd-look-free::-webkit-color-swatch-wrapper { padding: 0; }
+.nd-look-free::-webkit-color-swatch { border: 0; opacity: 0; }
+.nd-look-free::-moz-color-swatch { border: 0; opacity: 0; }
+.nd-look-foot { padding: 12px 18px; border-top: 1px solid var(--nd-card-border); }
+@media (max-width: 960px) {
+  .nd-look-panel { inset: auto 8px calc(max(14px, env(safe-area-inset-bottom)) + 62px) 8px; width: auto; max-height: 46svh; }
+  .ndc-theme-editor { max-height: 50svh; }
+  .ndc-theme-color { grid-template-columns: 28px minmax(0, 1fr) 112px; }
+}

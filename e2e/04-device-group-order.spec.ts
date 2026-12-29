@@ -94,7 +94,9 @@ test('single-machine display groups move independently without converting readin
     await page.keyboard.press('Escape');
     await expect(ringLabels).toHaveText(original);
     await expect.poll(groupIds).toEqual(['bar', 'ring', 'chart', 'value']);
-    await page.getByRole('toolbar', { name: 'Page editing' }).getByRole('button', { name: 'Cancel', exact: true }).click();
+    // Nothing changed: nothing to cancel, only to leave.
+    await expect(page.getByRole('toolbar', { name: 'Page editing' }).getByRole('button', { name: 'Cancel', exact: true })).toHaveCount(0);
+    await page.getByRole('toolbar', { name: 'Page editing' }).getByRole('button', { name: 'Done', exact: true }).click();
   } finally {
     expect((await page.request.delete(`/api/pages?id=${fixture.id}`)).status()).toBe(200);
   }

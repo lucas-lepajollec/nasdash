@@ -46,7 +46,7 @@ export default function CalmeIndexers({ widgetId, settings, editMode, isVisible,
   return (
     <CalmeWidget title={title} editMode={editMode} aside={data?.lastQueryAt ? <span className="ndc-title-note">{t('widgets.arr.lastSearch', { when: relative(data.lastQueryAt) })}</span> : undefined}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-arr', label: t('widgets.arr.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings}>
           {(draft, change) => (
             <>
               <CalmeField label={t('widgets.connection')}>

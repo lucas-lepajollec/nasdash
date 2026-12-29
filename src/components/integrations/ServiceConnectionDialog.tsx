@@ -18,7 +18,7 @@ import { CUSTOM_API_TYPES, DNS_TYPES, PHOTO_TYPES } from '@/lib/widgetData/contr
 /** Services a dashboard may connect several times (two Pi-holes, two photo libraries…). */
 import { KIT_TYPES } from '@/integrations/kit';
 import { Switch } from '@/components/ui/Checks';
-import { MEDIA_SERVER_TYPES, ARR_TYPES, DOWNLOAD_CLIENT_TYPES, UPS_TYPES, VPN_TUNNEL_TYPES } from '@/lib/widgetData/contracts'; export const MULTI_INSTANCE_SERVICES: readonly string[] = [...DNS_TYPES, ...PHOTO_TYPES, ...CUSTOM_API_TYPES, ...MEDIA_SERVER_TYPES, 'navidrome', ...ARR_TYPES, ...DOWNLOAD_CLIENT_TYPES, ...VPN_TUNNEL_TYPES, ...UPS_TYPES, ...KIT_TYPES];
+import { MESH_TYPES, MEDIA_SERVER_TYPES, ARR_TYPES, DOWNLOAD_CLIENT_TYPES, UPS_TYPES, VPN_TUNNEL_TYPES } from '@/lib/widgetData/contracts'; export const MULTI_INSTANCE_SERVICES: readonly string[] = [...MESH_TYPES, ...DNS_TYPES, ...PHOTO_TYPES, ...CUSTOM_API_TYPES, ...MEDIA_SERVER_TYPES, 'navidrome', ...ARR_TYPES, ...DOWNLOAD_CLIENT_TYPES, ...VPN_TUNNEL_TYPES, ...UPS_TYPES, ...KIT_TYPES];
 
 /**
  * A service connection (Tailscale, Headscale, Pi-hole, AdGuard Home, Immich,

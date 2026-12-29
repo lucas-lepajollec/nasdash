@@ -56,7 +56,7 @@ export default function CalmeDownloads({ widgetId, settings, editMode, isVisible
   return (
     <CalmeWidget title={title} editMode={editMode} aside={<FailuresNote failures={data?.failures} />}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-downloads', label: t('widgets.arr.manageClients') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ section: 'downloads', label: t('widgets.arr.manageClients') }}>
           {(draft, change) => (
             <>
               <SourcesField connections={connections} draft={draft} change={change} />

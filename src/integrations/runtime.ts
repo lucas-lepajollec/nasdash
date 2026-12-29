@@ -12,13 +12,15 @@ import { getDataPath } from '@/lib/dataDirectory';
 import { forgetReading, pruneHistory, recordSamples, rememberReading, samplesOf, saveHistory, setHistoryFile } from './history';
 import { type CollectContext, type DeviceVitals, type Metric } from './types';
 import { recordTaskRun, taskSettings } from '@/lib/tasks';
+import { watchNotifications } from '@/lib/notifications/watch';
 import { createBackup, isBackupDue, pruneBackups } from '@/lib/backups';
 
 /**
  * Background polling of device integrations: every 10 s while at least one
  * browser follows the system stream, every minute otherwise (so the 24 h
  * history stays complete); both rhythms are set in Settings → Tasks. The
- * same loop runs the scheduled backups. Results are cached for the device routes and
+ * same loop runs the scheduled backups and watches what the notifications
+ * ask for (`src/lib/notifications/`). Results are cached for the device routes and
  * added to the history (`history.ts`). State lives on `globalThis` to
  * survive hot reloads.
  */
@@ -211,6 +213,7 @@ function tick() {
   const interval = ((runtime.activeClients ?? 0) > 0 ? monitoringSeconds : idleMonitoringSeconds) * 1000;
   if (Date.now() - (runtime.__lastPollAt ?? 0) >= interval - 500) void pollAll();
   backupIfDue(config);
+  try { watchNotifications(config, devicesStatusCache); } catch (error) { console.error('Notifications:', error); }
 }
 
 /** Starts the polling loop once (server start or first browser). */

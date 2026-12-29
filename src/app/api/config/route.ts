@@ -5,6 +5,7 @@ import { isDemoMode } from '@/lib/demoMode';
 import { resolveAccessPrincipal } from '@/lib/access';
 import { buildConfigForPrincipal } from '@/lib/configAccess';
 import { sanitizeCustomCss } from '@/lib/sanitizeCss';
+import { readCustomThemes } from '@/lib/customThemes';
 import { randomUUID } from 'node:crypto';
 import { Category, Service, Device, type DeviceApiConfig, type DockerHost } from '@/lib/types';
 import { validateConfigMutationBody } from '@/lib/configEntityValidation';
@@ -16,7 +17,9 @@ import {
 } from '@/lib/requestValidation';
 import { withDemoSession } from '@/lib/demoSession';
 import { getDeviceIntegration } from '@/integrations/registry';
+import { withProtection } from '@/integrations/proxmox/rights';
 import { closeMachineTerminals } from '@/lib/terminal/sessions';
+import { guestAccessId } from '@/lib/terminal/machines';
 import { maskInstanceSecrets, SecretReuseError, upsertInstance } from '@/integrations/instances';
 import { isMonitoringType } from '@/integrations/sources';
 import { validateCalendarDates } from '@/lib/calendarDates';
@@ -29,19 +32,33 @@ function sourceOf(value: { integrationId: string; values?: Record<string, string
 }
 
 /** Terminal access as saved: trimmed values, the default port left out. */
-function sshOf(value: { address: string; port?: number; username: string; hostKey?: string }): DeviceSsh {
+function sshOf(value: { address: string; port?: number; username: string; hostKey?: string; only?: 'logs' }): DeviceSsh {
   return {
     address: value.address.trim(),
     ...(value.port && value.port !== 22 ? { port: value.port } : {}),
     username: value.username.trim(),
     ...(value.hostKey ? { hostKey: value.hostKey.trim() } : {}),
+    ...(value.only ? { only: value.only } : {}),
   };
+}
+
+/** An access as edited: what was trusted before stays unless the machine moved or it was forgotten. */
+function nextSsh(previous: DeviceSsh | undefined, wanted: { address: string; port?: number; username: string; hostKey?: string; only?: 'logs' }): DeviceSsh {
+  const next = sshOf(wanted);
+  // Another machine answers at a new address: its key is not the one trusted before.
+  const moved = !previous || previous.address !== next.address || (previous.port ?? 22) !== (next.port ?? 22);
+  if (moved && previous?.hostKey && next.hostKey === previous.hostKey) delete next.hostKey;
+  // Not sent: the fingerprint trusted meanwhile (first connection) stays; '' forgets it.
+  else if (!moved && wanted.hostKey === undefined && previous?.hostKey) next.hostKey = previous.hostKey;
+  return next;
 }
 
 const MAX_CONFIG_BODY_BYTES = 2 * 1024 * 1024;
 const CONFIG_POST_TYPES = ['category', 'service', 'device', 'dockerHost', 'dockerAction', 'localEvent'] as const;
 const CONFIG_PUT_TYPES = [
   'integration',
+  'guestAccess',
+  'guestProtection',
   'reorder',
   'reorderDevices',
   'category',
@@ -283,6 +300,25 @@ async function handlePUT(req: NextRequest) {
     return NextResponse.json(safe);
   }
 
+  if (type === 'guestProtection') {
+    const instance = config.integrations?.find(item => item.id === body.integrationId && item.type === 'proxmox');
+    if (!instance) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    instance.settings = { ...instance.settings, protected: withProtection(instance.settings, body.guest, body.on) };
+    if (!writeConfig(config)) return persistenceError();
+    return NextResponse.json({ ok: true });
+  }
+
+  if (type === 'guestAccess') {
+    if (!config.integrations?.some(instance => instance.id === body.integrationId && instance.type === 'proxmox')) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    const id = guestAccessId(body.integrationId, body.guest);
+    const list = config.guestAccess ?? [], previous = list.find(item => item.id === id);
+    const next = body.ssh ? { id, integrationId: body.integrationId, guest: body.guest, name: body.name || previous?.name || body.guest, ssh: nextSsh(previous?.ssh, body.ssh) } : null;
+    if (JSON.stringify(next?.ssh) !== JSON.stringify(previous?.ssh)) closeMachineTerminals(id);
+    config.guestAccess = next ? (previous ? list.map(item => (item.id === id ? next : item)) : [...list, next]) : list.filter(item => item.id !== id);
+    if (!writeConfig(config)) return persistenceError();
+    return NextResponse.json({ ok: true });
+  }
+
   if (type === 'reorder') {
     config.categories = body.categories;
     if (!writeServices(config.categories)) return persistenceError();
@@ -364,6 +400,7 @@ async function handlePUT(req: NextRequest) {
     if (body.hiddenTabs !== undefined) config.settings.hiddenTabs = body.hiddenTabs;
     if (body.tabIcons !== undefined) config.settings.tabIcons = body.tabIcons;
     if (body.theme !== undefined) config.settings.theme = body.theme;
+    if (body.customThemes !== undefined) config.settings.customThemes = readCustomThemes(body.customThemes);
     if (body.mode !== undefined) config.settings.mode = body.mode;
     if (body.accentColor !== undefined) config.settings.accentColor = body.accentColor || undefined;
     if (body.accentPresence !== undefined) config.settings.accentPresence = body.accentPresence;
@@ -468,6 +505,7 @@ async function handlePUT(req: NextRequest) {
     if (body.hideHeaderMenu !== undefined) config.settings.hideHeaderMenu = body.hideHeaderMenu;
     if (body.showHeaderMenuIcons !== undefined) config.settings.showHeaderMenuIcons = body.showHeaderMenuIcons;
     if (body.pageMenu !== undefined) config.settings.pageMenu = body.pageMenu;
+    if (body.pageButtons !== undefined) config.settings.pageButtons = body.pageButtons;
     if (body.showPingDetails !== undefined) config.settings.showPingDetails = body.showPingDetails;
     if (body.networkGraphStats !== undefined) config.settings.networkGraphStats = body.networkGraphStats;
     if (body.pingIndicatorMode !== undefined) config.settings.pingIndicatorMode = body.pingIndicatorMode;
@@ -500,12 +538,7 @@ async function handlePUT(req: NextRequest) {
     if (body.colsMobile !== undefined) device.colsMobile = body.colsMobile;
     if (body.ssh !== undefined) {
       if (body.ssh) {
-        const next = sshOf(body.ssh);
-        // Another machine answers at a new address: its key is not the one trusted before.
-        const moved = !device.ssh || device.ssh.address !== next.address || (device.ssh.port ?? 22) !== (next.port ?? 22);
-        if (moved && next.hostKey === device.ssh?.hostKey) delete next.hostKey;
-        // Not sent: the fingerprint trusted meanwhile (first connection) stays; '' forgets it.
-        else if (!moved && body.ssh.hostKey === undefined && device.ssh?.hostKey) next.hostKey = device.ssh.hostKey;
+        const next = nextSsh(device.ssh, body.ssh);
         if (JSON.stringify(next) !== JSON.stringify(device.ssh ?? null)) closeMachineTerminals(device.id);
         device.ssh = next;
       } else if (device.ssh) {
@@ -689,6 +722,9 @@ async function handleDELETE(req: NextRequest) {
   if (type === 'integration') {
     // Devices using it keep their source and show it as missing.
     config.integrations = (config.integrations ?? []).filter(instance => instance.id !== id);
+    // The access to its virtual machines goes with it.
+    for (const access of config.guestAccess ?? []) if (access.integrationId === id) closeMachineTerminals(access.id);
+    if (config.guestAccess) config.guestAccess = config.guestAccess.filter(access => access.integrationId !== id);
     if (!writeConfig(config)) return persistenceError();
     return NextResponse.json({ ok: true });
   }

@@ -1,3 +1,5 @@
+import type { ContainerStats } from './dockerStats';
+
 export interface DemoDockerPort {
   privatePort: number;
   publicPort?: number;
@@ -66,10 +68,35 @@ export const DEMO_DOCKER_SERVICES: DemoDockerService[] = [
   { id: 'demoauthenti', serviceId: 'service-authentik', name: 'authentik-server', image: 'ghcr.io/goauthentik/server:latest', defaultState: 'running', ports: [{ privatePort: 9000, publicPort: 9000, type: 'tcp' }, { privatePort: 9443, publicPort: 9443, type: 'tcp' }], mounts: [volume('authentik-media', '/media')], imageSize: 890_000_000 },
 ];
 
+/** What a host of the demo runs: everything on the first, a few on any other. */
+const ELSEWHERE = new Set(['pihole', 'uptime-kuma', 'nginx-proxy-manager', 'wg-easy', 'vaultwarden', 'readarr']);
+export const demoServicesOf = (hostId: string) => (hostId === 'mock-host-1' ? DEMO_DOCKER_SERVICES : DEMO_DOCKER_SERVICES.filter(service => ELSEWHERE.has(service.name)));
+
 export function demoContainerStatus(state: string): string {
   if (state === 'running') return 'Up 3 hours (healthy)';
   if (state === 'paused') return 'Paused';
   return 'Exited (0) 10 minutes ago';
+}
+
+/** The Compose stack each fictional container belongs to; the others share one. */
+const DEMO_STACKS: Record<string, readonly string[]> = {
+  media: ['jellyfin', 'navidrome', 'kavita', 'audiobookshelf', 'jellyseerr', 'sonarr', 'radarr', 'lidarr', 'prowlarr', 'bazarr', 'readarr', 'qbittorrent', 'metube'],
+  network: ['pihole', 'adguardhome', 'nginx-proxy-manager', 'wg-easy', 'authentik-server'],
+  monitoring: ['grafana', 'glances', 'uptime-kuma', 'portainer', 'proxmox-console'],
+};
+export const demoStackOf = (name: string) => Object.keys(DEMO_STACKS).find(stack => DEMO_STACKS[stack].includes(name)) ?? 'apps';
+
+export const demoContainerSeed = ({ id }: Pick<DemoDockerService, 'id'>) => Array.from(id).reduce((total, character) => total + character.charCodeAt(0), 0);
+
+/** What a fictional container uses: always the same, nothing once stopped. */
+export function demoContainerStats(service: DemoDockerService, state: string): ContainerStats {
+  const seed = demoContainerSeed(service), on = state === 'running' ? 1 : 0;
+  const memLimit = 2 * 1024 * 1024 * 1024, memPercent = Math.round((2.5 + (seed % 23)) * 10) / 10;
+  return {
+    cpuPercent: on * Math.round((0.8 + (seed % 47) / 10) * 10) / 10,
+    memUsage: on * Math.round(memLimit * memPercent / 100), memLimit, memPercent: on * memPercent,
+    netInput: on * (12_450_000 + seed * 1_000), netOutput: on * (8_970_000 + seed * 800),
+  };
 }
 
 export function demoStartedAt(index: number): string {

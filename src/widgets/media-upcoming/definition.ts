@@ -4,7 +4,7 @@ export default defineWidget({
   type: 'media-upcoming', group: 'media', icon: 'lucide:CalendarClock',
   nameKey: 'widget.media-upcoming.name', descriptionKey: 'widget.media-upcoming.description',
   // Part of the media stack: viewers need the Media permission.
-  access: { permission: 'media' }, settingsTab: 'widget-arr',
+  access: { permission: 'media' },
   // Its sources and matching are still being refined: marked as experimental.
   experimental: true,
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

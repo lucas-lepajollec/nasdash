@@ -1,8 +1,8 @@
 import type React from 'react';
-import type { THEME_GALLERY } from './ThemeGalleryView';
+import type { ThemeDefinition } from './ThemeGalleryView';
 
 /** A theme drawn small: its header and three cards. The frame around it comes from <Choices>. */
-export function ThemePreview({ theme }: { theme: (typeof THEME_GALLERY)[number] }) {
+export function ThemePreview({ theme }: { theme: Pick<ThemeDefinition, 'bg' | 'cardBg' | 'subcardBg' | 'text' | 'accent'> }) {
   return (
     <span className="ndc-theme-mini" style={{ background: theme.bg }}>
       <span className="ndc-theme-bar">

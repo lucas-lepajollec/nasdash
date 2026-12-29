@@ -65,7 +65,7 @@ export default function CalmeDns({ widgetId, settings, editMode, isVisible, onUp
   return (
     <CalmeWidget title={title} editMode={editMode} aside={connection ? <span className="ndc-title-note">{scope}</span> : undefined}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} width={620} shared={{ tab: 'widget-dns', label: t('widgets.dns.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} width={620}>
           {(draft, change) => <DnsSettings draft={draft} change={change} />}
         </WidgetSettingsButton>
       )}

@@ -6,6 +6,15 @@ import { WIDGET_DEFINITIONS } from './definitions';
 const root = path.join(process.cwd(), 'src', 'widgets');
 
 describe('widget folders', () => {
+  it('gives the settings button of the edit mode to the types that have general options, and only to them', () => {
+    // Anything else is set in the widget itself or in the integrations: no page, no button (`PageView`), no row that opens.
+    const general = WIDGET_DEFINITIONS.filter(definition => definition.settingsTab);
+    expect(general.map(definition => definition.type).sort()).toEqual(['bookmarks', 'calendar', 'clock', 'devices', 'markets', 'network-topology', 'quotes', 'rss', 'service-category', 'weather']);
+    const modal = fs.readFileSync(path.join(process.cwd(), 'src/components/modals/SettingsModal.tsx'), 'utf8');
+    for (const { type, settingsTab } of general) expect(modal, type).toContain(`currentTab === '${settingsTab}' &&`);
+    expect([...modal.matchAll(/currentTab === '(widget-[a-z]+)'/g)].map(match => match[1]).sort()).toEqual(general.map(definition => definition.settingsTab).sort());
+  });
+
   it('has one folder per definition, each with a view listed in views.ts', () => {
     const views = fs.readFileSync(path.join(root, 'views.ts'), 'utf8');
     for (const { type, sizes } of WIDGET_DEFINITIONS) {

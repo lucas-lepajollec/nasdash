@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { GridItemHTMLElement, GridStack, GridStackNode } from 'gridstack';
 import 'gridstack/dist/gridstack.min.css';
 import {
@@ -18,7 +18,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { List, Plus, Settings2, SquareStack, X } from 'lucide-react';
+import { Check, List, Plus, RotateCcw, Settings2, SquareStack, X } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { WidgetTitleContext, WidgetTitleText, WidgetTitleVisibility } from '@/widgets/calme';
 import { WidgetIcon } from '@/components/shared/WidgetIcon';
@@ -26,9 +26,10 @@ import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { applyPlacements, isHiddenOnMobile, mobileOrder, pushOverlaps, reflowHeights, removeWidget, settleBelow, snapToEdges, snapWidth, widthFormats } from '@/lib/pages/operations';
 import { magnetEnabled } from '@/lib/pages/magnet';
+import { hasLook, lookProps, NO_LOOK, pickedWidgets, readLook, setLook, subscribePicked, togglePickedWidget } from '@/lib/pages/look';
 import { MobileOrderEditor } from './MobileOrderEditor';
 import { CalmeInfo } from '../modals/settings/shared/CalmeControls';
-import { growMenusIntoFreedColumns, HEADER_WIDGET_TYPES, isLastRequiredWidget } from '@/lib/pages/header';
+import { ACTIONS_WIDGET, growMenusIntoFreedColumns, widenActions, HEADER_WIDGET_TYPES, isLastRequiredWidget } from '@/lib/pages/header';
 import { prepareSearchText, searchTerms, textMatches, widgetSearchText } from '@/lib/search/match';
 import { MOBILE_QUERY } from '../layout/MobilePager';
 import { GRID_COLUMNS, GRID_ROW_PX, type GridPlacement, type Page, type WidgetInstance } from '@/lib/pages/types';
@@ -38,6 +39,7 @@ import { canViewWidget, getWidgetCatalogEntry } from '@/lib/widgets/catalog';
 import { usePages } from '@/providers/PagesProvider';
 import ServiceItem from '../tabs/home/ServiceItem';
 import { DockerWorkspaceProvider } from '../widgets/docker/DockerWorkspace';
+import { GuestSelectionProvider } from '@/widgets/proxmox/selection';
 import { WidgetActionsSlotContext } from '../widgets/WidgetHeaderActions';
 import { WidgetFitContext } from '../widgets/WidgetFit';
 import { Emoji } from '../shared/Emoji';
@@ -66,6 +68,8 @@ export interface LibraryTarget {
 interface PageViewProps {
   pageId: string;
   isVisible: boolean;
+  /** Laid out beside the page shown, out of sight, ready to be swiped to (phones). */
+  isBeside?: boolean;
   /** The page's widgets are placed and shown for the first time. */
   onRevealed?: () => void;
   searchQuery: string;
@@ -150,6 +154,14 @@ export function PageView(props: PageViewProps) {
 
   const edit = useCallback((operation: (page: Page) => Page) => applyToPage(pageId, operation), [applyToPage, pageId]);
 
+  // A widget blurs what is behind it although Appearance does not (parts.css, end).
+  const blurs = isVisible && shown.some(widget => (readLook(widget.settings).blur ?? 0) > 0);
+  useEffect(() => {
+    if (!blurs) return;
+    document.body.setAttribute('data-look-blur', '');
+    return () => document.body.removeAttribute('data-look-blur');
+  }, [blurs]);
+
   const onDragStart = (event: DragStartEvent) => {
     const data = event.active.data.current;
     if (data?.type === 'service') setInnerDrag({ kind: 'service', service: data.service as Service });
@@ -182,6 +194,7 @@ export function PageView(props: PageViewProps) {
 
   return (
     <DockerWorkspaceProvider enabled={isVisible && hasDocker} widgetTypes={page.widgets.filter(widget => !widget.hidden).map(widget => widget.type)}>
+      <GuestSelectionProvider widgets={page.widgets}>
       <DndContext sensors={sensors} collisionDetection={innerCollision} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setInnerDrag(null)}>
         <div className={`nd-page ${editMode ? 'nd-page--editing' : ''}`} data-page-id={page.id}>
           {shown.length === 0 && (user?.role === 'admin' ? (
@@ -203,6 +216,7 @@ export function PageView(props: PageViewProps) {
           {innerDrag?.kind === 'device' && <div className="nd-page-drag-overlay">{innerDrag.icon && <Emoji emoji={innerDrag.icon} />}<span>{innerDrag.name}</span></div>}
         </DragOverlay>
       </DndContext>
+      </GuestSelectionProvider>
     </DockerWorkspaceProvider>
   );
 }
@@ -265,6 +279,8 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
     return () => media.removeEventListener('change', update);
   }, []);
   const hits = useSearchHits(root, props.searchQuery, !editMode, widgets);
+  // Choosing the widgets to dress (WidgetLookPanel): nothing moves meanwhile.
+  const looking = useSyncExternalStore(subscribePicked, () => pickedWidgets() !== null, () => false) && editMode;
 
   // Create the grid once; items are rendered by React and registered below.
   useEffect(() => {
@@ -496,7 +512,8 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       if (w >= widget.w) return widget;
       return { ...widget, w, x: widget.x + fitShift(widget, widget.w - w) };
     });
-    return editMode ? shown : growMenusIntoFreedColumns(widgets, shown);
+    const wide = widenActions(shown, widget => Math.ceil(((fitPx[widget.id] ?? 0) + GRID_MARGIN * 2) / column), GRID_COLUMNS);
+    return editMode ? wide : growMenusIntoFreedColumns(widgets, wide);
   }, [editMode, fitPx, gridWidth, widgets]);
   const fittedRef = useRef(fitted);
   useEffect(() => { fittedRef.current = fitted; }, [fitted]);
@@ -507,6 +524,8 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
     return placements.map(placement => {
       const widget = stored.get(placement.id);
       const was = shown.get(placement.id);
+      // Buttons shown wider than stored are saved as shown: they stay where they are dropped.
+      if (widget?.type === ACTIONS_WIDGET && was && was.w > widget.w) return placement;
       // A menu grown into freed columns and not resized keeps its stored width.
       if (widget && was && was.w > widget.w && placement.w === was.w) {
         return { ...placement, w: widget.w, x: Math.max(0, Math.min(GRID_COLUMNS - widget.w, placement.x + widget.x - was.x)) };
@@ -650,7 +669,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
   // First display: wait until the page is visible and every widget has been
   // measured and stopped growing (content loading), then show the placed grid
   // at once and only animate later changes.
-  const { isVisible } = props;
+  const isVisible = props.isVisible || props.isBeside === true;
   // When every widget had its first height: the grid is shown at most REVEAL_CAP_MS later, even if some
   // widgets are still loading their data (they grow in place, animated, instead of holding the whole page).
   const measuredAt = useRef(0);
@@ -694,8 +713,8 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
   }, []);
   const editable = editMode && !narrow;
   useEffect(() => {
-    grid.current?.setStatic(!editable);
-  }, [editable, ready]);
+    grid.current?.setStatic(!editable || looking);
+  }, [editable, looking, ready]);
 
   // Edit mode, on the grid: a widget whose title is hidden shows it on hover,
   // with its controls, in a title row of its own. Nothing moves on the grid:
@@ -727,7 +746,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       state.id = null;
       state.hidden = false;
     };
-    if (!editable || !ready || !host || !instance || gesture || resize) { clear(true); return; }
+    if (!editable || looking || !ready || !host || !instance || gesture || resize) { clear(true); return; }
     let leaving = 0;
     let fallback = 0;
     // The widget alone slides by `rows` (its title row, its controls' row).
@@ -825,7 +844,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       host.removeEventListener('pointerover', over);
       host.removeEventListener('pointerleave', leave);
     };
-  }, [displayed, editable, gesture, ready, resize]);
+  }, [displayed, editable, gesture, looking, ready, resize]);
 
 
   // Switching modes shows or hides titles: measure every widget right after
@@ -920,7 +939,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
       {compactEdit && listView && <MobileOrderEditor page={page} edit={edit} nameOf={titleOf} />}
       <div
         ref={root}
-        className={`grid-stack nd-page-grid ${editable ? 'nd-page-grid--editing' : ''} ${narrow ? 'nd-page-grid--narrow' : ''} ${mode === 'tablet' ? 'nd-page-grid--tablet' : ''} ${compactEdit && listView ? 'nd-page-grid--reordering' : ''} ${compactEdit ? 'nd-page-grid--compact-editing' : ''} ${revealed ? 'nd-animate-in' : 'nd-page-grid--placing'} ${resize ? 'nd-page-grid--resizing' : ''} ${gesture || resize ? 'nd-page-grid--gesture' : ''}`}
+        className={`grid-stack nd-page-grid ${editable ? 'nd-page-grid--editing' : ''} ${narrow ? 'nd-page-grid--narrow' : ''} ${mode === 'tablet' ? 'nd-page-grid--tablet' : ''} ${compactEdit && listView ? 'nd-page-grid--reordering' : ''} ${compactEdit ? 'nd-page-grid--compact-editing' : ''} ${revealed ? 'nd-animate-in' : 'nd-page-grid--placing'} ${resize ? 'nd-page-grid--resizing' : ''} ${gesture || resize ? 'nd-page-grid--gesture' : ''} ${looking ? 'nd-page-grid--looking' : ''}`}
         style={tablet ? { '--nd-tablet-height': `${tablet.height}px` } as React.CSSProperties : undefined}
       >
         {widgets.map(widget => (
@@ -951,7 +970,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
                 edit={edit}
                 onMeasure={measure}
                 onMeasureWidth={measureWidth}
-                onResizeStart={editable ? startResize : undefined}
+                onResizeStart={editable && !looking ? startResize : undefined}
                 canResizeWidth={editable && !getWidgetCatalogEntry(widget.type)?.fixedWidth && formatsOf(widget).length > 1}
               />
             </div>
@@ -1030,6 +1049,10 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
   const [slot, setSlot] = useState<HTMLSpanElement | null>(null);
   const actions = useRef<HTMLDivElement>(null);
   const [actionsWidth, setActionsWidth] = useState(0);
+  const look = useMemo(() => lookProps(readLook(widget.settings)), [widget.settings]);
+  const dressed = hasLook(readLook(widget.settings));
+  const resetLook = useMemo(() => (dressed ? () => edit(current => setLook(current, [widget.id], NO_LOOK)) : undefined), [dressed, edit, widget.id]);
+  const picked = useSyncExternalStore(subscribePicked, () => pickedWidgets()?.includes(widget.id) ?? null, () => null);
   const entry = getWidgetCatalogEntry(widget.type);
   const customTitle = typeof widget.settings.customTitle === 'string' ? widget.settings.customTitle : undefined;
   const showTitle = typeof widget.settings.showTitle === 'boolean' ? widget.settings.showTitle : undefined;
@@ -1110,7 +1133,8 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
       ref={ref}
       className={`nd-page-widget ${editMode ? 'nd-page-widget--editing' : ''} ${editMode && actionsAbove ? 'is-actions-above' : ''}`}
       data-widget-id={widget.id}
-      style={editMode ? { '--nd-page-actions-width': `${actionsWidth}px` } as React.CSSProperties : undefined}
+      {...look.data}
+      style={{ ...look.style, ...(editMode ? { '--nd-page-actions-width': `${actionsWidth}px` } : {}) } as React.CSSProperties}
     >
       <WidgetActionsSlotContext.Provider value={editMode ? slot : undefined}>
         <WidgetTitleContext.Provider value={titleContext}>
@@ -1152,6 +1176,14 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
           <span className="nd-page-resize nd-page-resize--nw" data-no-widget-drag aria-hidden="true" onPointerDown={event => onResizeStart(widget, 'w', event)} />
           <span className="nd-page-resize-mark" aria-hidden="true" />
         </>
+      )}
+      {editMode && picked !== null && (
+        <button type="button" className={`nd-look-pick ${dressed ? 'is-own' : ''}`} aria-pressed={picked} aria-label={t('pages.look.pickNamed', { name: customTitle?.trim() || name })} onClick={() => togglePickedWidget(widget.id)}>
+          <span className="nd-look-tick" aria-hidden="true"><Check /></span>
+        </button>
+      )}
+      {editMode && picked !== null && resetLook && (
+        <span className="nd-look-reset" data-no-widget-drag><IconButton label={t('pages.look.resetNamed', { name: customTitle?.trim() || name })} title={t('pages.look.reset')} onClick={resetLook}><RotateCcw /></IconButton></span>
       )}
       {editMode && (
         <div ref={actions} className="nd-page-widget-actions" data-no-widget-drag>

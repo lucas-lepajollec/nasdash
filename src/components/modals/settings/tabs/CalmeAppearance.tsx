@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { applySoftEdges, applyWallpaperDim } from '@/lib/appearance';
-import { ArrowRight, Plus, X } from 'lucide-react';
+import { ArrowRight, Pencil, Plus, Upload, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import type { AppearanceProfile } from '@/lib/types';
 import { useConfig } from '@/hooks/useConfig';
@@ -10,7 +10,10 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { UI_LANGUAGES } from '@/i18n/messages';
 import CustomSelect from '../../../shared/CustomSelect';
 import { Emoji } from '../../../shared/Emoji';
-import { THEME_GALLERY } from '../../ThemeGalleryView';
+import { THEME_GALLERY, themeCard, themeName } from '../../ThemeGalleryView';
+import { FilePick } from '@/components/ui/FilePick';
+import { colorsOfTheme, isLightTheme, newThemeId, readCustomThemes, wallpaperTheme, type CustomTheme } from '@/lib/customThemes';
+import { canAddTheme, parseThemeFile } from '../shared/themeFile';
 import { CalmeHeading, CalmeRow, CalmeSlider } from '../shared/CalmeControls';
 import { WallpaperGallery } from '../shared/WallpaperGallery';
 import { BUNDLED_WALLPAPERS, resolveWallpaper } from '@/lib/wallpapers';
@@ -30,6 +33,7 @@ export interface CalmeAppearanceProps {
   onThemeChange: (theme: string) => void;
   onToggleMode: () => void;
   onOpenThemeGallery?: (tab: 'themes' | 'emojis') => void;
+  onEditTheme?: (theme: CustomTheme, isNew: boolean) => void;
   globalFont: string;
   onFontChange: (font: string) => void;
   borderRadius: number;
@@ -64,9 +68,10 @@ function Appearance(props: CalmeAppearanceProps) {
   const settings = config?.settings;
   const [newProfile, setNewProfile] = useState<string | null>(null);
 
-  const featured = FEATURED_THEMES.includes(props.theme) ? FEATURED_THEMES : [props.theme, ...FEATURED_THEMES.slice(0, -1)];
+  const customThemes = readCustomThemes(settings?.customThemes);
+  const featured = FEATURED_THEMES.includes(props.theme) || customThemes.some(theme => theme.id === props.theme) ? FEATURED_THEMES : [props.theme, ...FEATURED_THEMES.slice(0, -1)];
   const themes = featured.map(key => THEME_GALLERY.find(theme => theme.key === key)).filter((theme): theme is NonNullable<typeof theme> => !!theme);
-  const themeAccent = THEME_GALLERY.find(theme => theme.key === props.theme)?.accent ?? '#5fd3e6';
+  const themeAccent = customThemes.find(theme => theme.id === props.theme)?.colors.accent ?? THEME_GALLERY.find(theme => theme.key === props.theme)?.accent ?? '#5fd3e6';
   const accent = settings?.accentColor || '';
   // Under Calme, the historical defaults (12 px corners, 80 % opacity) mean "not customised".
   const radius = props.borderRadius === 12 ? CALME_RADIUS : props.borderRadius;
@@ -90,7 +95,7 @@ function Appearance(props: CalmeAppearanceProps) {
           frame="picture"
           value={props.theme}
           onChange={props.onThemeChange}
-          options={themes.map(theme => ({ value: theme.key, name: t(theme.name).replace(/\s*\(.*\)|\s*[^\p{L}\p{N}\s'’&-]+$/gu, ''), preview: <ThemePreview theme={theme} /> }))}
+          options={themes.map(theme => ({ value: theme.key, name: themeName(t(theme.name)), preview: <ThemePreview theme={theme} /> }))}
         />
         {props.theme === 'nasdash' && (
           <div className="ndc-inline-row">
@@ -104,6 +109,8 @@ function Appearance(props: CalmeAppearanceProps) {
           </div>
         )}
       </section>
+
+      <MyThemes {...props} themes={customThemes} />
 
       <section className="ndc-set-block">
         <CalmeHeading info={t('settings.calme.accentInfo')}>{t('settings.calme.accent')}</CalmeHeading>
@@ -196,13 +203,59 @@ function Appearance(props: CalmeAppearanceProps) {
         )}
         {props.profiles.length === 0 && newProfile === null && <div className="ndc-set-empty">{t('settings.calme.noProfile')}</div>}
         {props.profiles.map(profile => (
-          <CalmeRow key={profile.id} label={profile.name} value={profile.settings.theme}>
+          <CalmeRow key={profile.id} label={profile.name} value={customThemes.find(theme => theme.id === profile.settings.theme)?.name ?? themeName(t(THEME_GALLERY.find(theme => theme.key === profile.settings.theme)?.name ?? 'NasDash'))}>
             <Button onClick={() => props.onApplyProfile(profile)}>{t('Appliquer')}</Button>
             <IconButton label={t('Supprimer le profil')} size="m" tone="danger" onClick={() => props.onRequestProfileDelete(profile.id)}><X /></IconButton>
           </CalmeRow>
         ))}
       </section>
     </div>
+  );
+}
+
+/** The themes made by the user, and the ways to add one. */
+function MyThemes({ themes, theme, mode, onThemeChange, onEditTheme }: CalmeAppearanceProps & { themes: CustomTheme[] }) {
+  const { t } = useI18n();
+  const { updateConfig } = useConfig();
+  const [error, setError] = useState('');
+  if (!onEditTheme) return null;
+  const create = () => {
+    // From what is on screen: a new theme starts as the current one.
+    const own = themes.find(item => item.id === theme);
+    const base = own?.base ?? theme;
+    onEditTheme({ id: newThemeId(), name: '', base, colors: own?.colors ?? colorsOfTheme(theme, isLightTheme(theme, mode, themes)) }, true);
+  };
+  const importFile = async ([file]: File[]) => {
+    const added = parseThemeFile(await file.text().catch(() => ''));
+    setError(added ? '' : t('settings.themes.importFailed'));
+    if (added) await updateConfig({ customThemes: [...themes, added] });
+  };
+  return (
+    <section className="ndc-set-block">
+      <CalmeHeading info={t('settings.themes.mineHint')} action={(
+        <span className="ndc-heading-actions">
+          <FilePick accept=".json,application/json" label={t('settings.themes.import')} onFiles={files => void importFile(files)}>
+            {open => <Button variant="link" disabled={!canAddTheme(themes)} onClick={open}><Upload />{t('settings.themes.import')}</Button>}
+          </FilePick>
+          <Button variant="link" disabled={!canAddTheme(themes)} onClick={create}><Plus />{t('settings.themes.create')}</Button>
+        </span>
+      )}>{t('settings.themes.mine')}</CalmeHeading>
+      {error && <p className="ndc-set-empty" role="alert">{error}</p>}
+      {themes.length === 0 ? !error && <div className="ndc-set-empty">{t('settings.themes.none')}</div> : (
+        <Choices
+          label={t('settings.themes.mine')}
+          frame="picture"
+          value={theme}
+          onChange={onThemeChange}
+          options={themes.map(item => ({
+            value: item.id,
+            name: item.name,
+            preview: <ThemePreview theme={themeCard(item)} />,
+            aside: <IconButton label={t('settings.themes.editNamed', { name: item.name })} onClick={() => onEditTheme(item, false)}><Pencil /></IconButton>,
+          }))}
+        />
+      )}
+    </section>
   );
 }
 
@@ -280,7 +333,7 @@ function Wallpaper(props: CalmeAppearanceProps) {
   const { config } = useConfig();
   const demoMode = config?.demoMode === true;
   // The wallpaper that follows the theme shows the current theme's picture.
-  const tileTheme = config?.settings?.theme || 'nasdash', tileLight = config?.settings?.mode === 'light';
+  const tileTheme = wallpaperTheme(config?.settings?.theme || 'nasdash', readCustomThemes(config?.settings?.customThemes)), tileLight = config?.settings?.mode === 'light';
   return (
     <div className="ndc-set-page">
       <section className="ndc-set-block">

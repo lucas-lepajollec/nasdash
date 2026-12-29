@@ -49,6 +49,7 @@ export function useCalmeSettingsSections(): CalmeSettingsSection[] {
       { id: 'library', group: dashboard, label: widgetsLabel, description: t('settings.calme.descWidgets') },
       ...widgetSections,
       { id: 'integrations', group: system, label: t('integrations.title'), description: t('integrations.navDescription') },
+      { id: 'notifications', group: system, label: t('notifications.title'), description: t('notifications.desc') },
       { id: 'security', group: system, label: t('settings.calme.security'), description: t('settings.calme.descSecurity') },
       { id: 'tasks', group: system, label: t('settings.calme.tasks'), description: t('settings.calme.descTasks') },
       { id: 'developer', group: system, label: t('settings.calme.developer'), description: t('settings.calme.descDeveloper') },

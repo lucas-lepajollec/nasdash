@@ -68,6 +68,10 @@ import rommWidget from './retro-library/definition';
 import forgejoWidget from './repositories/definition';
 import proxyDomainsWidget from './proxy-domains/definition';
 import proxyCertificatesWidget from './proxy-certificates/definition';
+import proxmoxWidget from './proxmox/definition';
+import proxmoxGuestsWidget from './proxmox-guests/definition';
+import proxmoxBackupsWidget from './proxmox-backups/definition';
+import proxmoxGuestWidget from './proxmox-guest/definition';
 // new:integration definitions
 import type { WidgetDefinition } from './define';
 
@@ -103,6 +107,7 @@ export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = [
   forgejoWidget,
   proxyDomainsWidget,
   proxyCertificatesWidget,
+  proxmoxWidget, proxmoxGuestsWidget, proxmoxGuestWidget, proxmoxBackupsWidget,
   // new:integration widgets
   // Layout: the page header (search, menu, buttons), then the historical spacer
   pageSearch, pageMenu, pageActions,

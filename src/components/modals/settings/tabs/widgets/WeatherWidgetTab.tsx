@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetPlacementNote } from '../../shared/WidgetPlacementNote';
-import { CalmeHeading, CalmeRow } from '../../shared/CalmeControls';
+import { CalmeHeading } from '../../shared/CalmeControls';
 import { X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
-import { Segmented } from '@/components/ui/Choices';
 import { Radio } from '@/components/ui/Checks';
 
 interface WeatherSearchResult {
@@ -104,7 +103,6 @@ export function WeatherWidgetTab() {
   };
 
   const locations = config?.settings?.weatherLocations || [];
-  const style = config?.settings?.weatherWidgetStyle || 'default';
   return (
     <div className="ndc-set-page">
       <WidgetPlacementNote type="weather" />
@@ -151,22 +149,6 @@ export function WeatherWidgetTab() {
             );
           })}
         </div>
-      </section>
-      <section className="ndc-set-block">
-        <CalmeHeading>{t('settings.calme.display')}</CalmeHeading>
-        <CalmeRow label={t("Style du Widget Météo")} info={t('settings.calme.weatherStyles')}>
-          <Segmented
-            label={t("Style du Widget Météo")}
-            value={style}
-            options={[
-              { value: 'minimal', label: t('settings.calme.weatherMinimal') },
-              { value: 'currentOnly', label: t('settings.calme.weatherNow') },
-              { value: 'default', label: t('settings.calme.weather3') },
-              { value: 'extended', label: t('settings.calme.weather5') },
-            ]}
-            onChange={async (value) => { await updateConfig({ weatherWidgetStyle: value }); }}
-          />
-        </CalmeRow>
       </section>
     </div>
   );

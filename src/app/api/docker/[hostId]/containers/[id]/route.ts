@@ -13,7 +13,9 @@ import {
   reportDockerFailure,
   reportDockerSuccess,
 } from '@/lib/dockerClient';
+import { readContainerStats, type ContainerStats } from '@/lib/dockerStats';
 import { isDemoMode } from '@/lib/demoMode';
+import { containerStopWanted } from '@/lib/notifications/watch';
 import {
   getDemoContainerState,
   isDemoContainerRemoved,
@@ -22,7 +24,7 @@ import {
   setDemoContainerState,
   withDemoSession,
 } from '@/lib/demoSession';
-import { demoContainerStatus, demoStartedAt, getDemoDockerService } from '@/lib/demoDockerFixtures';
+import { demoContainerSeed, demoContainerStats, demoContainerStatus, demoStackOf, demoStartedAt, getDemoDockerService } from '@/lib/demoDockerFixtures';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,20 +54,6 @@ interface DockerContainerInspect {
   Mounts?: DockerInspectMount[];
   Created?: string;
   RestartCount?: number;
-}
-
-interface DockerContainerStats {
-  cpu_stats?: {
-    cpu_usage?: { total_usage?: number };
-    system_cpu_usage?: number;
-    online_cpus?: number;
-  };
-  precpu_stats?: {
-    cpu_usage?: { total_usage?: number };
-    system_cpu_usage?: number;
-  };
-  memory_stats?: { usage?: number; limit?: number };
-  networks?: Record<string, { rx_bytes?: number; tx_bytes?: number }>;
 }
 
 function getDockerHost(hostId: string) {
@@ -108,11 +96,7 @@ async function handleGET(
       if (!found) return NextResponse.json({ error: 'Container not found' }, { status: 404 });
 
       const state = getDemoContainerState(normalizedId, found.defaultState);
-      const seed = Array.from(found.id).reduce((total, character) => total + character.charCodeAt(0), 0);
-      const cpuPercent = Math.round((0.8 + (seed % 47) / 10) * 10) / 10;
-      const memPercent = Math.round((2.5 + (seed % 23)) * 10) / 10;
-      const memLimit = 2 * 1024 * 1024 * 1024;
-      const memUsage = Math.round(memLimit * memPercent / 100);
+      const seed = demoContainerSeed(found);
 
       const result = {
         id: found.id,
@@ -132,18 +116,11 @@ async function handleGET(
         mounts: found.mounts,
         env: isAdminUser ? ["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"] : ["<REDACTED - ADMINISTRATOR ONLY>"],
         labels: {
-          'com.docker.compose.project': 'nasdash-demo',
+          'com.docker.compose.project': demoStackOf(found.name),
           'com.docker.compose.service': found.name,
           'io.nasdash.demo.service-id': found.serviceId,
         },
-        stats: {
-          cpuPercent: state === 'running' ? cpuPercent : 0,
-          memUsage: state === 'running' ? memUsage : 0,
-          memLimit,
-          memPercent: state === 'running' ? memPercent : 0,
-          netInput: state === 'running' ? 12_450_000 + seed * 1_000 : 0,
-          netOutput: state === 'running' ? 8_970_000 + seed * 800 : 0,
-        }
+        stats: demoContainerStats(found, state),
       };
       return NextResponse.json(result);
     }
@@ -156,31 +133,10 @@ async function handleGET(
     requireDockerFields((detail.HostConfig || {}) as Record<string, unknown>, [], ['PortBindings']);
     if (Object.values(detail.HostConfig?.PortBindings || {}).some(bindings => bindings !== null && (!Array.isArray(bindings) || bindings.some(binding => !binding || typeof binding !== 'object')))) throw new DockerInvalidResponseError();
     // Also get one-shot stats
-    let stats: DockerContainerStats | null = null;
+    let stats: ContainerStats | null = null;
     let statsError = null;
-    try {
-      const statsResponse = await fetchDockerApi(host, `/containers/${encodeURIComponent(id)}/stats?stream=false`);
-      stats = await readDockerJson(statsResponse) as DockerContainerStats;
-      if (!stats || typeof stats.cpu_stats?.cpu_usage?.total_usage !== 'number' || typeof stats.memory_stats?.usage !== 'number' || typeof stats.memory_stats?.limit !== 'number') throw new DockerInvalidResponseError();
-    } catch (error) { stats = null; statsError = classifyDockerError(error); }
-
-    const cpuDelta = (stats?.cpu_stats?.cpu_usage?.total_usage || 0) - (stats?.precpu_stats?.cpu_usage?.total_usage || 0);
-    const systemDelta = (stats?.cpu_stats?.system_cpu_usage || 0) - (stats?.precpu_stats?.system_cpu_usage || 0);
-    const numCpus = stats?.cpu_stats?.online_cpus || 1;
-    const cpuPercent = systemDelta > 0 ? (cpuDelta / systemDelta) * numCpus * 100 : 0;
-
-    const memUsage = stats?.memory_stats?.usage || 0;
-    const memLimit = stats?.memory_stats?.limit || 1;
-    const memPercent = (memUsage / memLimit) * 100;
-
-    // Network I/O
-    let netInput = 0, netOutput = 0;
-    if (stats?.networks) {
-      for (const net of Object.values(stats.networks)) {
-        netInput += net.rx_bytes || 0;
-        netOutput += net.tx_bytes || 0;
-      }
-    }
+    try { stats = await readContainerStats(host, id); }
+    catch (error) { statsError = classifyDockerError(error); }
 
     const result = {
       id: detail.Id?.substring(0, 12),
@@ -208,14 +164,7 @@ async function handleGET(
       labels: detail.Config?.Labels || {},
       statsAvailable: stats !== null,
       statsError,
-      stats: stats ? {
-        cpuPercent: Math.round(cpuPercent * 10) / 10,
-        memUsage,
-        memLimit,
-        memPercent: Math.round(memPercent * 10) / 10,
-        netInput,
-        netOutput,
-      } : null,
+      stats,
     };
 
     reportDockerSuccess(resolvedHostId);
@@ -273,6 +222,8 @@ async function handlePOST(
       return NextResponse.json({ ok: true, action });
     }
 
+    // Wanted, so not something to be told about.
+    if (action === 'stop') containerStopWanted(hostId, id);
     await fetchDockerApi(host, endpoint, { method }, 30_000, [304]);
     return NextResponse.json({ ok: true, action });
   } catch (error: unknown) {

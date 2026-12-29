@@ -283,6 +283,8 @@ export interface UpsSummary {
 
 /* ------------------------------------------------------------ VPN tunnel */
 
+/** The private networks of the mesh widget: their devices, each connection a network of its own. */
+export const MESH_TYPES = ['tailscale', 'headscale'] as const;
 export const VPN_TUNNEL_TYPES = ['gluetun'] as const;
 export type VpnTunnelProvider = typeof VPN_TUNNEL_TYPES[number];
 /**
@@ -853,6 +855,8 @@ export interface KitSummaryBase {
   name: string;
   /** The viewer may run the widget's actions (administrators, and the public demo). */
   canControl?: boolean;
+  /** Which connection answered, for a widget that reads the one chosen on its page. */
+  connection?: string;
   fetchedAt: number;
 }
 /** Syncthing: folders (completion, state, errors), the other devices and the transfer rate. */
@@ -906,6 +910,8 @@ export interface ContainerUpdatesSummary extends KitSummaryBase {
   updates: ContainerUpdate[];
   /** Containers WUD could not check. */
   errors: number;
+  /** The Docker hosts it follows, when there are several. */
+  hosts?: { name: string; total: number }[];
 }
 export interface ContainerUpdate {
   /** What's Up Docker's container id (the target of an update). */
@@ -919,6 +925,8 @@ export interface ContainerUpdate {
   level?: 'major' | 'minor' | 'patch' | 'prerelease';
   /** Release notes or changelog (http/https only). */
   link?: string;
+  /** The watcher that found it: one per Docker host What's Up Docker follows. */
+  host?: string;
   /** WUD has a Docker or Docker Compose trigger for it: an administrator may update it from the widget. */
   updatable?: boolean;
   /** An update asked from NasDash: in progress, just done, or failed (with the reason's key). */
@@ -1127,3 +1135,171 @@ export interface ProxyDomainsSummary extends KitSummaryBase {
   /** Names the proxy serves, beyond the `routes` listed (bounded). */
   total: number;
 }
+
+/**
+ * Proxmox VE, one connection read whole: the cluster, its nodes, guests, storages and latest tasks; the backups
+ * only for the widget that shows them.
+ */
+export interface ProxmoxSummary extends KitSummaryBase {
+  provider: 'proxmox';
+  /** Several nodes joined together; a lone node has none. */
+  cluster?: { name: string; quorate: boolean };
+  nodes: ProxmoxNode[];
+  guests: ProxmoxGuest[];
+  storages: ProxmoxStorage[];
+  /** Newest first. */
+  tasks: ProxmoxTask[];
+  backups?: ProxmoxBackups;
+  /** Proxmox's own page, for administrators. */
+  link?: string;
+}
+export interface ProxmoxNode {
+  id: string;
+  online: boolean;
+  cpuPercent?: number;
+  cores?: number;
+  memoryBytes?: number;
+  memoryTotal?: number;
+  /** The system disk. */
+  diskBytes?: number;
+  diskTotal?: number;
+  uptimeSeconds?: number;
+  running: number;
+  total: number;
+  /** Where it answers, for administrators only. */
+  address?: string;
+}
+export type ProxmoxGuestAction = 'start' | 'shutdown' | 'reboot' | 'stop';
+/** `forget` deletes a snapshot; a backup is never deleted from NasDash. */
+export type ProxmoxSaveAction = 'snapshot' | 'backup' | 'rollback' | 'forget';
+export type ProxmoxAction = ProxmoxGuestAction | ProxmoxSaveAction;
+export interface ProxmoxGuest {
+  /** `qemu.100` or `lxc.101`: the target of an action. */
+  id: string;
+  vmid: number;
+  kind: 'vm' | 'lxc';
+  name: string;
+  node: string;
+  state: 'running' | 'stopped' | 'paused' | 'unknown';
+  cpuPercent?: number;
+  cores?: number;
+  memoryBytes?: number;
+  memoryTotal?: number;
+  /** Containers only: Proxmox does not see inside a virtual machine's disk. */
+  diskBytes?: number;
+  diskTotal?: number;
+  uptimeSeconds?: number;
+  tags: string[];
+  pool?: string;
+  /** What holds the guest right now (`backup`, `migrate`, `snapshot`…). */
+  lock?: string;
+  /** Watched by the cluster's high availability. */
+  ha?: boolean;
+  /** An action NasDash asked for, until Proxmox has done it. */
+  pending?: ProxmoxAction;
+  /** Why the last action asked from NasDash failed. */
+  failure?: string;
+}
+export interface ProxmoxStorage {
+  id: string;
+  name: string;
+  /** Absent for a storage shared by the nodes. */
+  node?: string;
+  shared: boolean;
+  /** `zfspool`, `dir`, `nfs`, `pbs`… */
+  kind: string;
+  online: boolean;
+  usedBytes?: number;
+  totalBytes?: number;
+}
+export interface ProxmoxTask {
+  id: string;
+  /** Proxmox's task type (`vzdump`, `qmstart`…). */
+  type: string;
+  node: string;
+  /** The guest it is about, when there is one. */
+  vmid?: number;
+  guest?: string;
+  startedAt: number;
+  endedAt?: number;
+  state: 'running' | 'ok' | 'warning' | 'error';
+  message?: string;
+}
+export interface ProxmoxBackups {
+  guests: ProxmoxBackup[];
+  /** The next scheduled job. */
+  nextAt?: number;
+  /** Enabled jobs; absent when the token may not read them. */
+  jobs?: number;
+  /** Storages holding backups that could not be read. */
+  unreadable: string[];
+  /** Failed backup tasks of the last seven days, newest first. */
+  failures: ProxmoxTask[];
+}
+export interface ProxmoxBackup {
+  vmid: number;
+  kind: 'vm' | 'lxc';
+  name: string;
+  lastAt?: number;
+  sizeBytes?: number;
+  storage?: string;
+  /** Proxmox Backup Server checked it. */
+  verified?: boolean;
+  /** Backups kept. */
+  count: number;
+  /** In a scheduled job; absent when unknown. */
+  scheduled?: boolean;
+}
+/** One guest opened: its curves and what is only worth asking for then. */
+export interface ProxmoxGuestDetail {
+  id: string;
+  /** Bytes per second, lately. */
+  received?: number;
+  sent?: number;
+  /** Administrators only. */
+  addresses: string[];
+  os?: string;
+  notes?: string;
+  onBoot?: boolean;
+  snapshots?: number;
+  /** Virtual machines: whether Proxmox may talk to the guest agent inside. */
+  agent?: boolean;
+  link?: string;
+}
+/** What one guest can go back to. Administrators only. */
+export interface ProxmoxGuestSaves {
+  snapshots: { name: string; at?: number; note?: string; /** Its memory too (a virtual machine goes on where it was). */ memory?: boolean }[];
+  /** Its storage can hold snapshots; undefined when unknown. */
+  snapshotable?: boolean;
+  backups: { id: string; at: number; storage: string; sizeBytes?: number; verified?: boolean; /** Never pruned. */ kept?: boolean }[];
+  /** Where a new backup can go, the usual one first. */
+  storages: string[];
+  /** Some storages take backups, but the token may write in none of them. */
+  closed?: boolean;
+  /** What the token may do (its rights on Proxmox); undefined when it cannot tell. */
+  token?: { snapshot: boolean; backup: boolean; restore: boolean };
+}
+/** One Proxmox server, beyond its load: what it is, what it waits for, its physical disks. Administrators only. */
+export interface ProxmoxNodeDetail {
+  id: string;
+  version?: string;
+  kernel?: string;
+  processor?: string;
+  /** Packages waiting; undefined when the token may not know. */
+  updates?: number;
+  disks: ProxmoxDisk[];
+}
+export interface ProxmoxDisk {
+  id: string;
+  name: string;
+  kind: 'ssd' | 'nvme' | 'hdd' | 'other';
+  sizeBytes?: number;
+  /** What the disk says of itself (SMART); undefined when it says nothing. */
+  healthy?: boolean;
+  /** Share of its life already used (SSD). */
+  wornPercent?: number;
+}
+/** What Proxmox did with one guest: its own tasks, and what one of them said. Administrators only. */
+export interface ProxmoxGuestTasks { tasks: ProxmoxTask[] }
+export interface ProxmoxTaskLog { lines: string[] }
+export interface ProxmoxGuestBackup { backup?: ProxmoxBackup }

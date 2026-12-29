@@ -10,7 +10,7 @@ import { monitoringInstances } from '@/integrations/sources';
 import { latestInstance } from '@/integrations/instances';
 import { useOpenSettings } from './useOpenSettings';
 import type { IntegrationSection } from '@/components/modals/settings/tabs/IntegrationsTab';
-import { kitFamilyOfSection, type KitSection } from '@/integrations/kit';
+import { kitFamilyOfSection, kitSettingsSection, type KitSection } from '@/integrations/kit';
 import { ARR_TYPES, CUSTOM_API_TYPES, DNS_TYPES, DOWNLOAD_CLIENT_TYPES, MEDIA_SERVER_TYPES, PHOTO_STATS_TYPES, UPS_TYPES, VPN_TUNNEL_TYPES } from '@/lib/widgetData/contracts';
 
 /**
@@ -32,7 +32,7 @@ export function SetupGuide({ kind }: { kind: SetupKind }) {
 
   const family = kitFamilyOfSection(kind);
   const steps = family
-    ? [{ done: !!latestInstance(config ?? {}, [...family.types]), label: t(`setup.${kind}.connect`), action: t(`setup.${kind}.connectAction`), open: () => openIntegrations(kind as IntegrationSection) }]
+    ? [{ done: !!latestInstance(config ?? {}, [...family.types]), label: t(`setup.${kind}.connect`), action: t(`setup.${kind}.connectAction`), open: () => openIntegrations(kitSettingsSection(family) as IntegrationSection) }]
     : kind === 'devices'
     ? [
       { done: monitoringInstances(config).length > 0, label: t('setup.devices.source'), action: t('setup.devices.sourceAction'), open: () => openIntegrations('monitoring') },

@@ -6,7 +6,9 @@ import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import type { TabDef } from '@/hooks/useTabs';
 import { useI18n } from '@/i18n/I18nProvider';
+import { NotificationBadge } from '@/components/notifications/NotificationBell';
 import { MobileMenuSheet } from './MobileMenuSheet';
+import { useHeadingTab } from './MobilePager';
 import { useShellControls } from './ShellControls';
 
 /**
@@ -31,7 +33,8 @@ export function MobileHeader({ pageTabs }: {
   useEffect(() => {
     if (searching) field.current?.focus();
   }, [searching]);
-  const activeTab = shell.tabs.find(tab => tab.id === shell.activeTab);
+  const heading = useHeadingTab(shell.activeTab);
+  const activeTab = shell.tabs.find(tab => tab.id === heading);
   const close = () => { shell.setSearchQuery(''); setSearching(false); };
 
   return (
@@ -70,6 +73,7 @@ export function MobileHeader({ pageTabs }: {
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(open => !open)}
             ><MoreHorizontal /></IconButton>
+            <NotificationBadge />
           </div>
         </>
       )}

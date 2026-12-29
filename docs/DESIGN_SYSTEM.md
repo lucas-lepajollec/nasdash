@@ -143,6 +143,7 @@ for a button that stays pressed. `round` is for players and corners of images.
 - `<FilePick>`: chooses files with any button.
 - `<IconPickButton>`: shows the chosen icon and opens the icon window.
 - `<Menu>`: a short list of actions opened by a button, drawn above the page.
+- `<Popover>`: a few choices opened by a button, whose effect shows at once behind. `<ListTools>` (`src/components/widgets/content/ListView.tsx`) is the search of a long list with its order and filters.
 - `<ConfirmModal tone="normal">`: when nothing is lost (start, update, approve). Red is for what takes something away.
 
 ### Rules
@@ -268,3 +269,12 @@ A widget never disappears because it is empty. The icon of a widget in the libra
 - Boxes to tick go on two columns from five.
 - Groups inside a dialog take a `section` title.
 - Nothing to show: one centred `note`, no frame.
+
+## Themes and a widget's own look
+
+A theme is a class on the body (`theme-<name>`) that sets the colours; Appearance sets corners, opacity, blur, outlines and accent on the body too. Two features build on that, and need nothing from a widget as long as it takes its colours from the variables:
+
+- **Themes made by the user** (`src/lib/customThemes.ts`): ten colours are saved, `themeRule` works the rest out and writes the same class. Whether a theme is light comes from `isLightTheme`, never from `LIGHT_THEMES` alone.
+- **A widget's own look** (`src/lib/pages/look.ts`, `src/app/widget-look.css`): the same variables on the widget's element. A value the body works out from another one (`--nd-tile-radius` from `--nd-card-radius`) is worked out again there: add it when you add such a variable to the body.
+
+So: no colour written by hand, no corner written by hand, and the ground of a widget is `--ndc-surface`. A surface that is none of the ones listed in `widget-look.css` must be added there, or it will ignore the look given to its widget.

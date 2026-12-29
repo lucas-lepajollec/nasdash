@@ -1,7 +1,12 @@
 'use client';
 
 import React from 'react';
-import { SetupGuide } from '@/components/integrations/SetupGuide';
+import { ConnectionGone, SetupGuide } from '@/components/integrations/SetupGuide';
+import { CalmeField } from '@/components/shared/CalmeDialog';
+import { ConnectionPicker } from '@/components/widgets/content/ConnectionPicker';
+import { useConfig } from '@/hooks/useConfig';
+import { latestInstance } from '@/integrations/instances';
+import { MESH_TYPES } from '@/lib/widgetData/contracts';
 import { ArrowUpRight, Laptop, Monitor, Server, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -30,11 +35,30 @@ function OsIcon({ os, hostname }: { os?: string; hostname?: string }) {
  * Columns follow the block width; a long list is shown page by page or
  * scrolls by itself (the widget's settings).
  */
-export default function CalmeTailscale({ editMode, showSensitive = false, isVisible = true, settings = {}, onUpdateSettings }: { editMode?: boolean; showSensitive?: boolean; isVisible?: boolean; settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
+export default function CalmeTailscale({ widgetId, editMode, showSensitive = false, isVisible = true, settings = {}, onUpdateSettings }: { widgetId: string; editMode?: boolean; showSensitive?: boolean; isVisible?: boolean; settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
   const { t } = useI18n();
   const fit = useFitGrid<HTMLUListElement>();
-  const { devices, error, unconfigured, loading } = useTailscaleDevices(isVisible);
-  const admin = (
+  const { config } = useConfig();
+  const { devices, error, unconfigured, loading, provider } = useTailscaleDevices(isVisible, widgetId, settings);
+  const networks = (config?.integrations ?? []).filter(instance => (MESH_TYPES as readonly string[]).includes(instance.type));
+  // The same rule as the server: the one chosen, else the one saved last.
+  const networkOf = (from: WidgetSettings) => networks.find(instance => instance.id === from.integrationId) ?? (from.integrationId == null ? latestInstance(config ?? {}, MESH_TYPES) : undefined);
+  const network = networks.length > 1 ? networkOf(settings)?.name : undefined;
+  // In every state, so that another network can be chosen when this one does not answer.
+  const pencil = editMode && onUpdateSettings && (
+    <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.tailscale.name') })} settings={settings} onSave={onUpdateSettings}>
+      {(draft, change) => (
+        <>
+          <CalmeField label={t('widgets.connection')}>
+            <ConnectionPicker types={MESH_TYPES} section="vpn" value={networkOf(draft)?.id} onChange={id => change({ integrationId: id })} />
+          </CalmeField>
+          <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} />
+        </>
+      )}
+    </WidgetSettingsButton>
+  );
+  // Headscale has no console of its own.
+  const admin = provider === 'headscale' ? null : (
     <Button variant="link" size="s" href="https://login.tailscale.com/admin" target="_blank" rel="noopener noreferrer">{t('calme.adminConsole')}<ArrowUpRight /></Button>
   );
 
@@ -44,7 +68,8 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
   if (unconfigured) {
     return (
       <CalmeWidget title="Tailscale" editMode={editMode}>
-        <SetupGuide kind="vpn" />
+        {pencil}
+        {settings.integrationId ? <ConnectionGone /> : <SetupGuide kind="vpn" />}
       </CalmeWidget>
     );
   }
@@ -52,11 +77,12 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
   if (error && !devices?.length) {
     return (
       <CalmeWidget title="Tailscale" editMode={editMode} aside={admin}>
+        {pencil}
         <WidgetState error title={t('Démon indisponible ou configuration invalide')} />
       </CalmeWidget>
     );
   }
-  if (!devices || devices.length === 0) return <CalmeWidget title="Tailscale" editMode={editMode} aside={admin}><WidgetState title={t('devices.calme.noDevice')} /></CalmeWidget>;
+  if (!devices || devices.length === 0) return <CalmeWidget title="Tailscale" editMode={editMode} aside={admin}>{pencil}<WidgetState title={t('devices.calme.noDevice')} /></CalmeWidget>;
 
   const sorted = [...devices].sort((a, b) => Number(b.online) - Number(a.online) || String(a.hostname).localeCompare(String(b.hostname)));
   const online = devices.filter(device => device.online).length;
@@ -64,12 +90,8 @@ export default function CalmeTailscale({ editMode, showSensitive = false, isVisi
   const paging = listPagingOf(settings, PER_PAGE);
 
   return (
-    <CalmeWidget title="Tailscale" editMode={editMode} aside={<>{`${online}/${devices.length}`} · {admin}</>}>
-      {editMode && onUpdateSettings && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.tailscale.name') })} settings={settings} onSave={onUpdateSettings}>
-          {(draft, change) => <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} />}
-        </WidgetSettingsButton>
-      )}
+    <CalmeWidget title="Tailscale" editMode={editMode} aside={<>{[network, `${online}/${devices.length}`].filter(Boolean).join(' · ')}{admin && <> · {admin}</>}</>}>
+      {pencil}
       <div className={error ? 'is-offline' : undefined}>
       {error && <OfflineLine />}
       <PagedList items={sorted} perPage={paging.perPage} autoScroll={paging.autoScroll} keyOf={device => String(device.id)}

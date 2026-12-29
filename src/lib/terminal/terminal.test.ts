@@ -1,10 +1,12 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { spawnSync } from 'child_process';
 import type { AddressInfo } from 'net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Server, utils, type Connection } from 'ssh2';
 import type { DashboardConfig, Device } from '@/lib/types';
+import type { TerminalMachine } from './machines';
 
 const state = vi.hoisted(() => ({ config: { devices: [] as Device[] } as unknown as DashboardConfig, writes: 0 }));
 vi.mock('@/lib/config', () => ({
@@ -18,11 +20,15 @@ process.env.NASDASH_JWT_SECRET = 'terminal-test-secret';
 
 const { terminalKey, resetTerminalKeyCache } = await import('./key');
 const { connectSsh, hostKeyFingerprint } = await import('./ssh');
-const { attachTerminal, closeTerminal, openTerminal, resizeTerminal, writeTerminal } = await import('./sessions');
+const { guestMachine, terminalMachines } = await import('./machines');
+const { commandOf } = await import('./commands');
+const { LOGS_COMMAND, LOGS_SCRIPT_TEXT, serverCommand } = await import('./scripts');
+const { attachTerminal, closeMachineTerminals, closeTerminal, openTerminal, resizeTerminal, writeTerminal } = await import('./sessions');
 
 const hostKey = utils.generateKeyPairSync('ed25519');
 const hostFingerprint = hostKeyFingerprint((utils.parseKey(hostKey.private) as ReturnType<typeof utils.parseKey> & { getPublicSSH(): Buffer }).getPublicSSH());
 const windows: { cols: number; rows: number }[] = [];
+const commands: string[] = [];
 let server: Server;
 let port = 0;
 
@@ -38,6 +44,12 @@ beforeAll(async () => {
         const session = accept();
         session.on('pty', (ok, _reject, info) => { windows.push({ cols: info.cols, rows: info.rows }); ok?.(); });
         session.on('window-change', (ok, _reject, info) => { windows.push({ cols: info.cols, rows: info.rows }); ok?.(); });
+        session.on('exec', (ok, _reject, info) => {
+          const stream = ok();
+          commands.push(info.command);
+          stream.write('first line\r\n');
+          stream.on('data', (data: Buffer) => { commands.push(`typed ${data}`); });
+        });
         session.on('shell', ok => {
           const stream = ok();
           stream.write('welcome\r\n');
@@ -65,7 +77,7 @@ beforeEach(() => {
   state.writes = 0;
 });
 
-const device = () => (state.config.devices as Device[])[0];
+const device = () => (state.config.devices as Device[])[0] as TerminalMachine;
 
 function follow(id: string, after = 0) {
   const events: { type: string; text?: string; seq?: number }[] = [];
@@ -133,6 +145,86 @@ describe('terminal sessions', () => {
 
     expect(closeTerminal(id, 'admin')).toBe(true);
     expect(writeTerminal(id, 'admin', 'ls')).toBe(false);
+  });
+
+  it('reaches a Proxmox guest given access, and remembers its fingerprint there', async () => {
+    const ssh = { address: '127.0.0.1', port, username: 'admin' };
+    state.config = { devices: [{ id: 'bare', name: 'No access', host: '', icon: '🖥️' }], guestAccess: [{ id: 'pve:lxc.10', integrationId: 'pve', guest: 'lxc.10', name: 'web', ssh }, { id: 'pve:qemu.9', integrationId: 'pve', guest: 'qemu.9', name: 'db', ssh }] } as unknown as DashboardConfig;
+    const machines = terminalMachines(state.config);
+    expect(machines.map(machine => [machine.id, machine.name, machine.guest?.id])).toEqual([['pve:qemu.9', 'db', 'qemu.9'], ['pve:lxc.10', 'web', 'lxc.10']]);
+    const id = await openTerminal('admin', machines[1], { cols: 80, rows: 24 });
+    expect(state.config.guestAccess!.map(access => access.ssh.hostKey)).toEqual([hostFingerprint, undefined]);
+    closeTerminal(id, 'admin');
+  });
+
+  it('enters the guests of a Proxmox server with the one access of that server', async () => {
+    const ssh = { address: '127.0.0.1', port, username: 'admin' }, own = { address: '192.0.2.9', username: 'root' };
+    state.config = { devices: [], guestAccess: [{ id: 'pve:lxc.11', integrationId: 'pve', guest: 'lxc.11', name: 'own', ssh: own }, { id: 'pve:node.alpha', integrationId: 'pve', guest: 'node.alpha', name: 'alpha', ssh }] } as unknown as DashboardConfig;
+    expect(terminalMachines(state.config).map(machine => machine.name)).toEqual(['alpha', 'own']);
+    const guest = (vmid: number, node = 'alpha', kind: 'lxc' | 'vm' = 'lxc') => ({ id: `${kind === 'lxc' ? 'lxc' : 'qemu'}.${vmid}`, vmid, kind, node, name: `guest-${vmid}` });
+    // Its own access first; nothing on a server without access.
+    expect(guestMachine(state.config, 'pve', guest(11))).toMatchObject({ ssh: own });
+    expect(guestMachine(state.config, 'pve', guest(11))).not.toHaveProperty('through');
+    expect(guestMachine(state.config, 'pve', guest(10, 'beta'))).toBeUndefined();
+    const machine = guestMachine(state.config, 'pve', guest(10))!;
+    commands.length = 0;
+    const id = await openTerminal('admin', machine, { cols: 80, rows: 24 }, 'logs');
+    const view = follow(id);
+    await view.until(() => view.text().includes('first line'));
+    expect(commands[0]).toContain(`pct exec 10 -- ${LOGS_COMMAND}`);
+    expect(state.config.guestAccess!.find(access => access.guest === 'node.alpha')!.ssh.hostKey).toBe(hostFingerprint);
+    // Taking the server's access back closes what went through it.
+    closeMachineTerminals('pve:node.alpha');
+    expect(view.events.at(-1)?.type).toBe('exit');
+    expect(commandOf(machine, 'shell')).toContain('pct enter 10');
+    const vm = guestMachine(state.config, 'pve', guest(12, 'alpha', 'vm'))!;
+    expect(commandOf(vm, 'logs')).toMatch(/qm.*guest.*exec[^]* 12$/);
+    expect(() => commandOf(vm, 'shell')).toThrow();
+  });
+
+  it('opens no shell with an access to the logs alone', async () => {
+    state.config = { devices: [], guestAccess: [{ id: 'pve:node.alpha', integrationId: 'pve', guest: 'node.alpha', name: 'alpha', ssh: { address: '127.0.0.1', port, username: 'admin', only: 'logs' } }] } as unknown as DashboardConfig;
+    const [server] = terminalMachines(state.config), guest = guestMachine(state.config, 'pve', { id: 'qemu.12', vmid: 12, kind: 'vm', node: 'alpha', name: 'db' })!;
+    await expect(openTerminal('admin', server, { cols: 80, rows: 24 })).rejects.toMatchObject({ code: 'notConfigured' });
+    expect([commandOf(server, 'logs'), commandOf(guest, 'logs')]).toEqual(['nasdash-logs', 'nasdash-logs qemu 12']);
+  });
+
+  it('is held to the logs by the server itself', () => {
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'nasdash-logs-'));
+    // Stand-ins that say what they were asked.
+    for (const tool of ['pct', 'perl', 'sudo', 'sh-journal']) fs.writeFileSync(path.join(bin, tool), tool === 'sudo' ? '#!/bin/sh\nshift; exec "$@"\n' : `#!/bin/sh\necho "${tool} $1 $2 $3"\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(bin, 'script'), LOGS_SCRIPT_TEXT, { mode: 0o755 });
+    const ask = (command?: string) => { const run = spawnSync('/bin/sh', [path.join(bin, 'script')], { env: { NODE_ENV: 'test', PATH: `${bin}:/usr/bin:/bin`, ...(command === undefined ? {} : { SSH_ORIGINAL_COMMAND: command }) }, encoding: 'utf8' }); return run.status === 0 ? run.stdout.trim() : 'refused'; };
+    expect(ask('nasdash-logs lxc 101')).toBe('pct exec 101 --');
+    expect(ask('nasdash-logs qemu 100')).toMatch(/^perl -MJSON::PP -e/);
+    for (const command of [undefined, '', 'id', 'sh', 'pct enter 101', 'nasdash-logs lxc 101;id', 'nasdash-logs lxc $(id)', 'nasdash-logs lxc --help', 'nasdash-logs other 1', 'nasdash-logs2']) expect([command, ask(command)]).toEqual([command, 'refused']);
+    fs.rmSync(bin, { recursive: true });
+  });
+
+  it('replaces its own key on the server, never the others', () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'nasdash-home-')), keys = path.join(home, '.ssh/authorized_keys');
+    fs.mkdirSync(path.dirname(keys));
+    fs.writeFileSync(keys, 'ssh-ed25519 AAAAother someone\n');
+    const install = (logsOnly: boolean) => spawnSync('/bin/sh', ['-c', serverCommand('ssh-ed25519 AAAAmine nasdash', logsOnly).replaceAll('/usr/local/bin', home)], { env: { NODE_ENV: 'test', HOME: home, PATH: '/usr/bin:/bin' } });
+    install(false);
+    install(true);
+    expect(fs.readFileSync(keys, 'utf8')).toBe(`ssh-ed25519 AAAAother someone\nrestrict,pty,command="${home}/nasdash-logs" ssh-ed25519 AAAAmine nasdash\n`);
+    expect(fs.readFileSync(path.join(home, 'nasdash-logs'), 'utf8')).toBe(`${LOGS_SCRIPT_TEXT}\n`);
+    install(false);
+    expect(fs.readFileSync(keys, 'utf8')).toBe('ssh-ed25519 AAAAother someone\nssh-ed25519 AAAAmine nasdash\n');
+    fs.rmSync(home, { recursive: true });
+  });
+
+  it('follows the system journal without ever sending a key to it', async () => {
+    const id = await openTerminal('admin', device(), { cols: 80, rows: 24 }, 'logs');
+    const view = follow(id);
+    await view.until(() => view.text().includes('first line'));
+    expect(commands.at(-1)).toBe(LOGS_COMMAND);
+    expect(writeTerminal(id, 'admin', 'reboot')).toBe(true);
+    await new Promise(resolve => setTimeout(resolve, 60));
+    expect(commands.at(-1)).toBe(LOGS_COMMAND);
+    view.stop?.();
+    closeTerminal(id, 'admin');
   });
 
   it('ends when the shell exits', async () => {

@@ -223,3 +223,25 @@ export function growMenusIntoFreedColumns<T extends Placed>(stored: readonly T[]
     return x === menu.x && w === menu.w ? menu : { ...menu, x, w };
   });
 }
+
+/**
+ * The buttons need more than their stored columns (a small screen, one more
+ * button): they take up to two from the empty columns, or from the page menu,
+ * against their inner side. Display only, like the menus above.
+ */
+export function widenActions<T extends Placed>(shown: readonly T[], needed: (widget: T) => number, columns: number): T[] {
+  const next = [...shown];
+  next.forEach((actions, index) => {
+    const extra = actions.type === ACTIONS_WIDGET ? Math.min(2, needed(actions) - actions.w) : 0;
+    if (extra <= 0) return;
+    const beside = next.filter(other => other.id !== actions.id && other.y < actions.y + actions.h && actions.y < other.y + other.h);
+    const right = actions.x + actions.w >= columns || beside.some(other => other.x === actions.x + actions.w && other.type !== MENU_WIDGET);
+    const x = right ? actions.x - extra : actions.x, end = right ? actions.x + actions.w : actions.x + actions.w + extra;
+    if (x < 0 || end > columns) return;
+    const inTheWay = beside.filter(other => other.x < end && x < other.x + other.w);
+    if (inTheWay.some(other => other.type !== MENU_WIDGET || other.w - extra < 6)) return;
+    for (const menu of inTheWay) next[next.indexOf(menu)] = right ? { ...menu, w: x - menu.x } : { ...menu, x: end, w: menu.x + menu.w - end };
+    next[index] = { ...actions, x, w: end - x };
+  });
+  return next;
+}

@@ -399,6 +399,8 @@ a.ndw-kit-row-name:hover { color: var(--nd-accent); }
 .ndw-upd-versions { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--nd-text-dimmed); font: var(--nd-type-code-small); }
 .ndw-upd-versions > span { flex: 0 1 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ndw-upd-versions > svg { flex-shrink: 0; }
+.ndw-upd-versions > .ndw-upd-host { font: var(--nd-type-micro); }
+.ndw-upd-versions > .ndw-upd-host::before { margin-inline-end: 5px; content: '·'; }
 .ndw-upd-versions > .is-new { flex-shrink: 0.5; color: var(--nd-text-muted); }
 .ndw-upd-side { display: inline-flex; flex-shrink: 0; align-items: center; }
 .ndw-upd-state { display: inline-flex; align-items: center; gap: 5px; color: var(--nd-text-muted); font: var(--nd-type-detail); white-space: nowrap; }
@@ -1547,3 +1549,62 @@ a.ndw-repo-release:hover { color: var(--nd-accent); }
 .ndw-repo-state.is-failure { color: var(--nd-red); }
 .ndw-repo-state.is-running { color: var(--nd-text); }
 @container (max-width: 300px) { .ndw-repo-owner, .ndw-repo-release { display: none; } }
+
+/* ---------- Proxmox VE: storages, backups, tasks; its machines are drawn as Docker's containers (src/widgets/proxmox*) ---------- */
+.ndw-pve { gap: 18px; }
+.ndw-pve h4 { margin: 0 0 9px; }
+.ndw-pve-name { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.ndw-pve-name > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ndw-pve-storages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px 24px; }
+.ndw-pve-storages small, .ndw-pve-task-text > small { margin-left: 8px; color: var(--nd-text-dimmed); font: var(--nd-type-detail); }
+.ndw-pve-storages b { margin-left: 10px; color: var(--nd-text); font: var(--nd-type-note); font-variant-numeric: tabular-nums; }
+.ndw-pve :is(.ndw-pve-tasks, .ndw-pve-backups) { display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.ndw-pve .ndw-pve-backups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 9px 28px; }
+.ndw-pve :is(.ndw-pve-tasks, .ndw-pve-backups):has(.is-opener) { row-gap: 0; margin-block: -5px; }
+.ndw-pve-task, .ndw-pve-backup { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.ndw-pve-task-text { flex: 1; min-width: 0; overflow: hidden; color: var(--nd-text); font: var(--nd-type-body); text-overflow: ellipsis; white-space: nowrap; }
+.ndw-pve-list h4 { margin: 10px 11px 2px; }
+.ndw-pve-list h4:first-child { margin-top: 0; }
+/* Narrow: nothing cut. */
+@container (max-width: 270px) {
+  .ndw-pve-storages .ndw-kit-row-head { flex-direction: column; gap: 0; }
+  .ndw-pve-storages b { margin-left: 6px; }
+  .ndw-pve-task-text > small { display: block; margin-left: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+/* The detail widget, with the Docker explorer's parts (nd-docker-detail…). */
+.ndw-pve-detail { min-width: 0; scroll-margin-top: 96px; }
+/* Its title sits as far from its card as its neighbours' do. */
+.ndc-widget--bare:has(> .ndc-title):has(.ndw-pve-detail) { gap: 9px; }
+.ndw-pve-stack { display: flex; flex-direction: column; gap: 16px; }
+.ndw-pve-head { gap: 12px; }
+.ndw-pve-head > div { min-width: 0; }
+.ndw-pve-head .nd-docker-detail-image { display: block; }
+.ndw-pve-head .ndw-pve-name { gap: 8px; }
+.ndw-pve-actions { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; }
+.nd-docker-detail-title { min-width: 0; margin: 0; }
+.ndw-pve-latest { margin-top: 16px; }
+.ndw-pve-saves { min-width: 0; }
+.nd-docker-detail > .ndw-pve-saves { margin-top: 20px; }
+.ndw-pve-saves header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.ndw-pve-saves h4 { margin: 0; }
+.ndw-pve-saves ul { display: flex; flex-direction: column; gap: 9px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ndw-pve-saves small { margin-left: 8px; color: var(--nd-text-dimmed); font: var(--nd-type-detail); }
+.ndw-pve-saves-hint { max-width: 68ch; margin: 2px 0 0; color: var(--nd-text-dimmed); font: var(--nd-type-note); }
+.ndw-pve-saves .nd-button--link { margin-top: 10px; }
+.ndw-pve-disks { margin-top: 18px; }
+.ndw-pve-disks h4 { margin: 0 0 8px; }
+.ndw-pve-disks ul { display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.ndw-pve-disks small { margin-left: 8px; color: var(--nd-text-dimmed); font: var(--nd-type-detail); }
+.ndw-pve-history-line { display: flex; align-items: center; gap: 9px; width: calc(100% + 16px); min-width: 0; margin: 0 -8px; padding: 7px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background 0.15s ease; }
+.ndw-pve-history-line:hover { background: var(--nd-fill); }
+.ndw-pve-history-line:focus-visible { outline: 2px solid var(--nd-focus); outline-offset: -2px; }
+.ndw-pve-history-line > svg { flex-shrink: 0; width: 13px; height: 13px; color: var(--nd-text-dimmed); transition: transform 0.15s ease; }
+.ndw-pve-history-line.is-open > svg { transform: rotate(90deg); }
+.ndw-pve-history-line.is-opener { padding-block: 5px; }
+.ndw-media-box > .ndc-hosts { margin-bottom: 16px; }
+.ndw-pve-log { max-height: 320px; margin: 4px 0 10px; }
+.ndw-pve-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 16px 24px; margin: 0; }
+.ndw-pve-facts > div { min-width: 0; }
+.ndw-pve-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--nd-text); font: var(--nd-type-note); font-variant-numeric: tabular-nums; }
+.ndw-pve-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ndw-pve-notes { margin: 16px 0 0; max-height: 120px; overflow-y: auto; color: var(--nd-text-muted); font: var(--nd-type-note); white-space: pre-wrap; }

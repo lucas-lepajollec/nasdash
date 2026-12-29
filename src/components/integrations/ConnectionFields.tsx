@@ -80,7 +80,7 @@ export function ConnectionFields({ fields, values, onChange, editing, showSensit
                       <Switch label={t(field.label)} checked={values[field.id] === 'true'} onChange={checked => onChange(field.id, checked ? 'true' : '')} />
                     </CalmeRow>
                   ) : (
-                    <CalmeField label={t(field.label)} htmlFor={`connection-${field.id}`}>{control(field)}</CalmeField>
+                    <CalmeField label={t(field.label)} info={field.hint ? t(field.hint) : undefined} htmlFor={`connection-${field.id}`}>{control(field)}</CalmeField>
                   )}
                 </div>
               ))}

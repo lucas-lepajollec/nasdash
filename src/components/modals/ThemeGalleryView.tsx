@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { } from 'lucide-react';
+import { mix } from '@/lib/color';
+import { isCustomThemeId, isLightColors, readCustomThemes, type CustomTheme } from '@/lib/customThemes';
 import { useConfig } from '@/hooks/useConfig';
 import { Emoji } from '../shared/Emoji';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -406,6 +407,14 @@ const EMOJI_STYLES = [
   }
 ];
 
+/** A theme's name without its emoji and brackets. */
+export const themeName = (name: string) => name.replace(/\s*\(.*\)|\s*[^\p{L}\p{N}\s'’&-]+$/gu, '');
+
+/** A theme made by the user, as the gallery describes the others. */
+export const themeCard = ({ id, name, colors }: CustomTheme): ThemeDefinition => ({
+  key: id, name, category: isLightColors(colors) ? 'light' : 'dark', bg: colors.background, cardBg: colors.card, subcardBg: mix(colors.text, colors.card, 0.1), text: colors.text, accent: colors.accent, description: name, tags: [],
+});
+
 interface ThemeGalleryViewProps {
   currentTheme: string;
   onSelectTheme: (themeKey: string) => Promise<void>;
@@ -422,10 +431,11 @@ export default function ThemeGalleryView({ currentTheme, onSelectTheme, onClose,
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<'all' | 'dark' | 'light'>('all');
 
+  const customThemes = config?.settings?.customThemes;
   const currentEmojiTheme = config?.settings?.emojiTheme || 'native';
 
   const filteredThemes = useMemo(() => {
-    return THEME_GALLERY.filter(t => {
+    return [...readCustomThemes(customThemes).map(themeCard), ...THEME_GALLERY].filter(t => {
       const matchesTab = activeTab === 'all' || t.category === activeTab;
       const q = search.toLowerCase().trim();
       const matchesSearch = !q || 
@@ -434,11 +444,11 @@ export default function ThemeGalleryView({ currentTheme, onSelectTheme, onClose,
         t.tags.some(tag => tag.includes(q));
       return matchesTab && matchesSearch;
     });
-  }, [search, activeTab]);
+  }, [customThemes, search, activeTab]);
 
   // Calme: the same choices as quiet thumbnails and rows, the mode switch and
   // the search on one line (the frame and title come from the settings).
-  const cleanName = (name: string) => t(name).replace(/\s*\(.*\)|\s*[^\p{L}\p{N}\s'’&-]+$/gu, '');
+  const cleanName = (name: string) => themeName(t(name));
   type EmojiTheme = NonNullable<React.ComponentProps<typeof Emoji>['forcedTheme']>;
   return (
     <div className="ndc-gallery">
@@ -469,7 +479,7 @@ export default function ThemeGalleryView({ currentTheme, onSelectTheme, onClose,
             frame="picture"
             value={currentTheme}
             onChange={onSelectTheme}
-            options={filteredThemes.map(theme => ({ value: theme.key, name: cleanName(theme.name), title: t(theme.description), preview: <ThemePreview theme={theme} /> }))}
+            options={filteredThemes.map(theme => ({ value: theme.key, name: isCustomThemeId(theme.key) ? theme.name : cleanName(theme.name), title: isCustomThemeId(theme.key) ? theme.name : t(theme.description), preview: <ThemePreview theme={theme} /> }))}
           />
         )
       ) : (

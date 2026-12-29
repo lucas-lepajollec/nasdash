@@ -21,6 +21,17 @@ export interface KitFamily {
   /** Service integration ids (`<id>/manifest.ts`, lowercase letters only, as demo ids require). */
   types: readonly string[];
   guide: KitGuideFamily;
+  /**
+   * Reads a monitoring connection (the one the machines use): it is added and
+   * edited in the monitoring section, and the family brings no section.
+   */
+  monitoring?: true;
+  /**
+   * A widget of the page chooses the connection for the others (Proxmox, as the
+   * Docker hosts do): one without a connection of its own may be asked for any
+   * of the family's.
+   */
+  chosenOnPage?: true;
 }
 
 const FAMILIES = [
@@ -35,6 +46,7 @@ const FAMILIES = [
   { section: 'retro', widget: 'retro-library', types: ['romm'], guide: 'media' },
   { section: 'forges', widget: 'repositories', types: ['forgejo', 'gitea', 'github', 'gitlab'], guide: 'docker' },
   { section: 'proxy', widget: 'proxy-domains', also: ['proxy-certificates'], types: ['caddy', 'npm', 'traefik'], guide: 'network' },
+  { section: 'proxmox', widget: 'proxmox-guests', also: ['proxmox', 'proxmox-guest', 'proxmox-backups'], types: ['proxmox'], guide: 'machines', monitoring: true, chosenOnPage: true },
   // new:integration families
 ] as const satisfies readonly KitFamily[];
 
@@ -42,10 +54,14 @@ const FAMILIES = [
 export type KitSection = (typeof FAMILIES)[number]['section'];
 export const KIT_FAMILIES: readonly KitFamily[] = FAMILIES;
 
-export const KIT_TYPES: readonly string[] = KIT_FAMILIES.flatMap(family => family.types);
+/** The families with connections of their own. */
+export const KIT_SERVICE_FAMILIES: readonly KitFamily[] = KIT_FAMILIES.filter(family => !family.monitoring);
+export const KIT_TYPES: readonly string[] = KIT_SERVICE_FAMILIES.flatMap(family => family.types);
 const familyWidgets = (family: KitFamily): readonly string[] => [family.widget, ...(family.also ?? [])];
 export const KIT_WIDGETS: readonly string[] = KIT_FAMILIES.flatMap(familyWidgets);
-export const KIT_SECTIONS: readonly string[] = KIT_FAMILIES.map(family => family.section);
+export const KIT_SECTIONS: readonly string[] = KIT_SERVICE_FAMILIES.map(family => family.section);
+/** Where the connections of a family are managed, in Settings → Integrations. */
+export const kitSettingsSection = (family: KitFamily): string => family.monitoring ? 'monitoring' : family.section;
 
 export const kitFamilyOfWidget = (widget: string): KitFamily | undefined => KIT_FAMILIES.find(family => familyWidgets(family).includes(widget));
 export const kitFamilyOfSection = (section: string): KitFamily | undefined => KIT_FAMILIES.find(family => family.section === section);

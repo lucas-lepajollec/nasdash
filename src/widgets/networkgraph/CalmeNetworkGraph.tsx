@@ -5,6 +5,10 @@ import { Area, AreaChart, ReferenceLine, ResponsiveContainer, Tooltip, YAxis } f
 import { useConfig } from '@/hooks/useConfig';
 import { useSystemStats } from '@/hooks/useSystemStats';
 import { useI18n } from '@/i18n/I18nProvider';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
+import { Switch } from '@/components/ui/Checks';
+import { WidgetSettingsButton } from '@/components/widgets/content/kit';
+import type { WidgetSettings } from '@/lib/pages/types';
 import { CalmeWidget } from '../calme';
 import { WidgetLoading } from '@/components/ui/WidgetState';
 
@@ -12,10 +16,9 @@ import { WidgetLoading } from '@/components/ui/WidgetState';
  * Calme latency graph: the current latency in large with its state, then a
  * smooth line over the last minute (fading in from the left, a soft glow
  * under it, the average as a faint dashed line, a live dot on the last
- * value). Average, range, jitter and quality are an option of the widget
- * (Settings → Widgets → Network graph), off by default.
+ * value). Average, range, jitter and quality are an option, off by default.
  */
-export default function CalmeNetworkGraph({ editMode, isVisible = true }: { editMode?: boolean; isVisible?: boolean }) {
+export default function CalmeNetworkGraph({ editMode, isVisible = true, settings = {}, onUpdateSettings }: { editMode?: boolean; isVisible?: boolean; settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
   const { t } = useI18n();
   const { config } = useConfig();
   const { history } = useSystemStats();
@@ -46,7 +49,9 @@ export default function CalmeNetworkGraph({ editMode, isVisible = true }: { edit
   }
   const quality = Math.max(10, Math.min(100, Math.round(100 - average * 0.12 - jitter * 1.2)));
   const state = current > 150 ? { label: t('Lent'), tone: 'bad' } : current > 80 ? { label: t('Moyen'), tone: 'warn' } : { label: t('Excellent'), tone: 'good' };
-  const showStats = !!config?.settings?.networkGraphStats;
+  // Chosen in the widget; until then, what was once chosen for every graph.
+  const statsOf = (from: WidgetSettings) => (typeof from.stats === 'boolean' ? from.stats : !!config?.settings?.networkGraphStats);
+  const showStats = statsOf(settings);
   // A single measure draws a flat line instead of a lone dot.
   const data = history.length === 1 ? [history[0], history[0]] : history;
   const lastIndex = data.length - 1;
@@ -60,6 +65,11 @@ export default function CalmeNetworkGraph({ editMode, isVisible = true }: { edit
 
   return (
     <CalmeWidget title={title} editMode={editMode}>
+      {editMode && onUpdateSettings && (
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} width={460}>
+          {(draft, change) => <CalmeRow label={t('network.calme.advanced')} info={t('network.calme.advancedHint')}><Switch label={t('network.calme.advanced')} checked={statsOf(draft)} onChange={stats => change({ stats })} /></CalmeRow>}
+        </WidgetSettingsButton>
+      )}
       <div className={`ndc-net ${showStats ? 'ndc-net--stats' : ''}`}>
         <div className="ndc-net-graph">
           <div className="ndc-net-now">

@@ -20,6 +20,7 @@ import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
 import { MonitoringConnectionDialog } from '@/components/integrations/MonitoringConnectionDialog';
 import { ServiceConnectionDialog } from '@/components/integrations/ServiceConnectionDialog';
 import { DockerHostFormModal, type DockerHostDraft } from '@/components/widgets/docker/DockerViews';
+import { saveDockerHosts } from '@/components/widgets/docker/saveHosts';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { CalmeHeading } from '@/components/modals/settings/shared/CalmeControls';
 import { DEFAULT_GLASS, WelcomeShell } from './WelcomeShell';
@@ -244,13 +245,8 @@ function IntegrationsStep({ index, error, nav, onNext, onChanged }: { index: num
   const services = (family: Family) => (config?.integrations ?? []).filter(instance => family.kinds.includes(instance.type)).length;
   const count = (family: Family) => family.docker ? (config?.dockerHosts ?? []).length + services(family) : services(family);
   const name = (kind: string) => getServiceIntegration(kind)?.name ?? selectableDeviceIntegrations().find(item => item.id === kind)?.name ?? kind;
-  const addHost = async (draft: DockerHostDraft) => {
-    const response = await demoFetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...draft, type: 'dockerHost', connection: draft.type }) });
-    if (!response.ok) {
-      const payload = await response.json().catch(() => null) as { error?: string } | null;
-      throw new Error(payload?.error || t('integrations.saveFailed'));
-    }
-    onChanged();
+  const addHosts = async (drafts: DockerHostDraft[]) => {
+    try { await saveDockerHosts(drafts, t('integrations.saveFailed')); } finally { onChanged(); }
     setDocker(null);
   };
   const label = (family: Family, kind: string) => family.docker && !isKitType(kind) ? t(`integrations.docker.${kind}`) : name(kind);
@@ -288,7 +284,7 @@ function IntegrationsStep({ index, error, nav, onNext, onChanged }: { index: num
       </div>
       {monitoring && <MonitoringConnectionDialog type={monitoring} onClose={() => { setMonitoring(null); onChanged(); }} />}
       {service && <ServiceConnectionDialog type={service} onClose={() => { setService(null); onChanged(); }} onSaved={() => onChanged()} />}
-      {docker && <DockerHostFormModal initialConnection={docker} onClose={() => setDocker(null)} onSave={addHost} />}
+      {docker && <DockerHostFormModal initialConnection={docker} onClose={() => setDocker(null)} onSave={addHosts} />}
     </StepFrame>
   );
 }

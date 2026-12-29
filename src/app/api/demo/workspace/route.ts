@@ -13,6 +13,7 @@ import * as logs from '@/app/api/docker/[hostId]/containers/[id]/logs/route';
 import * as images from '@/app/api/docker/[hostId]/images/route';
 import * as device from '@/app/api/devices/[id]/route';
 import * as history from '@/app/api/devices/[id]/history/route';
+import * as stats from '@/app/api/docker/[hostId]/stats/route';
 import * as volumes from '@/app/api/docker/[hostId]/volumes/route';
 
 export const dynamic = 'force-dynamic';
@@ -37,10 +38,10 @@ export async function POST(request: NextRequest) {
       params = { id: decodeURIComponent(url.pathname.split('/')[3]) };
       routes = url.pathname.endsWith('/history') ? history : device;
     } else {
-      const match = url.pathname.match(/^\/api\/docker\/([^/]+)\/(containers|images|volumes)(?:\/([^/]+)(?:\/(logs))?)?$/);
+      const match = url.pathname.match(/^\/api\/docker\/([^/]+)\/(containers|images|stats|volumes)(?:\/([^/]+)(?:\/(logs))?)?$/);
       if (match) {
         params = { hostId: decodeURIComponent(match[1]), ...(match[3] ? { id: decodeURIComponent(match[3]) } : {}) };
-        routes = match[2] === 'images' && !match[3] ? images : match[2] === 'volumes' && !match[3] ? volumes : match[2] === 'containers' ? (match[4] ? logs : match[3] ? container : containers) : undefined;
+        routes = match[2] === 'images' && !match[3] ? images : match[2] === 'volumes' && !match[3] ? volumes : match[2] === 'stats' && !match[3] ? stats : match[2] === 'containers' ? (match[4] ? logs : match[3] ? container : containers) : undefined;
       }
     }
     const handler = (routes as Record<string, Handler> | undefined)?.[method];

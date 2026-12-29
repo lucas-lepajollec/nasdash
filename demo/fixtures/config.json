@@ -125,6 +125,7 @@
       "dashboard",
       "services",
       "machines",
+      "proxmox",
       "docker",
       "networks",
       "media",
@@ -160,6 +161,7 @@
           "name": "Infrastructure",
           "pages": [
             "machines",
+            "proxmox",
             "docker",
             "networks"
           ]
@@ -568,7 +570,21 @@
         "ip": "https://demo-device-2.invalid",
         "port": "8006",
         "username": "",
-        "allowSelfSigned": ""
+        "allowSelfSigned": "",
+        "access": "restore",
+        "protected": "lxc.104"
+      }
+    },
+    {
+      "id": "proxmox-2",
+      "type": "proxmox",
+      "name": "Proxmox Office",
+      "settings": {
+        "ip": "https://demo-device-5.invalid",
+        "port": "8006",
+        "username": "",
+        "allowSelfSigned": "",
+        "access": "restore"
       }
     },
     {
@@ -773,7 +789,7 @@
       "ssh": {
         "address": "192.0.2.20",
         "username": "admin",
-        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineNasDash0"
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineOfNasDash"
       }
     },
     {
@@ -793,7 +809,7 @@
       "ssh": {
         "address": "192.0.2.30",
         "username": "admin",
-        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineNasDash0"
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineOfNasDash"
       }
     },
     {
@@ -810,7 +826,7 @@
       "ssh": {
         "address": "192.0.2.40",
         "username": "pi",
-        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineNasDash0"
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineOfNasDash"
       }
     },
     {
@@ -827,7 +843,7 @@
       "ssh": {
         "address": "192.0.2.50",
         "username": "nova",
-        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineNasDash0"
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineOfNasDash"
       }
     },
     {
@@ -846,6 +862,30 @@
       }
     }
   ],
+  "guestAccess": [
+    {
+      "id": "proxmox-1:node.orion",
+      "integrationId": "proxmox-1",
+      "guest": "node.orion",
+      "name": "orion",
+      "ssh": {
+        "address": "192.0.2.11",
+        "username": "root",
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineOfNasDash"
+      }
+    },
+    {
+      "id": "proxmox-1:qemu.105",
+      "integrationId": "proxmox-1",
+      "guest": "qemu.105",
+      "name": "docker-host",
+      "ssh": {
+        "address": "192.0.2.105",
+        "username": "debian",
+        "hostKey": "SHA256:DemoFingerprintOfAFictionalMachineOfNasDash"
+      }
+    }
+  ],
   "dockerHosts": [
     {
       "id": "mock-host-1",
@@ -853,6 +893,13 @@
       "icon": "lucide:Container",
       "type": "tcp",
       "url": "http://mock.invalid"
+    },
+    {
+      "id": "mock-host-2",
+      "name": "Edge VPS",
+      "icon": "lucide:Cloud",
+      "type": "tcp",
+      "url": "http://mock-edge.invalid"
     }
   ],
   "dockerActions": [

@@ -14,6 +14,7 @@ import CustomSelect from '@/components/shared/CustomSelect';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
+import type { IntegrationSection } from '@/components/modals/settings/tabs/IntegrationsTab';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Chip, Chips, Choices, Segmented } from '@/components/ui/Choices';
 import { OfflineLine, WidgetState } from '@/components/ui/WidgetState';
@@ -101,14 +102,16 @@ export function useWidgetData<T>(route: string, widgetId: string, settings: Widg
   });
 }
 
+export type SharedSettings = { label: string } & ({ tab: string } | { section: IntegrationSection });
+
 /** The ✎ of a content widget in edit mode, and its dialog (nothing saved until "Save"). */
 export function WidgetSettingsButton({ title, settings, onSave, width = 560, shared, children }: {
   title: string;
   settings: WidgetSettings;
   onSave: (settings: WidgetSettings) => void;
   width?: number;
-  /** The widget type's shared settings (sources, connections), linked from the dialog. */
-  shared?: { tab: string; label: string };
+  /** Where the widget type's sources are kept: its page of the settings, or its section of the integrations. */
+  shared?: SharedSettings;
   children: (draft: WidgetSettings, change: (patch: WidgetSettings) => void) => React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -121,7 +124,7 @@ export function WidgetSettingsButton({ title, settings, onSave, width = 560, sha
 }
 
 function SettingsDialog({ title, settings, width, onSave, onClose, shared, children }: {
-  title: string; settings: WidgetSettings; width: number; onSave: (settings: WidgetSettings) => void; onClose: () => void; shared?: { tab: string; label: string };
+  title: string; settings: WidgetSettings; width: number; onSave: (settings: WidgetSettings) => void; onClose: () => void; shared?: SharedSettings;
   children: (draft: WidgetSettings, change: (patch: WidgetSettings) => void) => React.ReactNode;
 }) {
   const { t } = useI18n();
@@ -137,7 +140,7 @@ function SettingsDialog({ title, settings, width, onSave, onClose, shared, child
           title={title}
           onClose={onClose}
           width={width}
-          start={shared && <WidgetSettingsLink tab={shared.tab} label={shared.label} onOpen={onClose} />}
+          start={shared && <WidgetSettingsLink {...shared} onOpen={onClose} />}
           footer={<>
             <Button onClick={onClose}>{t('Annuler')}</Button>
             <Button variant="primary" onClick={() => { onSave(draft); onClose(); }}>{t('Enregistrer')}</Button>
@@ -155,12 +158,14 @@ export const CloseWidgetDialog = React.createContext<(() => void) | null>(null);
 
 /**
  * From a widget's own dialog to its type's shared settings (the quotes,
- * the watchlist, the feeds…): the dialog closes, the settings open there.
+ * the watchlist, the feeds…) or to its connections: the dialog closes, the
+ * settings open there.
  */
-export function WidgetSettingsLink({ tab, label, onOpen }: { tab: string; label: string; onOpen?: () => void }) {
-  const { openWidgetSettings } = useOpenSettings();
+export function WidgetSettingsLink({ onOpen, ...shared }: SharedSettings & { onOpen?: () => void }) {
+  const { label } = shared;
+  const { openWidgetSettings, openIntegrations } = useOpenSettings();
   return (
-    <Button onClick={() => { onOpen?.(); openWidgetSettings(tab); }}><Settings2 />{label}</Button>
+    <Button onClick={() => { onOpen?.(); if ('tab' in shared) openWidgetSettings(shared.tab); else openIntegrations(shared.section); }}><Settings2 />{label}</Button>
   );
 }
 
@@ -600,8 +605,10 @@ export function perPageOf(settings: WidgetSettings): number {
  * appear by themselves), or a selection made of compact chips that scroll
  * past a few rows. `null` means all.
  */
-export function SourceChoice({ label, items, value, onChange }: {
+export function SourceChoice({ label, items, value, onChange, all = 'widgets.sources.all' }: {
   label: string;
+  /** The words for every one of them (`{count}`), where another gender is needed. */
+  all?: string;
   items: readonly { id: string; name: string; detail?: string }[];
   value: unknown;
   onChange: (ids: string[] | null) => void;
@@ -615,7 +622,7 @@ export function SourceChoice({ label, items, value, onChange }: {
       <Segmented
         label={label}
         value={selection ? 'some' : 'all'}
-        options={[{ value: 'all', label: t('widgets.sources.all', { count: items.length }) }, { value: 'some', label: t('widgets.sources.some') }]}
+        options={[{ value: 'all', label: t(all, { count: items.length }) }, { value: 'some', label: t('widgets.sources.some') }]}
         onChange={next => onChange(next === 'all' ? null : chosen)}
       />
       {selection && (

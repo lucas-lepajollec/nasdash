@@ -26,6 +26,9 @@ const webLink = (value: unknown) => { const link = text(value, 512); return /^ht
 /** Digests are long: their start is enough to tell them apart. */
 const short = (value: string) => /^sha256:[0-9a-f]{12,}$/i.test(value) ? value.slice(7, 19) : value;
 
+/** Its watcher, on the agent it runs on when there is one: what WUD calls the Docker host. */
+const hostOf = (container: Record<string, unknown>) => [text(container.agent, 60), text(container.watcher, 60)].filter(Boolean).join(' · ');
+
 export function toUpdate(value: unknown): ContainerUpdate | undefined {
   const container = object(value);
   if (container.updateAvailable !== true) return undefined;
@@ -45,6 +48,7 @@ export function toUpdate(value: unknown): ContainerUpdate | undefined {
     kind: type === 'tag' || type === 'digest' ? type : 'unknown',
     ...((LEVELS as readonly string[]).includes(level) ? { level: level as ContainerUpdate['level'] } : {}),
     ...(link ? { link } : {}),
+    ...(hostOf(container) ? { host: hostOf(container) } : {}),
   };
 }
 
@@ -56,8 +60,11 @@ export function toUpdates(instance: IntegrationInstance, answer: unknown, now = 
   const updates = list.map(toUpdate).filter((update): update is ContainerUpdate => !!update)
     .sort((a, b) => (a.level ? ORDER[a.level] : 4) - (b.level ? ORDER[b.level] : 4) || a.name.localeCompare(b.name))
     .slice(0, MAX_UPDATES);
+  const totals = new Map<string, number>();
+  for (const item of list) { const host = hostOf(object(item)); if (host) totals.set(host, (totals.get(host) ?? 0) + 1); }
   return {
-    provider: 'wud', name: instance.name, total: list.length, updates,
+    provider: 'wud', name: instance.name, total: list.length, updates: totals.size > 1 ? updates : updates.map(({ host: _host, ...update }) => update),
+    ...(totals.size > 1 ? { hosts: [...totals].map(([name, total]) => ({ name, total })).sort((a, b) => a.name.localeCompare(b.name)) } : {}),
     errors: array(list).filter(container => !!object(object(container).error).message).length,
     fetchedAt: now,
   };
@@ -115,6 +122,9 @@ async function runUpdate(instance: IntegrationInstance, id: string): Promise<voi
   }
 }
 
+/** The updates under way, per connection. */
+const queues = new Map<string, Promise<void>>();
+
 /** Starts the update of the listed, updatable containers (one after the other); answers at once. */
 async function startUpdates(instance: IntegrationInstance, target: string | undefined, all: boolean): Promise<void> {
   if (!all && !target) throw new ServiceError('widgets.error.invalidRequest', 400);
@@ -125,7 +135,11 @@ async function startUpdates(instance: IntegrationInstance, target: string | unde
   if (!chosen.length) throw new ServiceError(all ? 'widgets.updates.error.nothing' : 'widgets.updates.error.notListed', 409);
   for (const update of chosen) jobs.set(jobKey(instance, update.id!), { status: 'updating', at: Date.now(), update });
   revisions.set(instance.id, (revisions.get(instance.id) ?? 0) + 1);
-  void (async () => { for (const update of chosen) await runUpdate(instance, update.id!); })();
+  // One after the other, even when asked one by one.
+  const before = queues.get(instance.id) ?? Promise.resolve();
+  const queue = before.then(async () => { for (const update of chosen) await runUpdate(instance, update.id!); });
+  queues.set(instance.id, queue);
+  void queue.then(() => { if (queues.get(instance.id) === queue) queues.delete(instance.id); });
 }
 
 export function decorateWud(instance: IntegrationInstance, summary: ContainerUpdatesSummary, now = Date.now()): ContainerUpdatesSummary {
@@ -148,10 +162,10 @@ const demoJobs = new Map<string, number>();
 export function demoWud(instance: IntegrationInstance): ContainerUpdatesSummary {
   const now = Date.now();
   const all: ContainerUpdate[] = [
-    { id: 'demo-postgres', name: 'postgres', image: 'library/postgres', current: '16.4', latest: '17.2', kind: 'tag', level: 'major', updatable: true },
-    { id: 'demo-jellyfin', name: 'jellyfin', image: 'jellyfin/jellyfin', current: '10.10.3', latest: '10.11.0', kind: 'tag', level: 'minor', updatable: true, link: 'https://github.com/jellyfin/jellyfin/releases' },
-    { id: 'demo-immich', name: 'immich-server', image: 'immich-app/immich-server', current: 'v2.1.0', latest: 'v2.1.2', kind: 'tag', level: 'patch', updatable: true },
-    { id: 'demo-pihole', name: 'pihole', image: 'pihole/pihole', current: 'latest', latest: 'latest', kind: 'digest', updatable: true },
+    { id: 'demo-postgres', name: 'postgres', image: 'library/postgres', current: '16.4', latest: '17.2', kind: 'tag', level: 'major', updatable: true, host: 'homelab' },
+    { id: 'demo-jellyfin', name: 'jellyfin', image: 'jellyfin/jellyfin', current: '10.10.3', latest: '10.11.0', kind: 'tag', level: 'minor', updatable: true, link: 'https://github.com/jellyfin/jellyfin/releases', host: 'homelab' },
+    { id: 'demo-immich', name: 'immich-server', image: 'immich-app/immich-server', current: 'v2.1.0', latest: 'v2.1.2', kind: 'tag', level: 'patch', updatable: true, host: 'homelab' },
+    { id: 'demo-pihole', name: 'pihole', image: 'pihole/pihole', current: 'latest', latest: 'latest', kind: 'digest', updatable: true, host: 'edge-vps' },
   ];
   // A fictional update takes eight seconds, then the container leaves the list.
   const updates = all.flatMap(update => {
@@ -159,7 +173,7 @@ export function demoWud(instance: IntegrationInstance): ContainerUpdatesSummary 
     if (started === undefined) return [update];
     return now - started < 8_000 ? [{ ...update, status: 'updating' as const }] : [];
   });
-  return { provider: 'wud', name: instance.name, total: 24, errors: 0, updates, fetchedAt: now };
+  return { provider: 'wud', name: instance.name, total: 38, hosts: [{ name: 'edge-vps', total: 6 }, { name: 'homelab', total: 32 }], errors: 0, updates, fetchedAt: now };
 }
 function demoStart(instance: IntegrationInstance, target: string | undefined, all: boolean) {
   const now = Date.now();

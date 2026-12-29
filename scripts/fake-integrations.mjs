@@ -120,6 +120,8 @@ function portainer(containers) {
   const engine = docker(containers);
   return (req, res) => {
     if (req.headers['x-api-key'] !== 'fake-portainer-key') return send(res, 401, JSON.stringify({ message: 'Unauthorized' }));
+    // One Docker, one behind an agent, and a Kubernetes NasDash leaves out.
+    if ((req.url ?? '').startsWith('/api/endpoints?')) return send(res, 200, JSON.stringify([{ Id: 1, Name: 'local', Type: 1 }, { Id: 4, Name: 'media-server', Type: 2 }, { Id: 5, Name: 'cluster', Type: 5 }]));
     const prefix = '/api/endpoints/1/docker';
     if (!(req.url ?? '').startsWith(prefix)) return send(res, 404, JSON.stringify({ message: 'Environment not found' }));
     req.url = req.url.slice(prefix.length) || '/';
@@ -130,8 +132,12 @@ function portainer(containers) {
 /** Dockhand: its own API, environment 1, token "dh_fake-dockhand-token". */
 function dockhand(containers) {
   return (req, res) => {
-    if (req.headers.authorization !== 'Bearer dh_fake-dockhand-token') return send(res, 401, JSON.stringify({ error: 'Unauthorized' }));
+    // A second token, whose role may not list the environments.
+    const hidden = req.headers.authorization === 'Bearer dh_fake-limited-token';
+    if (!hidden && req.headers.authorization !== 'Bearer dh_fake-dockhand-token') return send(res, 401, JSON.stringify({ error: 'Unauthorized' }));
     const url = new URL(req.url ?? '/', 'http://fake');
+    if (url.pathname === '/api/environments' && hidden) return send(res, 403, JSON.stringify({ error: 'Permission denied' }));
+    if (url.pathname === '/api/environments') return send(res, 200, JSON.stringify([{ id: 1, name: 'nas', connectionType: 'socket' }, { id: 2, name: 'media-server', connectionType: 'hawser-standard' }, { id: 3, name: 'raspberry', connectionType: 'hawser-edge' }]));
     if (url.searchParams.get('env') !== '1') return send(res, 404, JSON.stringify({ error: 'Environment not found' }));
     if (url.pathname === '/api/containers') return send(res, 200, JSON.stringify(containers));
     if (url.pathname === '/api/images') return send(res, 200, '[]');
@@ -248,6 +254,61 @@ function wud(data) {
   };
 }
 
+/** Proxmox VE: a small cluster whose machines really start and stop, each action being a task of a few seconds. */
+function proxmox(data) {
+  const now = () => Math.floor(Date.now() / 1000), shift = now() - 1798070000;
+  // The sample's dates are moved to today.
+  const live = JSON.parse(JSON.stringify(data), (key, value) => (['starttime', 'endtime', 'ctime', 'time', 'next-run', 'snaptime'].includes(key) && typeof value === 'number' ? value + shift : value));
+  return (req, res) => {
+    if (req.headers.authorization !== 'PVEAPIToken=nasdash@pve!nasdash=fake-secret') return send(res, 401, '');
+    const url = new URL(req.url, 'https://fake'), path = decodeURIComponent(url.pathname.replace('/api2/json', ''));
+    const answer = value => send(res, 200, JSON.stringify({ data: value }));
+    const action = req.method === 'POST' && /^\/nodes\/([^/]+)\/(qemu|lxc)\/(\d+)\/status\/(start|shutdown|reboot|stop)$/.exec(path);
+    if (action) {
+      const [, node, kind, vmid, verb] = action, guest = live['/cluster/resources'].find(item => item.id === `${kind}/${vmid}`);
+      const task = { upid: `UPID:${node}:${now()}:${kind === 'lxc' ? 'vz' : 'qm'}${verb}:${vmid}:`, node, type: `${kind === 'lxc' ? 'vz' : 'qm'}${verb}`, id: vmid, user: 'nasdash@pve', starttime: now() };
+      live['/cluster/tasks'].unshift(task);
+      setTimeout(() => {
+        // The old wiki never starts: what a failure looks like.
+        const failed = vmid === '201';
+        Object.assign(task, { endtime: now(), status: failed ? "startup for container '201' failed" : 'OK' });
+        if (!failed) Object.assign(guest, verb === 'start' || verb === 'reboot' ? { status: 'running', uptime: 1, cpu: 0.2, mem: guest.maxmem * 0.3 } : { status: 'stopped', uptime: 0, cpu: 0, mem: 0 });
+      }, 5000);
+      return answer(task.upid);
+    }
+    const saving = /^\/nodes\/([^/]+)\/(?:(qemu|lxc)\/(\d+)\/snapshot(?:\/([^/]+)(\/rollback)?)?|vzdump)$/.exec(path);
+    if (saving && req.method !== 'GET') {
+      let body = '';
+      req.on('data', part => { body += part; }).on('end', () => {
+        const form = new URLSearchParams(body), [, node, kind, id, name, back] = saving, vmid = id ?? form.get('vmid'), list = `/nodes/${node}/${kind}/${vmid}/snapshot`;
+        const task = { upid: `UPID:${node}:${now()}:${kind ? 'snapshot' : 'vzdump'}:${vmid}:`, node, type: kind ? `${kind === 'lxc' ? 'vz' : 'qm'}${back ? 'rollback' : req.method === 'DELETE' ? 'delsnapshot' : 'snapshot'}` : 'vzdump', id: vmid, user: 'nasdash@pve', starttime: now() };
+        live['/cluster/tasks'].unshift(task);
+        console.log(`Proxmox: ${req.method} ${path} ${body}`);
+        setTimeout(() => {
+          Object.assign(task, { endtime: now(), status: 'OK' });
+          if (!kind) for (const key of Object.keys(live)) if (key.startsWith(`/nodes/${node}/storage/${form.get('storage')}/content`)) live[key].push({ volid: `${form.get('storage')}:backup/${vmid}-${now()}`, vmid: Number(vmid), ctime: now(), size: 6e9, content: 'backup' });
+          if (kind && req.method === 'DELETE') live[list] = live[list].filter(item => item.name !== name);
+          else if (kind && !name) live[list] = [{ name: form.get('snapname'), snaptime: now(), description: form.get('description') }, ...(live[list] ?? [{ name: 'current' }])];
+        }, 5000);
+        answer(task.upid);
+      });
+      return undefined;
+    }
+    if (path === '/access/permissions') return answer({ [url.searchParams.get('path')]: { 'VM.Audit': 1, 'VM.PowerMgmt': 1, 'VM.Snapshot': 1, 'VM.Backup': 1, 'Datastore.Audit': 1, 'Datastore.AllocateSpace': 1 } });
+    if (path.endsWith('/feature')) return answer({ hasFeature: 1 });
+    if (path === '/cluster/resources') for (const item of live[path]) if (item.status === 'running' || item.status === 'online') item.cpu = wobble(item.cpu * 100, 3) / 100;
+    if (path.endsWith('/rrddata')) return answer(Array.from({ length: 70 }, (_, index) => ({ time: now() - (70 - index) * 60, cpu: wobble(18, 14) / 100, maxcpu: 4, mem: 3.1e9 + index * 4e6, maxmem: 4294967296, netin: 90000 + Math.random() * 80000, netout: 30000 + Math.random() * 30000 })));
+    // What the machines read: the nodes, and what runs on each.
+    if (path === '/nodes') return answer(live['/cluster/resources'].filter(item => item.type === 'node'));
+    const list = /^\/nodes\/([^/]+)\/(qemu|lxc|storage)$/.exec(path);
+    if (list) return answer(live['/cluster/resources'].filter(item => item.type === list[2] && item.node === list[1]).map(item => ({ ...item, used: item.disk, total: item.maxdisk })));
+    const own = /^\/nodes\/([^/]+)\/status$/.exec(path) ?? /^\/nodes\/[^/]+\/((?:qemu|lxc)\/\d+)\/status\/current$/.exec(path);
+    if (own) { const item = live['/cluster/resources'].find(candidate => candidate.id === own[1] || candidate.id === `node/${own[1]}`); return answer({ ...item, memory: { used: item?.mem, total: item?.maxmem }, loadavg: ['0.52', '0.48', '0.40'], cpuinfo: { cpus: item?.maxcpu } }); }
+    const found = live[path + url.search] ?? live[path];
+    return found === undefined ? send(res, 501, JSON.stringify({ data: null })) : answer(found);
+  };
+}
+
 /** A server that answers HTML instead of JSON (wrong port, login page…). */
 const html = (_req, res) => send(res, 200, '<html><body>Login</body></html>', 'text/html');
 
@@ -294,9 +355,12 @@ const certDir = mkdtempSync(join(tmpdir(), 'nasdash-fake-'));
 const openssl = spawnSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=127.0.0.1',
   '-keyout', join(certDir, 'key.pem'), '-out', join(certDir, 'cert.pem')], { stdio: 'ignore' });
 if (openssl.status === 0) {
-  https.createServer({ key: readFileSync(join(certDir, 'key.pem')), cert: readFileSync(join(certDir, 'cert.pem')) }, glances(sample('glances', 'nas')))
+  const pair = { key: readFileSync(join(certDir, 'key.pem')), cert: readFileSync(join(certDir, 'cert.pem')) };
+  https.createServer(pair, proxmox(sample('proxmox', 'cluster')))
+    .listen(2630, '127.0.0.1', () => console.log('  https://127.0.0.1:2630  Proxmox VE — token nasdash@pve!nasdash, secret fake-secret, self-signed certificate'));
+  https.createServer(pair, glances(sample('glances', 'nas')))
     .listen(2613, '127.0.0.1', () => console.log('  https://127.0.0.1:2613  Glances over HTTPS, self-signed certificate'));
 } else {
-  console.log('  (openssl not found: the self-signed HTTPS case on 2613 is skipped)');
+  console.log('  (openssl not found: the HTTPS servers on 2613 and 2630 are skipped)');
 }
 console.log('Fake integrations (fictional data). Nothing listening on 2618 = "unreachable" case. Ctrl+C to stop.');

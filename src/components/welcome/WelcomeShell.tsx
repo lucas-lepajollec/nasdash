@@ -2,13 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
-import { LIGHT_THEMES } from '@/lib/themes';
+import { applyThemeClass, applyThemeRules, isLightTheme, knownTheme, themeRule, wallpaperTheme, type CustomTheme } from '@/lib/customThemes';
 import { resolveWallpaper } from '@/lib/wallpapers';
 
 /** How the dashboard's surfaces look (Appearance), so the screens before it look the same. */
 export interface SetupGlass { opacity: number; blur: number; dim: number }
 /** `wallpaper`: the dashboard's own, or null when it has none (the theme's background shows). */
-export interface SetupStatus { pending: boolean; wallpaper: string | null; mobileWallpaper?: string; theme?: string; mode: 'light' | 'dark'; language: string | null; glass?: SetupGlass; font?: 'sans' | 'mono' }
+export interface SetupStatus { pending: boolean; wallpaper: string | null; mobileWallpaper?: string; theme?: string; customTheme?: CustomTheme; mode: 'light' | 'dark'; language: string | null; glass?: SetupGlass; font?: 'sans' | 'mono' }
 export const DEFAULT_GLASS: SetupGlass = { opacity: 0.6, blur: 24, dim: 0.15 };
 
 /** Whether this installation is new, and its sign-in wallpaper (`/api/setup`, readable before signing in). */
@@ -55,10 +55,11 @@ function Clock() {
  * The wallpaper with its veil, the name and the time, around NasDash's own surfaces. The glass (opacity, blur,
  * veil) is the dashboard's, from Appearance, so arriving on the dashboard changes nothing but the content.
  */
-export function WelcomeShell({ wallpaper, mobileWallpaper, theme, mode, glass = DEFAULT_GLASS, font, children }: {
-  wallpaper: string | null; mobileWallpaper?: string; theme?: string; mode: 'light' | 'dark'; glass?: SetupGlass; font?: 'sans' | 'mono'; children: React.ReactNode;
+export function WelcomeShell({ wallpaper, mobileWallpaper, theme: savedTheme, customTheme, mode, glass = DEFAULT_GLASS, font, children }: {
+  wallpaper: string | null; mobileWallpaper?: string; theme?: string; customTheme?: CustomTheme; mode: 'light' | 'dark'; glass?: SetupGlass; font?: 'sans' | 'mono'; children: React.ReactNode;
 }) {
   const [phone, setPhone] = useState(false);
+  const theme = savedTheme && knownTheme(savedTheme, customTheme && [customTheme]);
   useEffect(() => {
     const query = window.matchMedia('(max-width: 768px)');
     const update = () => setPhone(query.matches);
@@ -66,24 +67,25 @@ export function WelcomeShell({ wallpaper, mobileWallpaper, theme, mode, glass = 
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   }, []);
-  const image = resolveWallpaper((phone && mobileWallpaper) || wallpaper, theme, phone, mode === 'light') || null;
+  const image = resolveWallpaper((phone && mobileWallpaper) || wallpaper, wallpaperTheme(theme, customTheme && [customTheme]), phone, mode === 'light') || null;
   // Before signing in the dashboard's settings are not readable: its theme, light or dark and wallpaper come from
   // /api/setup. They are also kept for the loading screen that follows signing in.
   useEffect(() => {
     const body = document.body;
-    if (theme) {
-      Array.from(body.classList).filter(name => name.startsWith('theme-')).forEach(name => body.classList.remove(name));
-      if (theme !== 'nasdash') body.classList.add(`theme-${theme}`);
-    }
-    body.classList.toggle('light', theme && theme !== 'nasdash' ? LIGHT_THEMES.includes(theme) : mode === 'light');
+    const own = customTheme && customTheme.id === theme ? customTheme : undefined;
+    if (own) applyThemeRules([own]);
+    const light = isLightTheme(theme, mode, own && [own]);
+    if (theme) applyThemeClass(theme, light);
+    else body.classList.toggle('light', light);
     if (font === 'sans') body.setAttribute('data-font', 'sans');
     else if (font) body.removeAttribute('data-font');
     try {
       if (font) localStorage.setItem('nd-font', font);
       if (theme) localStorage.setItem('nd-theme-preset', theme);
+      if (own) localStorage.setItem('nd-theme-css', themeRule(own)); else if (theme) localStorage.removeItem('nd-theme-css');
       if (image) localStorage.setItem('nd-bg-preset', image); else localStorage.removeItem('nd-bg-preset');
     } catch { /* Restricted browser storage. */ }
-  }, [theme, mode, image, font]);
+  }, [theme, customTheme, mode, image, font]);
   const style = {
     '--ndw-opacity': String(glass.opacity),
     '--ndw-blur': `${glass.blur}px`,

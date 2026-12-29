@@ -43,7 +43,7 @@ export default function CalmeArr({ widgetId, settings, editMode, isVisible, onUp
   return (
     <CalmeWidget title={title} editMode={editMode} aside={data && issues && parts.health ? <span className="ndc-title-note">{t('widgets.arr.issues', { count: issues })}</span> : undefined}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-arr', label: t('widgets.arr.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ section: 'arr', label: t('widgets.arr.manage') }}>
           {(draft, change) => (
             <>
               <SourcesField connections={connections} draft={draft} change={change} />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, useEffect, useRef } from 'react';
+import { useCallback, useDeferredValue, useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { holdInnerScrolls } from '@/lib/scrollHold';
 import { MobileHeader } from '@/components/layout/MobileHeader';
@@ -22,6 +22,7 @@ import DeviceFormModal from '@/components/modals/DeviceFormModal';
 import DockerActionFormModal from '@/components/modals/DockerActionFormModal';
 import { useI18n } from '@/i18n/I18nProvider';
 import { PageView, type LibraryTarget } from '@/components/pages/PageView';
+import { NotificationToasts } from '@/components/notifications/NotificationToasts';
 import { PageEditorBar } from '@/components/pages/PageEditorBar';
 import { WidgetLibraryModal } from '@/components/pages/WidgetLibraryModal';
 import { usePages } from '@/providers/PagesProvider';
@@ -131,16 +132,16 @@ export default function Shell() {
   // Phone navigation: the visible pages, in dock order, reached by swiping or from the menu.
   const pagerTabs = sortedTabs.filter(tab => !hiddenIds.includes(tab.id));
   const [tabView, setTabView] = useState<HTMLDivElement | null>(null);
-  usePageSwipe(tabView, {
+  const activeIndex = pagerTabs.findIndex(tab => tab.id === activeTab);
+  const turnTo = usePageSwipe(tabView, {
     enabled: !editMode && pagerTabs.length > 1,
-    canStep: direction => !!pagerTabs[pagerTabs.findIndex(tab => tab.id === activeTab) + direction],
-    onStep: direction => {
-      const next = pagerTabs[pagerTabs.findIndex(tab => tab.id === activeTab) + direction];
-      if (next) switchTab(next.id);
-    },
+    activeTab,
+    next: direction => activeIndex < 0 ? undefined : pagerTabs[activeIndex + direction]?.id,
+    onTurn: switchTab,
   });
-  // Phones: the pages on either side are mounted (hidden) ahead of time, so a
-  // swipe shows one that has already loaded instead of an empty page.
+  // Phones: the pages on either side are mounted and laid out ahead of time,
+  // out of sight, so a swipe brings in one that is ready. A page that becomes a
+  // neighbour is mounted in the background: it never holds up the swipe itself.
   const [phone, setPhone] = useState(false);
   useEffect(() => {
     const media = window.matchMedia(MOBILE_QUERY);
@@ -162,16 +163,10 @@ export default function Shell() {
     const timer = window.setTimeout(() => markReady(activeTab), 800);
     return () => window.clearTimeout(timer);
   }, [activeTab, preparing]);
-  const activeIndex = pagerTabs.findIndex(tab => tab.id === activeTab);
   useEffect(() => { recordPageShown(activeIndex); }, [activeIndex]);
-  const neighbours = phone && activeIndex >= 0 ? [pagerTabs[activeIndex - 1]?.id, pagerTabs[activeIndex + 1]?.id] : [];
-  // The page that appears slides in from the side it comes from (phones only, see mobile.css).
-  const [pageEntry, setPageEntry] = useState<{ tab: string; direction: number }>({ tab: activeTab, direction: 0 });
-  if (pageEntry.tab !== activeTab) {
-    const from = pagerTabs.findIndex(tab => tab.id === pageEntry.tab);
-    const to = pagerTabs.findIndex(tab => tab.id === activeTab);
-    setPageEntry({ tab: activeTab, direction: from < 0 || to < 0 || !pageEntry.tab ? 0 : Math.sign(to - from) });
-  }
+  const besideIndex = useDeferredValue(activeIndex);
+  const neighbours = phone && besideIndex >= 0 ? [pagerTabs[besideIndex - 1]?.id, pagerTabs[besideIndex + 1]?.id] : [];
+  const sideOf = (id: string) => !phone || activeIndex < 0 ? undefined : pagerTabs[activeIndex + 1]?.id === id ? 1 : pagerTabs[activeIndex - 1]?.id === id ? -1 : undefined;
 
   if (configError && !config && !loading) return <main style={{ padding: 32 }}><p role="alert">{t(configError)}</p><Button onClick={() => void refresh()}>{t('Réessayer')}</Button></main>;
 
@@ -254,14 +249,17 @@ export default function Shell() {
             <div
               key={tab.id}
               data-active={activeTab === tab.id}
-              className={`flex-1 ${activeTab === tab.id && pageEntry.direction ? `nd-page-enter nd-page-enter--${pageEntry.direction > 0 ? 'next' : 'prev'}` : ''}`}
+              data-side={sideOf(tab.id)}
+              inert={sideOf(tab.id) !== undefined}
+              className={`flex-1 ${sideOf(tab.id) ? 'nd-page-side' : ''}`}
               style={preparing && tab.id === activeTab
                 ? { position: 'absolute', top: 0, left: 0, right: 0, visibility: 'hidden', pointerEvents: 'none' }
-                : { display: (preparing ? shownTab : activeTab) === tab.id ? 'block' : 'none' }}
+                : { display: (preparing ? shownTab : activeTab) === tab.id || sideOf(tab.id) ? 'block' : 'none' }}
             >
               <PageView
                 pageId={tab.id}
                 isVisible={activeTab === tab.id}
+                isBeside={sideOf(tab.id) !== undefined}
                 onRevealed={() => markReady(tab.id)}
                 searchQuery={searchQuery}
                 showSensitive={showSensitive}
@@ -272,7 +270,7 @@ export default function Shell() {
             </div>
           ))}
         </div>
-        {!editMode && <PageDots tabs={pagerTabs} activeTab={activeTab} onSwitch={switchTab} />}
+        {!editMode && <PageDots tabs={pagerTabs} activeTab={activeTab} onSwitch={turnTo} />}
         <PageFooter showSecretSections={showSecretSections} onToggleSecretSections={toggleSecretSections} />
       </div>
 
@@ -375,6 +373,7 @@ export default function Shell() {
         <WidgetLibraryModal target={libraryTarget} onClose={() => setLibraryTarget(null)} />
       )}
       {user?.role === 'admin' && <PageEditorBar onAddWidget={() => setLibraryTarget({ pageId: activeTab })} />}
+      {isAdmin && <NotificationToasts />}
       {config?.demoMode === true && <DemoExperience />}
     </div>
     </ShellControlsContext.Provider>

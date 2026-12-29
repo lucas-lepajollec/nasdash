@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { Category, DashboardConfig, LocalCalendarEvent, NetworkTopology } from './types';
@@ -153,6 +154,17 @@ function readSplitFile<T extends object>(file: SplitFile<T>): T {
   try { globalAny[file.mtime] = fs.statSync(file.path).mtimeMs; } catch { globalAny[file.mtime] = undefined; }
   Object.assign(globalAny, { [file.value]: cloneJson(value) });
   return value;
+}
+
+let demoRevision: string | undefined;
+/** Changes with the bundled demo's pages, services and settings. */
+function readDemoRevision(): string {
+  if (demoRevision) return demoRevision;
+  const hash = createHash('sha256');
+  for (const file of ['config.json', 'services.json', 'pages.json']) {
+    try { hash.update(fs.readFileSync(path.join(DATA_DIR, file))); } catch { /* Not part of this demo. */ }
+  }
+  return demoRevision = hash.digest('hex').slice(0, 12);
 }
 
 export function readConfig(): DashboardConfig {
@@ -410,6 +422,7 @@ export function readConfig(): DashboardConfig {
   const fullConfig: DashboardConfig = {
     ...configData,
     demoMode: isDemoMode(),
+    ...(isDemoMode() ? { demoRevision: readDemoRevision() } : {}),
     categories,
     localEvents,
     settings: {
@@ -437,6 +450,7 @@ export function readConfig(): DashboardConfig {
 export function writeConfig(config: DashboardConfig): boolean {
   const baseConfig: MutableDashboardConfig = cloneJson(config);
   delete baseConfig.demoMode;
+  delete baseConfig.demoRevision;
   const categories = baseConfig.categories || [];
   const topology = baseConfig.settings?.networkTopology || { nodes: [], groups: [], connections: [] };
   const localEvents = baseConfig.localEvents || [];
@@ -445,6 +459,7 @@ export function writeConfig(config: DashboardConfig): boolean {
     if (setDemoSessionConfig(config)) return true;
     const cacheConfig: MutableDashboardConfig = cloneJson(config);
     delete cacheConfig.demoMode;
+    delete cacheConfig.demoRevision;
     delete cacheConfig.categories;
     delete cacheConfig.localEvents;
     if (cacheConfig.settings) {
@@ -478,6 +493,7 @@ export function writeConfig(config: DashboardConfig): boolean {
     ]);
     const cacheConfig: MutableDashboardConfig = cloneJson(config);
     delete cacheConfig.demoMode;
+    delete cacheConfig.demoRevision;
     delete cacheConfig.categories;
     delete cacheConfig.localEvents;
     if (cacheConfig.settings) delete cacheConfig.settings.networkTopology;

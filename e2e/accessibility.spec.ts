@@ -89,10 +89,13 @@ test('core dashboard and settings stay keyboard accessible', async ({ page }) =>
     await expect(dialog.getByRole('heading', { level: 3, name: category })).toBeVisible();
   }
 
-  // Widget settings open from the Widgets hub.
+  // Widget settings open from the Widgets hub: first what is general to a type, then the rest, which has nothing to open.
+  await sidebar.getByRole('button', { name: 'Widgets', exact: true }).click();
+  await expect(dialog.getByRole('heading', { level: 3 })).toHaveText([/^General options/, /^Nothing to set here/]);
+  await expect(dialog.locator('.ndc-lib-row').filter({ hasText: 'Tailscale VPN' })).toHaveCount(1);
+  await expect(dialog.getByRole('button', { name: /^\W*Tailscale VPN\b/u })).toHaveCount(0);
   const widgetPages = [
     { hub: /^\W*Devices\b/u, title: 'Devices' },
-    { hub: /^\W*Tailscale VPN\b/u, title: 'Tailscale VPN', buttonNames: ['Open Integrations'] },
     { hub: /^\W*Clock\b/u, title: 'Clock', selectName: 'Time Zone' },
     { hub: /^\W*Calendar\b/u, title: 'Calendar', fieldNames: ['iCal Calendar URL'] },
     { hub: /^\W*Weather\b/u, title: 'Weather', fieldNames: ['Search for a city'] },
@@ -104,9 +107,6 @@ test('core dashboard and settings stay keyboard accessible', async ({ page }) =>
     await expect(dialog.getByRole('heading', { level: 2, name: widgetPage.title, exact: true })).toBeVisible();
     for (const fieldName of widgetPage.fieldNames || []) {
       await expect(dialog.getByLabel(fieldName)).toBeVisible();
-    }
-    for (const buttonName of widgetPage.buttonNames || []) {
-      await expect(dialog.getByRole('button', { name: buttonName })).toBeVisible();
     }
     if (widgetPage.selectName) {
       const select = dialog.getByRole('button', { name: widgetPage.selectName });

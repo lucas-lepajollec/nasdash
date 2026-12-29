@@ -169,7 +169,9 @@ Integrations section, the widget reading it, the service types it accepts and
 the first-start family it joins. `src/integrations/kitServer.ts` (server) maps
 each type to its `KitServer`: `collect` (the summary, shared for `ttlMs` by
 every widget on the same connection), `test` (what the connection test reads),
-`demo` (fictional data, never a request) and optional admin `actions`.
+`demo` (fictional data, never a request) and optional admin `actions`. When a widget of the family needs more than the
+others, `reading` keeps its reading apart; `detail` answers one item the
+reader opened (`GET …&detail=<id>`).
 
 Everything else is shared:
 
@@ -236,6 +238,16 @@ Kit services, checked against their documentation and source (2026-11-08):
   `online`, `max`, `players` as text, `desc`, `version`) and
   `POST /api/v2/servers/{id}/action/{start_server|stop_server|restart_server}`
   (Commands permission) for an id it listed.
+- Proxmox VE (`proxmox/kit.ts`, API viewer of PVE 9, checked 2026-12-24): the
+  four Proxmox widgets read the **monitoring** connection of the machines
+  (`monitoring: true` in `kit.ts`: no section of its own), an API token as
+  `Authorization: PVEAPIToken=…`. `/cluster/resources`, `/cluster/status`,
+  `/cluster/tasks`; for the backups `/nodes/{node}/storage/{storage}/content?content=backup`,
+  `/cluster/backup`, `/cluster/backup-info/not-backed-up` and the failed
+  `vzdump` tasks of seven days (kept five minutes); for one guest `rrddata`,
+  `config`, `snapshot` and its interfaces. Reading takes `PVEAuditor` on `/`;
+  `start`, `shutdown`, `reboot` and `stop` take `VM.PowerMgmt` and are followed
+  through their task. A refused part is left out, never guessed.
 - Minecraft Java Server List Ping (minecraft.wiki › Java Edition protocol):
   handshake and status request over TCP (`ups/socket.ts`, 6 s, 256 KiB), the
   JSON status (`version.name`, `players`, `description`); the
@@ -282,7 +294,7 @@ Kit services, checked against their documentation and source (2026-11-08):
 | `127.0.0.1:2617` | Prometheus, instance `192.0.2.10:9100` |
 | `http://127.0.0.1:2620` | Headscale, API key `fake-headscale-key` (Tailscale widget settings) |
 | `http://127.0.0.1:2625` | Portainer, environment `1`, API key `fake-portainer-key` (Docker host) |
-| `http://127.0.0.1:2626` | Dockhand, environment `1`, token `dh_fake-dockhand-token` (Docker host) |
+| `http://127.0.0.1:2626` | Dockhand, three environments (only `1` answers), token `dh_fake-dockhand-token` (Docker host); `dh_fake-limited-token` may not list them |
 | `http://127.0.0.1:2621` | Pi-hole v6, password `fake-password` |
 | `http://127.0.0.1:2622` | AdGuard Home, username `admin`, password `fake-password` |
 | `http://127.0.0.1:2623` | Immich, API key `fake-immich-key` |
@@ -290,6 +302,7 @@ Kit services, checked against their documentation and source (2026-11-08):
 | `127.0.0.1:2627` | Syncthing, API key `fake-syncthing-key` |
 | `127.0.0.1:2628` | Speedtest Tracker, API token `fake-speedtest-token` |
 | `127.0.0.1:2629` | What's Up Docker, basic authentication `admin` / `fake-password` |
+| `https://127.0.0.1:2630` | Proxmox VE, token `nasdash@pve!nasdash`, secret `fake-secret` (needs "Accept a self-signed certificate"); its machines start and stop, `old-wiki` always fails |
 | `127.0.0.1:2619` | A server answering HTML (error case) |
 | `127.0.0.1:2618` | Nothing (unreachable case) |
 

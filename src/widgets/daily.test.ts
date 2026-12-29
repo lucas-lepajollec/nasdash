@@ -77,6 +77,9 @@ describe('kit widget settings', () => {
     const updates = [{ name: 'a', image: 'a', current: '1', kind: 'tag' as const }, { name: 'b', image: 'b', current: 'latest', kind: 'digest' as const }, { name: 'c', image: 'c', current: 'latest', kind: 'digest' as const, status: 'updating' as const }];
     expect(shownUpdates(updates, { digests: false }).map(update => update.name)).toEqual(['a', 'c']);
     expect(shownUpdates(updates, {})).toHaveLength(3);
+    // One Docker host of several; what comes from none is kept.
+    const several = updates.map((update, index) => ({ ...update, ...(index < 2 ? { host: index ? 'vps' : 'nas' } : {}) }));
+    expect(shownUpdates(several, { hosts: ['nas'] }).map(update => update.name)).toEqual(['a', 'c']);
   });
 });
 
@@ -110,7 +113,7 @@ import { ALL_WIDTHS } from './define';
 
 describe('sizes policy', () => {
   it('lets every regular widget take every width, from 3 to 24 columns', () => {
-    const special = new Set(['docker-explorer', 'network-topology', 'webpage', 'service-category', 'spacer', 'device-chart', 'docker-summary', 'terminal']);
+    const special = new Set(['docker-explorer', 'network-topology', 'webpage', 'service-category', 'spacer', 'device-chart', 'docker-summary', 'terminal', 'proxmox-guest']);
     for (const definition of WIDGET_DEFINITIONS.filter(item => !special.has(item.type))) {
       expect(definition.sizes.formats, definition.type).toEqual(ALL_WIDTHS);
       expect(definition.sizes.minPx, definition.type).toBeLessThanOrEqual(150);

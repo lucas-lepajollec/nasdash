@@ -66,6 +66,10 @@ import rommView from './retro-library/view';
 import forgejoView from './repositories/view';
 import proxyDomainsView from './proxy-domains/view';
 import proxyCertificatesView from './proxy-certificates/view';
+import proxmoxView from './proxmox/view';
+import proxmoxGuestsView from './proxmox-guests/view';
+import proxmoxBackupsView from './proxmox-backups/view';
+import proxmoxGuestView from './proxmox-guest/view';
 // new:integration views
 import pageSearch from './page-search/view';
 import pageMenu from './page-menu/view';
@@ -120,6 +124,10 @@ export const WIDGET_VIEWS: Readonly<Record<string, ComponentType<WidgetViewProps
   'repositories': forgejoView,
   'proxy-domains': proxyDomainsView,
   'proxy-certificates': proxyCertificatesView,
+  'proxmox': proxmoxView,
+  'proxmox-guests': proxmoxGuestsView,
+  'proxmox-guest': proxmoxGuestView,
+  'proxmox-backups': proxmoxBackupsView,
   // new:integration view entries
   'rss': rss,
   'markets': markets,

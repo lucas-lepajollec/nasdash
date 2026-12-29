@@ -2,20 +2,24 @@
  * The browser's half of a terminal session (see `src/lib/terminal/sessions.ts`):
  * opens or finds the shell of a machine, draws its output as it streams, and
  * sends keystrokes (in order, gathered while a request is on its way) and the
- * window size. The session's id is kept for this browser tab, so a reload
+ * window size. Following a machine's journal (`logs`) works the same, without
+ * the keystrokes. The session's id is kept for this browser tab, so a reload
  * finds the same shell.
  */
 
 export type LinkState =
   | { status: 'connecting' }
   | { status: 'open' }
-  | { status: 'ended' }
+  /** `silent`: it ended without having shown anything. */
+  | { status: 'ended'; silent?: boolean }
   | { status: 'error'; code: string; message: string; fingerprint?: string };
 
 interface Sink {
   write(text: string): void;
   reset(): void;
 }
+
+export type LinkKind = 'shell' | 'logs';
 
 const STORAGE_KEY = 'nasdash.terminal.sessions';
 
@@ -39,18 +43,24 @@ export class TerminalLink {
   private size = { cols: 80, rows: 24 };
   private sizeTimer = 0;
   private received = false;
+  private drew = false;
+  /** A machine's shell and its journal are two sessions. */
+  private readonly key: string;
   private disposed = false;
 
   constructor(
     private readonly deviceId: string,
     private readonly sink: Sink,
     private readonly onState: (state: LinkState) => void,
-  ) {}
+    private readonly kind: LinkKind = 'shell',
+  ) {
+    this.key = kind === 'logs' ? `logs:${deviceId}` : deviceId;
+  }
 
   /** Finds this machine's shell again, or opens one. */
   start(cols: number, rows: number): void {
     this.size = { cols, rows };
-    const known = storedSessions()[this.deviceId];
+    const known = storedSessions()[this.key];
     if (known) this.attach(known, true);
     else void this.open();
   }
@@ -63,7 +73,7 @@ export class TerminalLink {
       const response = await fetch('/api/terminal/sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ deviceId: this.deviceId, ...this.size }),
+        body: JSON.stringify({ deviceId: this.deviceId, ...this.size, ...(this.kind === 'logs' ? { kind: 'logs' } : {}) }),
       });
       const body = await response.json().catch(() => ({})) as { id?: string; code?: string; error?: string; fingerprint?: string };
       if (this.disposed) { if (body.id) void this.end(body.id); return; }
@@ -71,7 +81,7 @@ export class TerminalLink {
         this.onState({ status: 'error', code: body.code ?? 'failed', message: body.error ?? 'terminal.error.failed', fingerprint: body.fingerprint });
         return;
       }
-      storeSession(this.deviceId, body.id);
+      storeSession(this.key, body.id);
       this.sink.reset();
       this.attach(body.id, false);
     } catch {
@@ -83,6 +93,7 @@ export class TerminalLink {
     this.detach();
     this.id = id;
     this.received = false;
+    this.drew = false;
     const source = new EventSource(`/api/terminal/sessions/${encodeURIComponent(id)}/stream`);
     this.source = source;
     const ready = () => {
@@ -94,6 +105,7 @@ export class TerminalLink {
     };
     source.addEventListener('output', event => {
       ready();
+      this.drew = true;
       this.sink.write(JSON.parse((event as MessageEvent<string>).data) as string);
     });
     source.addEventListener('open', () => {
@@ -104,10 +116,11 @@ export class TerminalLink {
     source.addEventListener('reset', () => this.sink.reset());
     source.addEventListener('exit', () => {
       this.detach();
-      storeSession(this.deviceId, null);
+      this.id = null;
+      storeSession(this.key, null);
       // A shell kept from an earlier visit that no longer exists: a new one, quietly.
       if (resuming && !this.received) void this.open();
-      else this.onState({ status: 'ended' });
+      else this.onState({ status: 'ended', ...(this.drew ? {} : { silent: true }) });
     });
     // The browser reconnects by itself (asking for what followed the last
     // output drawn); meanwhile the terminal says it is reconnecting.
@@ -160,7 +173,7 @@ export class TerminalLink {
       });
       if (response.status === 404 && this.id === id) {
         this.detach();
-        storeSession(this.deviceId, null);
+        storeSession(this.key, null);
         this.onState({ status: 'ended' });
       }
     } catch { /* the stream reports the connection */ }
@@ -175,7 +188,7 @@ export class TerminalLink {
     const id = this.id;
     this.detach();
     this.id = null;
-    storeSession(this.deviceId, null);
+    storeSession(this.key, null);
     if (id) await this.end(id);
     this.onState({ status: 'ended' });
   }

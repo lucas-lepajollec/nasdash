@@ -41,7 +41,21 @@ type TestState = { busy: true } | { ok: true; fingerprint: string } | { ok: fals
  * account. NasDash signs in with its own key, shown here with the command
  * that adds it on the machine; the test trusts the machine's fingerprint.
  */
-export function MachineSshFields({ draft, onChange, demoMode }: { draft: SshDraft | null; onChange: (draft: SshDraft | null) => void; demoMode: boolean }) {
+export function MachineSshFields({ draft, onChange, demoMode, hint, keyNote, scope, title, command = authorizeCommand }: {
+  draft: SshDraft | null;
+  onChange: (draft: SshDraft | null) => void;
+  demoMode: boolean;
+  /** What the access is for, when it is not the Terminal widget alone. */
+  hint?: string;
+  /** Another way in to run the command (a container, from its Proxmox server). */
+  keyNote?: string;
+  /** Instead of "Terminal (SSH)", when it is not mainly one. */
+  title?: string;
+  /** What the access opens, chosen above the line to run. */
+  scope?: React.ReactNode;
+  /** The line to run, when it is not the usual one. */
+  command?: (publicKey: string) => string;
+}) {
   const { t } = useI18n();
   const [publicKey, setPublicKey] = useState(demoMode ? DEMO_PUBLIC_KEY : '');
   const [keyError, setKeyError] = useState('');
@@ -101,7 +115,7 @@ export function MachineSshFields({ draft, onChange, demoMode }: { draft: SshDraf
 
   const copy = async () => {
     try {
-      await copyText(authorizeCommand(publicKey));
+      await copyText(command(publicKey));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch { /* The command stays selectable. */ }
@@ -110,7 +124,7 @@ export function MachineSshFields({ draft, onChange, demoMode }: { draft: SshDraf
   const ready = draft ? sshOf(draft) !== null : false;
   return (
     <div className="ndc-ssh">
-      <CalmeRow label={t('terminal.machine.title')} value={t('terminal.machine.hint')}>
+      <CalmeRow label={title ?? t('terminal.machine.title')} value={hint ?? t('terminal.machine.hint')}>
         <Switch
           checked={enabled}
           label={t('terminal.machine.title')}
@@ -130,12 +144,14 @@ export function MachineSshFields({ draft, onChange, demoMode }: { draft: SshDraf
           <CalmeField label={t('terminal.machine.username')} htmlFor="device-ssh-user">
             <input id="device-ssh-user" type="text" className="nd-input" value={draft.username} onChange={event => change({ username: event.target.value })} placeholder={t('terminal.machine.usernamePlaceholder')} autoComplete="off" spellCheck={false} required />
           </CalmeField>
+          {scope}
           <div className="ndc-callout ndc-ssh-key">
             <span className="ndc-callout-title">{t('terminal.machine.keyTitle')}</span>
             <span className="ndc-callout-text">{t('terminal.machine.keyText')}</span>
             {publicKey ? (
               <>
-                <code className="ndc-ssh-command">{authorizeCommand(publicKey)}</code>
+                <code className="ndc-ssh-command">{command(publicKey)}</code>
+                {keyNote && <span className="ndc-callout-text">{keyNote}</span>}
                 <Button onClick={() => void copy()}>{copied ? <Check /> : <Copy />}{copied ? t('terminal.machine.copied') : t('terminal.machine.copy')}</Button>
               </>
             ) : (

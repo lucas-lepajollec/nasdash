@@ -1,14 +1,14 @@
 'use client';
 
 import { takeBoot } from '@/lib/bootFetch';
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { applySoftEdges, applyWallpaperDim } from '@/lib/appearance';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { applyAccent, applyCardOpacity, applySoftEdges, applyWallpaperDim } from '@/lib/appearance';
 import { DashboardConfig, Category, Service, Device, DockerActionConfig, DockerHost, LocalCalendarEvent, type IntegrationInstance } from '@/lib/types';
 import { isCustomCssSafeMode, sanitizeCustomCss } from '@/lib/sanitizeCss';
 import { AuthContext } from './AuthProvider';
 import { fetchPingBatches } from '@/lib/pingBatches';
 import { taskSettings } from '@/lib/tasks';
-import { LIGHT_THEMES } from '@/lib/themes';
+import { applyThemeClass, applyThemeRules, draftWallpaperTheme, isLightTheme, knownTheme, readCustomThemes, themeRule, wallpaperTheme, type ThemeDraft } from '@/lib/customThemes';
 import { resolveWallpaper } from '@/lib/wallpapers';
 import { useI18n } from '@/i18n/I18nProvider';
 import { activateDemoTransport, demoFetch } from '@/lib/demoTransport';
@@ -33,6 +33,8 @@ export interface DashboardContextType {
   updateDevice: (id: string, updates: Partial<Device>) => Promise<void>;
   deleteDevice: (id: string) => Promise<void>;
   updateConfig: (updates: DashboardConfigUpdate) => Promise<boolean>;
+  /** While a theme is made, the page keeps its colours and takes its wallpaper; null goes back to what is saved. */
+  setThemeDraft: (draft: ThemeDraft | null) => void;
   /** Saves one service connection (`config.integrations`); empty or masked secrets are kept. */
   /** Saves a connection and returns it (secrets masked). */
   saveIntegration: (update: IntegrationUpdate) => Promise<IntegrationInstance>;
@@ -68,6 +70,7 @@ export const DashboardContext = createContext<DashboardContextType | undefined>(
 
 export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
+  const [themeDraft, setThemeDraft] = useState<ThemeDraft | null>(null);
   const auth = useContext(AuthContext);
   const fetchWithAuth = auth?.fetchWithAuth || fetch;
   const user = auth?.user || null;
@@ -163,7 +166,9 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!config) return;
 
-    const activeTheme = (isMobile && config.settings?.mobileTheme) ? config.settings.mobileTheme : (config.settings?.theme || 'nasdash');
+    const customThemes = readCustomThemes(config.settings?.customThemes);
+    const activeTheme = knownTheme((isMobile && config.settings?.mobileTheme) || config.settings?.theme, customThemes);
+    if (!themeDraft) applyThemeRules(customThemes);
     // Values equal to the historical defaults (written into every
     // configuration by config.example.json) count as "not customised", so the
     // interface's own radius, opacity and font show. Values the user actually
@@ -178,12 +183,15 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     const activeFont = phoneFirst(config.settings?.mobileGlobalFont, config.settings?.globalFont, 'Outfit');
     // The wallpaper that follows the theme becomes that theme's picture (light or dark for NasDash's own theme).
     const activeBg = resolveWallpaper((isMobile && config.settings?.mobileWallpaper) ? config.settings.mobileWallpaper : (config.settings?.backgroundImage || ''),
-      activeTheme, isMobile, (config.settings?.mode || 'dark') === 'light');
+      themeDraft ? draftWallpaperTheme(themeDraft) : wallpaperTheme(activeTheme, customThemes), isMobile, themeDraft ? themeDraft.light : (config.settings?.mode || 'dark') === 'light');
     
     setActiveBgUrl(activeBg);
     if (!activeBg) document.documentElement.style.removeProperty('--nd-boot-wallpaper');
-    if (typeof window !== 'undefined') {
+    if (!themeDraft && typeof window !== 'undefined') {
       localStorage.setItem('nd-theme-preset', activeTheme);
+      const own = customThemes.find(theme => theme.id === activeTheme);
+      if (own) localStorage.setItem('nd-theme-css', themeRule(own));
+      else localStorage.removeItem('nd-theme-css');
       if (activeBg) {
         localStorage.setItem('nd-bg-preset', activeBg);
       } else {
@@ -203,21 +211,10 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     document.body.style.backgroundRepeat = '';
 
     const activeMode = config?.settings?.mode || (typeof window !== 'undefined' ? localStorage.getItem('nd-theme') : 'dark');
-    const isLightTheme = LIGHT_THEMES.includes(activeTheme) || (activeTheme === 'nasdash' && activeMode === 'light');
-
-    const themeClasses = Array.from(document.body.classList).filter(cls => cls.startsWith('theme-'));
-    themeClasses.forEach(cls => document.body.classList.remove(cls));
-    
-    if (activeTheme !== 'nasdash') {
-      document.body.classList.add(`theme-${activeTheme}`);
-    }
-
-    if (isLightTheme) {
-      document.body.classList.add('light');
-      localStorage.setItem('nd-theme', 'light');
-    } else {
-      document.body.classList.remove('light');
-      localStorage.setItem('nd-theme', 'dark');
+    if (!themeDraft) {
+      const light = isLightTheme(activeTheme, activeMode, customThemes);
+      applyThemeClass(activeTheme, light);
+      localStorage.setItem('nd-theme', light ? 'light' : 'dark');
     }
 
     // How far the accent goes (tokens.css).
@@ -239,14 +236,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     applyWallpaperDim(config.settings?.wallpaperDim ?? 0);
 
     // Accent colour chosen in Appearance; otherwise the theme's own accent.
-    const accent = config.settings?.accentColor;
-    if (accent && /^#[0-9a-f]{6}$/i.test(accent)) {
-      document.body.style.setProperty('--nd-accent', accent);
-      document.body.style.setProperty('--nd-accent-glow', `color-mix(in srgb, ${accent} 14%, transparent)`);
-      document.body.style.setProperty('--nd-accent-dim', `color-mix(in srgb, ${accent} 50%, transparent)`);
-    } else {
-      ['--nd-accent', '--nd-accent-glow', '--nd-accent-dim'].forEach(name => document.body.style.removeProperty(name));
-    }
+    if (!themeDraft) applyAccent(config.settings?.accentColor);
 
     if (activeRadius !== undefined) {
       document.body.style.setProperty('--nd-card-radius', `${activeRadius}px`);
@@ -254,18 +244,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       document.body.style.removeProperty('--nd-card-radius');
     }
 
-    if (activeOpacity !== undefined) {
-      document.body.style.setProperty('--nd-card-bg-opacity', String(activeOpacity));
-      requestAnimationFrame(() => {
-        const rgb = getComputedStyle(document.body).getPropertyValue('--nd-card-bg-rgb').trim();
-        if (rgb) {
-          document.body.style.setProperty('--nd-card-bg', `rgba(${rgb}, ${activeOpacity})`);
-        }
-      });
-    } else {
-      document.body.style.removeProperty('--nd-card-bg-opacity');
-      document.body.style.removeProperty('--nd-card-bg');
-    }
+    applyCardOpacity(activeOpacity);
 
     // The interface's own font (Outfit or Geist Mono), kept for the next visit's first paint.
     const sans = config.settings?.interfaceFont === 'sans';
@@ -289,7 +268,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       if (linkEl) linkEl.remove();
       document.body.style.removeProperty('--nd-font-ui');
     }
-  }, [config, isMobile]);
+  }, [config, isMobile, themeDraft]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -630,6 +609,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         updateDevice,
         deleteDevice,
         updateConfig,
+        setThemeDraft,
         saveIntegration,
         deleteIntegration,
         uploadLogo,
@@ -644,15 +624,14 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         pingResults
       }}
     >
-      <div 
+      <div
+        className="nd-wallpaper"
         style={{
-          // Exactly the screen, so the picture is not enlarged; `lvh` is the height with the browser's bars
-          // hidden, so the wallpaper still reaches the bottom when a phone's toolbar slides away.
+          // Its height is in mobile.css.
           position: 'fixed',
           top: 0,
           left: 0,
           width: '100%',
-          height: '100lvh',
           zIndex: -1,
           backgroundColor: 'var(--nd-bg)',
           // The veil of Appearance sits between the wallpaper and the cards (dark in dark mode, light in light mode).

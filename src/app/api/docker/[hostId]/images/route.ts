@@ -16,7 +16,7 @@ import {
 } from '@/lib/dockerClient';
 import { isDemoMode } from '@/lib/demoMode';
 import { isDemoImageRemoved, removeDemoImage, withDemoSession } from '@/lib/demoSession';
-import { DEMO_DOCKER_IMAGES } from '@/lib/demoDockerFixtures';
+import { DEMO_DOCKER_IMAGES, demoServicesOf } from '@/lib/demoDockerFixtures';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,7 +57,7 @@ async function handleGET(
 
     // Mock images
     if (isDemoMode()) {
-      return NextResponse.json(DEMO_DOCKER_IMAGES.filter(image => !isDemoImageRemoved(image.id)));
+      return NextResponse.json(DEMO_DOCKER_IMAGES.filter(image => !isDemoImageRemoved(image.id) && (hostId === 'mock-host-1' || demoServicesOf(hostId).some(service => image.id === `${service.id}-image`))));
     }
 
     const response = await fetchDockerApi(host, '/images/json');

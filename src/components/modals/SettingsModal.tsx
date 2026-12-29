@@ -309,19 +309,13 @@ import { SecurityTab } from './settings/tabs/SecurityTab';
 import { LibraryTab } from './settings/tabs/LibraryTab';
 import { TabsGeneralTab } from './settings/tabs/onglets/TabsGeneralTab';
 import { DevicesWidgetTab } from './settings/tabs/widgets/DevicesWidgetTab';
-import { QuickStatsWidgetTab } from './settings/tabs/widgets/QuickStatsWidgetTab';
-import { TailscaleWidgetTab } from './settings/tabs/widgets/TailscaleWidgetTab';
-import { DockerActionsWidgetTab } from './settings/tabs/widgets/DockerActionsWidgetTab';
 import { ClockWidgetTab } from './settings/tabs/widgets/ClockWidgetTab';
 import { CalendarWidgetTab } from './settings/tabs/widgets/CalendarWidgetTab';
 import { WeatherWidgetTab } from './settings/tabs/widgets/WeatherWidgetTab';
 import { RssWidgetTab } from './settings/tabs/widgets/RssWidgetTab';
 import { MarketsWidgetTab } from './settings/tabs/widgets/MarketsWidgetTab';
 import { QuotesWidgetTab } from './settings/tabs/widgets/QuotesWidgetTab';
-import { ArrWidgetTab, CustomApiWidgetTab, DnsWidgetTab, DownloadsWidgetTab, MediaWidgetTab, PhotosWidgetTab } from './settings/tabs/widgets/ServiceConnectionsTab';
 import { BookmarksWidgetTab } from './settings/tabs/widgets/BookmarksWidgetTab';
-import { NetworkGraphWidgetTab } from './settings/tabs/widgets/NetworkGraphWidgetTab';
-import { DockerContainersWidgetTab } from './settings/tabs/widgets/DockerContainersWidgetTab';
 import { ServicesWidgetTab } from './settings/tabs/widgets/ServicesWidgetTab';
 import { TopologyWidgetTab } from './settings/tabs/widgets/TopologyWidgetTab';
 import { PagesSettingsTab } from './settings/tabs/PagesSettingsTab';
@@ -336,6 +330,9 @@ const SETTINGS_TAB_ALIASES: Record<string, string> = {
   'tabs-widgets': 'pages',
   'custom-tabs': 'pages',
   'custom-tab-builder': 'pages',
+  // Pages that only listed connections, or a single option now in the widget itself.
+  ...Object.fromEntries(['tailscale', 'dns', 'photos', 'customapi', 'media', 'arr', 'downloads'].map(id => [`widget-${id}`, 'integrations'])),
+  ...Object.fromEntries(['dockeractions', 'quickstats', 'networkgraph', 'dockercontainers'].map(id => [`widget-${id}`, 'library'])),
   // The wallpaper section became part of Media.
   wallpaper: 'media',
 };
@@ -343,42 +340,40 @@ const resolveSettingsTab = (tab: string) => SETTINGS_TAB_ALIASES[tab] ?? tab;
 
 import ThemeGalleryView from './ThemeGalleryView';
 import { IntegrationsTab } from './settings/tabs/IntegrationsTab';
+import { ThemeEditor } from './settings/shared/ThemeEditor';
 import { MediaTab } from './settings/tabs/MediaTab';
+import { NotificationsTab } from './settings/tabs/NotificationsTab';
 import { TasksTab } from './settings/tabs/TasksTab';
 import { HelpTab } from './settings/tabs/HelpTab';
-import { LIGHT_THEMES } from '@/lib/themes';
+import { applyThemeClass, isLightTheme, wallpaperTheme, type CustomTheme } from '@/lib/customThemes';
+import { resolveWallpaper } from '@/lib/wallpapers';
 import { useI18n } from '@/i18n/I18nProvider';
 
 export default function SettingsModal({ onClose, restoreFocus, showSensitive = false }: SettingsModalProps) {
-  const dialogRef = useDialogAccessibility(onClose, true, restoreFocus);
   const { config, updateConfig, settingsModal } = useConfig();
   const { t } = useI18n();
   const calmeSections = useCalmeSettingsSections();
   const [isThemeGalleryOpen, setIsThemeGalleryOpen] = useState(false);
   const [galleryInitialTab, setGalleryInitialTab] = useState<'themes' | 'emojis'>('themes');
 
+  // A theme being made: the settings leave their place to its panel, beside the page that wears it.
+  const [editedTheme, setEditedTheme] = useState<{ theme: CustomTheme; isNew: boolean } | null>(null);
+  const dialogRef = useDialogAccessibility(onClose, !editedTheme, restoreFocus);
+
   const activeTheme = config?.settings?.theme || 'nasdash';
   const activeMode = config?.settings?.mode || 'dark';
 
-  const handleGalleryThemeChange = async (newTheme: string) => {
-    const isLight = LIGHT_THEMES.includes(newTheme) || (newTheme === 'nasdash' && activeMode === 'light');
-
-    const classesToRemove = Array.from(document.body.classList).filter(cls => cls.startsWith('theme-'));
-    classesToRemove.forEach(cls => document.body.classList.remove(cls));
-    if (newTheme !== 'nasdash') {
-      document.body.classList.add(`theme-${newTheme}`);
-    }
-
-    if (isLight) {
-      document.body.classList.add('light');
-      localStorage.setItem('nd-theme', 'light');
-    } else {
-      document.body.classList.remove('light');
-      localStorage.setItem('nd-theme', 'dark');
-    }
-    await updateConfig({ theme: newTheme, mode: isLight ? 'light' : 'dark' });
+  const customThemes = config?.settings?.customThemes;
+  const showTheme = (theme: string) => {
+    const light = isLightTheme(theme, activeMode, customThemes);
+    applyThemeClass(theme, light);
+    localStorage.setItem('nd-theme', light ? 'light' : 'dark');
+    return light;
   };
-  
+  const handleGalleryThemeChange = async (theme: string) => {
+    await updateConfig({ theme, mode: showTheme(theme) ? 'light' : 'dark' });
+  };
+
   const { setActivePageId, startEditing, editing } = usePages();
   const [activeTab, setActiveTab] = useState<string | null>(() => {
     if (settingsModal.targetTab) return resolveSettingsTab(settingsModal.targetTab);
@@ -401,6 +396,8 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
       localStorage.setItem('nd_settings_last_tab', activeTab);
     }
   }, [activeTab]);
+
+  if (editedTheme) return <ThemeEditor key={editedTheme.theme.id} theme={editedTheme.theme} isNew={editedTheme.isNew} wallpaper={resolveWallpaper(config?.settings?.backgroundImage, wallpaperTheme(activeTheme, customThemes), false, activeMode === 'light')} onClose={() => setEditedTheme(null)} />;
 
   return (
     <div className="nd-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -432,11 +429,12 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
           {(() => {
             const section = calmeSections.find(item => item.id === currentTab);
             if (isThemeGalleryOpen) {
+              const back = () => setIsThemeGalleryOpen(false);
               const appearance = calmeSections.find(item => item.id === 'apparence');
               return (
                 <div className="ndc-settings-head">
-                  <Button variant="link" className="ndc-settings-back" onClick={() => setIsThemeGalleryOpen(false)}><ArrowLeft />{t('settings.calme.back')}</Button>
-                  <div className="ndc-settings-crumb">{appearance?.group} / <button type="button" className="ndc-crumb-link" onClick={() => setIsThemeGalleryOpen(false)}>{appearance?.label}</button></div>
+                  <Button variant="link" className="ndc-settings-back" onClick={back}><ArrowLeft />{t('settings.calme.back')}</Button>
+                  <div className="ndc-settings-crumb">{appearance?.group} / <button type="button" className="ndc-crumb-link" onClick={back}>{appearance?.label}</button></div>
                   <h2 className="ndc-settings-title">{t('settings.calme.galleryTitle')}</h2>
                   <IconButton label={t('settings.calme.close')} size="m" className="ndc-settings-close" onClick={onClose}><X /></IconButton>
                 </div>
@@ -484,6 +482,7 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
             <>
               {currentTab === 'apparence' && (
                 <AppearanceTab 
+                  onEditTheme={(theme, isNew) => setEditedTheme({ theme, isNew })}
                   onOpenThemeGallery={(tab) => {
                     setGalleryInitialTab(tab);
                     setIsThemeGalleryOpen(true);
@@ -493,12 +492,10 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
               {currentTab === 'media' && (
                 <MediaTab onOpenThemeGallery={(tab) => { setGalleryInitialTab(tab); setIsThemeGalleryOpen(true); }} />
               )}
+              {currentTab === 'notifications' && <NotificationsTab />}
               {currentTab === 'tasks' && <TasksTab />}
               {currentTab === 'help' && <HelpTab />}
               {currentTab === 'mobile' && <MobileTab />}
-
-          {currentTab === 'widget-networkgraph' && <NetworkGraphWidgetTab />}
-          {currentTab === 'widget-dockercontainers' && <DockerContainersWidgetTab />}
 
           
           {/* ==========================================
@@ -541,21 +538,6 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
           {currentTab === 'widget-devices' && <DevicesWidgetTab />}
 
           {/* ==========================================
-             TAB 4: WIDGET-QUICKSTATS PAGE
-             ========================================== */}
-          {currentTab === 'widget-quickstats' && <QuickStatsWidgetTab />}
-
-          {/* ==========================================
-             TAB 5: WIDGET-TAILSCALE PAGE
-             ========================================== */}
-          {currentTab === 'widget-tailscale' && <TailscaleWidgetTab />}
-
-          {/* ==========================================
-             TAB 6: WIDGET-DOCKERACTIONS PAGE
-             ========================================== */}
-          {currentTab === 'widget-dockeractions' && <DockerActionsWidgetTab />}
-
-          {/* ==========================================
              TAB 7: WIDGET-CLOCK PAGE
              ========================================== */}
           {currentTab === 'widget-clock' && <ClockWidgetTab />}
@@ -572,12 +554,6 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
           {currentTab === 'widget-rss' && <RssWidgetTab />}
           {currentTab === 'widget-markets' && <MarketsWidgetTab />}
           {currentTab === 'widget-quotes' && <QuotesWidgetTab />}
-          {currentTab === 'widget-dns' && <DnsWidgetTab />}
-          {currentTab === 'widget-photos' && <PhotosWidgetTab />}
-          {currentTab === 'widget-customapi' && <CustomApiWidgetTab />}
-          {currentTab === 'widget-media' && <MediaWidgetTab />}
-          {currentTab === 'widget-arr' && <ArrWidgetTab />}
-          {currentTab === 'widget-downloads' && <DownloadsWidgetTab />}
           {currentTab === 'widget-bookmarks' && <BookmarksWidgetTab />}
 
             </>

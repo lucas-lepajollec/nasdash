@@ -129,11 +129,14 @@ describe('terminal access', () => {
     settings: { title: 'NasDash' },
     categories: [],
     devices: [{ id: 'nas', name: 'NAS', host: '', icon: '🖥️', ssh: { address: '192.168.1.20', username: 'admin', hostKey: `SHA256:${'A'.repeat(43)}` } }],
+    guestAccess: [{ id: 'pve:lxc.101', integrationId: 'pve', guest: 'lxc.101', name: 'web', ssh: { address: '192.168.1.30', username: 'root' } }],
   } as unknown as DashboardConfig;
 
   it('keeps a machine’s SSH address and account for administrators only', () => {
     expect(buildConfigForPrincipal(config, admin).devices?.[0].ssh?.address).toBe('192.168.1.20');
+    expect(buildConfigForPrincipal(config, admin).guestAccess).toHaveLength(1);
     expect(buildConfigForPrincipal(config, unrestrictedViewer).devices?.[0].ssh).toBeUndefined();
+    expect(buildConfigForPrincipal(config, unrestrictedViewer).guestAccess).toBeUndefined();
   });
 
   it('shows the terminal widget to administrators alone, whatever a viewer may see', () => {

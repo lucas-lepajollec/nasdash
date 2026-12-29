@@ -4,6 +4,7 @@ import { readConfig, writeConfig } from '@/lib/config';
 import { isDemoMode } from '@/lib/demoMode';
 import { boundedJson } from '@/lib/widgetData/services';
 import { signInWallpaper } from '@/lib/wallpapers';
+import { readCustomThemes } from '@/lib/customThemes';
 
 export const dynamic = 'force-dynamic';
 const headers = { 'Cache-Control': 'no-store' };
@@ -15,12 +16,14 @@ const headers = { 'Cache-Control': 'no-store' };
  */
 export async function GET() {
   const settings = readConfig().settings ?? {};
+  const customTheme = readCustomThemes(settings.customThemes).find(theme => theme.id === settings.theme);
   const mobile = signInWallpaper(settings.mobileWallpaper, 'mobile');
   return NextResponse.json({
     pending: !isDemoMode() && settings.setupPending === true,
     wallpaper: signInWallpaper(settings.backgroundImage),
     ...(mobile ? { mobileWallpaper: mobile } : {}),
     theme: typeof settings.theme === 'string' && /^[a-z0-9-]{1,40}$/.test(settings.theme) ? settings.theme : 'nasdash',
+    ...(customTheme ? { customTheme } : {}),
     mode: settings.mode === 'light' ? 'light' : 'dark',
     language: settings.uiLanguage ?? null,
     font: settings.interfaceFont === 'sans' ? 'sans' : 'mono',

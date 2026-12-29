@@ -3,9 +3,17 @@ import { readConfig } from '@/lib/config';
 import { checkReadAccess, READ_ACCESS } from '@/lib/access';
 import { isDemoMode } from '@/lib/demoMode';
 import { latestInstance } from '@/integrations/instances';
+import { MESH_TYPES } from '@/lib/widgetData/contracts';
+import { resolveWidgetSettings } from '@/lib/widgetData/resolve';
+import { queryDraft } from '@/lib/widgetData/services';
 import { fetchHeadscaleDevices } from '@/integrations/headscale/collect';
 import { fetchTailscaleDevices, TailscaleError } from '@/integrations/tailscale/collect';
 
+/**
+ * The devices of a private network (Tailscale or Headscale): the one the widget
+ * asking chose, looked up in its saved settings (`widgetId`; an administrator
+ * may preview unsaved ones), else the connection saved last.
+ */
 export async function GET(request: Request) {
   try {
     const config = readConfig();
@@ -33,8 +41,16 @@ export async function GET(request: Request) {
       });
     }
 
-    // The mesh connection saved last (Tailscale or Headscale), secrets decrypted server-side.
-    const instance = latestInstance(config, ['tailscale', 'headscale']);
+    const url = new URL(request.url), widgetId = url.searchParams.get('widgetId');
+    let chosen: unknown;
+    if (widgetId) {
+      const lookup = resolveWidgetSettings(request, widgetId, 'tailscale', queryDraft(url));
+      if (!lookup.ok) return NextResponse.json({ error: lookup.error }, { status: lookup.status });
+      chosen = lookup.settings.integrationId;
+    }
+    // Secrets are decrypted server-side. A chosen connection removed since is not replaced by another.
+    const instance = chosen == null ? latestInstance(config, MESH_TYPES) : config.integrations?.find(item => item.id === chosen && (MESH_TYPES as readonly string[]).includes(item.type));
+    if (chosen != null && !instance) return NextResponse.json({ unconfigured: true, gone: true });
     try {
       if (instance?.type === 'headscale') {
         const url = instance.settings.url ?? '';

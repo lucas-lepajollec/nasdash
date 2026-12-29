@@ -5,7 +5,7 @@
  */
 
 export const DEMO_PUBLIC_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDemoKeyNotUsableAnywhereNasDashDemoOnly0 nasdash';
-export const DEMO_FINGERPRINT = 'SHA256:DemoFingerprintOfAFictionalMachineNasDash0';
+export const DEMO_FINGERPRINT = 'SHA256:DemoFingerprintOfAFictionalMachineOfNasDash';
 
 export interface DemoMachine {
   name: string;
@@ -104,4 +104,29 @@ export function createDemoShell(machine: DemoMachine) {
       return out;
     },
   };
+}
+
+const JOURNAL: ((machine: DemoMachine) => string)[] = [
+  () => 'systemd[1]: Started Daily apt download activities.',
+  machine => `sshd[2214]: Accepted publickey for ${machine.username} from 192.0.2.10 port 51822 ssh2`,
+  machine => `systemd-logind[318]: New session 42 of user ${machine.username}.`,
+  () => 'CRON[2391]: (root) CMD (run-parts /etc/cron.hourly)',
+  machine => `${hostname(machine)}[812]: health check answered in ${8 + Math.floor(Math.random() * 30)} ms`,
+  machine => `${hostname(machine)}[812]: GET /api/status 200`,
+  () => `${CSI}33msystemd-resolved[290]: Using degraded feature set UDP instead of UDP+EDNS0 for DNS server 192.0.2.1.${CSI}0m`,
+  () => 'systemd[1]: logrotate.service: Deactivated successfully.',
+  machine => `${hostname(machine)}[812]: cache cleaned: ${1 + Math.floor(Math.random() * 40)} entries removed`,
+  () => `${CSI}1;31mkernel: demo: a fictional disk answered slowly, nothing to worry about${CSI}0m`,
+];
+
+/** The demo's system journal: invented lines, a new one now and then. Returns how to stop it. */
+export function demoJournal(machine: DemoMachine, show: (text: string) => void): () => void {
+  const line = (index: number, at: number) => `${new Date(at).toString().slice(4, 24).replace(/ \d{4} /, ' ')} ${hostname(machine)} ${JOURNAL[index % JOURNAL.length](machine)}\r\n`;
+  const now = Date.now();
+  let index = 0;
+  let text = `${dim('Fictional logs: the public demo reaches no machine.')}\r\n`;
+  for (; index < 40; index++) text += line(index * 7, now - (40 - index) * 47_000);
+  show(text);
+  const timer = setInterval(() => show(line(index++ * 7, Date.now())), 2_500);
+  return () => clearInterval(timer);
 }

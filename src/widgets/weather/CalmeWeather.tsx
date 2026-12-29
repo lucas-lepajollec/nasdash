@@ -18,7 +18,7 @@ import { Segmented } from '@/components/ui/Choices';
 import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 /**
- * Calme weather. Styles (Settings → Weather): "minimal" = temperature and sky,
+ * Calme weather. Styles (the widget's own settings): "minimal" = temperature and sky,
  * "currentOnly" = plus details, "default" = plus 3 days, "extended" = plus
  * the next hours and 5 days. Narrow blocks drop the secondary parts instead
  * of squeezing them (container queries in design-calme.css). A quiet scene
@@ -27,16 +27,16 @@ import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 export default function CalmeWeather({ editMode, isVisible = true, settings = {}, onUpdateSettings }: { editMode?: boolean; isVisible?: boolean; settings?: WidgetSettings; onUpdateSettings?: (settings: WidgetSettings) => void }) {
   const { t, locale } = useI18n();
   const { config } = useConfig();
-  // Each weather widget may have its own style; otherwise the one of Settings → Widgets → Weather.
-  const own = pick(settings.style, STYLES, 'inherit');
-  const style = own === 'inherit' ? config?.settings?.weatherWidgetStyle || 'default' : own;
+  // Chosen in the widget; until then, the style once chosen for every weather widget.
+  const styleOf = (from: WidgetSettings) => { const own = pick(from.style, STYLES, 'inherit'); return own === 'inherit' ? config?.settings?.weatherWidgetStyle || 'default' : own; };
+  const style = styleOf(settings);
   const styleButton = editMode && onUpdateSettings ? (
     <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.weather.name') })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-weather', label: t('widget.weather.name') }}>
       {(draft, change) => (
         <CalmeRow label={t('Style du Widget Météo')} stacked>
-          <Segmented label={t('Style du Widget Météo')} value={pick(draft.style, STYLES, 'inherit')}
-            options={[{ value: 'inherit', label: t('widgets.styleInherit') }, { value: 'minimal', label: t('settings.calme.weatherMinimal') }, { value: 'currentOnly', label: t('settings.calme.weatherNow') }, { value: 'default', label: t('settings.calme.weather3') }, { value: 'extended', label: t('settings.calme.weather5') }]}
-            onChange={value => change({ style: value === 'inherit' ? null : value })} />
+          <Segmented label={t('Style du Widget Météo')} value={styleOf(draft)}
+            options={[{ value: 'minimal', label: t('settings.calme.weatherMinimal') }, { value: 'currentOnly', label: t('settings.calme.weatherNow') }, { value: 'default', label: t('settings.calme.weather3') }, { value: 'extended', label: t('settings.calme.weather5') }]}
+            onChange={style => change({ style })} />
         </CalmeRow>
       )}
     </WidgetSettingsButton>

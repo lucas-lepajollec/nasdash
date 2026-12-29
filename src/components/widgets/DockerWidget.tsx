@@ -233,7 +233,7 @@ export default function DockerWidget({ editMode, isVisible = true, settings = {}
     <CalmeWidget title={t("Actions Docker")} editMode={editMode}>
       {addButton}
       {editMode && onUpdateSettings && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.dockeractions.name') })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-dockeractions', label: t('widgets.dockeractions.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.dockeractions.name') })} settings={settings} onSave={onUpdateSettings}>
           {(draft, change) => (
             <CalmeField label={t('widgets.display')}>
               <Segmented label={t('widgets.display')} value={pick(draft.display, DOCKER_ACTION_DISPLAYS, 'list')} options={DOCKER_ACTION_DISPLAYS.map(value => ({ value, label: t(`widgets.dockeractions.display.${value}`) }))} onChange={value => change({ display: value })} />

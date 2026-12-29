@@ -79,7 +79,7 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
       const element = host.current;
       if (disposed || !element) return;
       const { fontFamily, theme } = themeOf(element);
-      const term = new Terminal({ fontFamily, fontSize: 13, lineHeight: 1.15, cursorBlink: true, allowTransparency: true, theme, scrollback: 5000 });
+      const term = new Terminal({ fontFamily, fontSize: 13, lineHeight: 1.15, cursorBlink: true, allowTransparency: true, scrollback: 5000, theme });
       const fit = new FitAddon();
       term.loadAddon(fit);
       term.open(element);
@@ -89,6 +89,7 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
       const show = (text: string) => {
         const kept = followRef.current ? null : term.buffer.active.viewportY;
         term.write(text, () => {
+          if (disposed) return;
           if (kept === null) term.scrollToBottom();
           else if (term.buffer.active.viewportY !== kept) term.scrollToLine(kept);
         });
@@ -131,8 +132,11 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
       stopScroll();
       link.current?.dispose();
       link.current = null;
-      terminal.current?.dispose();
+      const gone = terminal.current;
       terminal.current = null;
+      // xterm measures itself just after it opens: let go at once, it would fail on what is no longer there.
+      gone?.element?.remove();
+      window.setTimeout(() => gone?.dispose(), 50);
     };
   }, [deviceId, demo]);
 

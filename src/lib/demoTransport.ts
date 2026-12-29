@@ -13,14 +13,15 @@ export function activateDemoTransport(config: DashboardConfig): boolean {
   try {
     const saved = sessionStorage.getItem(KEY);
     const parsed = saved ? JSON.parse(saved) : null;
-    workspace = parsed?.config?.demoMode === true ? parsed : { config };
+    // The visitor's own copy, unless the demo itself has changed since: its new pages would never show.
+    workspace = parsed?.config?.demoMode === true && parsed.config.demoRevision === config.demoRevision ? parsed : { config };
   } catch { workspace = { config }; }
   return true;
 }
 
 export function demoFetch(url: string, options: RequestInit = {}): Promise<Response> {
   const path = new URL(url, typeof location === 'undefined' ? 'http://localhost' : location.href);
-  const supported = /^\/api\/(?:config(?:\/(?:calendar|topology))?|pages|devices\/[^/]+(?:\/history)?|docker\/[^/]+\/(?:containers(?:\/[^/]+(?:\/logs)?)?|images|volumes))$/.test(path.pathname);
+  const supported = /^\/api\/(?:config(?:\/(?:calendar|topology))?|pages|devices\/[^/]+(?:\/history)?|docker\/[^/]+\/(?:containers(?:\/[^/]+(?:\/logs)?)?|images|stats|volumes))$/.test(path.pathname);
   // The dashboard's first read of its pages may already be on its way (outside the demo only).
   const early = !workspace && !options.method && `${path.pathname}${path.search}` === '/api/pages' ? takeBoot('/api/pages') : undefined;
   if (early) return early;

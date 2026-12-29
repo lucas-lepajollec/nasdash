@@ -4,21 +4,23 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Power, RotateCcw } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
-import type { Device } from '@/lib/types';
+import type { TerminalMachine } from '@/lib/terminal/machines';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { Emoji } from '@/components/shared/Emoji';
-import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
-import { bounded, WidgetSettingsButton } from '@/components/widgets/content/kit';
+import { WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
 import type { LinkState } from '@/components/terminal/link';
 import { TerminalPane, type TerminalPaneHandle } from '@/components/terminal/TerminalPane';
-import { AutoScrollSwitch, TerminalBackgroundField, terminalBackgroundOf } from '@/components/terminal/TerminalControls';
+import { AutoScrollSwitch, TerminalBackgroundField, terminalBackgroundOf, TerminalHeightField, terminalHeightOf } from '@/components/terminal/TerminalControls';
+import { TerminalNotice } from '@/components/terminal/TerminalNotice';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
+import { Switch } from '@/components/ui/Checks';
+import { GuestAccessDialog } from '../proxmox/GuestAccessDialog';
+import { useServerMachines } from '../proxmox/useServerMachines';
 import { CalmeWidget } from '../calme';
-import { WidgetState } from '@/components/ui/WidgetState';
-
-export const TERMINAL_HEIGHT = { min: 200, max: 1200, step: 20, default: 380 } as const;
+import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 type PaneStatus = LinkState['status'] | 'idle';
 
@@ -40,7 +42,8 @@ function storedMachine(widgetId: string): string | null {
 
 /**
  * A terminal on the machines that have terminal access (set in each
- * machine's settings). A list switches between them; each one keeps its
+ * machine's settings, or in Proxmox's widgets for its virtual machines and
+ * containers). A list switches between them; each one keeps its
  * shell while another is shown, and finds it again after a reload.
  */
 export default function CalmeTerminal({ widgetId, settings, editMode, isVisible, onUpdateSettings }: {
@@ -54,16 +57,19 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
   const { config, setDeviceModal } = useConfig();
   const { openMachines } = useOpenSettings();
   const demo = config?.demoMode === true;
-  const machines = (config?.devices ?? []).filter((device): device is Device & { ssh: NonNullable<Device['ssh']> } => !!device.ssh);
+  const { machines, loading, hasServers } = useServerMachines(settings.containers !== false, isVisible);
+  const [guestSettings, setGuestSettings] = useState<TerminalMachine | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => { setPicked(storedMachine(widgetId)); }, [widgetId]);
-  const current = machines.find(machine => machine.id === picked) ?? machines[0];
+  // The machine left open last may be a container Proxmox is still listing: no shell on another one meanwhile.
+  const waiting = loading && picked !== null && !machines.some(machine => machine.id === picked);
+  const current = waiting ? undefined : machines.find(machine => machine.id === picked) ?? machines[0];
   // Machines whose terminal was opened here: kept mounted, so their shell stays drawn.
   const [opened, setOpened] = useState<string[]>([]);
   const [states, setStates] = useState<Record<string, LinkState>>({});
   const [focusRequests, setFocusRequests] = useState<Record<string, number>>({});
   const panes = useRef<Record<string, TerminalPaneHandle | null>>({});
-  const height = bounded(settings.height, TERMINAL_HEIGHT.min, TERMINAL_HEIGHT.max, TERMINAL_HEIGHT.default);
+  const height = terminalHeightOf(settings);
   const background = terminalBackgroundOf(settings);
   const [autoScroll, setAutoScroll] = useState(true);
 
@@ -91,12 +97,9 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
     <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} width={420}>
       {(draft, change) => (
         <>
-          <CalmeRow label={t('widgets.terminal.height')} stacked>
-            <CalmeSlider label={t('widgets.terminal.height')} min={TERMINAL_HEIGHT.min} max={TERMINAL_HEIGHT.max} step={TERMINAL_HEIGHT.step}
-              value={bounded(draft.height, TERMINAL_HEIGHT.min, TERMINAL_HEIGHT.max, TERMINAL_HEIGHT.default)}
-              onChange={value => change({ height: value })} onCommit={value => change({ height: value === TERMINAL_HEIGHT.default ? null : value })} format={value => `${value} px`} />
-          </CalmeRow>
+          <TerminalHeightField draft={draft} change={change} />
           <TerminalBackgroundField draft={draft} change={change} />
+          {hasServers && <CalmeRow label={t('widgets.terminal.containers')} info={t('widgets.terminal.containersHint')}><Switch label={t('widgets.terminal.containers')} checked={draft.containers !== false} onChange={on => change({ containers: on ? null : false })} /></CalmeRow>}
         </>
       )}
     </WidgetSettingsButton>
@@ -106,9 +109,9 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
     return (
       <CalmeWidget title={title} editMode={editMode}>
         {settingsButton}
-        <WidgetState title={t('widgets.terminal.emptyTitle')} text={t('widgets.terminal.emptyText')}>
+        {waiting ? <WidgetLoading rows={[terminalHeightOf(settings)]} /> : <WidgetState title={t('widgets.terminal.emptyTitle')} text={t('widgets.terminal.emptyText')}>
           <Button size="s" onClick={openMachines}>{t('widgets.terminal.openMachines')}<ArrowRight /></Button>
-        </WidgetState>
+        </WidgetState>}
       </CalmeWidget>
     );
   }
@@ -119,7 +122,14 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
       : status === 'ended' ? t('widgets.terminal.status.ended')
         : status === 'error' ? t('widgets.terminal.status.error')
           : t('widgets.terminal.status.idle');
-  const label = (machine: Device) => <MachineLabel icon={machine.icon} name={machine.name} status={statusOf(machine.id)} statusLabel={labelOf(statusOf(machine.id))} />;
+  const label = (machine: TerminalMachine) => <MachineLabel icon={machine.icon} name={machine.name} status={statusOf(machine.id)} statusLabel={labelOf(statusOf(machine.id))} />;
+
+  const openMachineSettings = () => {
+    // A container entered through its server: the access is the server's.
+    if (current.through) setGuestSettings(machines.find(machine => machine.id === current.through?.accessId) ?? null);
+    else if (current.guest) setGuestSettings(current);
+    else setDeviceModal({ open: true, device: config?.devices?.find(device => device.id === current.id) });
+  };
 
   return (
     <CalmeWidget title={title} editMode={editMode} flush>
@@ -161,28 +171,10 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
               />
             );
           })}
-          {(state.status === 'error' || state.status === 'ended') && (
-            <div className="ndw-terminal-notice" role={state.status === 'error' ? 'alert' : undefined}>
-              {state.status === 'error' ? (
-                <>
-                  <span className="ndw-terminal-notice-text">{t(state.message, { fingerprint: state.fingerprint ?? '' })}</span>
-                  <span className="ndw-terminal-notice-actions">
-                    {['hostKeyChanged', 'authFailed', 'notConfigured'].includes(state.code) && (
-                      <Button onClick={() => setDeviceModal({ open: true, device: current })}>{t('widgets.terminal.machineSettings')}</Button>
-                    )}
-                    <Button variant="primary" onClick={() => panes.current[current.id]?.reconnect()}>{t('widgets.terminal.retry')}</Button>
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="ndw-terminal-notice-text">{t('widgets.terminal.endedText')}</span>
-                  <Button variant="primary" onClick={() => panes.current[current.id]?.reconnect()}>{t('widgets.terminal.newSession')}</Button>
-                </>
-              )}
-            </div>
-          )}
+          <TerminalNotice state={state} onSettings={openMachineSettings} onRetry={() => panes.current[current.id]?.reconnect()} />
         </div>
       </div>
+      {guestSettings?.guest && <GuestAccessDialog integrationId={guestSettings.guest.integrationId} guest={guestSettings.guest.id} name={guestSettings.name} onClose={() => setGuestSettings(null)} />}
     </CalmeWidget>
   );
 }

@@ -1,15 +1,19 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
+import useSWR from 'swr';
 import { Play, RotateCcw, Square, Trash2 } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Choices';
 import { Switch } from '@/components/ui/Checks';
 import { StatusDot } from '@/components/ui/Parts';
-import { SearchField } from '@/components/ui/SearchField';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
+import { byMost, ListTools, useListView, useSteadyOrder, ViewFields, type ViewField } from '@/components/widgets/content/ListView';
+import { dockerJsonFetcher } from '@/lib/dockerErrorContract';
+import type { ContainerLoad } from '@/lib/dockerStats';
+import { decimal, sizeText } from '@/widgets/devices/format';
 import { PagedList, pick, WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -19,7 +23,7 @@ import { WidgetHeaderActions } from '../WidgetHeaderActions';
 import { DockerErrorNotice } from './DockerViews';
 import { NoHostCallToAction } from './NoHost';
 import { useDockerWorkspace, type DockerContainerSummary } from './DockerWorkspace';
-import { listShape } from './listShape';
+import { useListShape } from './useListShape';
 import { OfflineLine, WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 
 export const CONTAINER_STYLES = ['standard', 'compact'] as const;
@@ -27,6 +31,13 @@ type ContainerStyle = (typeof CONTAINER_STYLES)[number];
 /** Lines shown before the list scrolls inside, when not chosen. */
 const DEFAULT_LINES = 7;
 const LINE_CHOICES = [4, 5, 6, 8, 10, 12, 16];
+/** The engine lists the latest first. */
+const SORTS = ['recent', 'name', 'state', 'cpu', 'memory'] as const;
+const STATES = ['all', 'running', 'stopped'] as const;
+const LOAD_MS = 15_000;
+/** The stack a container was started with (Compose, Portainer…). */
+const stackOf = (container: DockerContainerSummary) => container.labels?.['com.docker.compose.project'] ?? '';
+const nameOf = (container: DockerContainerSummary) => container.names[0]?.replace(/^\//, '') || container.id;
 
 /** `visibleRows`, or `itemsPerPage` of the former "Docker containers" widget. */
 function linesOf(settings: WidgetSettings): number | 'all' {
@@ -59,42 +70,47 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
   onUpdateSettings?: (settings: WidgetSettings) => void;
   compactByDefault?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { config } = useConfig();
   const {
     hosts, activeHostId, setActiveHostId, visibleContainers, containersError, containersLoading,
-    selectedContainerId, setSelectedContainerId, requestAction, actionLoading, hostsOnPage, explorerOnPage,
+    selectedContainerId, setSelectedContainerId, requestAction, actionLoading, hostsOnPage, explorerOnPage, onScreen,
   } = useDockerWorkspace();
   const [localSearch, setLocalSearch] = useState('');
   const styleOf = (value: WidgetSettings) => pick<ContainerStyle>(value.style, CONTAINER_STYLES, compactByDefault ? 'compact' : 'standard');
   const compact = styleOf(settings) === 'compact';
   const searchable = (value: WidgetSettings) => (typeof value.search === 'boolean' ? value.search : styleOf(value) === 'standard');
   const lines = linesOf(settings);
-  const [shape, setShape] = useState<{ height: number | null; columns: number }>({ height: null, columns: 1 });
+  const { list, shape } = useListShape(lines);
   const search = (searchQuery || localSearch).toLowerCase();
-  const filtered = visibleContainers.filter(container => !search
+  const listView = useListView(settings), { view } = listView;
+  const stacks = [...new Set(visibleContainers.map(stackOf).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const viewFields: ViewField[] = [
+    { id: 'sort', label: t('widgets.view.sort'), options: SORTS.map(value => ({ value, label: t(`widgets.view.sort.${value}`) })) },
+    { id: 'state', label: t('widgets.view.state'), options: STATES.map(value => ({ value, label: t(`widgets.view.state.${value}`) })) },
+    // A chosen stack stays offered while its containers are away.
+    ...(stacks.length > 1 || view.stack ? [{ id: 'stack', label: t('widgets.view.stack'), options: [{ value: '', label: t('widgets.view.everyStack') }, ...[...new Set([...stacks, ...(typeof view.stack === 'string' ? [view.stack] : [])])].map(value => ({ value, label: value }))] }] : []),
+  ];
+  const sort = pick(view.sort, SORTS, 'recent'), state = pick(view.state, STATES, 'all'), byLoad = sort === 'cpu' || sort === 'memory';
+  // The engine measures each container for it: only while the list is sorted by it.
+  const { data: loads } = useSWR<Record<string, ContainerLoad>>(byLoad && onScreen && activeHostId ? `/api/docker/${activeHostId}/stats` : null, dockerJsonFetcher, { refreshInterval: LOAD_MS, keepPreviousData: true });
+  // Chosen in the widget; until then, what was once chosen for every list.
+  const showsActions = (from: WidgetSettings) => (typeof from.actions === 'boolean' ? from.actions : config?.settings?.allowDockerActions ?? true);
+  const load = (container: DockerContainerSummary) => { const own = loads?.[container.fullId]; return sort === 'cpu' ? own?.cpuPercent : own?.memUsage; };
+  const measure = (container: DockerContainerSummary) => {
+    const value = byLoad ? load(container) : undefined;
+    return value === undefined ? undefined : sort === 'cpu' ? `${decimal(value, value < 10 ? 1 : 0, language)}${language === 'en' ? '%' : ' %'}` : sizeText(value, language);
+  };
+  const kept = visibleContainers.filter(container => (state === 'all' || (container.state === 'running') === (state === 'running'))
+    && (typeof view.stack !== 'string' || !view.stack || stackOf(container) === view.stack));
+  if (sort === 'name') kept.sort((a, b) => nameOf(a).localeCompare(nameOf(b), undefined, { numeric: true }));
+  else if (sort === 'state') kept.sort((a, b) => Number(b.state === 'running') - Number(a.state === 'running'));
+  else if (byLoad) kept.sort(byMost(load));
+  const { items: ordered, hold } = useSteadyOrder(kept, container => container.fullId);
+  const filtered = ordered.filter(container => !search
     || container.names?.some(name => name.toLowerCase().includes(search))
     || container.image?.toLowerCase().includes(search)
     || container.id?.toLowerCase().includes(search));
-
-  // Exactly the chosen number of lines, measured: the next one starts below the fold, not half visible.
-  // On the element itself: edit mode replaces the scrolling list with another one.
-  const list = useCallback((element: HTMLDivElement | null) => {
-    if (!element || lines === 'all') return undefined;
-    const measure = () => {
-      // Out of sight (another page, a list just replaced), every line is at 0: that says nothing.
-      if (!element.clientWidth) return;
-      const cards = Array.from(element.querySelectorAll<HTMLElement>('.nd-container-card'), card => card.offsetTop);
-      setShape(current => {
-        const next = listShape(cards, lines);
-        return current.height === next.height && current.columns === next.columns ? current : next;
-      });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [lines]);
 
   // Beside the hosts widget, which already says what to connect, only its own quiet line.
   if (hosts.length === 0) return hostsOnPage
@@ -106,11 +122,11 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
   // Out of reach: nothing known yet, or the containers it had, greyed and without actions.
   const unreachable = !!containersError && visibleContainers.length === 0;
   const offline = !!containersError && !unreachable;
-  const actions = (config?.settings?.allowDockerActions ?? true) && !editMode && !offline;
+  const actions = showsActions(settings) && !editMode && !offline;
   const running = visibleContainers.filter(container => container.state === 'running').length;
 
   const row = (container: DockerContainerSummary, key: string) => {
-    const name = container.names[0]?.replace(/^\//, '') || container.id;
+    const name = nameOf(container), used = measure(container);
     const selected = explorerOnPage && selectedContainerId === container.fullId;
     const open = () => setSelectedContainerId(container.fullId);
     const act = (action: Parameters<typeof requestAction>[1]) => (event: React.MouseEvent) => { event.stopPropagation(); requestAction(container.fullId, action, name); };
@@ -132,7 +148,7 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
           <span className="nd-container-image" title={container.image}>{container.image.split('@')[0]}</span>
           {!compact && <span className="nd-container-status">{container.status}</span>}
         </span>
-        {compact && <span className="nd-container-status" title={container.status}>{shortStatus(container.status)}</span>}
+        {(compact || used) && <span className={`nd-container-status ${used ? 'is-measure' : ''}`} title={container.status}>{used ?? shortStatus(container.status)}</span>}
         {actions && (
           <span className="nd-container-actions">
             {container.state === 'running' ? (
@@ -171,8 +187,12 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
                     onChange={value => change({ visibleRows: value === 'all' ? 'all' : Number(value), itemsPerPage: null })}
                   />
                 </CalmeField>
+                <ViewFields fields={viewFields} settings={draft} onChange={change} />
                 <CalmeRow label={t('Défilement automatique')} info={t('dockerContainers.autoScrollHint')}>
                   <Switch label={t('Défilement automatique')} checked={draft.autoScroll === true} onChange={on => change({ autoScroll: on || null })} />
+                </CalmeRow>
+                <CalmeRow label={t('widgets.explorer.actions')} info={t('dockerList.actionsHint')}>
+                  <Switch label={t('widgets.explorer.actions')} checked={showsActions(draft)} onChange={on => change({ actions: on })} />
                 </CalmeRow>
                 <CalmeRow label={t('dockerList.search')}>
                   <Switch label={t('dockerList.search')} checked={searchable(draft)} onChange={on => change({ search: on })} />
@@ -186,7 +206,7 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
         {!hostsOnPage && hosts.length > 1 && (
           <CustomSelect inline ariaLabel={t('Hôtes Docker')} value={activeHostId ?? hosts[0].id} onChange={id => { setActiveHostId(id); setSelectedContainerId(null); }} options={hosts.map(host => ({ value: host.id, label: host.name }))} />
         )}
-        {searchable(settings) && !unreachable && <SearchField size="s" value={localSearch} onChange={setLocalSearch} label={t('Filtrer les conteneurs...')} />}
+        {searchable(settings) && !unreachable && <ListTools query={localSearch} onQuery={setLocalSearch} label={t('Filtrer les conteneurs...')} fields={viewFields} settings={settings} list={listView} onSave={onUpdateSettings} />}
         {containersLoading && visibleContainers.length === 0 && <WidgetLoading rows={compact ? [34, 34, 34] : [58, 58, 58]} />}
         {unreachable && <DockerErrorNotice error={containersError} compact />}
         {offline && <OfflineLine />}
@@ -199,12 +219,12 @@ export function ContainersWidget({ editMode, searchQuery = '', settings = {}, on
             render={rows => <div ref={list} className={`nd-containers-grid ${compact ? 'is-compact' : ''}`}>{rows.map(({ item, key }) => row(item, key))}</div>}
           />
         ) : (
-          <div className={`nd-docker-container-list-scroll ${cut ? '' : 'is-unbounded'}`} style={cut ? { maxHeight: shape.height ?? undefined } : undefined}>
+          <div className={`nd-docker-container-list-scroll ${cut ? '' : 'is-unbounded'}`} style={cut ? { maxHeight: shape.height ?? undefined } : undefined} {...hold}>
             <div ref={list} className={`nd-containers-grid ${compact ? 'is-compact' : ''}`}>{filtered.map(container => row(container, container.fullId))}</div>
           </div>
         ))}
         {!unreachable && !containersLoading && filtered.length === 0 && (
-          <WidgetState title={search ? t('Aucun conteneur correspondant') : t('Aucun conteneur')} />
+          <WidgetState title={search || kept.length < visibleContainers.length ? t('Aucun conteneur correspondant') : t('Aucun conteneur')} />
         )}
       </div>
     </CalmeWidget>

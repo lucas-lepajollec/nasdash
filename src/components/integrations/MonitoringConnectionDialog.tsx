@@ -14,6 +14,9 @@ import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { ConnectionFields, fieldDefaults, type FieldValues } from './ConnectionFields';
 import { CheckRow } from '@/components/ui/Checks';
+import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
+import { isNodeTarget } from '@/lib/terminal/machines';
+import { ProxmoxServersDialog } from '@/widgets/proxmox/ServerAccessDialog';
 
 /** i18n key shown when the test request itself fails. */
 const TEST_FAILED = 'integrations.test.failed';
@@ -46,10 +49,12 @@ export const MONITORING_INFO: Record<string, { icon: string; descriptionKey: str
  * their machine at once; a server (Beszel, Prometheus, Proxmox) lists its
  * machines after a test, to add the chosen ones.
  */
-export function MonitoringConnectionDialog({ type, instance, onClose, showSensitive = false }: {
+export function MonitoringConnectionDialog({ type, instance, onClose, onAdded, showSensitive = false }: {
   type: string;
   instance?: IntegrationInstance;
   onClose: () => void;
+  /** A new connection was saved. */
+  onAdded?: (instance: IntegrationInstance) => void;
   /** Privacy mode off: addresses are shown while typing. */
   showSensitive?: boolean;
 }) {
@@ -61,7 +66,7 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
   const [name, setName] = useState(instance?.name ?? manifest.name);
   const [values, setValues] = useState<FieldValues>(() => ({
     ...fieldDefaults(fields),
-    ...(instance ? { ip: instance.settings.ip ?? '', port: instance.settings.port ?? '', username: instance.settings.username ?? '', allowSelfSigned: instance.settings.allowSelfSigned ?? '' } : {}),
+    ...(instance ? { ip: instance.settings.ip ?? '', port: instance.settings.port ?? '', username: instance.settings.username ?? '', allowSelfSigned: instance.settings.allowSelfSigned ?? '', access: instance.settings.access ?? '' } : {}),
     password: '',
   }));
   const [createMachine, setCreateMachine] = useState(!instance && !server);
@@ -70,9 +75,12 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
   const [picked, setPicked] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  // Proxmox: its logs go through SSH, server by server.
+  const [entering, setEntering] = useState(false);
+  const entered = (config?.guestAccess ?? []).filter(access => access.integrationId === instance?.id && isNodeTarget(access.guest)).map(access => access.name);
   const demoMode = config?.demoMode === true;
 
-  const settings = { ip: values.ip ?? '', port: values.port ?? '', username: values.username ?? '', allowSelfSigned: values.allowSelfSigned === 'true' ? 'true' : '' };
+  const settings = { ip: values.ip ?? '', port: values.port ?? '', username: values.username ?? '', allowSelfSigned: values.allowSelfSigned === 'true' ? 'true' : '', ...(fields.some(field => field.id === 'access') ? { access: values.access || 'read' } : {}) };
   const targetKey = (target: SourceTarget) => JSON.stringify(target.values);
   // Machines of this server already added, to leave them out of the list. Compared as machines, not as saved text:
   // a node added from the device editor also keeps the default VM type, and must not be offered (and added) twice.
@@ -106,6 +114,7 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
         if (target) await addDevice({ name: target.label, host: target.detail ?? '', icon: '🖥️', source: { integrationId: saved.id, values: target.values } });
       }
       onClose();
+      if (!instance) onAdded?.(saved);
     } catch (reason) {
       setError(reason instanceof Error ? t(reason.message) : t('integrations.saveFailed'));
     } finally {
@@ -140,6 +149,12 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
             </CalmeField>
             <ConnectionFields fields={fields} values={values} onChange={(id, value) => setValues(current => ({ ...current, [id]: value }))} editing={!!instance} showSensitive={showSensitive} />
 
+            {type === 'proxmox' && instance && (
+              <CalmeRow label={t('widgets.proxmox.access.action')} info={t('widgets.proxmox.access.serverHint')} value={entered.join(', ') || t('widgets.proxmox.access.none')}>
+                <Button size="s" onClick={() => setEntering(true)}>{t(entered.length ? 'Modifier' : 'widgets.proxmox.access.setUp')}</Button>
+              </CalmeRow>
+            )}
+
             {test && (
               <div className={`ndc-test ${test.ok ? 'is-ok' : 'is-error'}`} role="status">
                 {test.ok ? <CheckCircle2 size={15} /> : <XCircle size={15} />}
@@ -170,6 +185,7 @@ export function MonitoringConnectionDialog({ type, instance, onClose, showSensit
             )}
             {error && <p className="ndc-dialog-hint" style={{ color: 'var(--nd-red)' }}>{error}</p>}
           </form>
+          {entering && instance && <ProxmoxServersDialog instance={instance} onClose={() => setEntering(false)} />}
         </CalmeDialog>
       )}
     </DialogPortal>
