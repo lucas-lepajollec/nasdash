@@ -17,6 +17,8 @@ export type TerminalErrorCode =
   | 'timeout'
   | 'tooMany'
   | 'closed'
+  /** An access to the logs alone, on a server without the script that reads them. */
+  | 'notInstalled'
   | 'failed';
 
 export class TerminalError extends Error {
@@ -89,5 +91,25 @@ export function connectSsh(target: DeviceSsh, privateKey: string): Promise<{ cli
     } catch {
       fail(new TerminalError('failed'));
     }
+  });
+}
+
+const OPEN = 'nasdash-open', PROBE_TIMEOUT_MS = 5_000;
+
+/**
+ * What the machine lets NasDash's key do there: anything, or only what the
+ * line installed for the logs allows (`restrict,command=…`), whatever is asked.
+ */
+export function probeAccess(client: Client): Promise<'logs' | 'all'> {
+  return new Promise(resolve => {
+    let said = '';
+    const answer = () => { clearTimeout(timer); resolve(said.includes(OPEN) ? 'all' : 'logs'); };
+    const timer = setTimeout(answer, PROBE_TIMEOUT_MS);
+    client.exec(`echo ${OPEN}`, (error, stream) => {
+      if (error) { answer(); return; }
+      stream.on('data', (data: Buffer) => { said += data.toString(); });
+      stream.stderr.resume();
+      stream.on('close', answer);
+    });
   });
 }

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { Segmented } from '@/components/ui/Choices';
 import { serverCommand } from '@/lib/terminal/scripts';
-import { MachineSshFields, sshDraftOf, sshOf, type SshDraft } from '@/components/terminal/MachineSshFields';
+import { MachineSshFields, sshDraftOf, sshOf, testSsh, type SshDraft, type TestState } from '@/components/terminal/MachineSshFields';
 import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -34,6 +34,9 @@ export function GuestAccessDialog({ integrationId, guest, name, addresses = [], 
   const [draft, setDraft] = useState<SshDraft | null>(() => sshDraftOf(saved?.ssh) ?? { address: addresses[0] ?? '', port: '22', username: 'root' });
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState('');
+  const tests = useState<TestState>(null);
+  /** What was refused by the server: saved as it is if asked again. */
+  const [refused, setRefused] = useState('');
   const container = guest.startsWith('lxc.'), server = isNodeTarget(guest);
   // The least first: a terminal is asked for, never assumed.
   const [logsOnly, setLogsOnly] = useState(server && (saved ? saved.ssh.only === 'logs' : true));
@@ -41,10 +44,18 @@ export function GuestAccessDialog({ integrationId, guest, name, addresses = [], 
   const rest = others.filter(node => node.address && !config?.guestAccess?.some(item => item.id === guestAccessId(integrationId, nodeTarget(node.id))));
 
   const save = async () => {
-    const target = draft ? sshOf(draft) : null, ssh = target && { ...target, ...(logsOnly ? { only: 'logs' as const } : {}) };
+    const target = draft ? sshOf(draft) : null, only = logsOnly ? { only: 'logs' as const } : {};
+    let ssh = target && { ...target, ...only };
     if (draft && !ssh) { setFailed(t('terminal.machine.incomplete')); return; }
     setBusy(true);
     setFailed('');
+    // A new access is tried before it is saved: what is wrong is said here, where it can be put right.
+    const asked = JSON.stringify(ssh), before = sshDraftOf(saved?.ssh), known = before && JSON.stringify({ ...sshOf(before), ...(saved?.ssh.only ? { only: saved.ssh.only } : {}) }) === asked;
+    if (ssh && !known && refused !== asked) {
+      const result = await testSsh(ssh, config?.demoMode === true, t, server ? (logsOnly ? 'logs' : 'all') : undefined);
+      if (!result.ok) { tests[1](result); setRefused(asked); setBusy(false); return; }
+      ssh = { ...ssh, hostKey: result.fingerprint };
+    }
     try {
       const put = async (target: string, called: string, access: typeof ssh) => {
         const response = await demoFetch('/api/config', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'guestAccess', integrationId, guest: target, name: called, ssh: access }) });
@@ -60,20 +71,24 @@ export function GuestAccessDialog({ integrationId, guest, name, addresses = [], 
     }
   };
 
+  const current = draft && sshOf(draft), insists = !!refused && !!current && refused === JSON.stringify({ ...current, ...(logsOnly ? { only: 'logs' } : {}) });
+
   return (
     <DialogPortal onClose={onClose}>
       {ref => (
         <CalmeDialog dialogRef={ref} label={t('widgets.proxmox.access.title', { name })} title={t('widgets.proxmox.access.title', { name })} width={480} onClose={onClose}
           footer={<>
             <Button onClick={onClose} disabled={busy}>{t('Annuler')}</Button>
-            <Button variant="primary" busy={busy} disabled={!draft && !saved} onClick={() => void save()}>{t('Enregistrer')}</Button>
+            <Button variant="primary" busy={busy} disabled={!draft && !saved} onClick={() => void save()}>{t(insists ? 'widgets.proxmox.access.saveAnyway' : 'Enregistrer')}</Button>
           </>}>
           <MachineSshFields draft={draft} onChange={setDraft} demoMode={config?.demoMode === true}
             title={server ? t('widgets.proxmox.access.ssh') : undefined}
+            tests={tests}
+            opens={server ? (logsOnly ? 'logs' : 'all') : undefined}
             command={server ? key => serverCommand(key, logsOnly) : undefined}
             scope={server ? (
               <CalmeField label={t('widgets.proxmox.access.scope')} info={t('widgets.proxmox.access.scopeHint')}>
-                <Segmented label={t('widgets.proxmox.access.scope')} value={logsOnly ? 'logs' : 'all'} onChange={value => setLogsOnly(value === 'logs')}
+                <Segmented label={t('widgets.proxmox.access.scope')} value={logsOnly ? 'logs' : 'all'} onChange={value => { setLogsOnly(value === 'logs'); tests[1](null); }}
                   options={[{ value: 'logs', label: t('widgets.proxmox.access.scope.logs') }, { value: 'all', label: t('widgets.proxmox.access.scope.all') }]} />
               </CalmeField>
             ) : undefined}

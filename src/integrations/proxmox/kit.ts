@@ -1,3 +1,4 @@
+import { guestStopWanted } from '@/lib/notifications/wanted';
 import type { IntegrationInstance } from '@/lib/types';
 import type { ProxmoxBackup, ProxmoxBackups, ProxmoxGuest, ProxmoxAction, ProxmoxGuestBackup, ProxmoxGuestDetail, ProxmoxGuestSaves, ProxmoxGuestTasks, ProxmoxDisk, ProxmoxNode, ProxmoxNodeDetail, ProxmoxStorage, ProxmoxSummary, ProxmoxTask, ProxmoxTaskLog } from '@/lib/widgetData/contracts';
 import { array, object, serviceIdentity, string, ServiceError } from '@/lib/widgetData/services';
@@ -408,7 +409,11 @@ export function guestAddresses(answer: unknown, lxc: boolean): string[] {
 }
 
 const actionOf = (action: ProxmoxAction) => ({
-  run: (instance: IntegrationInstance, target?: string) => act(instance, target, action),
+  run: async (instance: IntegrationInstance, target?: string) => {
+    await act(instance, target, action);
+    // Asked for: nobody is told that it stopped.
+    if (target && (action === 'shutdown' || action === 'stop')) guestStopWanted.add(`${instance.id}:${target}`);
+  },
   demo: (_instance: IntegrationInstance, target?: string) => demoProxmoxAction(target, action),
 });
 

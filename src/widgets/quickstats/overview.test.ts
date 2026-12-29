@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { DockerContainer, Service } from '@/lib/types';
 import type { DeviceSnapshot } from '../devices/deviceData';
-import { freeSpace, hottest, overviewItems, overviewProblems, serviceHealth } from './overview';
+import type { NotificationEvent } from '@/lib/notifications/rules';
+import { freeSpace, hottest, overviewItems, overviewProblems, problemsOf, serviceHealth } from './overview';
 
 const service = (id: string, localUrl = `http://${id}.lan`): Service => ({ id, name: id, logo: '', localUrl });
 const snapshot = (metrics: object[]) => ({ online: true, updatedAt: 1, vitals: {}, series: {}, metrics }) as unknown as DeviceSnapshot;
@@ -22,6 +23,12 @@ describe('overview', () => {
       hosts: [{ id: 'h1', name: 'Main', failed: false, containers: [container('db', 'running', 'Up 2 hours (unhealthy)'), container('old', 'exited', 'Exited (0)'), container('web', 'running', 'Up 2 hours (healthy)')] }, { id: 'h2', name: 'Other', failed: true }],
     });
     expect(problems.map(problem => [problem.kind, problem.name])).toEqual([['machine', 'Pi'], ['docker', 'Other'], ['service', 'b'], ['container', 'db'], ['disk', 'NAS'], ['temperature', 'NAS']]);
+  });
+
+  it('adds the open problems of the notifications, without saying anything twice', () => {
+    const event = (rule: NotificationEvent['rule'], name: string, rest: Partial<NotificationEvent> = {}): NotificationEvent => ({ id: name, key: `${rule}:${name}`, rule, level: 'warning', name, at: 1, ...rest });
+    const events = [event('vpn-down', 'Tunnel', { level: 'critical' }), event('service-down', 'b'), event('proxmox-late', 'web'), event('proxmox-failed', 'web', { once: true }), event('power-battery', 'UPS', { endedAt: 2 }), event('container-update', 'db', { level: 'info' }), event('container-stopped', 'Secret')];
+    expect(problemsOf(events, new Set(['secret']))).toEqual([{ kind: 'event', id: 'vpn-down:Tunnel', name: 'Tunnel', rule: 'vpn-down', critical: true }, { kind: 'event', id: 'proxmox-late:web', name: 'web', rule: 'proxmox-late', critical: false }]);
   });
 
   it('adds up the free space and finds the hottest processor among the machines that answer', () => {

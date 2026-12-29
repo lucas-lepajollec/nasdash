@@ -12,7 +12,7 @@ export interface RuleParameter { id: 'minutes' | 'percent' | 'degrees' | 'days';
 export interface NotificationRule {
   id: string;
   /** What it watches: also where it stands in the settings. */
-  group: 'machines' | 'services' | 'docker' | 'power' | 'backups';
+  group: (typeof RULE_GROUPS)[number];
   level: NotificationLevel;
   /** On from the start. */
   on: boolean;
@@ -22,7 +22,9 @@ const minutes = (value: number): RuleParameter => ({ id: 'minutes', choices: [1,
 const percent = (value: number): RuleParameter => ({ id: 'percent', choices: [70, 80, 85, 90, 95, 98], default: value });
 const days = (value: number): RuleParameter => ({ id: 'days', choices: [1, 2, 3, 7, 14, 30], default: value });
 
-/** Adding one: a line here, its reading in `watch.ts`, its texts (`notifications.rule.<id>`, `.event.<id>`, `.over.<id>`). */
+export const RULE_GROUPS = ['machines', 'services', 'docker', 'proxmox', 'network', 'media', 'power', 'backups'] as const;
+
+/** Adding one: a line here, its reading in `watch.ts`, what brings it in `src/lib/reach.ts`, its texts (`notifications.rule.<id>`, `.event.<id>`, `.over.<id>`, `.short.<id>`). */
 export const RULES = [
   { id: 'machine-offline', group: 'machines', level: 'critical', on: true, parameters: [minutes(3)] },
   { id: 'machine-disk', group: 'machines', level: 'warning', on: true, parameters: [percent(90)] },
@@ -35,14 +37,29 @@ export const RULES = [
   { id: 'container-stopped', group: 'docker', level: 'warning', on: true, parameters: [minutes(2)] },
   { id: 'container-unhealthy', group: 'docker', level: 'warning', on: true, parameters: [minutes(3)] },
   { id: 'container-update', group: 'docker', level: 'info', on: false, parameters: [] },
+  { id: 'proxmox-node', group: 'proxmox', level: 'critical', on: true, parameters: [minutes(3)] },
+  { id: 'proxmox-guest', group: 'proxmox', level: 'warning', on: true, parameters: [minutes(3)] },
+  { id: 'proxmox-storage', group: 'proxmox', level: 'warning', on: true, parameters: [percent(90)] },
+  { id: 'proxmox-disk', group: 'proxmox', level: 'critical', on: true, parameters: [] },
+  { id: 'proxmox-update', group: 'proxmox', level: 'info', on: false, parameters: [] },
+  { id: 'vpn-down', group: 'network', level: 'critical', on: true, parameters: [minutes(3)] },
+  { id: 'dns-off', group: 'network', level: 'warning', on: true, parameters: [minutes(60)] },
+  // Off from the start: what Uptime Kuma watches is often on the dashboard too, where `service-down` tells it.
+  { id: 'monitor-down', group: 'network', level: 'warning', on: false, parameters: [minutes(3)] },
+  { id: 'media-app', group: 'media', level: 'warning', on: true, parameters: [minutes(30)] },
+  { id: 'download-failed', group: 'media', level: 'warning', on: true, parameters: [minutes(10)] },
+  { id: 'indexer-down', group: 'media', level: 'info', on: false, parameters: [minutes(60)] },
+  { id: 'request-waiting', group: 'media', level: 'info', on: false, parameters: [] },
+  { id: 'game-down', group: 'media', level: 'warning', on: false, parameters: [minutes(5)] },
   { id: 'power-battery', group: 'power', level: 'critical', on: true, parameters: [] },
   { id: 'power-low', group: 'power', level: 'critical', on: true, parameters: [] },
+  { id: 'power-replace', group: 'power', level: 'warning', on: true, parameters: [] },
   { id: 'proxmox-failed', group: 'backups', level: 'warning', on: true, parameters: [] },
   { id: 'proxmox-late', group: 'backups', level: 'warning', on: true, parameters: [days(3)] },
+  { id: 'sync-failed', group: 'backups', level: 'warning', on: true, parameters: [minutes(30)] },
   { id: 'nasdash-backup', group: 'backups', level: 'warning', on: true, parameters: [] },
 ] as const satisfies readonly NotificationRule[];
 export type RuleId = (typeof RULES)[number]['id'];
-export const RULE_GROUPS = ['machines', 'services', 'docker', 'power', 'backups'] as const;
 export const isRule = (value: unknown): value is RuleId => RULES.some(rule => rule.id === value);
 export const ruleOf = (id: RuleId): NotificationRule => RULES.find(rule => rule.id === id)!;
 

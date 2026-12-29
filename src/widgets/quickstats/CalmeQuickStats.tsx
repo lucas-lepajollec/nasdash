@@ -19,7 +19,7 @@ import { eventStartDate } from '../calendar/eventDates';
 import { useCalendarEvents } from '../calendar/useCalendarEvents';
 import { rateText } from '../devices/format';
 import { quickStats } from './stats';
-import { freeSpace, hottest, OVERVIEW_DISPLAYS, OVERVIEW_MAINS, overviewItems, type OverviewItem, type Problem } from './overview';
+import { freeSpace, hottest, OVERVIEW_DISPLAYS, OVERVIEW_MAINS, overviewItems, THROUGH_WIDGET, type OverviewItem, type Problem } from './overview';
 import { useOverview } from './useOverview';
 
 /** Problems listed before "Show 3 more", which opens the rest. */
@@ -76,6 +76,11 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
         const hot = hottest(data.machines);
         return hot && { value: Math.round(hot.value), unit: '°C', title: hot.name, bad: hot.value >= 80 };
       }
+      case 'guests': return data.guests && { value: data.guests.running, total: data.guests.total };
+      case 'monitors': return data.monitors && { value: data.monitors.up, total: data.monitors.total, bad: data.monitors.down };
+      case 'power': return data.power && { value: data.power.percent, unit: '%', bad: data.power.battery };
+      case 'requests': return data.requests === undefined ? undefined : { value: data.requests };
+      case 'blocked': return data.blocked && { value: data.blocked.percent, unit: '%', bad: data.blocked.off };
       case 'latency': return { value: <Latency />, unit: 'ms' };
       case 'event': {
         const now = new Date().setHours(0, 0, 0, 0);
@@ -94,7 +99,8 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
   const { problems } = data;
   const [listed, more] = useShowMore(problems, LISTED);
   const problemText = (problem: Problem) => problem.kind === 'disk' ? t('overview.problem.disk', { disk: problem.disk || t('devices.calme.disk'), percent: problem.percent })
-    : problem.kind === 'temperature' ? t('overview.problem.temperature', { value: problem.value }) : t(`overview.problem.${problem.kind}`);
+    : problem.kind === 'temperature' ? t('overview.problem.temperature', { value: problem.value })
+      : problem.kind === 'event' ? t(`notifications.short.${problem.rule}`) : t(`overview.problem.${problem.kind}`);
   const mainEntry = main === 'state' ? undefined : entryOf(main);
 
   return (
@@ -109,7 +115,7 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
               change({ itemOrder: order });
             };
             const toggle = (id: OverviewItem, on: boolean) => change({ items: list.filter(item => (item.id === id ? on : item.shown)).map(item => item.id) });
-            const missing = (id: OverviewItem) => (id === 'updates' || id === 'downloads') && !data.hasWidget[id] ? t('overview.needsWidget')
+            const missing = (id: OverviewItem) => id in THROUGH_WIDGET && !data.hasWidget(id as keyof typeof THROUGH_WIDGET) ? t('overview.needsWidget')
               : id === 'machines' || id === 'storage' || id === 'temperature' ? (config?.devices?.length ? undefined : t('overview.notConnected'))
                 : id === 'containers' && !config?.dockerHosts?.length ? t('overview.notConnected') : undefined;
             return (
@@ -155,7 +161,7 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
           <ul className="ndc-overview-problems">
             {listed.map(problem => (
               <li key={`${problem.kind}:${problem.id}`}>
-                <StatusDot state={problem.kind === 'disk' || problem.kind === 'temperature' || problem.kind === 'container' ? 'warn' : 'bad'} />
+                <StatusDot state={problem.kind === 'disk' || problem.kind === 'temperature' || problem.kind === 'container' || (problem.kind === 'event' && !problem.critical) ? 'warn' : 'bad'} />
                 {problem.kind === 'service' && !config?.demoMode && !editMode
                   ? <a href={problem.url} target="_blank" rel="noopener noreferrer" title={problem.name}>{problem.name}</a>
                   : <span title={problem.name}>{problem.name}</span>}

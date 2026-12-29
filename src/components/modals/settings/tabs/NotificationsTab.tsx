@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import { Pencil, Trash2 } from 'lucide-react';
 import { ChannelDialog } from '@/components/notifications/ChannelDialog';
@@ -31,15 +31,22 @@ export function NotificationsTab() {
   const [editing, setEditing] = useState<{ channel: NotificationChannel; isNew: boolean } | null>(null);
   const [removing, setRemoving] = useState<NotificationChannel | null>(null);
   const browser = useBrowserNotifications();
+  /** One save at a time, in order; how many were asked for. */
+  const saves = useRef<Promise<unknown>>(Promise.resolve()), asked = useRef(0);
   if (!data) return <div className="ndc-set-page"><div className="ndc-empty"><span className="nd-spinner" aria-hidden="true" /></div></div>;
   const { settings, channels, demo } = data;
 
   /** Null when saved, otherwise the message to show. */
   const put = async (body: Record<string, unknown>): Promise<string | null> => {
-    const response = await fetch(URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+    const turn = ++asked.current;
+    const sent = saves.current.then(() => fetch(URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null));
+    saves.current = sent;
+    const response = await sent;
     const answer = await response?.json().catch(() => null) as Choices & { error?: string } | null;
-    if (!response?.ok || !answer) { void mutate(); return answer?.error ?? 'widgets.error.network'; }
-    await mutate(answer, { revalidate: false });
+    // Something was changed again meanwhile: what is on screen is newer than this answer.
+    const last = turn === asked.current;
+    if (!response?.ok || !answer) { if (last) void mutate(); return answer?.error ?? 'widgets.error.network'; }
+    if (last) await mutate(answer, { revalidate: false });
     void refresh('/api/notifications');
     return null;
   };
@@ -47,6 +54,10 @@ export function NotificationsTab() {
     const next = { ...settings, ...patch };
     void mutate({ ...data, settings: next }, { revalidate: false });
     void put({ settings: next });
+  };
+  const changeChannel = (next: NotificationChannel) => {
+    void mutate({ ...data, channels: channels.map(channel => (channel.id === next.id ? next : channel)) }, { revalidate: false });
+    void put({ channel: next });
   };
   const changeRule = (id: RuleId, patch: RuleSettings) => change({ rules: { ...settings.rules, [id]: { ...settings.rules[id], ...patch } } });
 
@@ -76,7 +87,7 @@ export function NotificationsTab() {
                     <IconButton label={t('notifications.channel.edit', { name: channel.name })} size="m" onClick={() => setEditing({ channel, isNew: false })}><Pencil /></IconButton>
                     <IconButton label={t('notifications.channel.remove', { name: channel.name })} title={t('Supprimer')} size="m" tone="danger" onClick={() => setRemoving(channel)}><Trash2 /></IconButton>
                   </span>
-                  <Switch label={t('notifications.channel.on', { name: channel.name })} checked={channel.enabled} onChange={enabled => void put({ channel: { ...channel, enabled } })} />
+                  <Switch label={t('notifications.channel.on', { name: channel.name })} checked={channel.enabled} onChange={enabled => changeChannel({ ...channel, enabled })} />
                 </div>
               ))}
             </div>

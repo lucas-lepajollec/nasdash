@@ -1,7 +1,8 @@
 # Adding a widget, an integration or a notification
 
 One page for the three things people add most, whoever (or whatever) writes them. Follow the list from top to
-bottom; the last column says what fails when a line is forgotten. Finish with **Before you say it is done**.
+bottom; the last column says what fails when a line is forgotten. A new widget or integration also goes through
+**What it brings elsewhere**. Finish with **Before you say it is done**.
 
 ## A widget
 
@@ -14,6 +15,7 @@ bottom; the last column says what fails when a line is forgotten. Finish with **
 | 5 | Offer it in the first-start guide, or say why not | `src/lib/welcome/guideFamilies.ts` | `guideFamilies.test.ts` |
 | 6 | Show it on a demo page, with fictional data | `demo/fixtures/pages.json` | `demoFixtures.test.ts` |
 | 7 | A permission that opens several widgets has a name: `access.permission.<id>` | `src/i18n/messages.ts` | `permissions.test.ts` |
+| 8 | What it brings to the notifications and the overview: see [What it brings elsewhere](#what-it-brings-elsewhere) | `src/lib/reach.ts` | `reach.test.ts` |
 
 What it looks like is not decided in the widget: take text roles, figures, rows, states, buttons and choices from
 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) (`tokens.test.ts`, `Button.test.tsx` and `Choices.test.tsx` refuse hand-made
@@ -38,17 +40,36 @@ and every line above. Then:
 | 5 | An action is an entry of `actions`: administrators only, and only on an id the integration listed itself | your test |
 | 6 | `demo`: fictional names, documentation addresses (`192.0.2.0/24`, `example.com`), no request | `kit.test.ts` |
 | 7 | A fake server, to try the whole path without the service | `scripts/fake-integrations.mjs` |
+| 8 | What it brings to the notifications and the overview: see [What it brings elsewhere](#what-it-brings-elsewhere) | `reach.test.ts` |
 
 A connection the machines already use (Proxmox) is not asked twice: `monitoring: true` in `src/integrations/kit.ts`. When one widget of a page chooses the connection the others show, as the Docker hosts do, add `chosenOnPage: true` and give the widgets `follows` (`src/widgets/proxmox/ProxmoxKit.tsx`).
 The rest is in [src/integrations/README.md](../src/integrations/README.md).
+
+## What it brings elsewhere
+
+A widget is not alone on the dashboard. Before it is finished, ask what the rest of NasDash should now know, and answer
+in `src/lib/reach.ts`. The answer is required for every integration and every widget: `reach.test.ts` fails until it is there.
+
+| Ask | When yes | When no |
+| --- | --- | --- |
+| Can something of it go wrong while nobody looks? | A rule (next section), listed in `notifications` | One sentence saying why |
+| Does one of its figures say how the installation is, at a glance? | An item of `OVERVIEW_ITEMS` in `src/widgets/quickstats/overview.ts`, read in `useOverview.ts` (through its widget: `THROUGH_WIDGET`), named `overview.item.<id>`, listed in `overview` | One sentence saying why |
+| Does everything it shows come from integrations already answered for? | `reads('<id>', …)`, for a widget | |
+
+Prefer a rule or a figure to a reason, and turn a rule off from the start (`on: false`) when only some people want it.
+An open problem of the notifications shows in the overview by itself: nothing to add there.
+
+Then look for the other places by searching the code for a neighbour of what you add (its id, its type): the terminal
+and the logs for a machine one can enter, the actions and their confirmations, the search, the demo, the permissions.
 
 ## A notification
 
 | # | Do | Where | Caught by |
 | --- | --- | --- | --- |
 | 1 | The rule: group, level, on or off, its parameters with a few choices | `src/lib/notifications/rules.ts` | type check |
-| 2 | What it reads, in a source with its rhythm: each thing with a stable `subject`; what could not be read goes in `unread`, never `active: false` | `src/lib/notifications/watch.ts` | your test |
-| 3 | `notifications.rule.<id>`, `.event.<id>` and `.over.<id>` in five languages | `src/i18n/messages.ts` | `notifications.test.ts` |
+| 2 | What it reads, in a source with its rhythm (a connected service: a pure function in `serviceSamples.ts`): each thing with a stable `subject`; what could not be read goes in `unread`, never `active: false` | `src/lib/notifications/watch.ts` | your test |
+| 3 | `notifications.rule.<id>`, `.event.<id>`, `.over.<id>` and `.short.<id>` (two or three words, for the overview) in five languages | `src/i18n/messages.ts` | `notifications.test.ts`, `reach.test.ts` |
+| 4 | Which integration or widget brings it | `src/lib/reach.ts` | `reach.test.ts` |
 
 Waiting, telling once, relapses, quiet hours, destinations and the settings page need nothing more.
 

@@ -144,8 +144,10 @@ export function useDevicesData(ids: readonly string[], range: ReadingRange, enab
   const result: Record<string, { data?: DeviceSnapshot; failed?: boolean }> = {};
   for (const id of ids) {
     const entry = entries.get(keyOf(id, range));
+    // Another period, not read yet: the one already known stays drawn meanwhile, so the widget does not come apart and back.
+    const meanwhile = entry?.data || entry?.failed || range === 'now' ? undefined : entries.get(keyOf(id, range === '1h' ? '24h' : '1h'))?.data;
     // Unreachable: the last readings stay, and the widgets draw them as such (greyed, see `stateOf`).
-    result[id] = { data: entry?.data, failed: entry?.failed };
+    result[id] = { data: entry?.data ?? meanwhile, failed: entry?.failed };
   }
   return result;
 }
