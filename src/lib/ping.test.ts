@@ -29,6 +29,12 @@ describe('service ping', () => {
     }
   });
 
+  it('takes a site that redirects to itself without end as answering', async () => {
+    const server = http.createServer((_req, res) => { res.writeHead(307, { Location: '/' }); res.end(); });
+    const port = await listen(server);
+    try { expect(await pingUrl(`http://127.0.0.1:${port}/`)).toMatchObject({ status: 'online', statusText: 'OK' }); } finally { server.close(); }
+  });
+
   it('keeps plain HTTP and refused connections as before', async () => {
     const server = http.createServer((_req, res) => res.end('ok'));
     const port = await listen(server);

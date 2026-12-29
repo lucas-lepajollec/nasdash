@@ -8,6 +8,8 @@ import { collectApcupsd } from '@/integrations/apcupsd/collect';
 import { BACKUPS_WIDGET, collectProxmox } from '@/integrations/proxmox/kit';
 import { isDemoMode } from '@/lib/demoMode';
 import { classifyDockerError, fetchDockerApi, readDockerJson, requireDockerArray } from '@/lib/dockerClient';
+import { placedCategories } from '@/lib/pages/placed';
+import { readPagesDocument } from '@/lib/pages/store';
 import { pingUrl } from '@/lib/ping';
 import { normalizePingTarget } from '@/lib/pingTargets';
 import { lastTaskRuns } from '@/lib/tasks';
@@ -47,7 +49,8 @@ export function machineSamples({ config, machines, on, at }: Context): Sample[] 
 }
 
 async function serviceSamples({ config }: Context): Promise<Sample[]> {
-  const services = config.categories.flatMap(category => category.services).filter(service => service.localUrl || service.proxyUrl);
+  // A category taken off the pages is not watched any more.
+  const services = placedCategories(config.categories, readPagesDocument().pages).flatMap(category => category.services).filter(service => service.localUrl || service.proxyUrl);
   const addresses = (service: (typeof services)[number]) => [service.localUrl, service.proxyUrl, service.secondaryUrl ?? service.tailscaleUrl].flatMap(url => (url && normalizePingTarget(url)) || []);
   const all = [...new Set(services.flatMap(addresses))], answers = new Map<string, boolean>();
   // A few at a time: a homelab of eighty services is not asked all at once.

@@ -3306,6 +3306,12 @@ const en: Dictionary = {
   'docker.hosts.memory': "Memory",
   'widgets.games.servers': "Servers shown",
   'widgets.sources.every': "All ({count})",
+  'terminal.selfStop.text': "This command stops NasDash, so this terminal closes too and the command is cut off halfway. Prepared, it goes on by itself to the end.",
+  'terminal.selfStop.run': "Run as it is",
+  'terminal.selfStop.wrap': "Prepare it",
+  'terminal.selfStop.wrapped': "Ready: check the line, then press Enter. NasDash comes back by itself in a moment; what the command said is in ~/{file}.",
+  'settings.services.aside': "Categories on no page",
+  'settings.services.asideHint': "Taken off their page, they are kept to be placed again (edit mode → Add a widget → Service categories). Their services are neither counted nor watched. Delete the ones you no longer need.",
 };
 
 const fr: Dictionary = {
@@ -6598,6 +6604,12 @@ const fr: Dictionary = {
   'docker.hosts.memory': "Mémoire",
   'widgets.games.servers': "Serveurs affichés",
   'widgets.sources.every': "Tous ({count})",
+  'terminal.selfStop.text': "Cette commande arrête NasDash : ce terminal se fermera aussi, et la commande sera coupée en plein milieu. Préparée, elle continuera toute seule jusqu’au bout.",
+  'terminal.selfStop.run': "Lancer telle quelle",
+  'terminal.selfStop.wrap': "La préparer",
+  'terminal.selfStop.wrapped': "C’est prêt : vérifiez la ligne, puis appuyez sur Entrée. NasDash revient tout seul après un moment ; ce que la commande a dit est dans ~/{file}.",
+  'settings.services.aside': "Catégories hors des pages",
+  'settings.services.asideHint': "Retirées de leur page, elles sont gardées pour y être remises (mode édition → Ajouter un widget → Catégories de services). Leurs services ne sont ni comptés ni surveillés. Supprimez celles dont vous n’avez plus besoin.",
 };
 
 const es: Dictionary = {
@@ -9890,6 +9902,12 @@ const es: Dictionary = {
   'docker.hosts.memory': "Memoria",
   'widgets.games.servers': "Servidores mostrados",
   'widgets.sources.every': "Todos ({count})",
+  'terminal.selfStop.text': "Este comando detiene NasDash: este terminal también se cerrará y el comando quedará a medias. Preparado, seguirá solo hasta el final.",
+  'terminal.selfStop.run': "Ejecutar tal cual",
+  'terminal.selfStop.wrap': "Prepararlo",
+  'terminal.selfStop.wrapped': "Listo: comprueba la línea y pulsa Intro. NasDash vuelve solo al cabo de un momento; lo que ha dicho el comando está en ~/{file}.",
+  'settings.services.aside': "Categorías fuera de las páginas",
+  'settings.services.asideHint': "Quitadas de su página, se guardan para volver a colocarlas (modo edición → Añadir un widget → Categorías de servicios). Sus servicios no se cuentan ni se vigilan. Elimina las que ya no necesites.",
 };
 
 const de: Dictionary = {
@@ -13182,6 +13200,12 @@ const de: Dictionary = {
   'docker.hosts.memory': "Speicher",
   'widgets.games.servers': "Angezeigte Server",
   'widgets.sources.every': "Alle ({count})",
+  'terminal.selfStop.text': "Dieser Befehl stoppt NasDash: Auch dieses Terminal schließt sich, und der Befehl bricht mittendrin ab. Vorbereitet läuft er allein bis zum Ende weiter.",
+  'terminal.selfStop.run': "Unverändert ausführen",
+  'terminal.selfStop.wrap': "Vorbereiten",
+  'terminal.selfStop.wrapped': "Bereit: Prüfe die Zeile und drücke dann die Eingabetaste. NasDash kommt nach einem Moment von selbst zurück; die Ausgabe des Befehls steht in ~/{file}.",
+  'settings.services.aside': "Kategorien auf keiner Seite",
+  'settings.services.asideHint': "Von ihrer Seite genommen, werden sie aufbewahrt, um wieder platziert zu werden (Bearbeitungsmodus → Widget hinzufügen → Dienstkategorien). Ihre Dienste werden weder gezählt noch überwacht. Lösche, was du nicht mehr brauchst.",
 };
 
 const it: Dictionary = {
@@ -16473,6 +16497,12 @@ const it: Dictionary = {
   'docker.hosts.memory': "Memoria",
   'widgets.games.servers': "Server mostrati",
   'widgets.sources.every': "Tutti ({count})",
+  'terminal.selfStop.text': "Questo comando ferma NasDash: anche questo terminale si chiuderà e il comando resterà a metà. Preparato, continuerà da solo fino alla fine.",
+  'terminal.selfStop.run': "Esegui così com’è",
+  'terminal.selfStop.wrap': "Preparalo",
+  'terminal.selfStop.wrapped': "Pronto: controlla la riga, poi premi Invio. NasDash torna da solo dopo un momento; ciò che il comando ha detto è in ~/{file}.",
+  'settings.services.aside': "Categorie fuori dalle pagine",
+  'settings.services.asideHint': "Tolte dalla loro pagina, vengono conservate per esservi rimesse (modalità modifica → Aggiungi un widget → Categorie di servizi). I loro servizi non vengono né contati né sorvegliati. Elimina quelle che non ti servono più.",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {

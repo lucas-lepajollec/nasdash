@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The Docker hosts widget can list every host at once, each with its state and how many of its containers run (press one to show it on the page), and show the processor and memory its containers use together, and how many images and volumes it keeps.
 - Several private networks: Tailscale and Headscale connections are no longer one of each, and each mesh widget chooses its own (the one saved last otherwise, as before).
 - What's Up Docker following several Docker hosts: each update says which one it is on, and the widget chooses the hosts it lists. The game servers widget chooses the servers of a Crafty panel it shows.
+- Terminal: a command that would stop NasDash itself (updating it from its own terminal) is held back before it runs. It would close the terminal and be cut off halfway, leaving NasDash stopped; NasDash offers to prepare the line so that it goes on by itself to the end. Recognised when the command, the folder shown or the terminal's title names NasDash.
 - The Docker explorer and the detail of a Proxmox machine choose what they show in their settings: the tabs of the explorer, load, ports, volumes, information, snapshots, action buttons, and the logs (shown or not, their height, background, text size and line wrapping). Hidden logs are not read either. Both draw their logs the same way.
 - Sort and filter Docker's containers and Proxmox's machines from the button beside their search: by CPU or memory used (the figure then shows on each line), name, state, uptime; only what runs or is stopped, one Compose stack, one kind, tag or server. An administrator can keep the choice as the widget's default, also in its settings. A list sorted by load holds still while the pointer is on it.
 - Settings for the Buttons widget (edit mode → pencil): three styles (separate, grouped, or everything in the account's menu), and what shows (the hide information button, the notifications, the account name). They apply to every page, or to one only.
@@ -42,6 +43,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- A category taken off its page kept its services in the overview, the ports and the notifications, with nowhere to find it. They are no longer counted nor watched; Settings → Widgets → Services lists these categories, to delete the ones no longer needed.
+- A service behind a bot check that redirects to itself (some public sites) was shown as not answering.
 - Container updates: **Update all** no longer updates the rebuilt images the widget was set to leave out.
 - The mesh widget keeps its settings button when its network does not answer, and no longer links to Tailscale's console for Headscale.
 - Safari: the buttons of the header could flicker without end after being moved, until the page was reloaded.

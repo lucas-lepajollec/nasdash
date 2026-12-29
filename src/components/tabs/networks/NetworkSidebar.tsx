@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { ShieldAlert, CheckCircle, AlertTriangle, RefreshCw, HelpCircle, Network } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
+import { usePlacedCategories } from '@/hooks/useVisibleCategories';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 
@@ -86,14 +87,15 @@ export function NetworkSidebar({ showSensitive = true, editMode = false, setting
     }
   }, [dockerHostsSerialized]);
 
+  const categories = usePlacedCategories();
   // Aggregate all ports from NasDash services config and Docker containers
   const activePorts = useMemo((): PortEntry[] => {
     return buildPortInventory({
-      categories: config?.categories || [],
+      categories,
       containers: dockerContainers,
       showSecretSections,
     });
-  }, [config?.categories, dockerContainers, showSecretSections]);
+  }, [categories, dockerContainers, showSecretSections]);
 
   // Filtered active ports
   const filteredPorts = useMemo(() => {

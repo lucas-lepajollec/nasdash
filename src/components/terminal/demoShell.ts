@@ -51,7 +51,7 @@ function commands(machine: DemoMachine): Record<string, (args: string[]) => stri
       'a1f3c09d2b11   jellyfin/jellyfin:latest    Up 12 days    jellyfin',
       '7c2e5b8a90fe   linuxserver/sonarr:latest   Up 12 days    sonarr',
       '3be19f0c4d27   ghcr.io/nasdash/nasdash     Up 3 hours    nasdash',
-    ].join('\r\n') : 'Usage:  docker ps',
+    ].join('\r\n') : args[0] === 'compose' && args[1] ? dim('Simulated: nothing was changed.') : 'Usage:  docker ps',
     echo: args => args.join(' '),
     cat: args => args[0] === 'notes.txt' ? 'Everything here is fictional: this machine exists only in the demo.' : `cat: ${args[0] ?? ''}: No such file or directory`,
   };
@@ -70,6 +70,8 @@ export function createDemoShell(machine: DemoMachine) {
   const run = (input: string): string => {
     const [name, ...args] = input.trim().split(/\s+/);
     if (!name) return '';
+    // A line prepared to go on without its terminal (`selfStop.ts`).
+    if (name === '(') return '[1] 4242\r\n';
     if (name === 'clear') return `${CSI}2J${CSI}H`;
     if (name === 'exit') { ended = true; return 'logout\r\n'; }
     const command = known[name];

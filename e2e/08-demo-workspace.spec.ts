@@ -116,6 +116,28 @@ test('@demo the Docker and Proxmox details choose their parts and draw the same 
   }
 });
 
+test('@demo a command that would stop NasDash is held back in its own terminal', async ({ page }) => {
+  test.skip(process.env.NASDASH_DEMO_MODE !== 'true', 'Requires an isolated demo');
+  await page.goto('/?lang=en');
+  await page.getByRole('button', { name: 'Explore on my own', exact: true }).click();
+  await page.locator('.nd-hw-menu:visible').getByRole('button', { name: /^Infrastructure/ }).click();
+  await page.getByRole('button', { name: 'Machines', exact: true }).last().click();
+  const terminal = page.locator('[data-active="true"] [data-widget-type="terminal"]');
+  await expect(terminal.locator('.xterm').first()).toContainText('Simulated session');
+  await terminal.locator('.xterm').first().click();
+  const run = async (command: string) => { await page.keyboard.type(command); await page.keyboard.press('Enter'); };
+  await run('docker restart jellyfin');
+  await expect(terminal.locator('.ndw-terminal-notice')).toHaveCount(0);
+  await run('docker compose -f nasdash/compose.yml up -d');
+  await expect(terminal.getByRole('alert')).toContainText('This command stops NasDash');
+  await terminal.getByRole('button', { name: 'Prepare it' }).click();
+  await expect(terminal.locator('.xterm').first()).toContainText("trap '' HUP");
+  await expect(terminal.locator('.ndw-terminal-notice')).toContainText('press Enter');
+  await page.keyboard.press('Enter');
+  await expect(terminal.locator('.xterm').first()).toContainText('4242');
+  await expect(terminal.locator('.ndw-terminal-notice')).toHaveCount(0);
+});
+
 test('@demo going back to a snapshot asks for the name, and a protected machine is left alone', async ({ page }) => {
   test.skip(process.env.NASDASH_DEMO_MODE !== 'true', 'Requires an isolated demo');
   await page.goto('/?lang=en');
