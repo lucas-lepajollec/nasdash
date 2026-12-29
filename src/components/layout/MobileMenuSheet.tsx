@@ -2,10 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, EyeOff, Info, LogIn, LogOut, Pencil, RotateCcw, Settings } from 'lucide-react';
+import { Bell, Eye, EyeOff, Info, LogIn, LogOut, Pencil, RotateCcw, Settings } from 'lucide-react';
 import type { TabDef, TabId } from '@/hooks/useTabs';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
+import { NotificationBadge } from '@/components/notifications/NotificationBell';
+import { openNotifications } from '@/components/notifications/useNotifications';
 import { Emoji } from '../shared/Emoji';
 
 interface MobileMenuSheetProps {
@@ -112,6 +114,13 @@ export function MobileMenuSheet(props: MobileMenuSheetProps) {
         )}
 
         <div className="nd-sheet-actions">
+          {props.isAdmin && (
+            <button type="button" className="nd-sheet-action" onClick={() => { onClose(); openNotifications(); }}>
+              <Bell size={18} aria-hidden="true" />
+              <span>{t('notifications.title')}</span>
+              <NotificationBadge inline />
+            </button>
+          )}
           {props.isAdmin && (
             <button type="button" className="nd-sheet-action" data-tour="edit" onClick={() => { props.onToggleEdit(); onClose(); }}>
               <Pencil size={18} aria-hidden="true" />

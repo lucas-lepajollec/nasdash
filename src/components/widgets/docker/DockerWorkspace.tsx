@@ -1,6 +1,5 @@
 'use client';
 
-import { demoFetch } from '@/lib/demoTransport';
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useConfig } from '@/hooks/useConfig';
@@ -8,7 +7,6 @@ import { useDocker } from '@/hooks/useDocker';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { DockerHost } from '@/lib/types';
 import ConfirmModal from '../../modals/ConfirmModal';
-import { DockerHostFormModal, type DockerHostDraft } from './DockerViews';
 
 /**
  * Page-level state shared by the linked Docker widgets: the active host, the
@@ -26,6 +24,8 @@ export interface DockerContainerSummary {
   image: string;
   state: string;
   status: string;
+  created?: number;
+  labels?: Record<string, string>;
 }
 
 type DockerState = ReturnType<typeof useDocker>;
@@ -35,32 +35,26 @@ interface DockerWorkspaceValue extends DockerState {
   /** Containers minus those matching hidden secret services. */
   visibleContainers: DockerContainerSummary[];
   requestAction: (id: string, action: ContainerAction, name: string) => void;
-  /** Opens the host form: empty to add a host, filled to edit one. */
-  openHostForm: (host?: DockerHost) => void;
-  requestHostRemoval: (host: { id: string; name: string }) => void;
-  /** Moves a host before or after another one (saved order). */
-  moveHost: (activeId: string, overId: string) => void;
-  /** Hosts being removed: shown as busy until the configuration is saved. */
-  removingHostIds: string[];
+  /** Saves the order of the hosts. */
+  orderHosts: (ids: readonly string[]) => void;
   /** The page still has the former counters widget: the hosts widget leaves its counters to it. */
   summaryOnPage: boolean;
   /** Which other Docker widgets the page has: without the hosts one, the containers choose their host themselves. */
   hostsOnPage: boolean;
   explorerOnPage: boolean;
+  /** The page is on screen: its widgets may ask the engine for more. */
+  onScreen: boolean;
 }
 
 const DockerWorkspaceContext = createContext<DockerWorkspaceValue | null>(null);
 
 export function DockerWorkspaceProvider({ enabled, widgetTypes, children }: { enabled: boolean; /** The widgets shown on the page. */ widgetTypes: readonly string[]; children: React.ReactNode }) {
   const { t } = useI18n();
-  const { config, refresh, showSecretSections, reorderDockerHosts } = useConfig();
+  const { config, showSecretSections, reorderDockerHosts } = useConfig();
   const hosts = useMemo(() => config?.dockerHosts || [], [config?.dockerHosts]);
   const docker = useDocker(hosts, enabled);
   const { activeHostId, setActiveHostId, containers, containerAction } = docker;
-  const [hostForm, setHostForm] = useState<{ host?: DockerHost } | null>(null);
-  const [removingHostIds, setRemovingHostIds] = useState<string[]>([]);
   const [pendingConfirm, setPendingConfirm] = useState<{ id: string; action: ContainerAction; name: string } | null>(null);
-  const [pendingDeleteHost, setPendingDeleteHost] = useState<{ id: string; name: string } | null>(null);
 
   useEffect(() => {
     if (!activeHostId && hosts.length > 0) setActiveHostId(hosts[0].id);
@@ -85,43 +79,9 @@ export function DockerWorkspaceProvider({ enabled, widgetTypes, children }: { en
     else setPendingConfirm({ id, action, name });
   };
 
-  const handleSaveHost = async (data: DockerHostDraft) => {
-    const editing = hostForm?.host;
-    const response = await demoFetch('/api/config', {
-      method: editing ? 'PUT' : 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      // `type` names the update; the host's own kind travels as `connection`.
-      body: JSON.stringify({ ...data, type: 'dockerHost', connection: data.type, ...(editing ? { id: editing.id } : {}) }),
-    });
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(t(payload?.error || 'docker.failure.save_host'));
-    await refresh();
-    // A new host is opened at once: its containers load in sight.
-    const id = editing?.id ?? (typeof payload?.id === 'string' ? payload.id : null);
-    if (id) setActiveHostId(id);
-    setHostForm(null);
-  };
-
-  const handleDeleteHost = async (id: string) => {
-    setRemovingHostIds(current => [...current, id]);
-    try {
-      const response = await demoFetch(`/api/config?type=dockerHost&id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-      if (!response.ok) throw new Error(t('docker.failure.delete_host'));
-      if (activeHostId === id) setActiveHostId(hosts.find(host => host.id !== id)?.id || null);
-      await refresh();
-    } finally {
-      setRemovingHostIds(current => current.filter(item => item !== id));
-    }
-  };
-
-  const moveHost = (activeId: string, overId: string) => {
-    const from = hosts.findIndex(host => host.id === activeId);
-    const to = hosts.findIndex(host => host.id === overId);
-    if (from === -1 || to === -1 || from === to) return;
-    const next = [...hosts];
-    const [moved] = next.splice(from, 1);
-    next.splice(to, 0, moved);
-    void reorderDockerHosts(next);
+  const orderHosts = (ids: readonly string[]) => {
+    const next = [...hosts].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    if (next.some((host, index) => host.id !== hosts[index].id)) void reorderDockerHosts(next);
   };
 
   const value: DockerWorkspaceValue = {
@@ -129,13 +89,11 @@ export function DockerWorkspaceProvider({ enabled, widgetTypes, children }: { en
     hosts,
     visibleContainers,
     requestAction,
-    openHostForm: host => setHostForm({ host }),
-    requestHostRemoval: host => setPendingDeleteHost(host),
-    moveHost,
-    removingHostIds,
+    orderHosts,
     summaryOnPage: widgetTypes.includes('docker-summary'),
     hostsOnPage: widgetTypes.includes('docker-hosts'),
     explorerOnPage: widgetTypes.includes('docker-explorer'),
+    onScreen: enabled,
   };
 
   const demoMode = config?.demoMode === true;
@@ -145,7 +103,6 @@ export function DockerWorkspaceProvider({ enabled, widgetTypes, children }: { en
     <DockerWorkspaceContext.Provider value={value}>
       {docker.actionError && !pendingConfirm && <p role="alert" className="ndc-dialog-hint" style={{ color: 'var(--nd-red)' }}>{docker.actionError}</p>}
       {children}
-      {hostForm && <DockerHostFormModal host={hostForm.host} onClose={() => setHostForm(null)} onSave={handleSaveHost} />}
       <ConfirmModal
         isOpen={!!pendingConfirm}
         onClose={() => setPendingConfirm(null)}
@@ -164,17 +121,6 @@ export function DockerWorkspaceProvider({ enabled, widgetTypes, children }: { en
               : t('Supprimer')
         }
         tone={pendingConfirm?.action === 'restart' ? 'normal' : 'danger'}
-        cancelLabel={t('Annuler')}
-      />
-      <ConfirmModal
-        isOpen={!!pendingDeleteHost}
-        onClose={() => setPendingDeleteHost(null)}
-        onConfirm={async () => { if (pendingDeleteHost) await handleDeleteHost(pendingDeleteHost.id); }}
-        title={t("Supprimer l'hôte Docker")}
-        description={demoMode
-          ? t('docker.demoHostRemove', { name: pendingDeleteHost?.name || '' })
-          : t('docker.confirmHostDelete', { name: pendingDeleteHost?.name || '' })}
-        confirmLabel={t('Supprimer')}
         cancelLabel={t('Annuler')}
       />
     </DockerWorkspaceContext.Provider>

@@ -14,6 +14,8 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
 import { uptimeText } from '@/widgets/devices/format';
 import { Switch } from '@/components/ui/Checks';
+import { CalmeField } from '@/components/shared/CalmeDialog';
+import { SourceChoice } from '@/components/widgets/content/kit';
 import { WidgetState } from '@/components/ui/WidgetState';
 
 type ServerAction = 'start' | 'stop' | 'restart';
@@ -32,8 +34,11 @@ export default function CalmeGameServers(props: { widgetId: string; settings: Wi
   return (
     <KitWidget<GameServersSummary> widget="game-servers" refreshMs={refreshPace} skeleton={[64, 64]} {...props}
       aside={data => data.servers.length > 1 && <span className="ndc-title-note">{t('widgets.games.onlineCount', { online: data.servers.filter(server => server.state === 'online').length, total: data.servers.length })}</span>}
-      extraSettings={(draft, change) => (
+      extraSettings={(draft, change, data) => (
         <>
+          {(data?.servers.length ?? 0) > 1 && (
+            <CalmeField label={t('widgets.games.servers')}><SourceChoice all="widgets.sources.every" label={t('widgets.games.servers')} items={data!.servers.map(server => ({ id: server.id, name: server.name }))} value={draft.servers} onChange={ids => change({ servers: ids })} /></CalmeField>
+          )}
           <CalmeRow label={t('widgets.games.showPlayers')}>
             <Switch label={t('widgets.games.showPlayers')} checked={draft.players !== false} onChange={on => change({ players: on ? null : false })} />
           </CalmeRow>
@@ -63,11 +68,12 @@ function Servers({ data, tools, widgetId, settings }: { data: GameServersSummary
     if (user?.role === 'admin') query.set('draft', JSON.stringify(settings));
     return `/api/widgets/kit/image?${query}`;
   };
-  if (data.servers.length === 0) return <WidgetState title={t('widgets.games.none')} />;
+  const servers = Array.isArray(settings.servers) ? data.servers.filter(server => (settings.servers as unknown[]).includes(server.id)) : data.servers;
+  if (servers.length === 0) return <WidgetState title={t('widgets.games.none')} />;
   return (
     <div className="ndw-kit ndw-game">
       <ul className="ndw-game-list">
-        {data.servers.map(server => (
+        {servers.map(server => (
           <Server key={server.id} server={server} settings={settings} iconUrl={iconUrl} control={data.canControl === true && server.controllable === true}
             busy={tools.busy?.endsWith(`:${server.id}`) === true} onAction={action => act(server, action)} />
         ))}

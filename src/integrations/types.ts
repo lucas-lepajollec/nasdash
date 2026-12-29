@@ -64,6 +64,8 @@ export interface ConnectionInput {
   allowSelfSigned?: boolean;
   /** Which machine to read on a server that watches several (Beszel system, Prometheus instance). */
   target?: string;
+  /** What NasDash accepts to do there (Proxmox, `proxmox/rights.ts`). */
+  access?: string;
 }
 
 export type ConnectionFieldId = keyof ConnectionInput;
@@ -76,7 +78,7 @@ export interface ConnectionField {
   placeholder?: string;
   /** `address` is hidden like other private values; `secret` is never read back; `toggle` is a yes/no switch. */
   kind: 'address' | 'text' | 'secret' | 'select' | 'toggle';
-  /** Short explanation under a toggle. */
+  /** Short explanation of a toggle or a choice. */
   hint?: string;
   /** `create`: required only when the device is created (secrets are kept on edit). */
   required?: boolean | 'create';

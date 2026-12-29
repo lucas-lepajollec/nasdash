@@ -4,7 +4,7 @@ export default defineWidget({
   type: 'customapi', group: 'content', icon: 'lucide:Braces',
   nameKey: 'widget.customapi.name', descriptionKey: 'widget.customapi.description',
   // An API can say anything about the lab: viewers need their own permission.
-  access: { permission: 'customapi' }, settingsTab: 'widget-customapi',
+  access: { permission: 'customapi' },
   // Its settings may still change shape: marked as experimental.
   experimental: true,
   // Every width, compact when narrow (the sizes policy in define.ts); width when added,

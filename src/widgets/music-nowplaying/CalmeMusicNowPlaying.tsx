@@ -65,7 +65,7 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
   return (
     <CalmeWidget title={title} editMode={editMode} aside={sessions.length > 1 ? <span className="ndc-title-note">{t('widgets.media.streams', { count: sessions.length })}</span> : undefined}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-media', label: t('widgets.media.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings}>
           {(draft, change) => (
             <>
               <MusicServerField draft={draft} change={change} />

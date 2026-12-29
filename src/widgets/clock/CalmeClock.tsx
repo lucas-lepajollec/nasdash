@@ -43,9 +43,9 @@ export default function CalmeClock({ editMode, isVisible = true, settings = {}, 
   const [now, setNow] = useState<Date | null>(null);
   const localZone = LOCAL_ZONE ??= Intl.DateTimeFormat().resolvedOptions().timeZone;
   const timeZone = config?.settings?.clockTimezone || localZone;
-  // Each clock may have its own style; otherwise the one of Settings → Widgets → Clock.
-  const own = pick(settings.design, DESIGNS, 'inherit');
-  const design: Design = own === 'inherit' ? config?.settings?.clockDesign || 'default' : own;
+  // Chosen in the widget; until then, the style once chosen for every clock.
+  const designOf = (from: WidgetSettings): Design => { const own = pick(from.design, DESIGNS, 'inherit'); return own === 'inherit' ? config?.settings?.clockDesign || 'default' : own; };
+  const design = designOf(settings);
 
   // Ticks only while its page is shown.
   useEffect(() => {
@@ -79,9 +79,9 @@ export default function CalmeClock({ editMode, isVisible = true, settings = {}, 
                 onChange={value => change({ align: value === 'left' ? null : value })} />
             </CalmeRow>
             <CalmeRow label={t('Design & Style')} stacked>
-              <Segmented label={t('Design & Style')} value={pick(draft.design, DESIGNS, 'inherit')}
-                options={[{ value: 'inherit', label: t('widgets.styleInherit') }, { value: 'default', label: t('Défaut') }, { value: 'minimal', label: t('settings.calme.clockMinimal') }, { value: 'glow', label: t('settings.calme.clockAccent') }, { value: 'split', label: t('settings.calme.clockSplit') }]}
-                onChange={value => change({ design: value === 'inherit' ? null : value })} />
+              <Segmented label={t('Design & Style')} value={designOf(draft)}
+                options={[{ value: 'default', label: t('Défaut') }, { value: 'minimal', label: t('settings.calme.clockMinimal') }, { value: 'glow', label: t('settings.calme.clockAccent') }, { value: 'split', label: t('settings.calme.clockSplit') }]}
+                onChange={design => change({ design })} />
             </CalmeRow>
             </>
           )}

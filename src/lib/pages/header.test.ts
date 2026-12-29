@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addHeaderWidgets, DEFAULT_HEADER_SLOTS, ensureRequiredWidgets, growMenusIntoFreedColumns, isLastRequiredWidget, legacyHeaderSlots, type LegacyHeaderSettings } from './header';
+import { addHeaderWidgets, DEFAULT_HEADER_SLOTS, ensureRequiredWidgets, growMenusIntoFreedColumns, widenActions, isLastRequiredWidget, legacyHeaderSlots, type LegacyHeaderSettings } from './header';
 import type { Page } from './types';
 
 const place = (settings: LegacyHeaderSettings | undefined) => legacyHeaderSlots(settings).map(({ type, x, w, settings: own, hidden }) => ({ type, x, w, ...own, ...(hidden ? { hidden } : {}) }));
@@ -99,5 +99,23 @@ describe('growMenusIntoFreedColumns', () => {
     const stored = [widget('m', 'page-menu', 4, 10), widget('a', 'page-actions', 19, 5), widget('b', 'page-actions', 14, 5, 20)];
     const shown = [stored[0], widget('a', 'page-actions', 21, 3), widget('b', 'page-actions', 16, 3, 20)];
     expect(growMenusIntoFreedColumns(stored, shown)[0]).toBe(stored[0]);
+  });
+});
+
+describe('widenActions', () => {
+  const widget = (id: string, type: string, x: number, w: number, y = 0, h = 13) => ({ id, type, x, y, w, h });
+  const places = (list: { id: string; x: number; w: number }[]) => list.map(item => [item.id, item.x, item.w]);
+  it('takes from the menu, on its side, only what the buttons lack', () => {
+    const row = [widget('s', 'page-search', 0, 4), widget('m', 'page-menu', 4, 15), widget('a', 'page-actions', 19, 5)];
+    expect(places(widenActions(row, () => 6, 24))).toEqual([['s', 0, 4], ['m', 4, 14], ['a', 18, 6]]);
+    expect(places(widenActions(row, () => 12, 24))).toEqual([['s', 0, 4], ['m', 4, 13], ['a', 17, 7]]);
+    expect(widenActions(row, () => 5, 24)).toEqual(row);
+    expect(places(widenActions([widget('a', 'page-actions', 0, 5), widget('m', 'page-menu', 5, 19)], () => 6, 24))).toEqual([['a', 0, 6], ['m', 6, 18]]);
+  });
+  it('never covers another widget, nor crushes the menu', () => {
+    const search = [widget('s', 'page-search', 0, 19), widget('a', 'page-actions', 19, 5)];
+    expect(widenActions(search, () => 7, 24)).toEqual(search);
+    const small = [widget('m', 'page-menu', 13, 6), widget('a', 'page-actions', 19, 5)];
+    expect(widenActions(small, () => 6, 24)).toEqual(small);
   });
 });

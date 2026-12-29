@@ -63,7 +63,7 @@ export default function CalmePhotos({ widgetId, settings, editMode, isVisible, o
   return (
     <CalmeWidget title={title} editMode={editMode}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} width={600} shared={{ tab: 'widget-photos', label: t('widgets.photos.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} width={600}>
           {(draft, change) => <PhotosSettings draft={draft} change={change} />}
         </WidgetSettingsButton>
       )}

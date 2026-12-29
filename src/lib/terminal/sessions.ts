@@ -1,8 +1,9 @@
 import crypto from 'crypto';
 import type { Client, ClientChannel } from 'ssh2';
 import { readConfig, writeConfig } from '@/lib/config';
-import type { Device } from '@/lib/types';
 import { terminalKey } from './key';
+import { commandOf } from './commands';
+import { terminalMachines, type TerminalMachine } from './machines';
 import { connectSsh, TerminalError } from './ssh';
 
 /**
@@ -11,6 +12,9 @@ import { connectSsh, TerminalError } from './ssh';
  * shell where it was. The browser reads the output as a stream of numbered
  * chunks (a reconnecting stream asks for what came after the last one it
  * drew) and sends keystrokes and sizes with small requests.
+ *
+ * A `logs` session follows the machine's system journal the same way; nothing
+ * typed ever reaches it.
  *
  * A session belongs to the administrator who opened it. It ends with the
  * shell, when closed, or after a while with nobody watching it.
@@ -23,11 +27,15 @@ export type TerminalEvent =
   | { type: 'exit' };
 
 type Listener = (event: TerminalEvent) => void;
+export type TerminalKind = 'shell' | 'logs';
 
 interface Session {
   id: string;
+  kind: TerminalKind;
   owner: string;
   deviceId: string;
+  /** The saved access it signed in with: its own, or its Proxmox server's. */
+  accessId: string;
   client: Client;
   channel: ClientChannel;
   decoder: TextDecoder;
@@ -40,12 +48,14 @@ interface Session {
 }
 
 export const TERMINAL_LIMITS = {
-  /** Open sessions on this NasDash, all administrators together. */
+  /** Open sessions of each kind on this NasDash, all administrators together. */
   sessions: 12,
   /** Output kept for a returning browser (characters). */
   scrollback: 256 * 1024,
   /** A session nobody watches ends after this. */
   idleMs: 15 * 60_000,
+  /** A journal is read again from its end: nothing to keep for long. */
+  logsIdleMs: 60_000,
   cols: { min: 10, max: 500 },
   rows: { min: 4, max: 200 },
 } as const;
@@ -86,33 +96,39 @@ function end(session: Session): void {
 
 function watchIdle(session: Session): void {
   if (session.idle) clearTimeout(session.idle);
-  session.idle = session.listeners.size ? null : setTimeout(() => end(session), TERMINAL_LIMITS.idleMs);
+  session.idle = session.listeners.size ? null : setTimeout(() => end(session), session.kind === 'logs' ? TERMINAL_LIMITS.logsIdleMs : TERMINAL_LIMITS.idleMs);
   session.idle?.unref?.();
 }
 
 /** Saves the fingerprint a machine presented on its first connection. */
-function trust(deviceId: string, fingerprint: string): void {
+function trust(accessId: string, fingerprint: string): void {
   const config = readConfig();
-  const device = config.devices?.find(candidate => candidate.id === deviceId);
-  if (!device?.ssh || device.ssh.hostKey) return;
-  device.ssh.hostKey = fingerprint;
+  const ssh = terminalMachines(config).find(candidate => candidate.id === accessId)?.ssh;
+  if (!ssh || ssh.hostKey) return;
+  ssh.hostKey = fingerprint;
   if (!writeConfig(config)) console.warn('[terminal] Could not save the trusted SSH fingerprint.');
 }
 
-export async function openTerminal(owner: string, device: Device, size: { cols: number; rows: number }): Promise<string> {
-  if (!device.ssh) throw new TerminalError('notConfigured');
-  if (sessions.size >= TERMINAL_LIMITS.sessions) throw new TerminalError('tooMany');
+export async function openTerminal(owner: string, device: TerminalMachine, size: { cols: number; rows: number }, kind: TerminalKind = 'shell'): Promise<string> {
+  if ([...sessions.values()].filter(session => session.kind === kind).length >= TERMINAL_LIMITS.sessions) throw new TerminalError('tooMany');
+  const command = commandOf(device, kind), accessId = device.through?.accessId ?? device.id;
   const { client, fingerprint } = await connectSsh(device.ssh, terminalKey().privateKey);
-  if (!device.ssh.hostKey) trust(device.id, fingerprint);
+  if (!device.ssh.hostKey) trust(accessId, fingerprint);
   const cols = clamp(size.cols, TERMINAL_LIMITS.cols);
   const rows = clamp(size.rows, TERMINAL_LIMITS.rows);
   const channel = await new Promise<ClientChannel>((resolve, reject) => {
-    client.shell({ term: 'xterm-256color', cols, rows }, (error, stream) => (error ? reject(new TerminalError('failed')) : resolve(stream)));
+    const opened = (error: Error | undefined, stream: ClientChannel) => (error ? reject(new TerminalError('failed')) : resolve(stream));
+    const pty = { term: 'xterm-256color', cols, rows };
+    // With a terminal of its own, a command (what follows the journal…) ends with the connection.
+    if (command) client.exec(command, { pty }, opened);
+    else client.shell(pty, opened);
   }).catch(error => { client.end(); throw error; });
   const session: Session = {
     id: crypto.randomBytes(18).toString('base64url'),
+    kind,
     owner,
     deviceId: device.id,
+    accessId,
     client,
     channel,
     decoder: new TextDecoder(),
@@ -131,7 +147,7 @@ export async function openTerminal(owner: string, device: Device, size: { cols: 
   client.on('close', () => end(session));
   client.on('error', () => end(session));
   watchIdle(session);
-  console.info(`[terminal] ${owner} opened a terminal on ${device.name}.`);
+  console.info(`[terminal] ${owner} opened ${kind === 'logs' ? 'the logs of' : 'a terminal on'} ${device.name}.`);
   return session.id;
 }
 
@@ -163,7 +179,7 @@ export function attachTerminal(id: string, owner: string, after: number, listene
 export function writeTerminal(id: string, owner: string, data: string): boolean {
   const session = owned(id, owner);
   if (!session) return false;
-  session.channel.write(data);
+  if (session.kind === 'shell') session.channel.write(data);
   return true;
 }
 
@@ -181,7 +197,7 @@ export function closeTerminal(id: string, owner: string): boolean {
   return true;
 }
 
-/** Ends every session of a machine (its access was changed or removed). */
-export function closeMachineTerminals(deviceId: string): void {
-  for (const session of [...sessions.values()]) if (session.deviceId === deviceId) end(session);
+/** Ends every session that signed in with an access (it was changed or removed): a machine's, or a whole Proxmox server's. */
+export function closeMachineTerminals(accessId: string): void {
+  for (const session of [...sessions.values()]) if (session.accessId === accessId || session.deviceId === accessId) end(session);
 }

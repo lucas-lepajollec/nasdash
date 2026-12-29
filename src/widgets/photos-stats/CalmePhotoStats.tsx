@@ -44,7 +44,7 @@ export default function CalmePhotoStats({ widgetId, settings, editMode, isVisibl
   return (
     <CalmeWidget title={title} editMode={editMode} aside={data ? <span className="ndc-title-note">{data.name}</span> : undefined}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-photos', label: t('widgets.photos.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings}>
           {(draft, change) => (
             <>
               <CalmeField label={t('widgets.connection')}>

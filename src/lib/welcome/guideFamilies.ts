@@ -1,6 +1,6 @@
 import { ARR_TYPES, DNS_TYPES, DOWNLOAD_CLIENT_TYPES, MEDIA_SERVER_TYPES, MUSIC_SERVER_TYPES, PHOTO_STATS_TYPES, UPS_TYPES, VPN_TUNNEL_TYPES } from '@/lib/widgetData/contracts';
 import { selectableDeviceIntegrations } from '@/integrations/registry';
-import { KIT_FAMILIES, kitFamilyOfWidget, type KitGuideFamily } from '@/integrations/kit';
+import { KIT_FAMILIES, KIT_SERVICE_FAMILIES, kitFamilyOfWidget, type KitGuideFamily } from '@/integrations/kit';
 
 /**
  * The first-run guide's families of connections and the widgets each one
@@ -13,7 +13,7 @@ export const DOCKER_KINDS = ['socket', 'tcp', 'portainer', 'dockhand'] as const;
 /** Connections set up elsewhere than in the guide (a key, a widget's own address). */
 export const NOT_IN_GUIDE: ReadonlySet<string> = new Set(['tmdb', 'customapi']);
 
-const kitKinds = (guide: KitGuideFamily) => KIT_FAMILIES.filter(family => family.guide === guide).flatMap(family => family.types);
+const kitKinds = (guide: KitGuideFamily) => KIT_SERVICE_FAMILIES.filter(family => family.guide === guide).flatMap(family => family.types);
 
 export function guideFamilyKinds(): Record<GuideFamilyId, readonly string[]> {
   return {

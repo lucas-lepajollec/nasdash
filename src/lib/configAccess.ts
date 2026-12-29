@@ -85,6 +85,8 @@ export function buildConfigForPrincipal(
     // The terminal is for administrators: its address and account stay server-side.
     delete device.ssh;
   }
+  // Likewise for the virtual machines and containers.
+  delete safeConfig.guestAccess;
   stripInstanceSecrets(safeConfig);
   // Monitoring connections: their address stays server-side too (name and type are enough).
   for (const instance of safeConfig.integrations ?? []) {

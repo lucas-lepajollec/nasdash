@@ -25,6 +25,7 @@ import { gitlabKit } from './gitlab/collect';
 import { caddyKit } from './caddy/collect';
 import { npmKit } from './npm/collect';
 import { traefikKit } from './traefik/collect';
+import { proxmoxKit } from './proxmox/kit';
 // new:integration imports
 
 export interface KitAction {
@@ -34,10 +35,18 @@ export interface KitAction {
   demo?(instance: IntegrationInstance, target?: string): void;
 }
 
+export interface KitDetailOptions {
+  admin: boolean;
+  /** One part of the item, read apart from the rest (its tasks, what one of them said…). */
+  part?: string;
+}
+
 export interface KitServer<T extends KitSummaryBase = KitSummaryBase> {
   /** How long one reading is shared by every widget on the same connection. */
   ttlMs: number;
-  collect(instance: IntegrationInstance): Promise<T>;
+  collect(instance: IntegrationInstance, widget?: string): Promise<T>;
+  /** When one widget of the family needs more than the others: the name of its reading, kept apart. */
+  reading?(widget: string): string;
   /** Reads what the widget needs, with the saved credentials: throws a `ServiceError` when it cannot. */
   test(instance: IntegrationInstance): Promise<void>;
   /** Fictional answer for the public demo (documentation addresses and invented names only). */
@@ -51,7 +60,10 @@ export interface KitServer<T extends KitSummaryBase = KitSummaryBase> {
    */
   image?(instance: IntegrationInstance, id: string): Promise<{ bytes: Buffer; contentType: string }>;
   /** Adds what is not cached with the reading (actions in progress), on every answer. */
-  decorate?(instance: IntegrationInstance, summary: T): T;
+  decorate?(instance: IntegrationInstance, summary: T, admin: boolean): T;
+  /** One item of the summary opened by the reader: only an id the integration listed itself is read. */
+  detail?(instance: IntegrationInstance, target: string, options: KitDetailOptions): Promise<unknown>;
+  demoDetail?(instance: IntegrationInstance, target: string, options: KitDetailOptions): unknown;
 }
 
 const SERVERS: Record<string, KitServer> = {
@@ -75,6 +87,7 @@ const SERVERS: Record<string, KitServer> = {
   caddy: caddyKit,
   npm: npmKit,
   traefik: traefikKit,
+  proxmox: proxmoxKit,
   // new:integration servers
 };
 

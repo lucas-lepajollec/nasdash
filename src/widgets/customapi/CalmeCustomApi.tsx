@@ -54,7 +54,7 @@ export default function CalmeCustomApi({ widgetId, settings, editMode, isVisible
   return (
     <CalmeWidget title={title} editMode={editMode} aside={isValidating && data ? <span className="nd-spinner" style={{ width: 10, height: 10 }} /> : undefined}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} width={860} shared={{ tab: 'widget-customapi', label: t('widgets.customapi.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} width={860}>
           {(draft, change) => <CustomApiSettings draft={draft} change={change} />}
         </WidgetSettingsButton>
       )}

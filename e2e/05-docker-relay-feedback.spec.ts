@@ -62,12 +62,29 @@ test('Docker relay resources render safe names, retain errors and reset across h
     await expect(explorer.getByRole('row').filter({ hasText: 'unused-fixture-data' }).getByRole('checkbox')).toBeEnabled();
     await page.route('**/api/config?type=dockerHost&id=*', route => route.fulfill({ status: 500, json: { error: 'Fictional storage failure' } }));
     await page.getByTitle('Edit mode', { exact: true }).filter({ visible: true }).click();
-    await page.locator('[data-widget-id="relay-hosts"]').getByRole('button', { name: /^Delete the Docker host/ }).first().click();
-    const hostConfirmation = page.getByRole('dialog', { name: 'Delete the Docker host', exact: true });
+    const hostsWidget = page.locator('[data-widget-id="relay-hosts"]');
+    await hostsWidget.hover();
+    // One pencil, as every widget: the order of the hosts there, the hosts themselves in the integrations.
+    const pencil = hostsWidget.getByRole('button', { name: 'Docker hosts settings', exact: true });
+    await pencil.click();
+    const settings = page.getByRole('dialog', { name: 'Docker hosts settings' });
+    const names = () => settings.locator('.ndc-order-label').allInnerTexts();
+    const before = await names();
+    // The hosts of this test exist in the page only.
+    await page.route('**/api/config', route => route.request().postDataJSON()?.type === 'reorderDockerHosts' ? route.fulfill({ json: { ok: true } }) : route.fallback());
+    await settings.getByRole('button', { name: 'Move up' }).last().click();
+    expect(await names()).toEqual([...before.slice(0, -2), before.at(-1), before.at(-2)]);
+    await settings.getByRole('button', { name: 'Save', exact: true }).click();
+    await pencil.click();
+    await expect.poll(names).toEqual([...before.slice(0, -2), before.at(-1), before.at(-2)]);
+    await settings.getByRole('button', { name: 'Manage Docker hosts' }).click();
+    const integrations = page.getByRole('dialog', { name: 'NasDash Settings' });
+    await integrations.locator('.ndc-int-row').filter({ hasText: 'Portainer fixture' }).getByRole('button', { name: 'Delete' }).click();
+    const hostConfirmation = page.getByRole('dialog', { name: 'Remove this Docker engine?', exact: true });
     await hostConfirmation.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(hostConfirmation.getByRole('alert')).toContainText('Could not remove the Docker host');
     await expect(hostConfirmation).toBeVisible();
-    await expect(page.locator('[data-widget-id="relay-hosts"] .nd-select-inline')).toContainText('Portainer fixture');
+    await expect(integrations.locator('.ndc-int-row').filter({ hasText: 'Portainer fixture' })).toHaveCount(1);
     await hostConfirmation.getByRole('button', { name: 'Cancel', exact: true }).click();
     expect(failures).toEqual([]);
   } finally {

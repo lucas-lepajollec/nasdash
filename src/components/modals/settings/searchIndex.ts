@@ -98,6 +98,15 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   },
   {
     tab: "apparence",
+    label: "settings.themes.mine",
+    words: [
+      "settings.themes.mineHint",
+      "settings.themes.import",
+      "settings.themes.create"
+    ]
+  },
+  {
+    tab: "apparence",
     label: "settings.calme.wallpaperImage",
     words: [
       "L&apos;import de fichiers est désactivé dans la démo publique. Vous pouvez tester une URL d&apos;image fictive ; elle ne sera conservée que dans cette session.",
@@ -149,6 +158,20 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     words: []
   },
   {
+    tab: "library",
+    label: "settings.library.general",
+    words: [
+      "settings.library.generalHint"
+    ]
+  },
+  {
+    tab: "library",
+    label: "settings.library.others",
+    words: [
+      "settings.library.othersHint"
+    ]
+  },
+  {
     tab: "media",
     label: "media.logos",
     words: [
@@ -197,6 +220,55 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
       "Sauvegardez votre configuration mobile.",
       "settings.calme.saveCurrent"
     ]
+  },
+  {
+    tab: "notifications",
+    label: "notifications.settings.enabled",
+    words: [
+      "notifications.settings.enabledHint"
+    ]
+  },
+  {
+    tab: "notifications",
+    label: "notifications.settings.send",
+    words: [
+      "notifications.settings.sendHint"
+    ]
+  },
+  {
+    tab: "notifications",
+    label: "notifications.settings.tellEnd",
+    words: []
+  },
+  {
+    tab: "notifications",
+    label: "notifications.settings.quiet",
+    words: [
+      "notifications.settings.quietHint",
+      "notifications.settings.from",
+      "notifications.settings.to"
+    ]
+  },
+  {
+    tab: "notifications",
+    label: "notifications.settings.browser",
+    words: [
+      "notifications.settings.browserHint",
+      "notifications.settings.browserUnavailable",
+      "notifications.settings.browserRefused"
+    ]
+  },
+  {
+    tab: "notifications",
+    label: "notifications.settings.watch",
+    words: [
+      "notifications.settings.watchHint"
+    ]
+  },
+  {
+    tab: "notifications",
+    label: "notifications.settings.muted",
+    words: []
   },
   {
     tab: "pages",
@@ -347,13 +419,6 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     words: []
   },
   {
-    tab: "widget-arr",
-    label: "settings.calme.connection",
-    words: [
-      "integrations.openPage"
-    ]
-  },
-  {
     tab: "widget-bookmarks",
     label: "settings.bookmarks.library",
     words: [
@@ -391,33 +456,10 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   },
   {
     tab: "widget-clock",
-    label: "settings.calme.display",
-    words: []
-  },
-  {
-    tab: "widget-clock",
     label: "Fuseau Horaire",
     words: [
       "Spécifiez le fuseau horaire de l&apos;horloge. Laissez vide pour utiliser l&apos;heure locale.",
       "Heure locale (Défaut)"
-    ]
-  },
-  {
-    tab: "widget-clock",
-    label: "Design & Style",
-    words: [
-      "settings.calme.clockStyles",
-      "Défaut",
-      "settings.calme.clockMinimal",
-      "settings.calme.clockAccent",
-      "settings.calme.clockSplit"
-    ]
-  },
-  {
-    tab: "widget-customapi",
-    label: "settings.calme.connection",
-    words: [
-      "integrations.openPage"
     ]
   },
   {
@@ -429,62 +471,10 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     ]
   },
   {
-    tab: "widget-dns",
-    label: "settings.calme.connection",
-    words: [
-      "integrations.openPage"
-    ]
-  },
-  {
-    tab: "widget-dockercontainers",
-    label: "settings.calme.display",
-    words: []
-  },
-  {
-    tab: "widget-dockercontainers",
-    label: "Boutons d'action (Start/Stop)",
-    words: [
-      "Affiche les boutons pour contrôler les conteneurs. Désactivez-le pour un design plus épuré sur les petits widgets."
-    ]
-  },
-  {
-    tab: "widget-downloads",
-    label: "settings.calme.connection",
-    words: [
-      "integrations.openPage"
-    ]
-  },
-  {
     tab: "widget-markets",
     label: "settings.markets.symbols",
     words: [
       "settings.markets.symbolsHint"
-    ]
-  },
-  {
-    tab: "widget-media",
-    label: "settings.calme.connection",
-    words: [
-      "integrations.openPage"
-    ]
-  },
-  {
-    tab: "widget-networkgraph",
-    label: "settings.calme.display",
-    words: []
-  },
-  {
-    tab: "widget-networkgraph",
-    label: "network.calme.advanced",
-    words: [
-      "network.calme.advancedHint"
-    ]
-  },
-  {
-    tab: "widget-photos",
-    label: "settings.calme.connection",
-    words: [
-      "integrations.openPage"
     ]
   },
   {
@@ -533,14 +523,6 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     ]
   },
   {
-    tab: "widget-tailscale",
-    label: "settings.calme.connection",
-    words: [
-      "integrations.vpnDemo",
-      "integrations.vpnHint"
-    ]
-  },
-  {
     tab: "widget-topology",
     label: "settings.calme.display",
     words: []
@@ -574,22 +556,6 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     label: "settings.calme.places",
     words: [
       "Recherchez votre ville pour afficher la météo correspondante."
-    ]
-  },
-  {
-    tab: "widget-weather",
-    label: "settings.calme.display",
-    words: []
-  },
-  {
-    tab: "widget-weather",
-    label: "Style du Widget Météo",
-    words: [
-      "settings.calme.weatherStyles",
-      "settings.calme.weatherMinimal",
-      "settings.calme.weatherNow",
-      "settings.calme.weather3",
-      "settings.calme.weather5"
     ]
   }
 ];

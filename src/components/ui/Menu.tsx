@@ -1,10 +1,8 @@
 'use client';
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-
-const GAP = 4;
-const MARGIN = 8;
+import { useAnchored } from './anchored';
 
 /**
  * A short list of actions opened by a button. It is drawn above the page, next
@@ -17,40 +15,8 @@ export function Menu({ anchor, title, items, onClose }: {
   items: { id: string; label: React.ReactNode; onSelect: () => void }[];
   onClose: () => void;
 }) {
-  const menu = useRef<HTMLDivElement>(null);
-  // Drawn once to be measured, unseen but able to take the focus.
-  const [place, setPlace] = useState<React.CSSProperties>({ opacity: 0 });
-  const close = useRef(onClose);
-  useEffect(() => { close.current = onClose; }, [onClose]);
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const from = anchor.current?.getBoundingClientRect();
-      const list = menu.current;
-      if (!from || !list) return;
-      const height = list.offsetHeight;
-      const below = window.innerHeight - from.bottom - GAP - MARGIN;
-      const top = below >= height || below >= from.top ? from.bottom + GAP : Math.max(MARGIN, from.top - GAP - height);
-      setPlace({ top, left: Math.max(MARGIN, Math.min(from.right, window.innerWidth - MARGIN) - list.offsetWidth) });
-    };
-    measure();
-    menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
-    window.addEventListener('resize', measure);
-    window.addEventListener('scroll', measure, true);
-    return () => {
-      window.removeEventListener('resize', measure);
-      window.removeEventListener('scroll', measure, true);
-    };
-  }, [anchor]);
-
-  useEffect(() => {
-    const outside = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!menu.current?.contains(target) && !anchor.current?.contains(target)) close.current();
-    };
-    document.addEventListener('pointerdown', outside, true);
-    return () => document.removeEventListener('pointerdown', outside, true);
-  }, [anchor]);
+  const { box: menu, place } = useAnchored(anchor, onClose);
+  useEffect(() => { menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true }); }, [menu]);
 
   const leave = () => { onClose(); anchor.current?.focus(); };
   const onKeyDown = (event: React.KeyboardEvent) => {

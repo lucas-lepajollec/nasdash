@@ -1,4 +1,5 @@
 import { validateCalendarDates } from './calendarDates';
+import { BUTTONS_STYLES } from './pages/buttons';
 import { MENU_LIMITS, MENU_STYLES } from './pages/menu';
 import {
   JsonObject,
@@ -175,6 +176,14 @@ function validatePageMenu(body: JsonObject): void {
     readString(group, 'name', { required: true, maxLength: MENU_LIMITS.groupName });
     for (const page of readStringArray(group, 'pages', { maxItems: MENU_LIMITS.groupPages, maxItemLength: 128 }) ?? []) assertSafeIdentifier(page);
   }
+}
+
+/** The settings shared by the buttons of every page (src/lib/pages/buttons.ts). */
+function validatePageButtons(body: JsonObject): void {
+  const buttons = readObject(body, 'pageButtons');
+  if (!buttons) return;
+  readEnum(buttons, 'style', BUTTONS_STYLES);
+  for (const key of ['eye', 'bell', 'name']) readBoolean(buttons, key);
 }
 
 function validateHeaderLayouts(body: JsonObject): void {
@@ -490,6 +499,7 @@ function validateSettingsPayload(body: JsonObject, allowProfiles = true): void {
   if (body.networkTopology !== undefined) validateNetworkTopology(body.networkTopology);
   validateHeaderLayouts(body);
   validatePageMenu(body);
+  validatePageButtons(body);
 
   if (body.weatherLocation !== undefined) validateWeatherLocation(body.weatherLocation, false, 'weatherLocation');
   if (body.weatherLocations !== undefined) {
@@ -578,15 +588,36 @@ function validateDeviceSource(value: unknown): void {
 export function validateDeviceSsh(value: unknown): void {
   if (!isJsonObject(value)) throw new RequestValidationError('Le champ « ssh » doit être un objet.');
   for (const key of Object.keys(value)) {
-    if (!['address', 'port', 'username', 'hostKey'].includes(key)) throw new RequestValidationError(`Champ « ${key} » inconnu pour l'accès SSH.`);
+    if (!['address', 'port', 'username', 'hostKey', 'only'].includes(key)) throw new RequestValidationError(`Champ « ${key} » inconnu pour l'accès SSH.`);
   }
   const address = readString(value, 'address', { required: true, maxLength: 253 });
   if (!address || !SSH_ADDRESS.test(address)) throw new RequestValidationError("L'adresse SSH est invalide.");
+  readEnum(value, 'only', ['logs'] as const);
   readNumber(value, 'port', { min: 1, max: 65_535, integer: true });
   const username = readString(value, 'username', { required: true, maxLength: 64 });
   if (!username || !SSH_USERNAME.test(username)) throw new RequestValidationError("Le nom d'utilisateur SSH est invalide.");
   const hostKey = readString(value, 'hostKey', { maxLength: 64 });
   if (hostKey && !SSH_FINGERPRINT.test(hostKey)) throw new RequestValidationError("L'empreinte SSH est invalide.");
+}
+
+/** A Proxmox guest as the widgets name it, or one of its servers. */
+const PROXMOX_GUEST = /^(?:(?:qemu|lxc)\.\d{1,9}|node\.[A-Za-z0-9][A-Za-z0-9-]{0,62})$/;
+
+/** Protects one guest against accidents, or no longer. */
+function validateGuestProtection(value: JsonObject): void {
+  readIdentifier(value, 'integrationId');
+  const guest = readString(value, 'guest', { required: true, maxLength: 16 });
+  if (!guest || !PROXMOX_GUEST.test(guest) || guest.startsWith('node.')) throw new RequestValidationError('Le champ « guest » est invalide.');
+  if (typeof value.on !== 'boolean') throw new RequestValidationError('Le champ « on » est requis.');
+}
+
+function validateGuestAccess(value: JsonObject): void {
+  readIdentifier(value, 'integrationId');
+  const guest = readString(value, 'guest', { required: true, maxLength: 80 });
+  if (!guest || !PROXMOX_GUEST.test(guest)) throw new RequestValidationError('Le champ « guest » est invalide.');
+  readString(value, 'name', { maxLength: 200 });
+  if (value.ssh === undefined) throw new RequestValidationError('Le champ « ssh » est requis.');
+  if (value.ssh !== null) validateDeviceSsh(value.ssh);
 }
 
 function validateDevice(value: unknown, requireId: boolean): void {
@@ -658,7 +689,7 @@ function validateIntegrationInstance(payload: JsonObject): void {
     if (!plain.has(key)) throw new RequestValidationError(`Champ « ${key} » inconnu pour ${manifest.name}.`);
     if (typeof value !== 'string' || value.length > 2_048) throw new RequestValidationError(`Le champ « ${key} » est invalide.`);
     if (service?.fields.find(field => field.id === key)?.kind === 'toggle' && !['', 'true', 'false'].includes(value)) throw new RequestValidationError(`Le champ « ${key} » est invalide.`);
-    const field = service?.fields.find(field => field.id === key);
+    const field = service?.fields.find(field => field.id === key) ?? (monitoring && connectionFields(monitoring).find(field => field.id === key));
     if (field?.kind === 'select' && value !== '' && !field.options?.some(option => option.value === value)) throw new RequestValidationError(`Le champ « ${key} » est invalide.`);
   }
   for (const [key, value] of Object.entries(readObject(body, 'secrets') ?? {})) {
@@ -720,6 +751,16 @@ export function validateConfigMutationBody(
 
   if (type === 'device') {
     validateDevice(body, method === 'PUT');
+    return;
+  }
+
+  if (type === 'guestProtection') {
+    validateGuestProtection(body);
+    return;
+  }
+
+  if (type === 'guestAccess') {
+    validateGuestAccess(body);
     return;
   }
 

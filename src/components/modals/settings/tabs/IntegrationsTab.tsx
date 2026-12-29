@@ -7,7 +7,7 @@ import { demoFetch } from '@/lib/demoTransport';
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Loader2, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
-import type { IntegrationInstance } from '@/lib/types';
+import type { DockerHost, IntegrationInstance } from '@/lib/types';
 import { selectableDeviceIntegrations } from '@/integrations/registry';
 import { devicesUsing, monitoringInstances } from '@/integrations/sources';
 import { useConfig } from '@/hooks/useConfig';
@@ -16,10 +16,12 @@ import ConfirmModal from '../../ConfirmModal';
 import { CalmeHeading } from '../shared/CalmeControls';
 import { matches, SettingsSearch } from '../shared/SettingsSearch';
 import { MONITORING_INFO, MonitoringConnectionDialog, testConnection, type TestResult } from '@/components/integrations/MonitoringConnectionDialog';
+import { levelOf } from '@/integrations/proxmox/rights';
 import { ServiceConnectionDialog } from '@/components/integrations/ServiceConnectionDialog';
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
 import { DockerHostFormModal, type DockerHostDraft } from '@/components/widgets/docker/DockerViews';
-import { KIT_FAMILIES, type KitFamily, type KitSection } from '@/integrations/kit';
+import { saveDockerHosts } from '@/components/widgets/docker/saveHosts';
+import { KIT_SERVICE_FAMILIES, type KitFamily, type KitSection } from '@/integrations/kit';
 import { ARR_TYPES, CUSTOM_API_TYPES, DNS_TYPES, DOWNLOAD_CLIENT_TYPES, MEDIA_SERVER_TYPES, PHOTO_STATS_TYPES, UPS_TYPES, VPN_TUNNEL_TYPES } from '@/lib/widgetData/contracts';
 
 /** Where the widgets and dialogs link to: `settings → integrations → <section>`. */
@@ -99,6 +101,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
   const [removing, setRemoving] = useState<IntegrationInstance | null>(null);
   const [tests, setTests] = useState<Record<string, Status>>({});
   const [addingHost, setAddingHost] = useState<DockerHostDraft['type'] | null>(null);
+  const [editingHost, setEditingHost] = useState<DockerHost | null>(null);
   const [removingHost, setRemovingHost] = useState<{ id: string; name: string } | null>(null);
   const [query, setQuery] = useState('');
   const searching = query.trim() !== '';
@@ -115,7 +118,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
   const media = (config?.integrations ?? []).filter(instance => (MEDIA_SECTION_TYPES as readonly string[]).includes(instance.type));
   const arr = (config?.integrations ?? []).filter(instance => (ARR_TYPES as readonly string[]).includes(instance.type));
   const downloads = (config?.integrations ?? []).filter(instance => (DOWNLOAD_CLIENT_TYPES as readonly string[]).includes(instance.type));
-  const kit = Object.fromEntries(KIT_FAMILIES.map(family => [family.section, (config?.integrations ?? []).filter(instance => family.types.includes(instance.type))]));
+  const kit = Object.fromEntries(KIT_SERVICE_FAMILIES.map(family => [family.section, (config?.integrations ?? []).filter(instance => family.types.includes(instance.type))]));
   const serviceName = (type: string) => getServiceIntegration(type)?.name ?? type;
 
   // Opened from a widget or a dialog: straight to its category.
@@ -146,22 +149,17 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
     return where ? (showSensitive ? where : '•••') : '';
   };
 
-  const addHost = async (draft: DockerHostDraft) => {
-    const response = await demoFetch('/api/config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...draft, type: 'dockerHost', connection: draft.type }),
-    });
-    if (!response.ok) {
-      const payload = await response.json().catch(() => null) as { error?: string } | null;
-      throw new Error(payload?.error || t('integrations.saveFailed'));
-    }
-    await refresh();
+  const saveHosts = async (drafts: DockerHostDraft[], id?: string) => {
+    // Those saved before one was refused are there: shown as such.
+    try { await saveDockerHosts(drafts, t('integrations.saveFailed'), id); } finally { await refresh(); }
     setAddingHost(null);
+    setEditingHost(null);
   };
 
   const removeHost = async (id: string) => {
-    await demoFetch(`/api/config?type=dockerHost&id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const response = await demoFetch(`/api/config?type=dockerHost&id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    // Said in the question itself, which stays open.
+    if (!response.ok) throw new Error(t('docker.failure.delete_host'));
     await refresh();
   };
 
@@ -221,7 +219,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
               key={instance.id}
               logo={instance.type}
               name={instance.name}
-              details={[type, address(instance.settings.ip, instance.settings.port), used.length ? t('integrations.usedBy', { count: used.length }) : t('integrations.unused')].filter(Boolean).join(' · ')}
+              details={[type, address(instance.settings.ip, instance.settings.port), instance.type === 'proxmox' ? t(`widgets.proxmox.level.${levelOf(instance.settings)}`) : '', used.length ? t('integrations.usedBy', { count: used.length }) : instance.type === 'proxmox' ? '' : t('integrations.unused')].filter(Boolean).join(' · ')}
               status={tests[instance.id]}
               onTest={() => void runTest(instance)}
               onEdit={() => setEditing({ type: instance.type, instance })}
@@ -243,6 +241,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
             logo={host.type}
             name={host.name}
             details={[t(`integrations.docker.${host.type}`), host.type === 'socket' ? host.socketPath ?? '' : address(host.url)].filter(Boolean).join(' · ')}
+            onEdit={() => setEditingHost(host)}
             onRemove={() => setRemovingHost({ id: host.id, name: host.name })}
           />
         )),
@@ -260,7 +259,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
             logo={instance.type}
             name={instance.name}
             details={[instance.type === 'headscale' ? 'Headscale' : 'Tailscale', instance.type === 'headscale' ? address(instance.settings.url) : instance.settings.tailnet].filter(Boolean).join(' · ')}
-            onEdit={demoMode ? undefined : () => setService({ type: instance.type })}
+            onEdit={demoMode ? undefined : () => setService({ type: instance.type, instance })}
             onRemove={() => setRemoving(instance)}
           />
         )),
@@ -270,8 +269,8 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
         )),
       )}
 
-      {([...['tunnel', 'power', 'dns', 'media', 'arr', 'downloads', 'photos'], ...KIT_FAMILIES.map(family => family.section), 'custom'] as IntegrationSection[]).map(id => {
-        const family: KitFamily | undefined = KIT_FAMILIES.find(item => item.section === id);
+      {([...['tunnel', 'power', 'dns', 'media', 'arr', 'downloads', 'photos'], ...KIT_SERVICE_FAMILIES.map(family => family.section), 'custom'] as IntegrationSection[]).map(id => {
+        const family: KitFamily | undefined = KIT_SERVICE_FAMILIES.find(item => item.section === id);
         const saved = family ? kit[family.section] : ({ tunnel, power, dns, media, arr, downloads, photos, custom } as Record<string, IntegrationInstance[]>)[id];
         const kinds: readonly string[] = family ? family.types : ({ tunnel: VPN_TUNNEL_TYPES, power: UPS_TYPES, dns: DNS_TYPES, media: MEDIA_SECTION_TYPES, arr: ARR_TYPES, downloads: DOWNLOAD_CLIENT_TYPES, photos: PHOTO_STATS_TYPES, custom: CUSTOM_API_TYPES } as Record<string, readonly string[]>)[id];
         return (
@@ -303,7 +302,8 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
 
       {editing && <MonitoringConnectionDialog type={editing.type} instance={editing.instance} onClose={() => setEditing(null)} showSensitive={showSensitive} />}
       {service && <ServiceConnectionDialog type={service.type} instance={service.instance} onClose={() => setService(null)} onSaved={instance => { if (instance.type !== 'tailscale' && instance.type !== 'headscale') { tested.current.add(instance.id); void runTest(instance); } }} />}
-      {addingHost && <DockerHostFormModal initialConnection={addingHost} onClose={() => setAddingHost(null)} onSave={addHost} />}
+      {addingHost && <DockerHostFormModal initialConnection={addingHost} onClose={() => setAddingHost(null)} onSave={drafts => saveHosts(drafts)} />}
+      {editingHost && <DockerHostFormModal host={editingHost} onClose={() => setEditingHost(null)} onSave={drafts => saveHosts(drafts, editingHost.id)} />}
       <ConfirmModal
         isOpen={!!removing}
         onClose={() => setRemoving(null)}
@@ -316,7 +316,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
       <ConfirmModal
         isOpen={!!removingHost}
         onClose={() => setRemovingHost(null)}
-        onConfirm={() => { if (removingHost) void removeHost(removingHost.id); setRemovingHost(null); }}
+        onConfirm={async () => { if (removingHost) await removeHost(removingHost.id); }}
         title={t('integrations.removeHostTitle')}
         description={removingHost ? t('integrations.removeUnused', { name: removingHost.name }) : ''}
       />

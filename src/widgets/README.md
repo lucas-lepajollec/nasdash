@@ -14,6 +14,8 @@ A test checks that every definition has its folder, its view and a line in
 
 ## Adding a widget
 
+The whole list, with what each line is checked by, is in [docs/ADDING.md](../../docs/ADDING.md). In short:
+
 1. Create `src/widgets/<type>/definition.ts` with `defineWidget({ … })`.
 2. Create `src/widgets/<type>/view.tsx` exporting the component.
 3. Add one line in `definitions.ts` and one in `views.ts`.

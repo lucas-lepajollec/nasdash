@@ -3,6 +3,7 @@ import { useConfig } from '@/hooks/useConfig';
 import { AppearanceProfile } from '@/lib/types';
 import CustomSelect from '../../../shared/CustomSelect';
 import { THEME_PRESETS } from '../../SettingsModal';
+import { readCustomThemes } from '@/lib/customThemes';
 
 import { useI18n } from '@/i18n/I18nProvider';
 import { Plus, X } from 'lucide-react';
@@ -95,7 +96,7 @@ export function MobileTab() {
               ariaLabel={t('settings.calme.theme')}
               value={mobileTheme}
               onChange={(val: string) => { setMobileTheme(val); updateConfig({ mobileTheme: val }); }}
-              options={[{ value: '', label: inherit }, ...Object.keys(THEME_PRESETS).map(themeKey => ({ value: themeKey, label: t(THEME_PRESETS[themeKey].name) }))]}
+              options={[{ value: '', label: inherit }, ...readCustomThemes(saved?.customThemes).map(theme => ({ value: theme.id, label: theme.name })), ...Object.keys(THEME_PRESETS).map(themeKey => ({ value: themeKey, label: t(THEME_PRESETS[themeKey].name) }))]}
             />
           </div>
         </CalmeRow>

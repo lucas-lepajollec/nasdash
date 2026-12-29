@@ -71,7 +71,7 @@ export default function CalmeNowPlaying({ widgetId, settings, editMode, isVisibl
   return (
     <CalmeWidget title={title} editMode={editMode} aside={sessions.length ? <span className="ndc-title-note">{t('widgets.media.streams', { count: sessions.length })}</span> : undefined}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-media', label: t('widgets.media.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings}>
           {(draft, change) => (
             <>
               <MediaConnectionField draft={draft} change={change} />

@@ -2,13 +2,13 @@
 
 import { demoFetch } from '@/lib/demoTransport';
 
-import { useState, useEffect, useRef } from 'react';
+import { useMemo, useState } from 'react';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { imageResourceRows, volumeResourceRows } from '@/lib/dockerResourceList';
 import { DockerResourceBrowser } from './DockerResourceBrowser';
 import { useConfig } from '@/hooks/useConfig';
-import { Play, Square, RotateCcw, Trash2, Terminal } from 'lucide-react';
+import { Play, Square, RotateCcw, Trash2 } from 'lucide-react';
 import { IconPickButton } from '@/components/ui/IconPickButton';
 import EmojiPickerModal from '../../modals/EmojiPickerModal';
 import useSWR from 'swr';
@@ -20,8 +20,12 @@ import { useI18n } from '@/i18n/I18nProvider';
 import type { DockerHost } from '@/lib/types';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
-import { AutoScrollSwitch, type TerminalBackground } from '@/components/terminal/TerminalControls';
-import { Switch } from '@/components/ui/Checks';
+import { LogsHead, LogView, logLookOf, showsLogs, type LogLook } from '@/components/terminal/LogView';
+import { plainText, toneOf, type LogLine } from '@/components/terminal/logText';
+import { shows } from '@/components/widgets/content/ShowSwitches';
+import type { WidgetSettings } from '@/lib/pages/types';
+import { CheckRow, Switch } from '@/components/ui/Checks';
+import type { DockerEnvironment } from '@/lib/dockerEnvironments';
 import { Segmented } from '@/components/ui/Choices';
 import { Figure, Figures } from '@/components/ui/Parts';
 import { WidgetState } from '@/components/ui/WidgetState';
@@ -180,7 +184,8 @@ function splitHostUrl(url: string): { host: string; port: string } {
 
 export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp', host: editing }: {
   onClose: () => void;
-  onSave: (h: DockerHostDraft) => Promise<void>;
+  /** One host, or every one chosen on a Portainer or Dockhand server. */
+  onSave: (hosts: DockerHostDraft[]) => Promise<void>;
   /** Kind of connection selected when the form opens (from the Integrations page tiles). */
   initialConnection?: DockerHostDraft['type'];
   /** Host being edited; its API key is never shown and is kept when left empty. */
@@ -197,6 +202,10 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
   const [connection, setConnection] = useState<DockerConnection>(editing?.type ?? initialConnection);
   const [serverUrl, setServerUrl] = useState(editing?.type === 'portainer' || editing?.type === 'dockhand' ? editing.url : '');
   const [environment, setEnvironment] = useState(editing?.target ?? '1');
+  // A new Portainer or Dockhand: its hosts are looked for, all chosen at first; one is typed by hand only when the server does not tell.
+  const [found, setFound] = useState<DockerEnvironment[] | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [byHand, setByHand] = useState(false);
   const [apiKey, setApiKey] = useState('');
   const relay = connection === 'portainer' || connection === 'dockhand';
   // Editing a relay host of the same kind: an empty key keeps the saved one.
@@ -208,16 +217,40 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
   const [saveError, setSaveError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const dialogRef = useDialogAccessibility(onClose);
+  const relayUrl = serverUrl.trim() && (/^https?:\/\//.test(serverUrl.trim()) ? serverUrl.trim() : `http://${serverUrl.trim()}`).replace(/\/$/, '');
+  const looking = relay && !editing && !byHand;
+  const added = new Set((config?.dockerHosts ?? []).filter(item => item.type === connection && item.url.replace(/\/$/, '') === relayUrl).map(item => item.target));
+  /** Another server, or another key: what was found is not theirs. */
+  const forget = () => { setFound(null); setSaveError(''); };
+  const selfSignedToo = isHttps && allowSelfSigned ? { allowSelfSigned: true } : {};
+  const look = async () => {
+    setIsSaving(true); setSaveError(''); setByHand(false);
+    try {
+      const { environments } = await readDockerResponse(await demoFetch('/api/docker/environments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ connection, url: relayUrl, token: apiKey, ...selfSignedToo }) })) as { environments: DockerEnvironment[] };
+      setFound(environments);
+      setPicked(environments.filter(item => !added.has(item.id)).map(item => item.id));
+    } catch (error) {
+      setSaveError(t(error instanceof DockerRequestError ? error.hint : 'docker.failure.invalid_response'));
+      // Its key does not let it tell its hosts: one can still be named.
+      if (error instanceof DockerRequestError && error.hint === 'docker.environments.notTold') setByHand(true);
+    } finally { setIsSaving(false); }
+  };
+  const addFound = async () => {
+    setIsSaving(true); setSaveError('');
+    try { await onSave((found ?? []).filter(item => picked.includes(item.id)).map(item => ({ name: item.name, icon, type: connection as 'portainer' | 'dockhand', url: relayUrl, target: item.id, token: apiKey, ...selfSignedToo }))); }
+    catch { setSaveError(t('docker.failure.save_host')); }
+    finally { setIsSaving(false); }
+  };
 
   const submit = async () => {
+              if (looking) return found ? addFound() : look();
               if (!name) return;
               if (relay) {
                 if (!serverUrl.trim() || !environment.trim() || (!apiKey && !keepsKey)) return;
                 setIsSaving(true);
                 setSaveError('');
                 try {
-                  const url = serverUrl.trim().replace(/\/$/, '');
-                  await onSave({ name: name.trim(), icon, type: connection, url: /^https?:\/\//.test(url) ? url : `http://${url}`, target: environment.trim(), token: apiKey, ...(isHttps && allowSelfSigned ? { allowSelfSigned: true } : {}) });
+                  await onSave([{ name: name.trim(), icon, type: connection, url: relayUrl, target: environment.trim(), token: apiKey, ...selfSignedToo }]);
                 } catch (error) {
                   setSaveError(error instanceof Error && /socket/i.test(error.message) ? t('docker.failure.invalid_socket') : t('docker.failure.save_host'));
                 } finally {
@@ -229,7 +262,7 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
                 setIsSaving(true);
                 setSaveError('');
                 try {
-                  await onSave({ name: name.trim(), icon, type: 'socket', socketPath: socketPath.trim() });
+                  await onSave([{ name: name.trim(), icon, type: 'socket', socketPath: socketPath.trim() }]);
                 } catch (error) {
                   setSaveError(error instanceof Error && /socket/i.test(error.message) ? t('docker.failure.invalid_socket') : t('docker.failure.save_host'));
                 } finally {
@@ -249,7 +282,7 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
                 // "https://nas" keeps HTTPS; a bare name or IP means HTTP (socket proxy, TCP).
                 const scheme = isHttps ? 'https' : 'http';
                 const address = host.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
-                await onSave({ name: name.trim(), icon, type: 'tcp', url: `${scheme}://${address}:${portNumber}`, ...(isHttps && allowSelfSigned ? { allowSelfSigned: true } : {}) });
+                await onSave([{ name: name.trim(), icon, type: 'tcp', url: `${scheme}://${address}:${portNumber}`, ...selfSignedToo }]);
               } catch (error) {
                 setSaveError(error instanceof Error && /socket/i.test(error.message) ? t('docker.failure.invalid_socket') : t('docker.failure.save_host'));
               } finally {
@@ -262,7 +295,7 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
     </CalmeRow>
   );
   const connectionHint = relay
-    ? t(connection === 'portainer' ? 'docker.portainerHint' : 'docker.dockhandHint')
+    ? t(looking ? (connection === 'portainer' ? 'docker.portainerKeyHint' : 'docker.dockhandKeyHint') : connection === 'portainer' ? 'docker.portainerHint' : 'docker.dockhandHint')
     : connection === 'socket' ? t('docker.socketHint', { proxy: 'docker-socket-proxy' }) : t('docker.proxyHint', { proxy: 'docker-socket-proxy' });
 
   return (
@@ -274,23 +307,25 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
         subtitle={demoMode ? t('docker.hostDemoHint', { example: 'docker-demo.invalid' }) : undefined}
         width={480}
         onClose={onClose}
+        danger={relay && !editing && byHand ? <Button disabled={isSaving || !relayUrl || !apiKey} onClick={() => { void look(); }}>{t('docker.environments.again')}</Button> : undefined}
         footer={<>
           <Button onClick={onClose} disabled={isSaving}>{t("Annuler")}</Button>
-          <Button variant="primary" busy={isSaving} disabled={!name} onClick={() => { void submit(); }}>{t(editing ? 'Enregistrer' : 'Ajouter')}</Button>
+          <Button variant="primary" busy={isSaving} disabled={looking ? (found ? !picked.length : !relayUrl || !apiKey) : !name} onClick={() => { void submit(); }}>{looking ? (found ? t('docker.environments.add', { count: picked.length }) : t('docker.environments.look')) : t(editing ? 'Enregistrer' : 'Ajouter')}</Button>
         </>}
       >
-        <div className="ndc-field-inline">
+        {/* Hosts found on a server come with their own names. */}
+        {!looking && <div className="ndc-field-inline">
           <IconPickButton label={t("Choisir l’icône de l’hôte Docker")} onClick={() => setIsPickerOpen(true)}><Emoji emoji={icon} /></IconPickButton>
           <CalmeField label={t("Nom de l&apos;hôte")} htmlFor="docker-host-name">
             <input id="docker-host-name" className="nd-input" value={name} onChange={e => setName(e.target.value)} placeholder={t("Mon NAS")} />
           </CalmeField>
-        </div>
+        </div>}
         {!demoMode && (
           <CalmeField label={t('docker.connection')} info={connectionHint}>
             <Segmented
               label={t('docker.connection')}
               value={connection}
-              onChange={value => setConnection(value)}
+              onChange={value => { setConnection(value); setByHand(false); forget(); }}
               options={[
                 { value: 'tcp', label: t('docker.calme.address') },
                 { value: 'socket', label: t('docker.calme.socket') },
@@ -303,17 +338,32 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
         {relay ? (
           <>
             <CalmeField label={t('docker.serverUrl')} htmlFor="docker-serverUrl">
-              <input id="docker-serverUrl" aria-label={t('docker.serverUrl')} className="nd-input" value={serverUrl} onChange={e => setServerUrl(e.target.value)} placeholder={connection === 'portainer' ? 'https://portainer.lan:9443' : 'http://dockhand.lan:3000'} />
+              <input id="docker-serverUrl" aria-label={t('docker.serverUrl')} className="nd-input" value={serverUrl} onChange={e => { setServerUrl(e.target.value); forget(); }} placeholder={connection === 'portainer' ? 'https://portainer.lan:9443' : 'http://dockhand.lan:3000'} />
             </CalmeField>
-            <div className="ndc-field-grid">
-              <CalmeField label={t('docker.environmentId')} htmlFor="docker-environment">
+            <div className={looking ? undefined : 'ndc-field-grid'}>
+              {!looking && <CalmeField label={t('docker.environmentId')} htmlFor="docker-environment">
                 <input id="docker-environment" aria-label={t('docker.environmentId')} className="nd-input" value={environment} onChange={e => setEnvironment(e.target.value)} placeholder="1" />
-              </CalmeField>
+              </CalmeField>}
               <CalmeField label={t('docker.apiKey')} htmlFor="docker-apiKey">
-                <input id="docker-apiKey" aria-label={t('docker.apiKey')} className="nd-input" type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder={keepsKey ? t('docker.hosts.keepKey') : '••••••••'} />
+                <input id="docker-apiKey" aria-label={t('docker.apiKey')} className="nd-input" type="password" value={apiKey} onChange={e => { setApiKey(e.target.value); forget(); }} placeholder={keepsKey ? t('docker.hosts.keepKey') : '••••••••'} />
               </CalmeField>
             </div>
             {selfSigned}
+            {looking && found && (
+              <CalmeField label={t('docker.environments.found')} info={t('docker.environments.foundHint')}>
+                {found.length === 0 ? <p className="ndc-dialog-hint">{t('docker.environments.none')}</p> : (
+                  <div className="ndc-dlg-list">
+                    {found.map(item => added.has(item.id)
+                      ? <span key={item.id} className="nd-check-row ndc-dlg-known"><span className="ndc-dlg-name">{item.name}</span><span className="ndc-dlg-note">{t('docker.environments.known')}</span></span>
+                      : (
+                        <CheckRow key={item.id} checked={picked.includes(item.id)} onChange={() => setPicked(current => current.includes(item.id) ? current.filter(id => id !== item.id) : [...current, item.id])}>
+                          <span className="ndc-dlg-name">{item.name}</span>
+                        </CheckRow>
+                      ))}
+                  </div>
+                )}
+              </CalmeField>
+            )}
           </>
         ) : connection === 'socket' ? (
           <CalmeField label={t('docker.socketPath')} htmlFor="docker-socketPath">
@@ -349,71 +399,28 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
 }
 
 // ======================== CONTAINER LOGS ========================
-export function ContainerLogs({ hostId, containerId, showSensitive, enabled, background = 'theme' }: { hostId: string; containerId: string; showSensitive: boolean; enabled: boolean; background?: TerminalBackground }) {
+export function ContainerLogs({ hostId, containerId, showSensitive, enabled, look }: { hostId: string; containerId: string; showSensitive: boolean; enabled: boolean; look: LogLook }) {
   const { t } = useI18n();
-  const { data, error } = useSWR(
+  const { data, error } = useSWR<{ lines?: string[] }>(
     enabled ? `/api/docker/${hostId}/containers/${containerId}/logs?tail=150` : null,
     fetcher,
     { refreshInterval: 3000 }
   );
-  const terminalRef = useRef<HTMLDivElement>(null);
-  const [autoScroll, setAutoScroll] = useState(true);
-
-  useEffect(() => {
-    if (autoScroll && terminalRef.current) {
-      terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
-    }
-  }, [data, autoScroll]);
-
-  const lines: string[] = data?.lines || [];
-
-  const classifyLine = (line: string) => {
-    const lower = line.toLowerCase();
-    if (lower.includes('error') || lower.includes('fatal') || lower.includes('panic')) return 'nd-terminal-line--error';
-    if (lower.includes('warn') || lower.includes('warning')) return 'nd-terminal-line--warn';
-    if (lower.includes('info')) return 'nd-terminal-line--info';
-    return '';
-  };
-
-  if (error) {
-    const presentation = getDockerErrorPresentation(error);
-    return <div style={{ font: 'var(--nd-type-detail)', color: presentation.tone === 'warning' ? 'var(--nd-orange)' : 'var(--nd-red)', padding: 12 }}>{t(presentation.title)} — {t(presentation.hint)}</div>;
-  }
-
-  return (
-    <div>
-      <div className="nd-terminal-head">
-        <span className="nd-terminal-title"><Terminal size={12} /> {t("Logs")}</span>
-        <AutoScrollSwitch checked={autoScroll} onChange={setAutoScroll} />
-      </div>
-      <div ref={terminalRef} className={`nd-terminal is-${background}`} onScroll={() => {
-        if (!terminalRef.current) return;
-        const { scrollTop, scrollHeight, clientHeight } = terminalRef.current;
-        setAutoScroll(scrollHeight - scrollTop - clientHeight < 40);
-      }}>
-        {!showSensitive ? (
-          <span style={{ color: 'var(--nd-text-dimmed)' }}>{t("Logs masqués — désactivez le mode secret pour afficher")}</span>
-        ) : lines.length === 0 ? (
-          <span style={{ color: 'var(--nd-text-dimmed)' }}>{t("Aucun log disponible")}</span>
-        ) : (
-          lines.map((line, i) => (
-            <span key={i} className={`nd-terminal-line ${classifyLine(line)}`}>{line}{'\n'}</span>
-          ))
-        )}
-      </div>
-    </div>
-  );
+  const lines = useMemo(() => (showSensitive ? data?.lines ?? [] : []).map((line, id): LogLine => ({ id, text: plainText(line), tone: toneOf(line) })), [data, showSensitive]);
+  if (error) return <div><LogsHead /><DockerErrorNotice error={error} /></div>;
+  return <LogView lines={lines} look={look} empty={t(!showSensitive ? 'Logs masqués — désactivez le mode secret pour afficher' : 'Aucun log disponible')} />;
 }
 
 // ======================== CONTAINER DETAIL VIEW ========================
-export function ContainerDetailView({ hostId, detail, onAction, actionLoading, showSensitive, isVisible, logBackground }: {
+export function ContainerDetailView({ hostId, detail, onAction, actionLoading, showSensitive, isVisible, settings }: {
   hostId: string;
   detail: any;
   onAction: (id: string, action: 'start' | 'stop' | 'restart' | 'remove') => void;
   actionLoading: string | null;
   showSensitive: boolean;
   isVisible: boolean;
-  logBackground?: TerminalBackground;
+  /** Which parts are shown, and how the logs are. */
+  settings: WidgetSettings;
 }) {
   const { t } = useI18n();
   if (!detail) return null;
@@ -432,7 +439,7 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
             </div>
             <div className="nd-docker-detail-image">{detail.image}</div>
           </div>
-          <div style={{ display: 'flex', gap: 6 }}>
+          {shows(settings, 'actions') && <div style={{ display: 'flex', gap: 6 }}>
             {isRunning ? (
               <>
                 <IconButton label={t("Redémarrer")} size="m" onClick={() => onAction(detail.fullId, 'restart')} disabled={!!actionLoading}><RotateCcw /></IconButton>
@@ -445,11 +452,11 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
                 <IconButton label={t("Supprimer")} size="m" tone="danger" onClick={() => onAction(detail.fullId, 'remove')} disabled={!!actionLoading}><Trash2 /></IconButton>
               </>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* Stats */}
-        {detail.stats && isRunning && (
+        {detail.stats && isRunning && shows(settings, 'load') && (
           <Figures className="is-tiles nd-docker-stats">
             <Figure value={detail.stats.cpuPercent} unit="%" label="CPU" />
             <Figure value={detail.stats.memPercent} unit="%" label={t('docker.stats.memory', { used: formatBytes(detail.stats.memUsage), limit: formatBytes(detail.stats.memLimit) })} />
@@ -459,7 +466,7 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
         )}
 
         {/* Ports */}
-        {detail.ports && detail.ports.length > 0 && (
+        {detail.ports && detail.ports.length > 0 && shows(settings, 'ports') && (
           <div style={{ marginBottom: 12 }}>
             <div className="nd-docker-detail-label">{t("Ports")}</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -473,7 +480,7 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
         )}
 
         {/* Mounts */}
-        {detail.mounts && detail.mounts.length > 0 && (
+        {detail.mounts && detail.mounts.length > 0 && shows(settings, 'mounts') && (
           <div style={{ marginBottom: 12 }}>
             <div className="nd-docker-detail-label">{t("Volumes")}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -490,7 +497,7 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
         )}
 
         {/* Uptime */}
-        {isRunning && detail.startedAt && (
+        {isRunning && detail.startedAt && shows(settings, 'uptime') && (
           <div style={{ font: 'var(--nd-type-micro)', color: 'var(--nd-text-dimmed)', marginTop: 4 }}>
             {t("Démarré il y a")} {formatUptime(detail.startedAt, t)}
           </div>
@@ -499,8 +506,8 @@ export function ContainerDetailView({ hostId, detail, onAction, actionLoading, s
 
       {detail.statsError && <DockerErrorNotice error={new DockerRequestError(502, detail.statsError)} compact />}
       {/* Logs */}
-      {isRunning && (
-        <ContainerLogs hostId={hostId} containerId={detail.fullId} showSensitive={showSensitive} enabled={isVisible} background={logBackground} />
+      {isRunning && showsLogs(settings) && (
+        <ContainerLogs hostId={hostId} containerId={detail.fullId} showSensitive={showSensitive} enabled={isVisible} look={logLookOf(settings)} />
       )}
     </div>
   );

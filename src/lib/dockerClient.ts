@@ -115,6 +115,11 @@ async function send(url: string, options: RequestInit, timeoutMs: number, header
   } finally { clearTimeout(timeout); }
 }
 
+/** A call to the own API of a Portainer or Dockhand server, with its key. */
+export function relayRequest(server: Pick<DockerHost, 'type' | 'url' | 'token' | 'allowSelfSigned'>, path: string, timeoutMs = 8_000): Promise<Response> {
+  return send(`${server.url.replace(/\/$/, '')}${path}`, {}, timeoutMs, { Accept: 'application/json', ...(server.type === 'portainer' ? { 'X-API-Key': server.token ?? '' } : { Authorization: `Bearer ${server.token ?? ''}` }) }, server.allowSelfSigned);
+}
+
 /** Dockhand: the Docker endpoint is translated, then its answer shaped like Docker's. */
 async function viaDockhand(host: Exclude<DockerTarget, string>, endpoint: string, options: RequestInit, timeoutMs: number): Promise<Response> {
   const call = dockhandCall(endpoint, options.method ?? 'GET', host.target ?? '');

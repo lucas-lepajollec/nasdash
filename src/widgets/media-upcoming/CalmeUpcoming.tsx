@@ -190,7 +190,7 @@ export default function CalmeUpcoming({ widgetId, settings, editMode, isVisible,
   return (
     <CalmeWidget title={title} editMode={editMode} aside={stale ? <span className="ndc-title-note ndw-mx-loading"><span className="nd-spinner" aria-hidden="true" />{t('widgets.arr.updating')}</span> : <FailuresNote failures={data?.failures} />}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-arr', label: t('widgets.arr.manage') }} width={620}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ section: 'arr', label: t('widgets.arr.manage') }} width={620}>
           {(draft, change) => <UpcomingSettings draft={draft} change={change} />}
         </WidgetSettingsButton>
       )}

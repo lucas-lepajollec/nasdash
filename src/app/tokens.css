@@ -106,6 +106,7 @@ body {
 
   /* Code, addresses, versions */
   --nd-type-code: 400 var(--nd-fs-small)/1.55 var(--nd-font-code);
+  --nd-type-code-large: 400 var(--nd-fs-body)/1.55 var(--nd-font-code);
   --nd-type-code-small: 400 var(--nd-fs-micro)/1.5 var(--nd-font-code);
 }
 

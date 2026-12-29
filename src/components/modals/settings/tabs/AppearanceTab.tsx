@@ -3,16 +3,19 @@ import { useConfig } from '@/hooks/useConfig';
 import { AppearanceProfile } from '@/lib/types';
 import ConfirmModal from '../../ConfirmModal';
 import { useI18n } from '@/i18n/I18nProvider';
-import { LIGHT_THEMES } from '@/lib/themes';
+import { applyThemeClass, isLightTheme, knownTheme, type CustomTheme } from '@/lib/customThemes';
+import { applyCardOpacity } from '@/lib/appearance';
 import { CalmeAppearance } from './CalmeAppearance';
 
 interface AppearanceTabProps {
   onOpenThemeGallery?: (tab: 'themes' | 'emojis') => void;
+  /** Opens the theme editor on one of the user's themes, or a new one. */
+  onEditTheme?: (theme: CustomTheme, isNew: boolean) => void;
   /** The wallpaper has its own section. */
   part?: 'appearance' | 'wallpaper';
 }
 
-export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: AppearanceTabProps = {}) {
+export function AppearanceTab({ onOpenThemeGallery, onEditTheme, part = 'appearance' }: AppearanceTabProps = {}) {
   const { t } = useI18n();
   const { config, updateConfig } = useConfig();
   // Local States initialized from Config
@@ -60,23 +63,10 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
 
   const handleThemeChange = async (newTheme: string) => {
     setTheme(newTheme);
-    const isLight = LIGHT_THEMES.includes(newTheme) || (newTheme === 'nasdash' && mode === 'light');
-
-    const classesToRemove = Array.from(document.body.classList).filter(cls => cls.startsWith('theme-'));
-    classesToRemove.forEach(cls => document.body.classList.remove(cls));
-    if (newTheme !== 'nasdash') {
-      document.body.classList.add(`theme-${newTheme}`);
-    }
-
-    if (isLight) {
-      document.body.classList.add('light');
-      setMode('light');
-      localStorage.setItem('nd-theme', 'light');
-    } else {
-      document.body.classList.remove('light');
-      setMode('dark');
-      localStorage.setItem('nd-theme', 'dark');
-    }
+    const light = isLightTheme(newTheme, mode, config?.settings?.customThemes);
+    applyThemeClass(newTheme, light);
+    setMode(light ? 'light' : 'dark');
+    localStorage.setItem('nd-theme', light ? 'light' : 'dark');
     await updateConfig({ theme: newTheme });
   };
 
@@ -103,11 +93,7 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
 
   const handleOpacityChange = (val: number) => {
     setCardOpacity(val);
-    document.body.style.setProperty('--nd-card-bg-opacity', String(val));
-    const rgb = getComputedStyle(document.body).getPropertyValue('--nd-card-bg-rgb').trim();
-    if (rgb) {
-      document.body.style.setProperty('--nd-card-bg', `rgba(${rgb}, ${val})`);
-    }
+    applyCardOpacity(val);
   };
 
   const handleOpacitySave = async (val: number) => {
@@ -119,7 +105,8 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
   };
 
   const handleApplyProfile = async (profile: AppearanceProfile) => {
-    const { settings } = profile;
+    // A profile can name a theme deleted since.
+    const settings = { ...profile.settings, ...(profile.settings.theme ? { theme: knownTheme(profile.settings.theme, config?.settings?.customThemes) } : {}) };
     if (settings.theme !== undefined) setTheme(settings.theme);
     if (settings.backgroundImage !== undefined) setBackgroundImage(settings.backgroundImage);
     if (settings.globalFont !== undefined) setGlobalFont(settings.globalFont);
@@ -171,6 +158,7 @@ export function AppearanceTab({ onOpenThemeGallery, part = 'appearance' }: Appea
         onThemeChange={handleThemeChange}
         onToggleMode={toggleMode}
         onOpenThemeGallery={onOpenThemeGallery}
+        onEditTheme={onEditTheme}
         globalFont={globalFont}
         onFontChange={handleFontChange}
         borderRadius={borderRadius}

@@ -5,7 +5,7 @@ import { serviceJson, ServiceError } from '@/lib/widgetData/services';
 import { messages } from '@/i18n/messages';
 import { WIDGET_DEFINITIONS } from '@/widgets/definitions';
 import { WIDGET_VIEWS } from '@/widgets/views';
-import { getServiceIntegration } from './registry';
+import { getDeviceIntegration, getServiceIntegration } from './registry';
 import { KIT_FAMILIES } from './kit';
 import { kitServer } from './kitServer';
 import { collectSyncthing, toSyncthing } from './syncthing/collect';
@@ -22,22 +22,24 @@ beforeEach(() => vi.resetAllMocks());
 describe('integration kit', () => {
   it('gives every family a manifest, a server, a widget, its view and its interface texts in every language', () => {
     for (const family of KIT_FAMILIES) {
+      // A monitoring connection already has its manifest, its texts and its section.
+      const service = !family.monitoring;
       const widget = WIDGET_DEFINITIONS.find(definition => definition.type === family.widget);
       expect(widget, family.widget).toBeDefined();
       expect(WIDGET_VIEWS[family.widget], family.widget).toBeDefined();
       for (const type of family.types) {
         expect(type).toMatch(/^[a-z]+$/);
-        expect(getServiceIntegration(type), type).toBeDefined();
+        expect(service ? getServiceIntegration(type) : getDeviceIntegration(type), type).toBeDefined();
         const server = kitServer(type)!;
         expect(server, type).toBeDefined();
         // The demo never reaches a service and invents its own data.
         expect(server.demo(source(type))).toMatchObject({ provider: type, name: 'Fictional' });
       }
       const keys = [
-        `integrations.${family.section}`, `integrations.${family.section}Hint`, `integrations.${family.section}Empty`,
+        ...(service ? [`integrations.${family.section}`, `integrations.${family.section}Hint`, `integrations.${family.section}Empty`] : []),
         `setup.${family.section}.title`, `setup.${family.section}.connect`, `setup.${family.section}.connectAction`,
         widget!.nameKey, widget!.descriptionKey, ...family.types.map(type => `integrations.info.${type}`),
-        ...family.types.flatMap(type => getServiceIntegration(type)!.fields.map(field => field.label)),
+        ...(service ? family.types.flatMap(type => getServiceIntegration(type)!.fields.map(field => field.label)) : []),
       ];
       for (const language of Object.keys(messages) as (keyof typeof messages)[]) {
         for (const key of keys) expect(messages[language][key], `${language}: ${key}`).toBeTruthy();
@@ -108,6 +110,17 @@ describe("What's Up Docker", () => {
     throw new ServiceError('widgets.error.http', 502, { status: 404 });
   });
   const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  it('tells the Docker hosts apart only when it follows several', () => {
+    const container = (name: string, watcher: string, agent?: string) => ({ id: name, name, watcher, ...(agent ? { agent } : {}), updateAvailable: true, image: { name }, updateKind: { kind: 'tag', localValue: '1.0', remoteValue: '1.1' } });
+    const instance = { id: 'wud', type: 'wud', name: 'WUD', settings: {} };
+    const one = toUpdates(instance, [container('a', 'local'), container('b', 'local')]);
+    expect(one).not.toHaveProperty('hosts');
+    expect(one.updates.some(update => 'host' in update)).toBe(false);
+    const several = toUpdates(instance, [container('a', 'local'), container('b', 'vps'), container('c', 'local', 'edge')]);
+    expect(several.hosts).toEqual([{ name: 'edge · local', total: 1 }, { name: 'local', total: 1 }, { name: 'vps', total: 1 }]);
+    expect(several.updates.map(update => update.host)).toEqual(['local', 'vps', 'edge · local']);
+  });
 
   it('lists updates, biggest jumps first, with safe links, short digests and whether each can run from NasDash', async () => {
     answers();

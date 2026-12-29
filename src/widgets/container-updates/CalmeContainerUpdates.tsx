@@ -7,9 +7,10 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { ContainerUpdate, ContainerUpdatesSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeField } from '@/components/shared/CalmeDialog';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
-import { listPagingOf, ListPagingSettings, PagedList } from '@/components/widgets/content/kit';
+import { listPagingOf, ListPagingSettings, PagedList, SourceChoice } from '@/components/widgets/content/kit';
 import { Switch } from '@/components/ui/Checks';
 
 /** Rows per page unless the widget chooses (an older "containers shown" setting still counts). */
@@ -27,9 +28,10 @@ export function iconName(image: string): string | undefined {
 /** Every few seconds while an update runs, then every five minutes (stable: the shell follows it answer by answer). */
 const refreshPace = (data: ContainerUpdatesSummary | undefined) => data?.updates.some(update => update.status === 'updating') ? 4_000 : 5 * 60_000;
 
-/** The containers a widget lists: rebuilt images (same tag, new digest) only when asked. */
+/** The containers a widget lists: those of the Docker hosts it shows, rebuilt images (same tag, new digest) only when asked. */
 export function shownUpdates(updates: ContainerUpdate[], settings: WidgetSettings): ContainerUpdate[] {
-  return settings.digests === false ? updates.filter(update => update.kind !== 'digest' || update.status) : updates;
+  const hosts = Array.isArray(settings.hosts) ? settings.hosts as unknown[] : undefined;
+  return updates.filter(update => (settings.digests !== false || update.kind !== 'digest' || update.status) && (!hosts || !update.host || hosts.includes(update.host)));
 }
 
 /**
@@ -45,8 +47,9 @@ export default function CalmeContainerUpdates(props: { widgetId: string; setting
   return (
     <KitWidget<ContainerUpdatesSummary> widget="container-updates" skeleton={[40, 44, 44]} {...props}
       refreshMs={refreshPace}
-      extraSettings={(draft, change) => (
+      extraSettings={(draft, change, data) => (
         <>
+          {data?.hosts && <CalmeField label={t('Hôtes Docker')}><SourceChoice all="widgets.sources.every" label={t('Hôtes Docker')} items={data.hosts.map(host => ({ id: host.name, name: host.name }))} value={draft.hosts} onChange={ids => change({ hosts: ids })} /></CalmeField>}
           <ListPagingSettings draft={draft} change={change} fallback={PER_PAGE} legacy="rows" autoScroll={false} />
           <CalmeRow label={t('widgets.updates.showDigests')} info={t('widgets.updates.showDigestsHint')}>
             <Switch label={t('widgets.updates.showDigests')} checked={draft.digests !== false} onChange={on => change({ digests: on ? null : false })} />
@@ -72,14 +75,23 @@ function Updates({ data, tools, perPage, settings }: { data: ContainerUpdatesSum
   const count = pending.length;
   const control = data.canControl === true;
   const ready = updates.filter(update => update.updatable && update.id && !update.status);
+  // Only what this widget lists: hosts and rebuilt images it leaves out are left alone.
+  const partial = ready.length < data.updates.filter(update => update.updatable && update.id && !update.status).length;
+  const run = async (target: ContainerUpdate | 'all') => {
+    if (target !== 'all') await tools.run('update', target.id);
+    else if (!partial) await tools.run('updateAll');
+    else for (const update of ready) await tools.run('update', update.id);
+  };
+  const several = data.hosts && (!Array.isArray(settings.hosts) || settings.hosts.length > 1);
+  const watched = data.hosts && Array.isArray(settings.hosts) ? data.hosts.filter(host => (settings.hosts as unknown[]).includes(host.name)).reduce((sum, host) => sum + host.total, 0) : data.total;
   const start = (target: ContainerUpdate | 'all') => {
     if (settings.confirm !== false) { setAsking(target); return; }
-    void (target === 'all' ? tools.run('updateAll') : tools.run('update', target.id));
+    void run(target);
   };
   const confirmed = () => {
     const target = asking;
     setAsking(null);
-    if (target) void (target === 'all' ? tools.run('updateAll') : tools.run('update', target.id));
+    if (target) void run(target);
   };
   const majors = ready.filter(update => update.level === 'major').length;
 
@@ -90,7 +102,7 @@ function Updates({ data, tools, perPage, settings }: { data: ContainerUpdatesSum
           {count ? <span className="ndw-upd-number">{count}</span> : <CircleCheck size={18} aria-hidden="true" className="ndw-upd-ok" />}
           <span className="ndw-upd-label">
             <span className="ndw-upd-label-main">{count ? t('widgets.updates.availableLabel') : t('widgets.updates.none')}</span>
-            <span className="ndw-media-sub">{[t('widgets.updates.watched', { count: data.total }), data.errors ? t('widgets.updates.errors', { count: data.errors }) : ''].filter(Boolean).join(' · ')}</span>
+            <span className="ndw-media-sub">{[t('widgets.updates.watched', { count: watched }), data.errors ? t('widgets.updates.errors', { count: data.errors }) : ''].filter(Boolean).join(' · ')}</span>
           </span>
         </span>
         {control && ready.length > 1 && (
@@ -99,7 +111,7 @@ function Updates({ data, tools, perPage, settings }: { data: ContainerUpdatesSum
       </div>
       {updates.length > 0 && (
         <PagedList items={updates} perPage={perPage} keyOf={update => `${update.id ?? update.name}:${update.image}`}
-          render={rows => <ul className="ndw-upd-list">{rows.map(({ item: update, key }) => <Row key={key} update={update} icons={settings.icons !== false} control={control} busy={tools.busy === `update:${update.id}`} onUpdate={() => start(update)} />)}</ul>} />
+          render={rows => <ul className="ndw-upd-list">{rows.map(({ item: update, key }) => <Row key={key} update={update} host={several ? update.host : undefined} icons={settings.icons !== false} control={control} busy={tools.busy === `update:${update.id}`} onUpdate={() => start(update)} />)}</ul>} />
       )}
       <ConfirmModal
         isOpen={asking !== null}
@@ -131,7 +143,7 @@ function AppIcon({ image }: { image: string }) {
   );
 }
 
-function Row({ update, icons, control, busy, onUpdate }: { update: ContainerUpdate; icons: boolean; control: boolean; busy: boolean; onUpdate: () => void }) {
+function Row({ update, host, icons, control, busy, onUpdate }: { update: ContainerUpdate; /** Its Docker host, where the list has several. */ host?: string; icons: boolean; control: boolean; busy: boolean; onUpdate: () => void }) {
   const { t } = useI18n();
   const updating = busy || update.status === 'updating';
   return (
@@ -152,6 +164,7 @@ function Row({ update, icons, control, busy, onUpdate }: { update: ContainerUpda
         <span className="ndw-upd-versions">
           <span>{update.current}</span>
           {update.latest && update.latest !== update.current && <><ArrowRight size={10} aria-hidden="true" /><span className="is-new">{update.latest}</span></>}
+          {host && <span className="ndw-upd-host">{host}</span>}
         </span>
       </span>
       <span className="ndw-upd-side">

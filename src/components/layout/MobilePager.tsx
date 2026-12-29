@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import type { TabDef, TabId } from '@/hooks/useTabs';
 import { useI18n } from '@/i18n/I18nProvider';
 
@@ -20,10 +21,49 @@ export function useMobileLayout(): boolean {
 const EDGE = 24;
 /** Movement before deciding whether a touch is a horizontal swipe or a scroll. */
 const DECIDE = 10;
-/** Distance, or a quick flick, that turns a swipe into a page change. */
-const DISTANCE = 72;
-const FLICK_DISTANCE = 32;
-const FLICK_SPEED = 0.45;
+/** The finger's speed is read over its last moments (ms), not over the whole gesture. */
+const SPEED_WINDOW = 80;
+
+/**
+ * Whether a released swipe turns the page: pushed a third of the way, or
+ * flicked. A finger that came back on its way (speed against the movement)
+ * changed its mind. `dx` in px, `speed` in px/ms, both signed.
+ */
+export function turnsPage(dx: number, speed: number, width: number): boolean {
+  const along = speed * Math.sign(dx);
+  if (along < -0.2) return false;
+  return Math.abs(dx) > width / 3 || (Math.abs(dx) > 24 && along > 0.3);
+}
+
+/** How long the pages take to finish on their own (ms): at the finger's speed, within bounds. */
+export function settleTime(distance: number, speed: number): number {
+  return Math.round(Math.max(180, Math.min(320, Math.abs(distance) / Math.max(Math.abs(speed), 1.1) * 1.4)));
+}
+
+/**
+ * Where a page opens. The phone header scrolls with the page: as long as it
+ * shows, both pages keep the same position; once it is gone it stays gone, and
+ * each page is found where it was left. So nothing jumps when the page turns.
+ */
+export function openingScroll(current: number, header: number, saved: number | undefined, max: number): number {
+  return Math.max(0, Math.min(max, current < header - 1 ? current : Math.max(header, saved ?? header)));
+}
+
+/** The page a swipe is heading to, for the title and the dots: they follow at once, the dashboard once the page is there. */
+let heading: TabId | null = null;
+const headingListeners = new Set<() => void>();
+function setHeading(id: TabId | null) {
+  if (heading === id) return;
+  heading = id;
+  headingListeners.forEach(listener => listener());
+}
+export function useHeadingTab(activeTab: TabId): TabId {
+  return useSyncExternalStore(
+    listener => { headingListeners.add(listener); return () => { headingListeners.delete(listener); }; },
+    () => heading,
+    () => null,
+  ) ?? activeTab;
+}
 
 /** Elements that use horizontal movement themselves: fields, charts, drag handles and horizontal scrollers. */
 function usesHorizontalMovement(target: EventTarget | null, root: HTMLElement): boolean {
@@ -40,83 +80,173 @@ function usesHorizontalMovement(target: EventTarget | null, root: HTMLElement): 
   return false;
 }
 
-/** How the page leaves, then how the next one arrives (see .nd-page-enter in mobile.css). */
-const LEAVE_MS = 150;
-const EASE = 'cubic-bezier(0.22, 0.9, 0.25, 1)';
+const EASE = 'cubic-bezier(0.25, 0.8, 0.3, 1)';
+/** Room between two pages while they slide (px). */
+const GAP = 12;
 
 /**
- * On a phone, a horizontal swipe on the page reaches the next or previous page.
- * The page follows the finger exactly (with some give at the first and last
- * page), then leaves on the side it was pushed to while the next one arrives
- * from the other side. `canStep` says whether there is a page that way,
- * `onStep` goes there.
+ * On a phone, a horizontal swipe turns the page: the page and its neighbour,
+ * already laid out beside it (`data-side`, see .nd-page-side in mobile.css),
+ * follow the finger together, then finish the way they were pushed. Both only
+ * ever move: any transparency on a page would switch off the blur of its
+ * widgets, as they could no longer see the wallpaper behind it.
+ *
+ * `next` gives the page on that side, `onTurn` shows it. The returned function
+ * turns the page without a finger (the dots).
  */
 export function usePageSwipe(
   root: HTMLElement | null,
-  { enabled, canStep, onStep }: { enabled: boolean; canStep: (direction: 1 | -1) => boolean; onStep: (direction: 1 | -1) => void },
-) {
-  const step = useRef(onStep);
-  const can = useRef(canStep);
-  useEffect(() => { step.current = onStep; can.current = canStep; });
+  { enabled, activeTab, next, onTurn }: { enabled: boolean; activeTab: TabId; next: (direction: 1 | -1) => TabId | undefined; onTurn: (id: TabId) => void },
+): (id: TabId) => void {
+  const props = useRef({ next, onTurn });
+  useEffect(() => { props.current = { next, onTurn }; });
+  const slideTo = useRef<((direction: 1 | -1) => void) | null>(null);
+
+  // Each page keeps its own scroll position.
+  const scrolls = useRef(new Map<TabId, number>());
+  const shown = useRef(activeTab);
+  const scrollY = useRef(0);
+  useLayoutEffect(() => {
+    if (shown.current === activeTab) return;
+    const from = shown.current;
+    shown.current = activeTab;
+    setHeading(null);
+    if (!root || !window.matchMedia(MOBILE_QUERY).matches) return;
+    const at = scrollY.current;
+    scrolls.current.set(from, at);
+    const top = openingScroll(at, root.offsetTop, scrolls.current.get(activeTab), document.documentElement.scrollHeight - window.innerHeight);
+    scrollY.current = top;
+    window.scrollTo({ top, behavior: 'instant' });
+  }, [activeTab, root]);
+  useEffect(() => {
+    const read = () => { scrollY.current = window.scrollY; };
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    return () => window.removeEventListener('scroll', read);
+  }, []);
 
   useEffect(() => {
     if (!root || !enabled) return;
     const media = window.matchMedia(MOBILE_QUERY);
-    let start: { x: number; y: number; time: number } | null = null;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let start: { x: number; y: number } | null = null;
+    let trail: { x: number; time: number }[] = [];
     let horizontal = false;
-    let page: HTMLElement | null = null;
+    let shift = 0;
     let frame = 0;
-    let leaving = false;
+    let page: HTMLElement | null = null;
+    let sides: { direction: 1 | -1; element: HTMLElement }[] = [];
+    /** Ends the movement under way at once, when a new touch arrives before it is over. */
+    let finish: (() => void) | null = null;
 
-    const clear = (element: HTMLElement) => {
-      element.style.transition = '';
-      element.style.transform = '';
-      element.style.opacity = '';
-      element.style.willChange = '';
+    const width = () => root.clientWidth + GAP;
+    const at = (x: number) => `translate3d(${x}px, 0, 0)`;
+
+    /** Puts the neighbours beside the page, at the height they will open at. */
+    const take = () => {
+      page = root.querySelector<HTMLElement>(':scope > [data-active="true"]');
+      if (!page) return;
+      const outside = document.documentElement.scrollHeight - root.offsetHeight;
+      sides = ([1, -1] as const).flatMap(direction => {
+        const element = root.querySelector<HTMLElement>(`:scope > [data-side="${direction}"]`);
+        const id = props.current.next(direction);
+        if (!element || !id) return [];
+        const open = openingScroll(window.scrollY, root.offsetTop, scrolls.current.get(id), outside + element.scrollHeight - window.innerHeight);
+        element.style.top = `${window.scrollY - open}px`;
+        element.style.transform = at(direction * width());
+        element.style.willChange = 'transform';
+        element.setAttribute('data-shown', '');
+        return [{ direction, element }];
+      });
+      page.style.willChange = 'transform';
     };
-    // Back in place, on a spring-like curve.
-    const release = (element: HTMLElement | null, animate: boolean) => {
-      if (!element) return;
-      if (!animate) { clear(element); return; }
-      element.style.transition = `transform 260ms ${EASE}, opacity 260ms ${EASE}`;
-      element.style.transform = '';
-      element.style.opacity = '';
-      element.addEventListener('transitionend', () => clear(element), { once: true });
+    const place = () => {
+      frame = 0;
+      if (page) page.style.transform = at(shift);
+      for (const side of sides) side.element.style.transform = at(side.direction * width() + shift);
+    };
+    const drop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      shift = 0;
+      for (const element of [page, ...sides.map(side => side.element)]) {
+        if (!element) continue;
+        element.style.transform = element.style.willChange = element.style.top = '';
+        element.removeAttribute('data-shown');
+      }
+      page = null;
+      sides = [];
+    };
+
+    /** The pages finish on their own: to the page on that side, or back in place (0). */
+    const settle = (direction: 1 | -1 | 0, speed: number) => {
+      cancelAnimationFrame(frame);
+      const to = -direction * width();
+      const target = direction ? props.current.next(direction) : undefined;
+      const duration = still.matches ? 0 : settleTime(to - shift, speed);
+      const move = (element: HTMLElement, base: number) => element.animate(
+        [{ transform: at(base + shift) }, { transform: at(base + to) }],
+        { duration, easing: EASE, fill: 'forwards' },
+      );
+      const moves = [...(page ? [move(page, 0)] : []), ...sides.map(side => move(side.element, side.direction * width()))];
+      if (target) setHeading(target);
+      let done = false;
+      const end = () => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        finish = null;
+        // The new page takes its place in the same frame as the slide lets go of it.
+        if (target) flushSync(() => props.current.onTurn(target));
+        moves.forEach(animation => animation.cancel());
+        drop();
+      };
+      finish = end;
+      // A timer too: an animation the browser suspends (hidden tab) never ends by itself.
+      const timer = window.setTimeout(end, duration + 80);
+      if (moves[0]) moves[0].onfinish = end;
+      else end();
+    };
+    slideTo.current = direction => {
+      finish?.();
+      take();
+      settle(direction, 0);
     };
 
     const onStart = (event: TouchEvent) => {
+      if (horizontal) { onCancel(); return; }
       start = null;
-      horizontal = false;
       if (!media.matches || event.touches.length !== 1) return;
       const touch = event.touches[0];
-      if (leaving || touch.clientX < EDGE || touch.clientX > window.innerWidth - EDGE) return;
+      if (touch.clientX < EDGE || touch.clientX > window.innerWidth - EDGE) return;
       if (usesHorizontalMovement(event.target, root)) return;
-      start = { x: touch.clientX, y: touch.clientY, time: event.timeStamp };
+      finish?.();
+      start = { x: touch.clientX, y: touch.clientY };
     };
 
     const onMove = (event: TouchEvent) => {
       if (!start) return;
       const touch = event.touches[0];
-      const dx = touch.clientX - start.x;
-      const dy = touch.clientY - start.y;
       if (!horizontal) {
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
         if (Math.abs(dx) < DECIDE && Math.abs(dy) < DECIDE) return;
         // A mostly vertical movement is a scroll: let it be.
         if (Math.abs(dx) < Math.abs(dy) * 1.3) { start = null; return; }
         horizontal = true;
-        page = root.querySelector<HTMLElement>(':scope > [data-active="true"]');
-        if (page) { page.style.transition = ''; page.style.willChange = 'transform, opacity'; }
+        // The page starts from the finger's place now, without catching up on it.
+        start = { x: touch.clientX, y: touch.clientY };
+        trail = [];
+        take();
       }
-      const element = page;
-      if (!element) return;
-      // One update per frame; past the first or last page the page only gives a little.
-      const shift = can.current(dx < 0 ? 1 : -1) ? dx : dx * 0.3;
-      const fade = 1 - Math.min(0.35, Math.abs(shift) / window.innerWidth * 0.5);
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        element.style.transform = `translate3d(${shift}px, 0, 0)`;
-        element.style.opacity = String(fade);
-      });
+      // The swipe has the finger until it lifts: the page does not scroll under it.
+      if (event.cancelable) event.preventDefault();
+      const dx = touch.clientX - start.x;
+      trail.push({ x: touch.clientX, time: event.timeStamp });
+      while (trail.length > 2 && event.timeStamp - trail[0].time > SPEED_WINDOW) trail.shift();
+      // Past the first or last page the page only gives a little.
+      shift = props.current.next(dx < 0 ? 1 : -1) ? Math.max(-width(), Math.min(width(), dx)) : dx * 0.25;
+      if (!frame) frame = requestAnimationFrame(place);
     };
 
     const onEnd = (event: TouchEvent) => {
@@ -124,41 +254,23 @@ export function usePageSwipe(
       start = null;
       if (!from || !horizontal) return;
       horizontal = false;
-      const touch = event.changedTouches[0];
-      const dx = touch.clientX - from.x;
-      const speed = Math.abs(dx) / Math.max(1, event.timeStamp - from.time);
-      const moved = Math.abs(dx) >= DISTANCE || (Math.abs(dx) >= FLICK_DISTANCE && speed >= FLICK_SPEED);
-      const element = page;
-      page = null;
-      cancelAnimationFrame(frame);
-      // Finger to the left shows the next page, like turning a page.
-      const direction = dx < 0 ? 1 : -1;
-      if (!moved || !element || !can.current(direction)) { release(element, true); return; }
-      // The page carries on the way it was pushed, faster with a flick, then the next one comes in.
-      leaving = true;
-      const width = window.innerWidth;
-      const duration = Math.max(90, Math.min(LEAVE_MS, (width - Math.abs(dx)) / Math.max(speed, 1.2)));
-      element.style.transition = `transform ${duration}ms ${EASE}, opacity ${duration}ms ${EASE}`;
-      element.style.transform = `translate3d(${-direction * width * 0.45}px, 0, 0)`;
-      element.style.opacity = '0';
-      window.setTimeout(() => {
-        leaving = false;
-        step.current(direction);
-        // Hidden by now (another page is shown): back to normal for next time.
-        clear(element);
-      }, duration);
+      const last = trail[trail.length - 1];
+      const first = trail[0];
+      // A finger that rested before lifting has no speed left.
+      const speed = first && last && last.time > first.time && event.timeStamp - last.time < SPEED_WINDOW ? (last.x - first.x) / (last.time - first.time) : 0;
+      const direction = shift < 0 ? 1 : -1;
+      settle(shift && props.current.next(direction) && turnsPage(shift, speed, root.clientWidth) ? direction : 0, speed);
     };
 
     const onCancel = () => {
       start = null;
+      if (!horizontal) return;
       horizontal = false;
-      cancelAnimationFrame(frame);
-      release(page, true);
-      page = null;
+      settle(0, 0);
     };
 
     root.addEventListener('touchstart', onStart, { passive: true });
-    root.addEventListener('touchmove', onMove, { passive: true });
+    root.addEventListener('touchmove', onMove, { passive: false });
     root.addEventListener('touchend', onEnd, { passive: true });
     root.addEventListener('touchcancel', onCancel, { passive: true });
     return () => {
@@ -166,10 +278,18 @@ export function usePageSwipe(
       root.removeEventListener('touchmove', onMove);
       root.removeEventListener('touchend', onEnd);
       root.removeEventListener('touchcancel', onCancel);
-      cancelAnimationFrame(frame);
-      release(page, false);
+      slideTo.current = null;
+      finish?.();
+      drop();
+      setHeading(null);
     };
   }, [root, enabled]);
+
+  return useCallback((id: TabId) => {
+    const direction = ([1, -1] as const).find(side => props.current.next(side) === id);
+    if (direction && slideTo.current && window.matchMedia(MOBILE_QUERY).matches) slideTo.current(direction);
+    else props.current.onTurn(id);
+  }, []);
 }
 
 /** Dots shown at most: beyond, they slide with the page shown. */
@@ -182,8 +302,9 @@ const MAX_DOTS = 7;
  */
 export function PageDots({ tabs, activeTab, onSwitch }: { tabs: TabDef[]; activeTab: TabId; onSwitch: (id: TabId) => void }) {
   const { t } = useI18n();
+  const current = useHeadingTab(activeTab);
   if (tabs.length < 2) return null;
-  const index = Math.max(0, tabs.findIndex(tab => tab.id === activeTab));
+  const index = Math.max(0, tabs.findIndex(tab => tab.id === current));
   const start = tabs.length > MAX_DOTS ? Math.min(Math.max(0, index - Math.floor(MAX_DOTS / 2)), tabs.length - MAX_DOTS) : 0;
   const end = Math.min(tabs.length, start + MAX_DOTS);
   const size = (position: number) => {
@@ -200,7 +321,7 @@ export function PageDots({ tabs, activeTab, onSwitch }: { tabs: TabDef[]; active
           type="button"
           className={`nd-page-dot ${size(start + offset)}`}
           aria-label={t(tab.name)}
-          aria-current={tab.id === activeTab ? 'page' : undefined}
+          aria-current={tab.id === current ? 'page' : undefined}
           onClick={() => onSwitch(tab.id)}
         >
           <span aria-hidden="true" />

@@ -351,25 +351,15 @@
     background: var(--nd-text);
     opacity: 1;
   }
-
-  .nd-page-enter--next {
-    animation: nd-page-in-next 0.3s cubic-bezier(0.22, 0.9, 0.25, 1);
-  }
-
-  .nd-page-enter--prev {
-    animation: nd-page-in-prev 0.3s cubic-bezier(0.22, 0.9, 0.25, 1);
-  }
 }
 
-@keyframes nd-page-in-next {
-  from { opacity: 0; transform: translate3d(38%, 0, 0); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes nd-page-in-prev {
-  from { opacity: 0; transform: translate3d(-38%, 0, 0); }
-  to { opacity: 1; transform: translateX(0); }
-}
+/* The wallpaper: exactly the screen on a computer, so the picture is not
+   enlarged. `lvh` is the height with the browser's bars hidden. On a phone it
+   goes past the bottom: Safari shows what is under its floating toolbar, and a
+   blurred widget at the edge would mix in the plain colour found there, a dark
+   band at the bottom of the screen. */
+.nd-wallpaper { height: 100lvh; }
+@media (max-width: 960px) { .nd-wallpaper { height: calc(100lvh + 96px); } }
 
 /* Corners (Appearance) shape the floating controls too, up to a capsule:
    the phone header's search and menu buttons and its search field (44 px),
@@ -379,44 +369,41 @@ body {
   --nd-bar-radius: var(--nd-card-radius);
 }
 
-/* The edit bar: one glass bar at the bottom, like the phone header.
-   On a computer it keeps its words; on phones and tablets the state is a dot
-   and cancel an icon. */
+/* The edit bar, on every screen: one glass bar at the bottom, like the phone header. What it adds, what it
+   undoes, how it ends; a thin line between the three. */
 body[data-design="calme"] .nd-page-editor-bar {
+  position: fixed;
   bottom: max(18px, env(safe-area-inset-bottom));
-  gap: 4px;
+  left: 50%;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  max-width: calc(100vw - 24px);
   padding: 5px;
   border-radius: var(--nd-bar-radius);
   border: 1px solid color-mix(in srgb, var(--nd-text) 12%, transparent);
-  background: color-mix(in srgb, var(--nd-bg-surface) 60%, transparent);
+  background: color-mix(in srgb, var(--nd-bg-surface) 72%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: none;
+  transform: translateX(-50%);
 }
-body[data-design="calme"] .nd-page-editor-bar > * + * { margin-left: 0; padding-left: 0; }
-body[data-design="calme"] .nd-page-editor-bar > * + *::before { display: none; }
-body[data-design="calme"] .nd-page-editor-status { padding: 0 10px 0 12px; }
-body[data-design="calme"] .nd-page-editor-group { display: inline-flex; gap: 2px; }
-.nd-page-editor-bar :is(.nd-button, .nd-icon-button) { height: 36px; min-width: 36px; border-radius: var(--nd-field-radius); }
-body[data-design="calme"] .nd-page-editor-dot { width: 7px; height: 7px; }
+.nd-page-editor-group { display: inline-flex; align-items: center; gap: 2px; }
+.nd-page-editor-group + .nd-page-editor-group { margin-left: 7px; padding-left: 7px; background: linear-gradient(var(--nd-line), var(--nd-line)) left center / 1px 18px no-repeat; }
+.nd-page-editor-bar :is(.nd-button, .nd-icon-button) { height: 34px; min-width: 34px; border-radius: max(4px, calc(var(--nd-bar-radius) - 5px)); }
+.nd-page-editor-bar .nd-button { gap: 7px; padding: 0 12px; white-space: nowrap; }
+.nd-page-editor-bar .nd-button--primary { padding: 0 16px; }
+.nd-page-editor-bar .nd-button--quiet:not(:disabled) { color: var(--nd-text); }
+.nd-page-editor-bar .nd-icon-button:not(:disabled) { color: var(--nd-text-muted); }
+/* On: a quiet ground, as every chosen button of this bar. */
+.nd-page-editor-bar [aria-pressed="true"], .nd-page-editor-bar [aria-pressed="true"]:hover:not(:disabled) { background: var(--nd-fill-strong) !important; color: var(--nd-text) !important; }
+.nd-page-editor-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 961px) { .nd-page-editor-cancel { display: none; } }
 
 @media (max-width: 960px) {
-  body[data-design="calme"] .nd-page-editor-bar {
-    bottom: max(14px, env(safe-area-inset-bottom));
-    width: auto;
-    max-width: calc(100vw - 24px);
-    flex-wrap: nowrap;
-    justify-content: center;
-    gap: 2px;
-  }
-  body[data-design="calme"] .nd-page-editor-status { width: auto; padding: 0 8px 0 10px; }
-  .nd-page-editor-status-text, .nd-page-editor-label {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-  }
+  body[data-design="calme"] .nd-page-editor-bar { bottom: max(14px, env(safe-area-inset-bottom)); }
+  .nd-page-editor-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .nd-page-editor-bar :is(.nd-button, .nd-icon-button) { height: 40px; min-width: 40px; }
   .nd-page-editor-bar .nd-button--quiet { padding: 0; }
-  body[data-design="calme"] .nd-page-editor-dot { width: 8px; height: 8px; }
-  .nd-page-editor-add span { display: none; }
   .nd-page-editor-alert { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px); }
 }
 .nd-sheet-demo { margin-top: 10px; }
@@ -424,9 +411,13 @@ body[data-design="calme"] .nd-page-editor-dot { width: 7px; height: 7px; }
 @media (max-width: 960px) {
   .nd-tab-view { overflow-x: clip; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .nd-page-enter--next, .nd-page-enter--prev { animation: none; }
-}
+/* The pages on either side of the one shown (MobilePager.tsx): laid out at
+   their real width but clipped to nothing, so a swipe has nothing left to
+   prepare. Clipped, not `visibility: hidden`: that is inherited, and showing a
+   page again had the style of everything in it worked out at the first move.
+   Never any opacity here: the widgets' blur would stop seeing the wallpaper. */
+.nd-page-side { position: absolute; top: 0; left: 0; width: 100%; height: 0; overflow: clip; pointer-events: none; }
+.nd-page-side[data-shown] { height: auto; overflow: visible; }
 
 /* Phones: the widget library rises as a sheet over the whole width, its
    search on a line of its own and one card per line. */

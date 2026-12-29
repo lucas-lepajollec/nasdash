@@ -109,6 +109,9 @@ The wallpaper can follow the active theme. In Settings, search Integrations or W
 - Game servers (Crafty Controller with start, stop and restart, or a Minecraft server pinged directly), a RomM retro library, and repositories from Forgejo, Gitea, GitHub or GitLab with their CI state, releases, and the reviews and issues waiting for you.
 - Composable pages: every page is a free grid of widgets you can move, resize and add from a library sorted by family, with ready-made official pages, a magnet that lines widgets up, and appearance profiles.
 - Widgets that keep their shape: a service that stops answering or a machine that is off keeps its last data, greyed, with a red dot and since when.
+- Proxmox VE: the cluster with its nodes and storages, every virtual machine and container (sorted by load, start, restart, shut down, snapshots, live logs, a terminal), its physical disks and waiting updates, and which ones are backed up or late.
+- Notifications: the server watches machines, services, containers, power, certificates and backups on its own, and tells administrators in the dashboard, on ntfy, Gotify, Discord, Telegram or any webhook, with quiet hours.
+- Your own themes, made from another one, a colour or your wallpaper, then shared as files; and a look of its own (opacity, blur, corners, outline, accent) for any widget.
 - Themes, wallpapers, fonts and an accent presence (discreet, balanced or strong) that goes for the whole interface.
 - Problem reports: `Ctrl + Alt + B` prepares a file about a bug that comes and goes, saved on your computer and sent nowhere.
 - Phone navigation: a large page name, round search and ⋯ buttons, a menu sheet, swiping between pages and page dots. Settings fill the screen with grouped rows; the Order list in edit mode changes widget order and visibility for phones and tablets.
@@ -219,7 +222,8 @@ Share installation experiences and constructive feedback through [GitHub Issues]
 - Service pings accept self-signed HTTPS certificates automatically (they carry no credentials and only check that the service answers).
 - "Accept a self-signed certificate" (devices and Docker hosts) skips the HTTPS certificate check for that address only. Enable it only for your own servers, such as Proxmox's default certificate.
 - Restrict remote Docker proxies to a private LAN or overlay address and firewall them to the NasDash host.
-- Use a dedicated least-privilege Proxmox API token; a read-only role such as `PVEAuditor` is preferable.
+- Use a dedicated least-privilege Proxmox API token; a read-only role such as `PVEAuditor` is preferable. NasDash only looks until an administrator allows more on the connection (Settings → Integrations); the token must then allow it too: `VM.PowerMgmt` to start and stop machines, `VM.Snapshot`, `VM.Backup` and `Datastore.AllocateSpace` for snapshots and backups. Protect the machines that must never stop with the shield in their detail.
+- Logs of Proxmox guests go through SSH to the server. That access is off until you install NasDash's key there, for administrators only, and limited to reading logs by the server itself unless you choose **Logs and terminal**, which gives whoever controls an administrator account of NasDash full control of that server.
 - Never commit `.env` or a real runtime `data/` directory.
 - Public demo controls and infrastructure data are fictional and isolated.
 

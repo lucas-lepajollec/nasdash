@@ -1,4 +1,5 @@
 import type { DeviceIntegrationManifest } from '../types';
+import { PROXMOX_LEVELS } from './rights';
 
 /** Form fields and endpoint of Proxmox VE (browser-safe; reading is in `./collect`). */
 export const proxmoxManifest: DeviceIntegrationManifest = {
@@ -16,6 +17,10 @@ export const proxmoxManifest: DeviceIntegrationManifest = {
     },
     { id: 'username', kind: 'text', label: 'Token ID (ex: root@pam!token_name)', placeholder: 'root@pam!token', required: true, row: 3 },
     { id: 'password', kind: 'secret', label: 'Token Secret (UUID)', required: 'create', row: 3 },
+    {
+      id: 'access', kind: 'select', label: 'widgets.proxmox.level', hint: 'widgets.proxmox.levelHint', defaultValue: 'read', row: 8,
+      options: PROXMOX_LEVELS.map(value => ({ value, label: `widgets.proxmox.level.${value}` })),
+    },
     { id: 'allowSelfSigned', kind: 'toggle', label: 'integrations.allowSelfSigned', hint: 'integrations.allowSelfSignedHint', row: 9 },
   ],
 

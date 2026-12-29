@@ -775,6 +775,97 @@
       ]
     },
     {
+      "id": "proxmox",
+      "name": "Proxmox",
+      "icon": "lucide:ServerCog",
+      "description": "Nodes, virtual machines, containers and backups",
+      "revision": 0,
+      "widgets": [
+        {
+          "id": "page-search-proxmox",
+          "type": "page-search",
+          "settings": {},
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 19
+        },
+        {
+          "id": "page-menu-proxmox",
+          "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
+          "x": 4,
+          "y": 0,
+          "w": 15,
+          "h": 19
+        },
+        {
+          "id": "page-actions-proxmox",
+          "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
+          "x": 19,
+          "y": 0,
+          "w": 5,
+          "h": 19
+        },
+        {
+          "id": "proxmox-overview",
+          "type": "proxmox",
+          "settings": {
+            "storage": false,
+            "tasks": false
+          },
+          "x": 0,
+          "y": 20,
+          "w": 6,
+          "h": 78
+        },
+        {
+          "id": "proxmox-machines",
+          "type": "proxmox-guests",
+          "settings": {},
+          "x": 0,
+          "y": 98,
+          "w": 6,
+          "h": 185
+        },
+        {
+          "id": "proxmox-detail",
+          "type": "proxmox-guest",
+          "settings": {},
+          "x": 6,
+          "y": 20,
+          "w": 18,
+          "h": 140
+        },
+        {
+          "id": "proxmox-storage",
+          "type": "proxmox",
+          "settings": {
+            "counts": false,
+            "nodes": false
+          },
+          "x": 6,
+          "y": 160,
+          "w": 9,
+          "h": 130
+        },
+        {
+          "id": "proxmox-saves",
+          "type": "proxmox-backups",
+          "settings": {},
+          "x": 15,
+          "y": 160,
+          "w": 9,
+          "h": 120
+        }
+      ]
+    },
+    {
       "id": "docker",
       "name": "Docker",
       "icon": "lucide:Container",

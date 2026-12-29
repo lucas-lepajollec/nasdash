@@ -171,7 +171,7 @@ export function captureProblem() {
     takenAt: new Date().toISOString(),
     openForSeconds: Math.round(now / 1000),
     pointer: { x, y, elements: x < 0 ? [] : document.elementsFromPoint(x, y).slice(0, 14).map(describe) },
-    widgets: Array.from(document.querySelectorAll('[data-widget-type]')).filter(element => element.getClientRects().length > 0)
+    widgets: Array.from(document.querySelectorAll('[data-widget-type]')).filter(element => element.getClientRects().length > 0 && !element.closest('[data-side]'))
       .map(element => ({ type: element.getAttribute('data-widget-type'), box: describe(element).box })),
     layers: layers(),
     animations: document.getAnimations().slice(0, 100).map(animation => {

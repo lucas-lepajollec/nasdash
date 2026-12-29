@@ -10,11 +10,13 @@ import './design-calme.css';
 import './widgets-content.css';
 import './parts.css';
 import './mobile.css';
+import './widget-look.css';
 import { ConfigProvider } from '@/providers/ConfigProvider';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { messages } from '@/i18n/messages';
 import { isDemoMode } from '@/lib/demoMode';
 import { BOOT_SCRIPT } from '@/lib/bootFetch';
+import { THEME_RULE } from '@/lib/customThemes';
 
 // Fonts ship with the source (src/app/fonts, OFL, see LICENSES.txt): a build
 // never downloads them, so it cannot fail on Google Fonts being unreachable.
@@ -85,6 +87,14 @@ export default function RootLayout({
                   var theme = localStorage.getItem('nd-theme-preset');
                   if (theme && theme !== 'nasdash') {
                     document.body.classList.add('theme-' + theme);
+                  }
+                  // A theme made by the user brings its rule along (src/lib/customThemes.ts).
+                  var rule = localStorage.getItem('nd-theme-css');
+                  if (rule && ${THEME_RULE}.test(rule)) {
+                    var style = document.createElement('style');
+                    style.id = 'nd-custom-themes';
+                    style.textContent = rule;
+                    document.head.appendChild(style);
                   }
                   // The wallpaper from the last visit, shown while the dashboard loads.
                   var bg = localStorage.getItem('nd-bg-preset');

@@ -49,7 +49,7 @@ export default function CalmeRecent({ widgetId, settings, editMode, isVisible, o
   return (
     <CalmeWidget title={title} editMode={editMode}>
       {editMode && (
-        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings} shared={{ tab: 'widget-media', label: t('widgets.media.manage') }}>
+        <WidgetSettingsButton title={t('widgets.settingsOf', { name: title })} settings={settings} onSave={onUpdateSettings}>
           {(draft, change) => <RecentSettings draft={draft} change={change} />}
         </WidgetSettingsButton>
       )}

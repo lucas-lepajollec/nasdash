@@ -33,6 +33,12 @@ export function rateParts(bytesPerSecond: number | undefined, language: UiLangua
   return { value: value < 10 && index > 0 ? decimal(value, 1, language) : String(Math.round(value)), unit: units[index] };
 }
 
+/** `84 Mo`, `1,6 Go`: a size small or large, without decimals below a gigabyte. */
+export function sizeText(bytes: number, language: UiLanguage) {
+  const [value, unit] = bytes >= 1000 * 1024 ** 2 ? [decimal(bytes / 1024 ** 3, 1, language), 'G'] : [String(Math.round(bytes / 1024 ** 2)), 'M'];
+  return `${value} ${unit}${language === 'fr' ? 'o' : 'B'}`;
+}
+
 export function rateText(bytesPerSecond: number | undefined, language: UiLanguage) {
   const { value, unit } = rateParts(bytesPerSecond, language);
   return unit ? `${value} ${unit}` : value;

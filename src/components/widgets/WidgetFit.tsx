@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useLayoutEffect, useRef } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * Widgets that take the width of their content (the page buttons): the page
@@ -11,36 +11,41 @@ import { createContext, useContext, useLayoutEffect, useRef } from 'react';
 export const WidgetFitContext = createContext<((px: number) => void) | null>(null);
 
 /**
- * Reports the width `row` needs. Only `shrinking` may give way (a name cut
- * with an ellipsis): its full width is counted, so a narrow widget can grow
- * back to show it whole. `content` lists what changes what the row holds:
- * measuring forces a layout of the page, so it is not done on every render.
+ * Reports the width `row` needs to show everything, and says when it got less
+ * (`short`: `shrinking`, a name, then gives way). What it needs is always read
+ * with nothing cut (`is-measuring`), so it is the same whether the name shows
+ * or not. It must never depend on that: the name would hide, the widget need
+ * another width, the name come back, and so on without end (Safari counts a
+ * name that may shrink for less than its text). `content` lists what changes
+ * what the row holds: measuring forces a layout of the page, so it is not done
+ * on every render.
  */
 export function useFitWidth<Row extends HTMLElement, Shrinking extends HTMLElement>(content: readonly unknown[]) {
   const report = useContext(WidgetFitContext);
   const row = useRef<Row>(null);
   const shrinking = useRef<Shrinking>(null);
+  const [short, setShort] = useState(false);
   useLayoutEffect(() => {
     const node = row.current;
-    if (!report || !node) return;
+    if (!node) return;
     let last = 0;
     const check = () => {
-      // The row stretches to its widget: its own width is read without that
-      // (the class is removed before anything is painted).
+      const given = node.getBoundingClientRect().width;
+      // A hidden page has no width to compare with.
+      if (!given) return;
+      // The class is removed before anything is painted.
       node.classList.add('is-measuring');
-      const cut = shrinking.current;
-      // Up to its own maximum width (a long name is cut anyway).
-      const max = cut ? parseFloat(getComputedStyle(cut).maxWidth) : NaN;
-      const hidden = cut ? Math.max(0, Math.min(cut.scrollWidth, Number.isFinite(max) ? max : Infinity) - cut.clientWidth) : 0;
-      const px = Math.ceil(node.getBoundingClientRect().width + hidden);
+      const px = Math.ceil(node.getBoundingClientRect().width);
       node.classList.remove('is-measuring');
-      if (px > 0 && Math.abs(px - last) >= 1) { last = px; report(px); }
+      setShort(given < px - 1);
+      if (Math.abs(px - last) >= 1) { last = px; report?.(px); }
     };
     check();
     const observer = new ResizeObserver(check);
     observer.observe(node);
+    // The name in its own font, once it has arrived.
     if (shrinking.current) observer.observe(shrinking.current);
     return () => observer.disconnect();
   }, [report, ...content]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { row, shrinking };
+  return { row, shrinking, short };
 }

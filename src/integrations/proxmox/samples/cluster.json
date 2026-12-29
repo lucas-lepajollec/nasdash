@@ -1,0 +1,500 @@
+{
+ "/version": {
+  "version": "9.1.1",
+  "release": "9.1",
+  "repoid": "0123abcd"
+ },
+ "/cluster/resources": [
+  {
+   "id": "node/alpha",
+   "type": "node",
+   "node": "alpha",
+   "status": "online",
+   "level": "",
+   "cgroup-mode": 2,
+   "cpu": 0.21,
+   "maxcpu": 16,
+   "mem": 42949672960,
+   "maxmem": 68719476736,
+   "disk": 32212254720,
+   "maxdisk": 107374182400,
+   "uptime": 3546000
+  },
+  {
+   "id": "node/beta",
+   "type": "node",
+   "node": "beta",
+   "status": "online",
+   "level": "",
+   "cgroup-mode": 2,
+   "cpu": 0.08,
+   "maxcpu": 8,
+   "mem": 12884901888,
+   "maxmem": 34359738368,
+   "disk": 47244640256,
+   "maxdisk": 107374182400,
+   "uptime": 5443200
+  },
+  {
+   "id": "node/gamma",
+   "type": "node",
+   "node": "gamma",
+   "status": "offline",
+   "level": "",
+   "cgroup-mode": 2
+  },
+  {
+   "id": "qemu/100",
+   "type": "qemu",
+   "vmid": 100,
+   "name": "web",
+   "node": "alpha",
+   "status": "running",
+   "cpu": 0.125,
+   "maxcpu": 4,
+   "mem": 3221225472,
+   "maxmem": 4294967296,
+   "disk": 0,
+   "maxdisk": 34359738368,
+   "uptime": 3540000,
+   "netin": 0,
+   "netout": 0,
+   "diskread": 0,
+   "diskwrite": 0,
+   "template": 0,
+   "tags": "public;prod",
+   "hastate": "started"
+  },
+  {
+   "id": "qemu/101",
+   "type": "qemu",
+   "vmid": 101,
+   "name": "windows",
+   "node": "beta",
+   "status": "stopped",
+   "cpu": 0,
+   "maxcpu": 6,
+   "mem": 0,
+   "maxmem": 12884901888,
+   "disk": 0,
+   "maxdisk": 193273528320,
+   "uptime": 0,
+   "netin": 0,
+   "netout": 0,
+   "diskread": 0,
+   "diskwrite": 0,
+   "template": 0,
+   "tags": "lab"
+  },
+  {
+   "id": "lxc/200",
+   "type": "lxc",
+   "vmid": 200,
+   "name": "proxy",
+   "node": "alpha",
+   "status": "running",
+   "cpu": 0.0123,
+   "maxcpu": 1,
+   "mem": 167772160,
+   "maxmem": 536870912,
+   "disk": 2147483648,
+   "maxdisk": 8589934592,
+   "uptime": 3540000,
+   "netin": 0,
+   "netout": 0,
+   "diskread": 0,
+   "diskwrite": 0,
+   "template": 0,
+   "pool": "network"
+  },
+  {
+   "id": "lxc/201",
+   "type": "lxc",
+   "vmid": 201,
+   "name": "old-wiki",
+   "node": "beta",
+   "status": "stopped",
+   "cpu": 0,
+   "maxcpu": 1,
+   "mem": 0,
+   "maxmem": 1073741824,
+   "disk": 0,
+   "maxdisk": 10737418240,
+   "uptime": 0,
+   "netin": 0,
+   "netout": 0,
+   "diskread": 0,
+   "diskwrite": 0,
+   "template": 0
+  },
+  {
+   "id": "qemu/103",
+   "type": "qemu",
+   "vmid": 103,
+   "name": "copying",
+   "node": "alpha",
+   "status": "running",
+   "cpu": 0.02,
+   "maxcpu": 2,
+   "mem": 1073741824,
+   "maxmem": 2147483648,
+   "disk": 0,
+   "maxdisk": 21474836480,
+   "uptime": 4000,
+   "netin": 0,
+   "netout": 0,
+   "diskread": 0,
+   "diskwrite": 0,
+   "template": 0,
+   "lock": "backup"
+  },
+  {
+   "id": "qemu/9000",
+   "type": "qemu",
+   "vmid": 9000,
+   "name": "debian-template",
+   "node": "alpha",
+   "status": "stopped",
+   "cpu": 0,
+   "maxcpu": 2,
+   "mem": 0,
+   "maxmem": 2147483648,
+   "disk": 0,
+   "maxdisk": 8589934592,
+   "uptime": 0,
+   "netin": 0,
+   "netout": 0,
+   "diskread": 0,
+   "diskwrite": 0,
+   "template": 1
+  },
+  {
+   "id": "storage/alpha/backup-nas",
+   "type": "storage",
+   "node": "alpha",
+   "storage": "backup-nas",
+   "plugintype": "nfs",
+   "shared": 1,
+   "content": "backup,iso",
+   "status": "available",
+   "disk": 3113851289600,
+   "maxdisk": 4294967296000
+  },
+  {
+   "id": "storage/beta/backup-nas",
+   "type": "storage",
+   "node": "beta",
+   "storage": "backup-nas",
+   "plugintype": "nfs",
+   "shared": 1,
+   "content": "iso,backup",
+   "status": "available",
+   "disk": 3113851289600,
+   "maxdisk": 4294967296000
+  },
+  {
+   "id": "storage/alpha/local-zfs",
+   "type": "storage",
+   "node": "alpha",
+   "storage": "local-zfs",
+   "plugintype": "zfspool",
+   "shared": 0,
+   "content": "images,rootdir",
+   "status": "available",
+   "disk": 858993459200,
+   "maxdisk": 1932735283200
+  },
+  {
+   "id": "storage/beta/local",
+   "type": "storage",
+   "node": "beta",
+   "storage": "local",
+   "plugintype": "dir",
+   "shared": 0,
+   "content": "backup,vztmpl",
+   "status": "available",
+   "disk": 47244640256,
+   "maxdisk": 107374182400
+  },
+  {
+   "id": "storage/gamma/local",
+   "type": "storage",
+   "node": "gamma",
+   "storage": "local",
+   "plugintype": "dir",
+   "shared": 0,
+   "content": "backup,vztmpl",
+   "status": "unknown",
+   "disk": 0,
+   "maxdisk": 0
+  },
+  {
+   "id": "sdn/alpha/localnetwork",
+   "type": "sdn",
+   "node": "alpha",
+   "sdn": "localnetwork",
+   "status": "ok"
+  }
+ ],
+ "/cluster/status": [
+  {
+   "type": "cluster",
+   "id": "cluster",
+   "name": "homelab",
+   "nodes": 3,
+   "quorate": 1,
+   "version": 4
+  },
+  {
+   "type": "node",
+   "id": "node/alpha",
+   "name": "alpha",
+   "online": 1,
+   "local": 1,
+   "nodeid": 1,
+   "ip": "192.0.2.11",
+   "level": ""
+  }
+ ],
+ "/cluster/tasks": [
+  {
+   "upid": "UPID:alpha:00001a2b:00011a2b:67641a2b:vzdump::monitor@pve!nasdash:",
+   "node": "alpha",
+   "type": "vzdump",
+   "id": "",
+   "user": "root@pam",
+   "starttime": 1798069700,
+   "saved": "1"
+  },
+  {
+   "upid": "UPID:alpha:00002b3c:00012b3c:67642b3c:qmstart:100:monitor@pve!nasdash:",
+   "node": "alpha",
+   "type": "qmstart",
+   "id": "100",
+   "user": "root@pam",
+   "starttime": 1798062800,
+   "endtime": 1798062804,
+   "status": "OK",
+   "saved": "1"
+  },
+  {
+   "upid": "UPID:beta:00003c4d:00013c4d:67643c4d:vzstart:201:monitor@pve!nasdash:",
+   "node": "beta",
+   "type": "vzstart",
+   "id": "201",
+   "user": "root@pam",
+   "starttime": 1798061000,
+   "endtime": 1798061010,
+   "status": "startup for container '201' failed",
+   "saved": "1"
+  },
+  {
+   "upid": "UPID:beta:00004d5e:00014d5e:67644d5e:vzdump::monitor@pve!nasdash:",
+   "node": "beta",
+   "type": "vzdump",
+   "id": "",
+   "user": "root@pam",
+   "starttime": 1797980000,
+   "endtime": 1797981000,
+   "status": "WARNINGS: 1",
+   "saved": "1"
+  }
+ ],
+ "/cluster/backup": [
+  {
+   "id": "backup-1",
+   "enabled": 1,
+   "schedule": "02:00",
+   "storage": "backup-nas",
+   "all": 1,
+   "exclude": "201",
+   "mode": "snapshot",
+   "type": "vzdump",
+   "next-run": 1798100000
+  },
+  {
+   "id": "backup-2",
+   "enabled": 0,
+   "schedule": "sun 04:00",
+   "storage": "local",
+   "type": "vzdump",
+   "next-run": 1798071000
+  }
+ ],
+ "/cluster/backup-info/not-backed-up": [
+  {
+   "vmid": 201,
+   "name": "old-wiki",
+   "type": "lxc"
+  }
+ ],
+ "/nodes/alpha/storage/backup-nas/content?content=backup": [
+  {
+   "volid": "backup-nas:backup/vzdump-qemu-100.vma.zst",
+   "content": "backup",
+   "vmid": 100,
+   "ctime": 1797983600,
+   "size": 9663676416,
+   "format": "vma.zst",
+   "subtype": "qemu",
+   "verification": {
+    "state": "ok",
+    "upid": "x"
+   }
+  },
+  {
+   "volid": "backup-nas:backup/vzdump-qemu-100.vma.zst",
+   "content": "backup",
+   "vmid": 100,
+   "ctime": 1797897200,
+   "size": 8589934592,
+   "format": "vma.zst",
+   "subtype": "qemu",
+   "verification": {
+    "state": "ok",
+    "upid": "x"
+   }
+  },
+  {
+   "volid": "backup-nas:backup/vzdump-qemu-101.vma.zst",
+   "content": "backup",
+   "vmid": 101,
+   "ctime": 1797292400,
+   "size": 40802189312,
+   "format": "vma.zst",
+   "subtype": "qemu",
+   "verification": {
+    "state": "failed",
+    "upid": "x"
+   }
+  },
+  {
+   "volid": "backup-nas:backup/vzdump-lxc-200.vma.zst",
+   "content": "backup",
+   "vmid": 200,
+   "ctime": 1797983660,
+   "size": 1073741824,
+   "format": "vma.zst",
+   "subtype": "lxc"
+  }
+ ],
+ "/nodes/beta/storage/local/content?content=backup": [
+  {
+   "volid": "backup-nas:backup/vzdump-lxc-200.vma.zst",
+   "content": "backup",
+   "vmid": 200,
+   "ctime": 1795478000,
+   "size": 1073741824,
+   "format": "vma.zst",
+   "subtype": "lxc"
+  }
+ ],
+ "/nodes/alpha/tasks": [
+  {
+   "upid": "UPID:alpha:00005e6f:00015e6f:67645e6f:vzdump:101:monitor@pve!nasdash:",
+   "node": "alpha",
+   "type": "vzdump",
+   "id": "101",
+   "user": "root@pam",
+   "starttime": 1797897200,
+   "endtime": 1797897240,
+   "status": "job errors"
+  }
+ ],
+ "/nodes/beta/tasks": [],
+ "/nodes/alpha/qemu/100/rrddata": [
+  {
+   "time": 1798069880,
+   "cpu": 0.1,
+   "maxcpu": 4,
+   "mem": 3221225472,
+   "maxmem": 4294967296,
+   "netin": 120000.5,
+   "netout": 40000.2
+  },
+  {
+   "time": 1798069940,
+   "cpu": 0.2,
+   "maxcpu": 4,
+   "mem": 3328599654.4,
+   "maxmem": 4294967296,
+   "netin": 150000,
+   "netout": 50000
+  },
+  {
+   "time": 1798070000,
+   "maxmem": 4294967296
+  }
+ ],
+ "/nodes/alpha/qemu/100/config": {
+  "name": "web",
+  "ostype": "l26",
+  "onboot": 1,
+  "cores": 4,
+  "memory": "4096",
+  "description": "The public site.",
+  "digest": "0"
+ },
+ "/nodes/alpha/qemu/100/agent/network-get-interfaces": {
+  "result": [
+   {
+    "name": "lo",
+    "ip-addresses": [
+     {
+      "ip-address": "127.0.0.1",
+      "ip-address-type": "ipv4",
+      "prefix": 8
+     }
+    ]
+   },
+   {
+    "name": "eth0",
+    "hardware-address": "00:00:5e:00:53:01",
+    "ip-addresses": [
+     {
+      "ip-address": "192.0.2.50",
+      "ip-address-type": "ipv4",
+      "prefix": 24
+     },
+     {
+      "ip-address": "2001:db8::50",
+      "ip-address-type": "ipv6",
+      "prefix": 64
+     }
+    ]
+   },
+   {
+    "name": "docker0",
+    "ip-addresses": [
+     {
+      "ip-address": "172.17.0.1",
+      "ip-address-type": "ipv4",
+      "prefix": 16
+     }
+    ]
+   }
+  ]
+ },
+ "/nodes/alpha/qemu/100/snapshot": [
+  {
+   "name": "before-upgrade",
+   "snaptime": 1797638000
+  },
+  {
+   "name": "current",
+   "running": 1
+  }
+ ],
+ "/nodes/alpha/lxc/200/interfaces": [
+  {
+   "name": "lo",
+   "inet": "127.0.0.1/8",
+   "hwaddr": "00:00:00:00:00:00"
+  },
+  {
+   "name": "eth0",
+   "inet": "192.0.2.60/24",
+   "hwaddr": "00:00:5e:00:53:02"
+  }
+ ]
+}

@@ -39,6 +39,11 @@ body {
 .nd-figures > .ndw-mx-figures-end { align-items: flex-start; margin: 0; }
 .ndw-mx-plain-item .nd-figures { display: flex; gap: 22px; }
 .ndc-hosts ~ .ndc-counters { margin-top: 18px; }
+.ndc-host-figures { margin-top: 18px; }
+/* The hosts listed: their lines start where the title does. */
+.ndc-host-rows { margin: -5px -11px; }
+.ndc-host-rows .ndc-host-label { flex: 1; color: var(--nd-text); font: var(--nd-type-body); }
+.ndc-host-rows + * { margin-top: 22px; }
 
 /* ---------- States: one flat dot, before the name ---------- */
 :is(.nd-dot, .ndc-dot, .nd-status-dot, .ndw-uptime-dot, .ndw-pxy-dot, .ndw-terminal-dot, .ndw-notif-prio, .ndw-notif-new, .ndc-stale-dot) { display: inline-block; flex-shrink: 0; box-sizing: border-box; width: 7px; height: 7px; border-radius: 50%; opacity: 1; }
@@ -84,9 +89,17 @@ body {
 .nd-container-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .nd-container-name { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--nd-text); font: var(--nd-type-body); }
 .nd-container-name > span:first-child, .nd-container-image { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-container-safe { flex-shrink: 0; width: 13px; height: 13px; color: var(--nd-text-dimmed); }
 .nd-container-image { color: var(--nd-text-dimmed); font: var(--nd-type-code-small); }
 .nd-container-status { flex-shrink: 0; color: var(--nd-text-dimmed); font: var(--nd-type-detail); white-space: nowrap; }
 .nd-container-actions { display: inline-flex; flex-shrink: 0; gap: 2px; }
+/* What the list is sorted by, in figures. */
+.nd-container-status.is-measure { color: var(--nd-text); font: var(--nd-type-note); font-variant-numeric: tabular-nums; }
+/* The search of a list and, beside it, its order and filters: coloured while they are not the usual ones. */
+.nd-list-tools { display: flex; align-items: center; gap: 4px; }
+.nd-list-tools > .nd-search-field { flex: 1; min-width: 0; }
+.nd-list-tools > .nd-icon-button[aria-pressed="true"] { color: var(--nd-accent); }
+.nd-view-field { width: 180px; }
 /* Compact: the actions take the place of the state under the pointer. */
 @media (hover: hover) {
   .nd-container-card.is-compact:not(:hover, :focus-within) .nd-container-actions { display: none; }
@@ -167,7 +180,8 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
 .nd-state-title { color: var(--nd-text); font: var(--nd-type-body); }
 .nd-state-text { color: var(--nd-text-dimmed); font: var(--nd-type-note); }
 .nd-state.is-line .nd-state-title { color: var(--nd-text-dimmed); font: var(--nd-type-note); }
-.nd-state-action { flex-shrink: 0; }
+.nd-state-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 14px; flex-shrink: 0; }
+@media (max-width: 600px) { .nd-state-action { max-width: 45%; } }
 /* The last data of a source that stopped answering: in place, without colour. */
 .nd-offline { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; color: var(--nd-text-muted); font: var(--nd-type-note); }
 .ndc-counters-off { margin-top: 12px; }
@@ -216,5 +230,5 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
    256: at full strength it would show the page mirrored at the edges when the
    window is zoomed with a pinch. */
 @media (hover: hover) {
-  body[data-blur="on"]::after { content: ''; position: fixed; inset: 0; z-index: 9000; opacity: 0.004; pointer-events: none; -webkit-backdrop-filter: drop-shadow(0 0 0 transparent); backdrop-filter: drop-shadow(0 0 0 transparent); }
+  body:is([data-blur="on"], [data-look-blur])::after { content: ''; position: fixed; inset: 0; z-index: 9000; opacity: 0.004; pointer-events: none; -webkit-backdrop-filter: drop-shadow(0 0 0 transparent); backdrop-filter: drop-shadow(0 0 0 transparent); }
 }

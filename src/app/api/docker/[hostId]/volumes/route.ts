@@ -14,7 +14,7 @@ import {
 } from '@/lib/dockerClient';
 import { isDemoMode } from '@/lib/demoMode';
 import { isDemoVolumeRemoved, removeDemoVolume, withDemoSession } from '@/lib/demoSession';
-import { DEMO_DOCKER_VOLUMES } from '@/lib/demoDockerFixtures';
+import { DEMO_DOCKER_VOLUMES, demoServicesOf } from '@/lib/demoDockerFixtures';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,7 +54,7 @@ async function handleGET(
 
     // Mock volumes
     if (isDemoMode()) {
-      return NextResponse.json(DEMO_DOCKER_VOLUMES.filter(volume => !isDemoVolumeRemoved(volume.name)));
+      return NextResponse.json(DEMO_DOCKER_VOLUMES.filter(volume => !isDemoVolumeRemoved(volume.name) && (hostId === 'mock-host-1' || demoServicesOf(hostId).some(service => service.mounts.some(mount => mount.name === volume.name)))));
     }
 
     const response = await fetchDockerApi(host, '/volumes');
