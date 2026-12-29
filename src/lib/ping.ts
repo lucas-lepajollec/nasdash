@@ -25,6 +25,9 @@ const HEADERS = {
   Connection: 'close',
 };
 
+/** It answers, but sends whoever keeps no cookie round in circles (a site behind a bot check): it is up. */
+const goesInCircles = (error: unknown) => error instanceof Error && error.message === 'Too many redirects';
+
 const isUp = (status: number) => status < 400 || status === 401 || status === 403;
 
 /** Network error code, however deeply fetch wraps it (`cause`, `errors[]`). */
@@ -60,6 +63,7 @@ export async function pingUrl(url: string, timeoutMs = 4000): Promise<PingResult
     const latency = Date.now() - start;
     return isUp(answer.status) ? { status: 'online', statusText: 'OK', latency } : { status: 'offline', statusText: `Error ${answer.status}`, latency };
   } catch (error) {
+    if (goesInCircles(error)) return { status: 'online', statusText: 'OK', latency: Date.now() - start };
     if (!isCertificateError(error)) return { status: 'offline', statusText: failureText(error), latency: 0 };
   }
   // The certificate was refused: on the address itself (https://…), or on the
@@ -74,6 +78,7 @@ export async function pingUrl(url: string, timeoutMs = 4000): Promise<PingResult
       ? { status: 'online', statusText: 'OK', latency, selfSigned: true }
       : { status: 'offline', statusText: `Error ${answer.status}`, latency };
   } catch (error) {
+    if (goesInCircles(error)) return { status: 'online', statusText: 'OK', latency: Date.now() - retry, selfSigned: true };
     return { status: 'offline', statusText: failureText(error), latency: 0 };
   }
 }

@@ -43,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- A service behind a bot check that redirects to itself (some public sites) was shown as not answering.
 - Container updates: **Update all** no longer updates the rebuilt images the widget was set to leave out.
 - The mesh widget keeps its settings button when its network does not answer, and no longer links to Tailscale's console for Headscale.
 - Safari: the buttons of the header could flicker without end after being moved, until the page was reloaded.
