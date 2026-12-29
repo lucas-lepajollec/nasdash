@@ -51,7 +51,8 @@ body:is([data-outlines="off"], [data-soft-edges="on"]) .nd-tabs--surface { borde
 body[data-soft-edges="on"] .nd-tabs--surface { box-shadow: 0 0 calc(var(--nd-soft-edge) * 0.5) calc(var(--nd-soft-edge) * 0.2) var(--ndc-surface); }
 
 /* ---------- Segmented ---------- */
-.nd-segmented { display: inline-flex; flex-shrink: 0; gap: 2px; box-sizing: border-box; max-width: 100%; padding: 2px; border-radius: 8px; background: var(--nd-fill); }
+/* On as many lines as it takes: its words are longer in some languages, and hidden choices are no choices. */
+.nd-segmented { display: inline-flex; flex-wrap: wrap; min-width: 0; gap: 2px; box-sizing: border-box; max-width: 100%; padding: 2px; border-radius: 8px; background: var(--nd-fill); }
 .nd-segmented > button { height: 28px; padding: 0 12px; border-radius: 6px; font: var(--nd-type-note); white-space: nowrap; transition: color 0.15s ease, background 0.15s ease; }
 .nd-segmented > button[aria-checked="true"], .nd-segmented > button[aria-checked="true"]:hover:not(:disabled) { background: var(--nd-chosen); color: var(--nd-on-chosen); }
 .nd-segmented--s { overflow-x: auto; scrollbar-width: none; border-radius: 6px; }

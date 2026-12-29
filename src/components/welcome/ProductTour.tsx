@@ -19,15 +19,16 @@ interface TourStep {
   id: string;
   place?: TourPlace;
   /** `[data-tour="…"]` lit on the dashboard itself; the menu instead when it is in there (phones). */
-  light?: string;
+  light?: string | readonly string[];
 }
 
 /** Add a step for what is worth showing to a newcomer: its two texts, `tour.<id>.title` and `.text`, and where it is. */
 export const TOUR_STEPS: readonly TourStep[] = [
   { id: 'welcome' },
   { id: 'pages', light: 'pages' },
-  { id: 'edit', place: { edit: true }, light: 'edit-bar' },
+  { id: 'edit', place: { edit: true }, light: ['edit', 'edit-bar'] },
   { id: 'library', place: { edit: true, library: 'all' } },
+  { id: 'settings', light: 'settings' },
   { id: 'integrations', place: { settings: 'integrations' } },
   { id: 'servers', place: { edit: true, library: 'docker' } },
   { id: 'media', place: { edit: true, library: 'media' } },
@@ -50,7 +51,7 @@ const onScreen = (name: string) => Array.from(document.querySelectorAll<HTMLElem
 export function ProductTour({ onGo, onClose }: { onGo: (place: TourPlace) => void; onClose: () => void }) {
   const { t } = useI18n();
   const [index, setIndex] = useState(0);
-  const [spot, setSpot] = useState<DOMRect | null>(null);
+  const [spots, setSpots] = useState<readonly DOMRect[]>([]);
   const card = useRef<HTMLDivElement>(null);
   const step = TOUR_STEPS[index], last = index === TOUR_STEPS.length - 1;
 
@@ -71,11 +72,12 @@ export function ProductTour({ onGo, onClose }: { onGo: (place: TourPlace) => voi
 
   // What is lit may be drawn a moment later, or move with the window: followed while its step lasts.
   useLayoutEffect(() => {
-    if (!step.light) { setSpot(null); return; }
+    if (!step.light) { setSpots([]); return; }
+    const wanted = [step.light].flat();
     let frame = 0, before = '';
     const follow = () => {
-      const box = (onScreen(step.light!) ?? onScreen('menu'))?.getBoundingClientRect(), now = box ? [box.top, box.left, box.width, box.height].join() : '';
-      if (now !== before) { before = now; setSpot(box ?? null); }
+      const boxes = [...new Set(wanted.flatMap(name => onScreen(name) ?? onScreen('menu') ?? []))].map(element => element.getBoundingClientRect()), now = boxes.map(box => [box.top, box.left, box.width, box.height].join()).join(';');
+      if (now !== before) { before = now; setSpots(boxes); }
       frame = window.requestAnimationFrame(follow);
     };
     follow();
@@ -109,14 +111,14 @@ export function ProductTour({ onGo, onClose }: { onGo: (place: TourPlace) => voi
   }, [move, onClose]);
 
   // Over what is lit at the bottom of the screen (the edit bar, the page dots).
-  const raised = !!spot && spot.top > window.innerHeight / 2;
+  const low = spots.find(spot => spot.top > window.innerHeight / 2);
   const pad = (value: number) => value - SPOT_PADDING;
   return createPortal(
     <div className="nd-tour" role="presentation">
       {/* The page waits while it is shown: a click would leave the tour behind. */}
-      <div className={`nd-tour-blocker ${step.place && !spot ? '' : 'is-dim'}`} />
-      {spot && <div className="nd-tour-spot" aria-hidden="true" style={{ top: pad(spot.top), left: pad(spot.left), width: spot.width + SPOT_PADDING * 2, height: spot.height + SPOT_PADDING * 2 }} />}
-      <div ref={card} className={`nd-tour-card ${raised ? 'is-raised' : ''}`} role="dialog" aria-modal="true" aria-labelledby="nd-tour-title" aria-describedby="nd-tour-text" style={raised ? { bottom: window.innerHeight - spot.top + 20 } : undefined}>
+      <div className={`nd-tour-blocker ${step.place && !spots.length ? '' : 'is-dim'}`} />
+      {spots.map((spot, at) => <div key={at} className="nd-tour-spot" aria-hidden="true" style={{ top: pad(spot.top), left: pad(spot.left), width: spot.width + SPOT_PADDING * 2, height: spot.height + SPOT_PADDING * 2 }} />)}
+      <div ref={card} className={`nd-tour-card ${low ? 'is-raised' : ''}`} role="dialog" aria-modal="true" aria-labelledby="nd-tour-title" aria-describedby="nd-tour-text" style={low ? { bottom: window.innerHeight - low.top + 20 } : undefined}>
         <div className="nd-tour-words" aria-live="polite">
           <h2 id="nd-tour-title">{t(`tour.${step.id}.title`)}</h2>
           <p id="nd-tour-text">{t(`tour.${step.id}.text`, { count: WIDGET_CATALOG.filter(entry => !entry.internal).length, done: t('pages.editor.done') })}</p>

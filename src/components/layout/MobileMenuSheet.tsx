@@ -6,6 +6,7 @@ import { Bell, Eye, EyeOff, Info, LogIn, LogOut, Pencil, RotateCcw, Settings } f
 import type { TabDef, TabId } from '@/hooks/useTabs';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { NotificationBadge } from '@/components/notifications/NotificationBell';
 import { openNotifications } from '@/components/notifications/useNotifications';
 import { Emoji } from '../shared/Emoji';
@@ -39,6 +40,7 @@ const CLOSE_DISTANCE = 90;
 /** The phone menu: a glass sheet rising from the bottom, with the pages first and the actions below. */
 export function MobileMenuSheet(props: MobileMenuSheetProps) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const { onClose } = props;
   const dialogRef = useDialogAccessibility(onClose);
   const drag = useRef<{ y: number; dy: number } | null>(null);
@@ -147,7 +149,7 @@ export function MobileMenuSheet(props: MobileMenuSheetProps) {
             <button type="button" className="nd-sheet-action" onClick={props.onLogout}>
               <LogOut size={18} aria-hidden="true" />
               <span>{t('Se déconnecter')}</span>
-              <span className="nd-sheet-action-note">{props.username}</span>
+              <span className="nd-sheet-action-note">{hide(props.username)}</span>
             </button>
           ) : (
             <a className="nd-sheet-action" href="/login">

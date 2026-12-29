@@ -305,7 +305,7 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     tab: "security",
     label: "settings.calme.users",
     words: [
-      "Une installation NasDash complète permet de créer des administrateurs et observateurs, puis de limiter leurs onglets et widgets. La création de comptes, les mots de passe, la suppression et le test d&apos;une session viewer sont désactivés ici afin de ne jamais recueillir de véritables identifiants.",
+      "security.demoUsers",
       "settings.calme.addUser"
     ]
   },
@@ -313,7 +313,7 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     tab: "security",
     label: "Nom d'utilisateur",
     words: [
-      "Ex: lucas"
+      "security.usernameExample"
     ]
   },
   {

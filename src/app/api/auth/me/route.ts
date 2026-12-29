@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromRequest, readUsers, isSecureRequest } from '@/lib/auth';
 import { readConfig } from '@/lib/config';
+import { DEMO_ACCOUNT_COOKIE, demoAccount } from '@/lib/demoAccounts';
 import { isDemoMode } from '@/lib/demoMode';
 
 interface SessionUserView {
@@ -21,15 +22,8 @@ function jsonNoCache(data: unknown, init?: ResponseInit) {
 
 export async function GET(req: NextRequest) {
   if (isDemoMode()) {
-    return jsonNoCache({
-      user: {
-        username: 'demo',
-        role: 'admin',
-        allowedTabs: [],
-        allowedWidgets: [],
-        isAnonymous: false,
-      },
-    });
+    const account = demoAccount(req.cookies.get(DEMO_ACCOUNT_COOKIE)?.value);
+    return jsonNoCache({ user: account && { ...account, isAnonymous: false } });
   }
 
   const token = req.cookies.get('nasdash_session')?.value;

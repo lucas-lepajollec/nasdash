@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import type { DashboardConfig } from './types';
+import { DEMO_USERS, type DemoUser } from './demoAccounts';
 import { isDemoMode } from './demoMode';
 
 export const DEMO_SESSION_COOKIE = 'nasdash_demo_session';
@@ -14,6 +15,7 @@ interface DemoSessionState {
   config?: DashboardConfig;
   customTabs?: unknown;
   pages?: unknown;
+  users?: DemoUser[];
   containerStates: Map<string, string>;
   removedContainers: Set<string>;
   removedImages: Set<string>;
@@ -151,6 +153,17 @@ export function setDemoSessionPages<T>(data: T): boolean {
   return true;
 }
 
+export function demoUsers(): DemoUser[] {
+  return cloneJson(currentSession()?.users ?? DEMO_USERS) as DemoUser[];
+}
+
+export function setDemoUsers(users: DemoUser[]): boolean {
+  const session = currentSession();
+  if (!session) return false;
+  session.users = cloneJson(users);
+  return true;
+}
+
 export function getDemoContainerState(id: string, fallback: string): string {
   return currentSession()?.containerStates.get(normalizeDemoContainerId(id)) || fallback;
 }
@@ -204,6 +217,7 @@ export interface DemoWorkspace {
   config?: DashboardConfig;
   customTabs?: unknown;
   pages?: unknown;
+  users?: DemoUser[];
   containerStates?: [string, string][];
   removedContainers?: string[];
   removedImages?: string[];
@@ -215,7 +229,7 @@ export async function runDemoWorkspace<T>(workspace: DemoWorkspace, handler: () 
   // Portable requests must not join the cookie-session LRU: active requests
   // cannot be evicted by other visitors while their state is being mutated.
   const state: DemoSessionState = {
-    config: workspace.config, customTabs: workspace.customTabs, pages: workspace.pages,
+    config: workspace.config, customTabs: workspace.customTabs, pages: workspace.pages, users: workspace.users,
     containerStates: new Map(workspace.containerStates ?? []),
     removedContainers: new Set(workspace.removedContainers ?? []),
     removedImages: new Set(workspace.removedImages ?? []),
@@ -224,7 +238,7 @@ export async function runDemoWorkspace<T>(workspace: DemoWorkspace, handler: () 
   };
   return workspaceStorage.run(state, async () => {
     const result = await handler();
-    return { result, workspace: { config: state.config, customTabs: state.customTabs, pages: state.pages,
+    return { result, workspace: { config: state.config, customTabs: state.customTabs, pages: state.pages, users: state.users,
       containerStates: [...state.containerStates], removedContainers: [...state.removedContainers], removedImages: [...state.removedImages], removedVolumes: [...state.removedVolumes] } };
   });
 }

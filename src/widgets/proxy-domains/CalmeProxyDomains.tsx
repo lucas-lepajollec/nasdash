@@ -8,6 +8,7 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
@@ -143,6 +144,7 @@ type Entry = { pending: PendingName } | { route: ProxyRoute };
 
 function List({ routes, pending, paging, categories, admin, onRemove }: { routes: ProxyRoute[]; pending: PendingName[]; paging: { perPage: number; autoScroll: boolean }; categories?: Category[]; admin: boolean; onRemove: (id: string) => void }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   // Waiting names, then problems, then the names in order: what needs a look comes first.
   const entries = useMemo<Entry[]>(() => [
     ...pending.map(name => ({ pending: name })),
@@ -157,12 +159,12 @@ function List({ routes, pending, paging, categories, admin, onRemove }: { routes
         <li key={key} className="ndw-upd-row is-pending">
           <Logo src={service?.logo} name={service?.name} />
           <span className="ndw-upd-main">
-            <span className="ndw-upd-name"><span>{name.host}</span></span>
-            <span className="ndw-upd-versions"><span>{[name.target.replace(/^http:\/\//, ''), service?.name].filter(Boolean).join(' · ')}</span></span>
+            <span className="ndw-upd-name"><span>{hide(name.host)}</span></span>
+            <span className="ndw-upd-versions"><span>{[hide(name.target.replace(/^http:\/\//, '')), service?.name].filter(Boolean).join(' · ')}</span></span>
           </span>
           <span className="ndw-upd-side">
             <span className="ndw-pxy-wait"><Clock3 size={12} aria-hidden="true" />{t('widgets.proxy.pending')}</span>
-            <span className="ndw-pxy-slot">{admin && <IconButton label={t('widgets.proxy.remove', { name: name.host })} tone="danger" onClick={() => onRemove(name.id)}><X /></IconButton>}</span>
+            <span className="ndw-pxy-slot">{admin && <IconButton label={t('widgets.proxy.remove', { name: hide(name.host) })} tone="danger" onClick={() => onRemove(name.id)}><X /></IconButton>}</span>
           </span>
         </li>
       );
@@ -172,14 +174,14 @@ function List({ routes, pending, paging, categories, admin, onRemove }: { routes
     const detail = route.state === 'down' ? t('widgets.proxy.state.down')
       : route.kind === 'files' ? t('widgets.proxy.kind.files')
         : route.kind === 'redirect' ? t('widgets.proxy.kind.redirect')
-          : [route.targets.map(target => target.replace(/^http:\/\//, '')).join(', '), service?.name].filter(Boolean).join(' · ');
+          : [hide(route.targets.map(target => target.replace(/^http:\/\//, '')).join(', ')), service?.name].filter(Boolean).join(' · ');
     return (
       <li key={key} className={`ndw-upd-row ${route.disabled ? 'is-done' : ''}`}>
         <Logo src={service?.logo} name={service?.name} />
         <span className="ndw-upd-main">
           <span className="ndw-upd-name">
-            {route.host.startsWith('*.') ? <span>{route.host}</span>
-              : <a className="ndw-pxy-link" href={`https://${route.host}`} target="_blank" rel="noreferrer noopener" title={route.host}>{route.host}</a>}
+            {route.host.startsWith('*.') ? <span>{hide(route.host)}</span>
+              : <a className="ndw-pxy-link" href={`https://${route.host}`} target="_blank" rel="noreferrer noopener" title={hide(route.host)}>{hide(route.host)}</a>}
           </span>
           <span className="ndw-upd-versions"><span>{route.disabled ? t('widgets.proxy.disabled') : detail}</span></span>
         </span>
@@ -211,19 +213,20 @@ export function byMachine(routes: readonly ProxyRoute[], devices: readonly Devic
 
 function Machines({ routes, pending, devices }: { routes: ProxyRoute[]; pending: PendingName[]; devices?: Device[] }) {
   const { t } = useI18n();
+  const { hide, hideIn } = useHidden();
   const groups = byMachine(routes, devices);
   return (
     <div className="ndw-pxy-machines">
       {groups.map(group => (
         <section key={group.key} className="ndw-pxy-machine">
           <span className="ndw-kit-row-head">
-            <span className="ndw-kit-row-name">{group.name || t('widgets.proxy.noTarget')}{group.address && <span className="ndw-pxy-address">{group.address}</span>}</span>
+            <span className="ndw-kit-row-name">{group.name ? hideIn(group.name) : t('widgets.proxy.noTarget')}{group.address && <span className="ndw-pxy-address">{hide(group.address)}</span>}</span>
             <span className="ndw-kit-row-value">{group.routes.length}</span>
           </span>
           <span className="ndw-pxy-chips">
             {group.routes.map(route => (
-              <a key={route.host} className={`ndw-pxy-chip is-${route.state}`} href={route.host.startsWith('*.') ? undefined : `https://${route.host}`} target="_blank" rel="noreferrer noopener" title={route.host}>
-                <StateDot route={route} />{route.host.split('.')[0]}
+              <a key={route.host} className={`ndw-pxy-chip is-${route.state}`} href={route.host.startsWith('*.') ? undefined : `https://${route.host}`} target="_blank" rel="noreferrer noopener" title={hide(route.host)}>
+                <StateDot route={route} />{hide(route.host.split('.')[0])}
               </a>
             ))}
           </span>
@@ -232,7 +235,7 @@ function Machines({ routes, pending, devices }: { routes: ProxyRoute[]; pending:
       {pending.length > 0 && (
         <section className="ndw-pxy-machine">
           <span className="ndw-kit-row-head"><span className="ndw-kit-row-name">{t('widgets.proxy.pendingTitle')}</span><span className="ndw-kit-row-value">{pending.length}</span></span>
-          <span className="ndw-pxy-chips">{pending.map(name => <span key={name.id} className="ndw-pxy-chip is-pending"><Clock3 size={11} aria-hidden="true" />{name.host.split('.')[0]}</span>)}</span>
+          <span className="ndw-pxy-chips">{pending.map(name => <span key={name.id} className="ndw-pxy-chip is-pending"><Clock3 size={11} aria-hidden="true" />{hide(name.host.split('.')[0])}</span>)}</span>
         </section>
       )}
     </div>
@@ -241,12 +244,13 @@ function Machines({ routes, pending, devices }: { routes: ProxyRoute[]; pending:
 
 function Compact({ routes, pending }: { routes: ProxyRoute[]; pending: PendingName[] }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const down = routes.filter(route => route.state === 'down');
   const up = routes.filter(route => route.state === 'up').length;
   return (
     <ul className="ndw-pxy-compact">
       <li><span className="ndw-pxy-dot is-up" aria-hidden="true" />{t('widgets.proxy.upCount', { count: up })}</li>
-      {down.slice(0, 3).map(route => <li key={route.host}><span className="ndw-pxy-dot is-down" aria-hidden="true" />{t('widgets.proxy.isDown', { name: route.host.split('.')[0] })}</li>)}
+      {down.slice(0, 3).map(route => <li key={route.host}><span className="ndw-pxy-dot is-down" aria-hidden="true" />{t('widgets.proxy.isDown', { name: hide(route.host.split('.')[0]) })}</li>)}
       {down.length > 3 && <li className="ndw-pxy-more">{t('widgets.proxy.downMore', { count: down.length - 3 })}</li>}
       {pending.length > 0 && <li className="ndw-pxy-wait"><Clock3 size={12} aria-hidden="true" />{t('widgets.proxy.pendingCount', { count: pending.length })}</li>}
     </ul>

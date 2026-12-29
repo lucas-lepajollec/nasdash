@@ -9,6 +9,7 @@ import { Menu } from '@/components/ui/Menu';
 import { useAuth } from '@/providers/AuthProvider';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { SetupGuide } from '@/components/integrations/SetupGuide';
@@ -360,14 +361,15 @@ function DnsTops({ data, count, columns }: { data: DnsSummary; count: number; co
 }
 
 function TopRows({ entries, format, tone, empty }: { entries: DnsTopEntry[]; format: (value: number) => string; tone: 'blocked' | 'neutral'; empty: string }) {
+  const { hide } = useHidden();
   const max = Math.max(1, ...entries.map(entry => entry.count));
   if (!entries.length) return <p className="ndw-note">{empty}</p>;
   return (
     <ol className={`ndw-dns-rows is-${tone}`}>
       {entries.map(entry => (
-        <li key={entry.name} title={[entry.name, format(entry.count)].join(' · ')}>
+        <li key={entry.name} title={[hide(entry.name), format(entry.count)].join(' · ')}>
           <span className="ndw-dns-row-text">
-            <span className="ndw-dns-name">{entry.name}</span>
+            <span className="ndw-dns-name">{hide(entry.name)}</span>
             <span className="ndw-dns-count">{format(entry.count)}</span>
           </span>
           <span className="ndw-dns-meter" aria-hidden="true"><span style={{ width: `${(entry.count / max) * 100}%` }} /></span>

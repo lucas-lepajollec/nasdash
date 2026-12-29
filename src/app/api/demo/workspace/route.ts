@@ -6,6 +6,7 @@ import { readJsonObject, readEnum, readString, isJsonObject, RequestValidationEr
 import * as config from '@/app/api/config/route';
 import * as pages from '@/app/api/pages/route';
 import * as calendar from '@/app/api/config/calendar/route';
+import * as users from '@/app/api/auth/users/route';
 import * as topology from '@/app/api/config/topology/route';
 import * as containers from '@/app/api/docker/[hostId]/containers/route';
 import * as container from '@/app/api/docker/[hostId]/containers/[id]/route';
@@ -32,6 +33,7 @@ export async function POST(request: NextRequest) {
     let params: Record<string, string> = {};
     if (url.pathname === '/api/config') routes = config;
     else if (url.pathname === '/api/pages') routes = pages;
+    else if (url.pathname === '/api/auth/users') routes = users;
     else if (url.pathname === '/api/config/calendar') routes = calendar;
     else if (url.pathname === '/api/config/topology') routes = topology;
     else if (/^\/api\/devices\/[^/]+(?:\/history)?$/.test(url.pathname)) {
@@ -51,6 +53,7 @@ export async function POST(request: NextRequest) {
     for (const values of [workspace.containerStates, workspace.removedContainers, workspace.removedImages, workspace.removedVolumes]) {
       if (values !== undefined && (!Array.isArray(values) || values.length > 2000)) throw new RequestValidationError('Invalid demo state');
     }
+    if (workspace.users !== undefined && (!Array.isArray(workspace.users) || workspace.users.length > 50)) throw new RequestValidationError('Invalid demo accounts');
     if (workspace.config && (!isJsonObject(workspace.config) || !isJsonObject(workspace.config.settings))) throw new RequestValidationError('Invalid demo config');
     const innerRequest = new NextRequest(url, { method, headers: { 'Content-Type': 'application/json' }, ...(method !== 'GET' && payload.body !== undefined ? { body: JSON.stringify(payload.body) } : {}) });
     const answer = await runDemoWorkspace(workspace, async () => {

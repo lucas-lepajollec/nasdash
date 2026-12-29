@@ -7,6 +7,7 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { BookmarkItem } from '@/lib/widgetData/contracts';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { Emoji } from '@/components/shared/Emoji';
@@ -107,9 +108,10 @@ function dragged(item: BookmarkItem, axis: 'vertical' | 'horizontal', render: (d
 }
 
 const BookmarkLink = React.memo(function BookmarkLink({ item, widget, newTab, descriptions, path, compact, drag: { attach, handle, dropClass, enabled: dragging } = NO_DRAG }: LinkOptions & { item: BookmarkItem; path?: string; compact?: boolean; drag?: BookmarkDragProps }) {
+  const { hide } = useHidden();
   const detail = descriptions && item.description ? item.description : path;
   return (
-    <a ref={attach} {...handle} onClick={dragging ? event => event.preventDefault() : undefined} className={`ndw-bookmark ${compact ? 'is-icon' : ''} ${dropClass}`} href={item.url} {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : { rel: 'noreferrer' })} title={[item.title, item.description, hostOf(item.url)].filter(Boolean).join('\n')}>
+    <a ref={attach} {...handle} onClick={dragging ? event => event.preventDefault() : undefined} className={`ndw-bookmark ${compact ? 'is-icon' : ''} ${dropClass}`} href={item.url} {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : { rel: 'noreferrer' })} title={[item.title, item.description, hide(hostOf(item.url))].filter(Boolean).join('\n')}>
       <BookmarkIcon item={item} widget={widget} size={compact ? 26 : 18} />
       {!compact && (
         <span className="ndw-bookmark-text">

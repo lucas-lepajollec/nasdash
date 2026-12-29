@@ -10,6 +10,7 @@ import { useRelativeTime } from '@/components/widgets/content/relativeTime';
 import { useConfig } from '@/hooks/useConfig';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { eventDetail, eventTitle, lasted, type NotificationEvent } from '@/lib/notifications/rules';
 import { useNotifications } from './useNotifications';
 
@@ -76,9 +77,10 @@ export const eventTone = (event: NotificationEvent) => (event.endedAt ? 'off' as
 
 function EventLine({ event, now, fresh, onMute }: { event: NotificationEvent; now: number; fresh: boolean; onMute: () => void }) {
   const { t, locale } = useI18n();
+  const { hideIn } = useHidden();
   const ago = useRelativeTime();
   const detail = [
-    eventDetail(event, t),
+    hideIn(eventDetail(event, t)),
     event.endedAt ? t('notifications.lasted', { time: lasted(event, now, locale) }) : '',
     event.again ? t('notifications.again', { count: event.again }) : '',
   ].filter(Boolean).join(' · ');

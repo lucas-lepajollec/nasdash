@@ -5,6 +5,7 @@ import { List, Map as MapIcon, Maximize2, Minus, Plus } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import type { NetworkConnection, NetworkGroup, NetworkNode, NetworkTopology } from '@/lib/types';
 import { useI18n } from '@/i18n/I18nProvider';
+import { HIDDEN } from '@/hooks/useHidden';
 import { Emoji } from '../../shared/Emoji';
 import { onWidth } from '@/lib/keepSize';
 import {
@@ -269,7 +270,7 @@ export function TopologyCanvas({ topology, serviceUrls, editMode, searchQuery = 
                     onMouseLeave={() => setHovered(null)}
                     onClick={() => { if (editMode) onEditNode(node); else if (href) window.open(href, '_blank', 'noopener,noreferrer'); }}
                     onKeyDown={event => { if ((editMode || href) && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); if (editMode) onEditNode(node); else if (href) window.open(href, '_blank', 'noopener,noreferrer'); } }}
-                    title={[node.name, address, node.ports && node.ports.length > 1 ? node.ports.join(', ') : ''].filter(Boolean).join(' · ')}
+                    title={[node.name, address, showSensitive && node.ports && node.ports.length > 1 ? node.ports.join(', ') : ''].filter(Boolean).join(' · ')}
                   >
                     <span className="ndc-map-node-icon"><Emoji emoji={node.icon} /></span>
                     <span className="ndc-map-node-text">
@@ -299,7 +300,7 @@ export function TopologyCanvas({ topology, serviceUrls, editMode, searchQuery = 
 
 /**
  * What a node card shows and opens: the linked service's local address, or
- * the node's IP with its first port. The host is masked in privacy mode.
+ * the node's IP with its first port. Nothing of it is said while the information is hidden.
  */
 function nodeAddress(node: NetworkNode, serviceUrls: Map<string, string> | undefined, showSensitive: boolean): { href?: string; address: string } {
   const linked = node.linkedServiceId ? serviceUrls?.get(node.linkedServiceId) : undefined;
@@ -316,8 +317,8 @@ function nodeAddress(node: NetworkNode, serviceUrls: Map<string, string> | undef
   }
   if (!href && host && port) href = ['http://', host, ':', port].join('');
   if (!host) return { href, address: '' };
-  const shown = showSensitive ? host : '•••';
-  return { href, address: port ? [shown, port].join(':') : shown };
+  if (!showSensitive) return { href, address: HIDDEN };
+  return { href, address: port ? [host, port].join(':') : host };
 }
 
 /**

@@ -3,24 +3,26 @@
 import React, { useEffect, useState } from 'react';
 import { readRequestedLanguage, useI18n } from '@/i18n/I18nProvider';
 import { UI_LANGUAGES } from '@/i18n/messages';
-import { applyThemeClass, applyThemeRules, isLightTheme, knownTheme, themeRule, wallpaperTheme, type CustomTheme } from '@/lib/customThemes';
-import { resolveWallpaper } from '@/lib/wallpapers';
+import { applyDashboardLook, type DashboardLook } from '@/lib/dashboardLook';
+import { demoSettings } from '@/lib/demoTransport';
 
-/** How the dashboard's surfaces look (Appearance), so the screens before it look the same. */
-export interface SetupGlass { opacity: number; blur: number; dim: number }
-/** `wallpaper`: the dashboard's own, or null when it has none (the theme's background shows). */
-export interface SetupStatus { pending: boolean; wallpaper: string | null; mobileWallpaper?: string; theme?: string; customTheme?: CustomTheme; mode: 'light' | 'dark'; language: string | null; glass?: SetupGlass; font?: 'sans' | 'mono' }
-export const DEFAULT_GLASS: SetupGlass = { opacity: 0.6, blur: 24, dim: 0.15 };
+/** `look`: what Appearance decides, as the dashboard wears it. `demo`: the public showcase. */
+export interface SetupStatus { pending: boolean; demo?: boolean; language: string | null; look: Partial<DashboardLook> }
 
-/** Whether this installation is new, and its sign-in wallpaper (`/api/setup`, readable before signing in). */
+/** Whether this installation is new, and how it is dressed (`/api/setup`, readable before signing in). */
 export function useSetupStatus(): SetupStatus | null {
   const [status, setStatus] = useState<SetupStatus | null>(null);
   useEffect(() => {
     let cancelled = false;
     fetch('/api/setup', { cache: 'no-store' })
       .then(response => response.ok ? response.json() as Promise<SetupStatus> : Promise.reject(new Error(String(response.status))))
-      .then(value => { if (!cancelled) setStatus(value); })
-      .catch(() => { if (!cancelled) setStatus({ pending: false, wallpaper: null, mode: 'dark', language: null, glass: DEFAULT_GLASS }); });
+      .then(value => {
+        if (cancelled) return;
+        // The demo lives in this tab: what the visitor changed is worn here too, and the first start can be played again.
+        const own = value.demo ? demoSettings() : undefined;
+        setStatus(value.demo ? { ...value, look: own ?? value.look, language: own?.uiLanguage ?? value.language, pending: window.location.pathname === '/setup' || new URLSearchParams(window.location.search).has('setup') } : value);
+      })
+      .catch(() => { if (!cancelled) setStatus({ pending: false, language: null, look: {} }); });
     return () => { cancelled = true; };
   }, []);
   return status;
@@ -68,11 +70,9 @@ function Clock() {
  * The dashboard's wallpaper under its own veil, and over it one of NasDash's windows, drawn as every other: what
  * comes before the dashboard is already the dashboard. Signing in also shows the time, as the clock widget does.
  */
-export function WelcomeShell({ wallpaper, mobileWallpaper, theme: savedTheme, customTheme, mode, glass = DEFAULT_GLASS, font, clock, children }: {
-  wallpaper: string | null; mobileWallpaper?: string; theme?: string; customTheme?: CustomTheme; mode: 'light' | 'dark'; glass?: SetupGlass; font?: 'sans' | 'mono'; clock?: boolean; children: React.ReactNode;
-}) {
+export function WelcomeShell({ look, clock, children }: { look: Partial<DashboardLook>; clock?: boolean; children: React.ReactNode }) {
   const [phone, setPhone] = useState(false);
-  const theme = savedTheme && knownTheme(savedTheme, customTheme && [customTheme]);
+  const [image, setImage] = useState('');
   useEffect(() => {
     const query = window.matchMedia('(max-width: 768px)');
     const update = () => setPhone(query.matches);
@@ -80,28 +80,10 @@ export function WelcomeShell({ wallpaper, mobileWallpaper, theme: savedTheme, cu
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   }, []);
-  const image = resolveWallpaper((phone && mobileWallpaper) || wallpaper, wallpaperTheme(theme, customTheme && [customTheme]), phone, mode === 'light') || null;
-  // Before signing in the dashboard's settings are not readable: its theme, light or dark and wallpaper come from
-  // /api/setup. They are also kept for the loading screen that follows signing in.
-  useEffect(() => {
-    const body = document.body;
-    const own = customTheme && customTheme.id === theme ? customTheme : undefined;
-    if (own) applyThemeRules([own]);
-    const light = isLightTheme(theme, mode, own && [own]);
-    if (theme) applyThemeClass(theme, light);
-    else body.classList.toggle('light', light);
-    if (font === 'sans') body.setAttribute('data-font', 'sans');
-    else if (font) body.removeAttribute('data-font');
-    try {
-      if (font) localStorage.setItem('nd-font', font);
-      if (theme) localStorage.setItem('nd-theme-preset', theme);
-      if (own) localStorage.setItem('nd-theme-css', themeRule(own)); else if (theme) localStorage.removeItem('nd-theme-css');
-      if (image) localStorage.setItem('nd-bg-preset', image); else localStorage.removeItem('nd-bg-preset');
-    } catch { /* Restricted browser storage. */ }
-  }, [theme, customTheme, mode, image, font]);
-  const style = { '--nd-wallpaper-dim': String(glass.dim) } as React.CSSProperties;
+  // Also kept for the loading screen that follows signing in.
+  useEffect(() => { setImage(applyDashboardLook(look, phone)); }, [look, phone]);
   return (
-    <main className={`ndw ${image ? '' : 'is-plain'}`} style={style}>
+    <main className={`ndw ${image ? '' : 'is-plain'}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a full-screen image, already sized */}
       {image && <img className="ndw-wallpaper" src={image} alt="" />}
       {clock && <Clock />}

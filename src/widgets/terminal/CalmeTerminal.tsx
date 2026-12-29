@@ -7,6 +7,7 @@ import type { WidgetSettings } from '@/lib/pages/types';
 import type { TerminalMachine } from '@/lib/terminal/machines';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { Emoji } from '@/components/shared/Emoji';
 import { WidgetSettingsButton } from '@/components/widgets/content/kit';
@@ -54,6 +55,7 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
   onUpdateSettings: (settings: WidgetSettings) => void;
 }) {
   const { t } = useI18n();
+  const { hidden } = useHidden();
   const { config, setDeviceModal } = useConfig();
   const { openMachines } = useOpenSettings();
   const demo = config?.demoMode === true;
@@ -153,7 +155,8 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
             <IconButton label={t('widgets.terminal.reconnect')} size="m" onClick={() => panes.current[current.id]?.reconnect()}><RotateCcw /></IconButton>
           )}
         </div>
-        <div className="ndw-terminal-body">
+        <div className={`ndw-terminal-body ${hidden ? 'is-covered' : ''}`} inert={hidden}>
+          {hidden && <div className="ndw-terminal-cover"><WidgetState title={t('terminal.hidden')} /></div>}
           {opened.map(id => {
             const machine = machines.find(candidate => candidate.id === id);
             if (!machine) return null;

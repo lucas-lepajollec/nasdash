@@ -17,6 +17,7 @@ import { Emoji } from '../../shared/Emoji';
 import { dockerJsonFetcher, getDockerErrorPresentation, readDockerResponse, dockerActionError, DockerRequestError } from '@/lib/dockerErrorContract';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import type { DockerHost } from '@/lib/types';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
@@ -192,6 +193,7 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
   host?: DockerHost;
 }) {
   const { t } = useI18n();
+  const { hidden } = useHidden();
   const { config } = useConfig();
   const demoMode = config?.demoMode === true;
   const direct = editing?.type === 'tcp' || (editing && !editing.type) ? splitHostUrl(editing.url) : null;
@@ -373,7 +375,7 @@ export function DockerHostFormModal({ onClose, onSave, initialConnection = 'tcp'
           <>
             <div className="ndc-field-grid" style={{ gridTemplateColumns: '1fr 110px' }}>
               <CalmeField label={t("Adresse / Hôte Docker")} info={demoMode ? undefined : connectionHint}>
-                <input id="docker-host" aria-label={t('Adresse / Hôte Docker')} className="nd-input" value={host} onChange={e => setHost(e.target.value)} placeholder={demoMode ? 'docker-demo.invalid' : t("docker-proxy ou 192.168.0.200")} />
+                <input id="docker-host" type={hidden ? 'password' : 'text'} aria-label={t('Adresse / Hôte Docker')} className="nd-input" value={host} onChange={e => setHost(e.target.value)} placeholder={demoMode ? 'docker-demo.invalid' : t("docker-proxy ou 192.168.0.200")} />
               </CalmeField>
               <CalmeField label={t("Port API Docker")}>
                 <input id="docker-port" aria-label={t('Port API Docker')} className="nd-input" value={port} onChange={e => setPort(e.target.value)} placeholder="2375" />

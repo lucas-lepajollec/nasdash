@@ -8,6 +8,7 @@ import { CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { copyText } from '@/lib/clipboard';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { DEMO_FINGERPRINT, DEMO_PUBLIC_KEY } from './demoShell';
 import { Switch } from '@/components/ui/Checks';
 
@@ -89,6 +90,7 @@ export function MachineSshFields({ draft, onChange, demoMode, hint, keyNote, sco
   command?: (publicKey: string) => string;
 }) {
   const { t } = useI18n();
+  const { hidden } = useHidden();
   const [publicKey, setPublicKey] = useState(demoMode ? DEMO_PUBLIC_KEY : '');
   const [keyError, setKeyError] = useState('');
   const [copied, setCopied] = useState(false);
@@ -151,7 +153,7 @@ export function MachineSshFields({ draft, onChange, demoMode, hint, keyNote, sco
         <>
           <div className="ndc-field-inline ndc-ssh-target">
             <CalmeField label={t('terminal.machine.address')} htmlFor="device-ssh-address">
-              <input id="device-ssh-address" type="text" className="nd-input" value={draft.address} onChange={event => change({ address: event.target.value })} placeholder={demoMode ? '192.0.2.60' : '192.168.1.20'} autoComplete="off" spellCheck={false} required />
+              <input id="device-ssh-address" type={hidden ? 'password' : 'text'} className="nd-input" value={draft.address} onChange={event => change({ address: event.target.value })} placeholder={demoMode ? '192.0.2.60' : '192.168.1.20'} autoComplete="off" spellCheck={false} required />
             </CalmeField>
             <CalmeField label={t('terminal.machine.port')} htmlFor="device-ssh-port">
               <input id="device-ssh-port" type="number" min={1} max={65535} className="nd-input ndc-ssh-port" value={draft.port} onChange={event => change({ port: event.target.value })} />

@@ -2,7 +2,7 @@
 
 import { takeBoot } from '@/lib/bootFetch';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { useI18n } from '@/i18n/I18nProvider';
+import { inSameLanguage, useI18n } from '@/i18n/I18nProvider';
 import { demoFetch } from '@/lib/demoTransport';
 
 export interface AuthContextType {
@@ -51,12 +51,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
-      setUser(null);
     } catch (e) {
       console.error("Logout failed:", e);
     } finally {
       // A full reload intentionally clears every in-memory auth and SSE state.
-      window.location.assign(destination);
+      window.location.assign(inSameLanguage(destination));
     }
   };
 

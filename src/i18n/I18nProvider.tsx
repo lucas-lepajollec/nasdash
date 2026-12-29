@@ -24,6 +24,12 @@ export function readRequestedLanguage() {
   return isUiLanguage(requested) ? requested : null;
 }
 
+/** The same address in the language asked for in this one (`?lang=`, the public demo's links): signing in and out keeps it. */
+export function inSameLanguage(path: string): string {
+  const requested = readRequestedLanguage();
+  return requested ? `${path}${path.includes('?') ? '&' : '?'}lang=${requested}` : path;
+}
+
 function readClientLanguage(): UiLanguage {
   return readRequestedLanguage() ?? currentLanguage;
 }

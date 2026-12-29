@@ -5,7 +5,7 @@ import { Check, Globe, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { usePages } from '@/providers/PagesProvider';
-import { useI18n } from '@/i18n/I18nProvider';
+import { inSameLanguage, useI18n } from '@/i18n/I18nProvider';
 import { UI_LANGUAGES, type UiLanguage } from '@/i18n/messages';
 import { demoFetch } from '@/lib/demoTransport';
 import { BUNDLED_WALLPAPERS, isBundledWallpaper, resolveWallpaper } from '@/lib/wallpapers';
@@ -17,7 +17,7 @@ import CustomSelect from '@/components/shared/CustomSelect';
 import { IntegrationsTab } from '@/components/modals/settings/tabs/IntegrationsTab';
 import { CalmeHeading, CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeField } from '@/components/shared/CalmeDialog';
-import { DEFAULT_GLASS, WelcomeShell, WelcomeTitle } from './WelcomeShell';
+import { WelcomeShell, WelcomeTitle } from './WelcomeShell';
 import { Choices, OptionCard, Segmented, moveChoice } from '@/components/ui/Choices';
 import { WallpaperPreview } from '@/components/modals/ThemePreview';
 import { WidgetIcon } from '@/components/shared/WidgetIcon';
@@ -55,7 +55,7 @@ function StepHead({ index, step }: { index: number; step: Step }) {
   );
 }
 
-export function FirstRunGuide({ wallpaper: initialWallpaper }: { wallpaper: string }) {
+export function FirstRunGuide({ wallpaper: initialWallpaper, demo = false }: { wallpaper: string; /** Played in the public demo: no password is asked for real, nor sent. */ demo?: boolean }) {
   const { t, language, setLanguage } = useI18n();
   const { config, updateConfig } = useConfig();
   const [step, setStep] = useState<Step>('account');
@@ -76,7 +76,7 @@ export function FirstRunGuide({ wallpaper: initialWallpaper }: { wallpaper: stri
     try {
       const response = await demoFetch('/api/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'complete' }) });
       if (!response.ok) throw new Error(t('welcome.error.save'));
-      window.location.href = '/?tour';
+      window.location.href = inSameLanguage('/?tour');
     } catch (cause) { setError(cause instanceof Error ? cause.message : t('welcome.error.save')); setBusy(false); }
   };
   const run = async (action: () => Promise<void>) => {
@@ -88,13 +88,9 @@ export function FirstRunGuide({ wallpaper: initialWallpaper }: { wallpaper: stri
   const nav: GuideNav = { busy, onBack: back, onSkip: () => void finish() };
 
   const mode = config?.settings?.mode === 'light' ? 'light' : 'dark';
-  const glass = {
-    opacity: config?.settings?.cardOpacity ?? DEFAULT_GLASS.opacity,
-    blur: config?.settings?.surfaceBlur ?? DEFAULT_GLASS.blur,
-    dim: config?.settings?.wallpaperDim ?? DEFAULT_GLASS.dim,
-  };
+  const look = useMemo(() => ({ ...config?.settings, backgroundImage: wallpaper }), [config?.settings, wallpaper]);
   return (
-    <WelcomeShell wallpaper={wallpaper} mode={mode} glass={glass} font={config ? (config.settings?.interfaceFont === 'sans' ? 'sans' : 'mono') : undefined}>
+    <WelcomeShell look={look}>
       <div className="ndw-guide">
         <nav className="ndw-guide-nav" aria-label={t('welcome.guide.steps')}>
           <div className="ndw-guide-name"><WelcomeTitle>NasDash</WelcomeTitle></div>
@@ -108,7 +104,7 @@ export function FirstRunGuide({ wallpaper: initialWallpaper }: { wallpaper: stri
           </ol>
         </nav>
         <section className="ndw-guide-body">
-          {step === 'account' && <AccountStep index={index} busy={busy} error={error} run={run} onDone={next} />}
+          {step === 'account' && <AccountStep demo={demo} index={index} busy={busy} error={error} run={run} onDone={next} />}
           {step === 'appearance' && (
             <AppearanceStep index={index} error={error} nav={nav} onNext={next} wallpaper={wallpaper} language={language} mode={mode}
               onLanguage={value => { setLanguage(value); void run(async () => { await updateConfig({ uiLanguage: value }); }); }}
@@ -140,13 +136,14 @@ function StepFrame({ index, step, error, children, footer }: { index: number; st
   );
 }
 
-function AccountStep({ index, busy, error, run, onDone }: { index: number; busy: boolean; error: string | null; run: (action: () => Promise<void>) => Promise<void>; onDone: () => void }) {
+function AccountStep({ demo, index, busy, error, run, onDone }: { demo: boolean; index: number; busy: boolean; error: string | null; run: (action: () => Promise<void>) => Promise<void>; onDone: () => void }) {
   const { t } = useI18n();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (demo) { onDone(); return; }
     if (password.length < 12) return setProblem(t('welcome.account.tooShort'));
     if (password !== confirm) return setProblem(t('welcome.account.mismatch'));
     setProblem(null);
@@ -163,7 +160,7 @@ function AccountStep({ index, busy, error, run, onDone }: { index: number; busy:
     <StepFrame index={index} step="account" error={error ?? problem} footer={<GuideFooter primary={<Primary busy={busy} submit form="setup-account">{t('welcome.continue')}</Primary>} />}>
       <form id="setup-account" className="ndw-guide-fields" onSubmit={submit} noValidate>
         <CalmeField label={t('welcome.signIn.username')} htmlFor="setup-user">
-          <input id="setup-user" className="nd-input" value="admin" readOnly autoComplete="username" />
+          <input id="setup-user" className="nd-input" value={demo ? 'demo' : 'admin'} readOnly autoComplete="username" />
         </CalmeField>
         <CalmeField label={t('welcome.account.password')} htmlFor="setup-password">
           <input id="setup-password" type="password" className="nd-input" value={password} onChange={event => setPassword(event.target.value)} autoComplete="new-password" autoFocus disabled={busy} />
@@ -171,7 +168,7 @@ function AccountStep({ index, busy, error, run, onDone }: { index: number; busy:
         <CalmeField label={t('welcome.account.confirm')} htmlFor="setup-confirm">
           <input id="setup-confirm" type="password" className="nd-input" value={confirm} onChange={event => setConfirm(event.target.value)} autoComplete="new-password" disabled={busy} />
         </CalmeField>
-        <p className="ndw-small">{t('welcome.account.hint')}</p>
+        <p className="ndw-small">{t(demo ? 'welcome.account.demo' : 'welcome.account.hint')}</p>
       </form>
     </StepFrame>
   );

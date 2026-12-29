@@ -16,6 +16,7 @@ bottom; the last column says what fails when a line is forgotten. A new widget o
 | 6 | Show it on a demo page, with fictional data | `demo/fixtures/pages.json` | `demoFixtures.test.ts` |
 | 7 | A permission that opens several widgets has a name: `access.permission.<id>` | `src/i18n/messages.ts` | `permissions.test.ts` |
 | 8 | What it brings to the notifications and the overview: see [What it brings elsewhere](#what-it-brings-elsewhere) | `src/lib/reach.ts` | `reach.test.ts` |
+| 9 | Addresses, places, people and logs go through `useHidden` (the eye of the header), titles and labels included | `src/hooks/useHidden.tsx` | `e2e/15-hidden-information.spec.ts` |
 
 What it looks like is not decided in the widget: take text roles, figures, rows, states, buttons and choices from
 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) (`tokens.test.ts`, `Button.test.tsx` and `Choices.test.tsx` refuse hand-made
@@ -79,6 +80,8 @@ Waiting, telling once, relapses, quiet hours, destinations and the settings page
 
 ## Before you say it is done
 
+- Look at it in the five languages (German is the longest): nothing cut, nothing wider than its box.
+- A window of its own (a panel, a menu, a dialog of a new kind) is added to `src/app/windows.css`, so that Appearance dresses it.
 - Look at it narrow (3 columns), wide (24), on a phone, in a light theme, **under the pointer and in edit mode**.
 - Look at it with nothing connected, while loading, and with its source stopped: the last data stays, greyed.
 - `npm test`, `npm run lint`, `npm run check:i18n`, `npm run build`.

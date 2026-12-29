@@ -12,14 +12,17 @@ beforeEach(() => { state.admin = true; state.demo = false; state.settings = {}; 
 
 describe('setup route', () => {
   it('tells anyone whether the installation is new, and dresses the screen like the dashboard', async () => {
-    state.settings = { setupPending: true, backgroundImage: '/wallpapers/nasdash-mist.jpg', theme: 'nord', mode: 'light', uiLanguage: 'fr', title: 'Private title', cardOpacity: 0.7, surfaceBlur: 12, wallpaperDim: 0.3, interfaceFont: 'sans' };
-    expect(await (await GET()).json()).toEqual({ pending: true, wallpaper: '/wallpapers/nasdash-mist.jpg', theme: 'nord', mode: 'light', language: 'fr', font: 'sans', glass: { opacity: 0.7, blur: 12, dim: 0.3 } });
+    const own = { id: 'custom-abcd', name: 'Mine', colors: { background: '#101010', card: '#181818', text: '#eeeeee', accent: '#ff8800', green: '#00aa55', yellow: '#ccaa00', orange: '#dd7700', red: '#cc3333', blue: '#3377cc', purple: '#8855cc' } };
+    const look = { backgroundImage: '/wallpapers/nasdash-mist.jpg', theme: 'custom-abcd', mode: 'light', accentColor: '#ff8800', accentPresence: 'strong', cardOpacity: 0.7, surfaceBlur: 12, wallpaperDim: 0.3, borderRadius: 20, hideOutlines: true, interfaceFont: 'sans' };
+    state.settings = { ...look, setupPending: true, uiLanguage: 'fr', title: 'Private title', customCss: 'body{}', customThemes: [own, { ...own, id: 'custom-other' }] };
+    // Everything Appearance decides, and nothing else: not the title, nor the themes that are not worn.
+    expect(await (await GET()).json()).toEqual({ pending: true, language: 'fr', look: { ...look, customThemes: [expect.objectContaining({ id: 'custom-abcd' })] } });
     // An uploaded wallpaper goes through its own route, which serves that single image.
     state.settings = { backgroundImage: '/api/logos/holiday.jpg', mobileWallpaper: '/api/logos/phone.png' };
-    expect(await (await GET()).json()).toMatchObject({ pending: false, wallpaper: '/api/setup/wallpaper', mobileWallpaper: '/api/setup/wallpaper?screen=mobile', theme: 'nasdash', mode: 'dark', font: 'mono' });
+    expect(await (await GET()).json()).toMatchObject({ pending: false, look: { backgroundImage: '/api/setup/wallpaper', mobileWallpaper: '/api/setup/wallpaper?screen=mobile' } });
     // No wallpaper on the dashboard: none on the sign-in screen either (the theme's background shows).
     state.settings = { theme: 'rose-pine-dark' };
-    expect(await (await GET()).json()).toMatchObject({ wallpaper: null, theme: 'rose-pine-dark' });
+    expect((await (await GET()).json()).look).toEqual({ theme: 'rose-pine-dark' });
     state.settings = { setupPending: true }; state.demo = true;
     expect((await (await GET()).json()).pending).toBe(false);
   });

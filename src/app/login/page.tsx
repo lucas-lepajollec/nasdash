@@ -3,9 +3,10 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Copy, Check } from 'lucide-react';
-import { useI18n } from '@/i18n/I18nProvider';
+import { inSameLanguage, useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { normalizeSetupCode, WelcomeShell, WelcomeTitle, useSetupStatus, useWelcomeLanguage } from '@/components/welcome/WelcomeShell';
+import { DEMO_PASSWORD, DEMO_SETUP_CODE, DEMO_USERS } from '@/lib/demoAccounts';
 import '../welcome.css';
 import { Button, IconButton } from '@/components/ui/Button';
 
@@ -59,7 +60,8 @@ function LoginForm() {
       try {
         const res = await fetch('/api/auth/me', { cache: 'no-store' });
         const data = await res.json();
-        if (data.user && !data.user.isAnonymous) {
+        // Already signed in, one may still ask to see the demo's first start.
+        if (data.user && !data.user.isAnonymous && !searchParams.has('setup')) {
           router.replace(redirectTo);
         }
       } catch (e) {
@@ -69,7 +71,7 @@ function LoginForm() {
       }
     }
     checkSession();
-  }, [router, redirectTo]);
+  }, [router, redirectTo, searchParams]);
 
   const signIn = async (name: string, secret: string) => fetch('/api/auth/login', {
     method: 'POST',
@@ -80,6 +82,8 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const firstStart = setup?.pending === true;
+    // The demo's first start is played, not checked.
+    if (firstStart && setup.demo) { await signIn(DEMO_USERS[0].username, DEMO_PASSWORD); window.location.href = inSameLanguage('/setup'); return; }
     if ((!firstStart && !username) || !password) {
       setError(t('Veuillez remplir tous les champs.'));
       return;
@@ -106,7 +110,7 @@ function LoginForm() {
       }
 
       // A full reload lets the providers pick the session up.
-      window.location.href = firstStart ? '/setup' : redirectTo;
+      window.location.href = firstStart ? '/setup' : setup?.demo ? inSameLanguage('/') : redirectTo;
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('login.unexpectedError'));
     } finally {
@@ -115,12 +119,11 @@ function LoginForm() {
   };
 
   if (checkingSession || !setup) return <LoginFallback />;
-  const shell = { wallpaper: setup.wallpaper, mobileWallpaper: setup.mobileWallpaper, theme: setup.theme, customTheme: setup.customTheme, mode: setup.mode, glass: setup.glass, font: setup.font };
   const alert = error && <p className="ndw-alert is-error" role="alert">{error}</p>;
 
   if (setup.pending) {
     return (
-      <WelcomeShell {...shell}>
+      <WelcomeShell look={setup.look}>
         <SignInWindow title={t('welcome.code.title')} subtitle={t('welcome.code.lead')} width={460} onSubmit={handleSubmit}
           action={<Button variant="primary" busy={loading} type="submit">{t('welcome.continue')}</Button>}>
           {alert}
@@ -133,18 +136,20 @@ function LoginForm() {
             <CopyCommand command={SETUP_COMMAND} />
             <span className="ndc-callout-text">{t('welcome.code.whereHint')}</span>
           </div>
+          {setup.demo && <p className="ndw-alert">{t('welcome.code.demo', { code: DEMO_SETUP_CODE })}</p>}
         </SignInWindow>
       </WelcomeShell>
     );
   }
 
   return (
-    <WelcomeShell {...shell} clock>
+    <WelcomeShell look={setup.look} clock>
       <SignInWindow title={t('welcome.signIn.title')} width={forgotten ? 460 : 380} onSubmit={handleSubmit}
         start={<Button variant="link" aria-expanded={forgotten} onClick={() => setForgotten(open => !open)}>{t('welcome.signIn.forgotten')}</Button>}
         action={<Button variant="primary" busy={loading} type="submit">{t('Se connecter')}</Button>}>
         {notice && <p className="ndw-alert" role="status">{notice}</p>}
         {alert}
+        {setup.demo && <p className="ndw-alert">{t('welcome.signIn.demo', { password: DEMO_PASSWORD })}</p>}
         <CalmeField label={t('welcome.signIn.username')} htmlFor="login-username">
           <input id="login-username" className="nd-input" value={username} onChange={e => setUsername(e.target.value)}
             autoComplete="username" autoCapitalize="none" spellCheck={false} disabled={loading} autoFocus />

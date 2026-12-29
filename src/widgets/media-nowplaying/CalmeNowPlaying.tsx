@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaItem, MediaNowPlayingResponse, MediaSession, MediaWatched } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
@@ -133,13 +134,14 @@ export default function CalmeNowPlaying({ widgetId, settings, editMode, isVisibl
 /** What plays now, large over its art. */
 function Playing({ session, elapsed }: { session: MediaSession; elapsed: number }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const { name, code } = useNames();
   const { item } = session;
   const position = session.positionMs === undefined ? undefined : Math.min(item.durationMs ?? Infinity, session.positionMs + elapsed);
   const paused = session.state !== 'playing';
   return (
     <Hero href={item.link} backdrop={item.backdrop} poster={<MediaPoster item={item} width={92} eager />}>
-      <span className={`ndw-mx-eyebrow ${paused ? '' : 'is-accent'}`}>{[t(paused ? 'widgets.media.paused' : 'widgets.media.playing'), session.user].filter(Boolean).join(' · ')}</span>
+      <span className={`ndw-mx-eyebrow ${paused ? '' : 'is-accent'}`}>{[t(paused ? 'widgets.media.paused' : 'widgets.media.playing'), hide(session.user)].filter(Boolean).join(' · ')}</span>
       <span className="ndw-mx-display">{name(item)}</span>
       <span className="ndw-mx-meta">{[code(item), item.kind === 'episode' ? `« ${item.title} »` : ''].filter(Boolean).join(' · ')}</span>
       {item.durationMs !== undefined && position !== undefined && (
@@ -156,6 +158,7 @@ function Playing({ session, elapsed }: { session: MediaSession; elapsed: number 
 /** A second or third session, one line. */
 function OtherSession({ session, elapsed }: { session: MediaSession; elapsed: number }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const { name, code } = useNames();
   const { item } = session;
   const position = session.positionMs === undefined ? undefined : Math.min(item.durationMs ?? Infinity, session.positionMs + elapsed);
@@ -166,7 +169,7 @@ function OtherSession({ session, elapsed }: { session: MediaSession; elapsed: nu
       <span className="ndw-mx-qrow-text">
         <span className="ndw-mx-qrow-head">
           <span className="ndw-media-title">{name(item)}</span>
-          <span className={`ndw-mx-state ${paused ? '' : 'is-accent'}`}>{[t(paused ? 'widgets.media.paused' : 'widgets.media.playing'), session.user].filter(Boolean).join(' · ')}</span>
+          <span className={`ndw-mx-state ${paused ? '' : 'is-accent'}`}>{[t(paused ? 'widgets.media.paused' : 'widgets.media.playing'), hide(session.user)].filter(Boolean).join(' · ')}</span>
         </span>
         {item.durationMs !== undefined && position !== undefined && <Track thin value={position / item.durationMs * 100} tone={paused ? 'muted' : undefined} />}
         <span className="ndw-media-sub">{[code(item), session.player, session.quality].filter(Boolean).join(' · ')}</span>
@@ -178,6 +181,7 @@ function OtherSession({ session, elapsed }: { session: MediaSession; elapsed: nu
 /** Nothing playing: the title to pick up again, large. */
 function Resume({ entry }: { entry: MediaWatched }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const relative = useRelativeTime();
   const { name, code } = useNames();
   const { item } = entry;
@@ -188,7 +192,7 @@ function Resume({ entry }: { entry: MediaWatched }) {
       <span className="ndw-mx-display">{name(item)}</span>
       <span className="ndw-mx-meta">{code(item)}</span>
       {partial && <span className="ndw-mx-progress is-short"><Track value={entry.progress!} /></span>}
-      <span className="ndw-mx-meta is-quiet">{[t('widgets.media.idle'), entry.watchedAt ? relative(entry.watchedAt) : '', entry.user].filter(Boolean).join(' · ')}</span>
+      <span className="ndw-mx-meta is-quiet">{[t('widgets.media.idle'), entry.watchedAt ? relative(entry.watchedAt) : '', hide(entry.user)].filter(Boolean).join(' · ')}</span>
     </Hero>
   );
 }
@@ -244,6 +248,7 @@ function WatchedRail({ entries, limit, width }: { entries: MediaWatched[]; limit
 
 /** The list form, like Recently added, with the progress beneath. */
 function WatchedRow({ entry, size }: { entry: MediaWatched; size: Size }) {
+  const { hide } = useHidden();
   const relative = useRelativeTime();
   const { name, code } = useNames();
   const status = useStatus();
@@ -256,7 +261,7 @@ function WatchedRow({ entry, size }: { entry: MediaWatched; size: Size }) {
           <span className="ndw-media-title">{name(item)}</span>
           {entry.watchedAt && <span className="ndw-media-time">{relative(entry.watchedAt)}</span>}
         </span>
-        <span className="ndw-media-sub">{[code(item), entry.user, status(entry)].filter(Boolean).join(' · ')}</span>
+        <span className="ndw-media-sub">{[code(item), hide(entry.user), status(entry)].filter(Boolean).join(' · ')}</span>
         {entry.progress !== undefined && entry.progress < 100 && <Track thin value={entry.progress} />}
       </span>
     </>

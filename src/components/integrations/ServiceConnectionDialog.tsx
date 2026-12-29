@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { getServiceIntegration } from '@/integrations/registry';
 import { serviceFieldShown } from '@/integrations/types';
 import { MASKED_SECRET } from '@/integrations/instances';
@@ -29,6 +30,7 @@ import { MESH_TYPES, MEDIA_SERVER_TYPES, ARR_TYPES, DOWNLOAD_CLIENT_TYPES, UPS_T
  */
 export function ServiceConnectionDialog({ type, instance: chosen, onClose, onSaved }: { type: string; instance?: IntegrationInstance; onClose: () => void; onSaved?: (instance: IntegrationInstance) => void }) {
   const { t } = useI18n();
+  const { hidden } = useHidden();
   const { config, saveIntegration } = useConfig();
   const manifest = getServiceIntegration(type);
   const multi = MULTI_INSTANCE_SERVICES.includes(type);
@@ -104,7 +106,7 @@ export function ServiceConnectionDialog({ type, instance: chosen, onClose, onSav
                 <input
                   id={`service-${field.id}`}
                   className="nd-input"
-                  type={field.kind === 'text' ? 'text' : 'password'}
+                  type={field.kind === 'text' && !hidden ? 'text' : 'password'}
                   value={values[field.id] ?? ''}
                   placeholder={field.kind === 'secret' && instance?.secrets?.[field.id] ? t("Laisser vide pour garder l'actuel") : field.placeholder ? t(field.placeholder) : undefined}
                   onChange={event => setValues(current => ({ ...current, [field.id]: event.target.value }))}

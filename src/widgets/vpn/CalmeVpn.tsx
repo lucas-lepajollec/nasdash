@@ -8,6 +8,7 @@ import { VPN_TUNNEL_TYPES, type VpnTunnelSummary } from '@/lib/widgetData/contra
 import { demoFetch } from '@/lib/demoTransport';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import ConfirmModal from '@/components/modals/ConfirmModal';
@@ -92,6 +93,7 @@ function Tunnel({ data, address, port, services, action }: { data: VpnTunnelSumm
   // fail (the IP service limits requests) while the tunnel works. Running is connected; the address is said apart.
   const state = data.status === 'running' ? 'connected' : data.status;
   const down = state === 'stopped' || state === 'crashed' || state === 'unknown';
+  const { hidden, hide } = useHidden();
   const place = data.city ?? data.region ?? data.country;
   const ports = port ? data.forwardedPorts ?? [] : [];
   return (
@@ -110,17 +112,17 @@ function Tunnel({ data, address, port, services, action }: { data: VpnTunnelSumm
         <>
           {place && (
             <span className="ndw-vpn-place">
-              <span className="ndw-vpn-city">{place}</span>
-              {data.country && data.country !== place && <span className="ndw-vpn-country">{data.country}</span>}
+              <span className="ndw-vpn-city">{hide(place)}</span>
+              {!hidden && data.country && data.country !== place && <span className="ndw-vpn-country">{data.country}</span>}
             </span>
           )}
           {(address || ports.length > 0) && (
             <Figures>
-              {address && data.publicIp && <Figure value={<span className="ndw-vpn-ip">{data.publicIp}</span>} label={t('widgets.vpn.address')} />}
-              {ports.length > 0 && <Figure value={ports.join(', ')} label={t(ports.length > 1 ? 'widgets.vpn.ports' : 'widgets.vpn.port')} />}
+              {address && data.publicIp && <Figure value={<span className="ndw-vpn-ip">{hide(data.publicIp)}</span>} label={t('widgets.vpn.address')} />}
+              {ports.length > 0 && <Figure value={hide(ports.join(', '))} label={t(ports.length > 1 ? 'widgets.vpn.ports' : 'widgets.vpn.port')} />}
             </Figures>
           )}
-          {data.organization && <span className="ndw-media-sub ndw-vpn-org" title={data.organization}>{data.organization}</span>}
+          {data.organization && <span className="ndw-media-sub ndw-vpn-org" title={hide(data.organization)}>{hide(data.organization)}</span>}
         </>
       )}
       {services && (data.services?.length ?? 0) > 0 && (

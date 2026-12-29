@@ -6,6 +6,7 @@ import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { GameServer, GameServersSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { useConfig } from '@/hooks/useConfig';
 import { formatBytes } from '@/components/widgets/deviceReadings';
 import { UsageBar } from '@/components/charts/Gauges';
@@ -128,6 +129,7 @@ const secondsSince = (time: number) => (Date.now() - time) / 1000;
  */
 function Server({ server, settings, iconUrl, control, busy, onAction }: { server: GameServer; settings: WidgetSettings; iconUrl: (icon: string) => string; control: boolean; busy: boolean; onAction: (action: ServerAction) => void }) {
   const { t, language } = useI18n();
+  const { hide } = useHidden();
   const online = server.state === 'online';
   const up = online && server.startedAt ? uptimeText(secondsSince(server.startedAt), t) : '';
   const sub = [
@@ -139,7 +141,7 @@ function Server({ server, settings, iconUrl, control, busy, onAction }: { server
   ].filter(Boolean);
   const memory = server.memoryBytes ? formatBytes(server.memoryBytes, language) : server.memoryPercent !== undefined ? `${Math.round(server.memoryPercent)} %` : '';
   const meters = [server.players !== undefined, server.cpuPercent !== undefined, !!memory].filter(Boolean).length;
-  const names = settings.players !== false && server.playerNames?.length ? server.playerNames.join(', ') : '';
+  const names = settings.players !== false && server.playerNames?.length ? hide(server.playerNames.join(', ')) : '';
   const button = (action: ServerAction, icon: React.ReactNode) => (
     <IconButton label={t(`widgets.games.actionOf.${action}`, { name: server.name })} variant="soft" size="m" tone={action === 'stop' ? 'danger' : undefined} disabled={busy} onClick={() => onAction(action)}>{icon}</IconButton>
   );

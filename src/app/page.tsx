@@ -20,6 +20,7 @@ import ServiceFormModal from '@/components/modals/ServiceFormModal';
 import CategoryFormModal from '@/components/modals/CategoryFormModal';
 import DeviceFormModal from '@/components/modals/DeviceFormModal';
 import DockerActionFormModal from '@/components/modals/DockerActionFormModal';
+import { HiddenContext, useHiddenChoice } from '@/hooks/useHidden';
 import { useI18n } from '@/i18n/I18nProvider';
 import { PageView, type LibraryTarget } from '@/components/pages/PageView';
 import { NotificationToasts } from '@/components/notifications/NotificationToasts';
@@ -94,7 +95,7 @@ export default function Shell() {
   const [visitedPages, setVisitedPages] = useState<string[]>([]);
   const settingsTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [showSensitive, setShowSensitive] = useState(true);
+  const [hidden, toggleHidden] = useHiddenChoice(), showSensitive = !hidden;
   if (activeTab && !visitedPages.includes(activeTab)) {
     // Derived during render: the first visit mounts the page once.
     setVisitedPages([...visitedPages, activeTab]);
@@ -207,7 +208,7 @@ export default function Shell() {
     searchQuery,
     setSearchQuery,
     showSensitive,
-    toggleSensitive: () => setShowSensitive(prev => !prev),
+    toggleSensitive: toggleHidden,
     editMode,
     toggleEdit: () => { if (editing) void finishEditing(); else startEditing(); },
     openSettings: (trigger) => {
@@ -220,6 +221,7 @@ export default function Shell() {
   };
 
   return (
+    <HiddenContext.Provider value={hidden}>
     <ShellControlsContext.Provider value={shellControls}>
     <div className={`nd-shell ${isDockHidden ? 'nd-shell--dock-hidden' : `nd-shell--dock-${dockPosition}`}`}>
       {/* Dock — Tab switcher */}
@@ -385,5 +387,6 @@ export default function Shell() {
       {config?.demoMode === true && <DemoExperience />}
     </div>
     </ShellControlsContext.Provider>
+    </HiddenContext.Provider>
   );
 }

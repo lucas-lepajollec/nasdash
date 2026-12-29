@@ -24,12 +24,15 @@ body {
 .nd-figure-value { overflow: hidden; color: var(--nd-text); font: var(--nd-type-figure-m); letter-spacing: var(--nd-track-figure); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 .nd-figure--l .nd-figure-value { font: var(--nd-type-figure-l); letter-spacing: var(--nd-track-figure); font-variant-numeric: tabular-nums; }
 .nd-figure-value > small { margin-left: 3px; color: var(--nd-text-dimmed); font-size: var(--nd-fs-unit); font-weight: 400; letter-spacing: 0; }
-.nd-figure-label { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; color: var(--nd-text-dimmed); font: var(--nd-type-detail); text-overflow: ellipsis; white-space: nowrap; }
+.nd-figure-label { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--nd-text-dimmed); font: var(--nd-type-detail); overflow-wrap: anywhere; }
+/* A label takes two lines rather than being cut (some languages need them): the numbers stay on one line, the labels start on the next. */
+.nd-figures:not(.is-tiles) > .nd-figure { display: grid; grid-template-rows: subgrid; grid-row: span 2; gap: 5px; }
+.nd-figures:not(.is-tiles) > .nd-figure > .nd-figure-value { align-self: end; }
+.nd-figures:not(.is-tiles) > .nd-figure > .nd-figure-label { align-self: start; }
 /* Each centred in its own tile, when they are read one by one. */
 .nd-figures.is-tiles { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
 .nd-figures.is-tiles > .nd-figure { align-items: center; padding: 13px 8px; text-align: center; border-radius: var(--nd-tile-radius); background: var(--nd-fill); }
 .nd-figures.is-tiles > .nd-figure > * { max-width: 100%; }
-.nd-figures.is-tiles .nd-figure-label { white-space: normal; }
 .nd-figure.is-muted .nd-figure-value { color: var(--nd-text-muted); }
 .nd-figure.is-warn .nd-figure-value { color: var(--nd-yellow); }
 .nd-figure.is-bad .nd-figure-value { color: var(--nd-red); }

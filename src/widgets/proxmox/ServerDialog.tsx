@@ -8,6 +8,7 @@ import { StatusDot } from '@/components/ui/Parts';
 import { formatBytes } from '@/components/widgets/deviceReadings';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { guestAccessId, nodeTarget, terminalMachines } from '@/lib/terminal/machines';
 import type { ProxmoxNode, ProxmoxNodeDetail, ProxmoxSummary } from '@/lib/widgetData/contracts';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
@@ -19,13 +20,14 @@ import { useGuestSelection } from './selection';
 /** One Proxmox server, opened from the widget that lists them: what it is, its physical disks, its own logs. Its load is in the machines widgets. */
 export function ServerDialog({ node, data, source, hidden, onClose }: { node: ProxmoxNode; data: ProxmoxSummary; source: GuestSource; /** What is sensitive is hidden for now. */ hidden: boolean; onClose: () => void }) {
   const { t, language } = useI18n();
+  const { hide } = useHidden();
   const { config } = useConfig();
   const { connection } = useGuestSelection(source.settings);
   const { data: detail } = useGuestReading<ProxmoxNodeDetail>(source, nodeTarget(node.id), { refreshInterval: 5 * 60_000, enabled: node.online });
   const state = node.online ? (node.uptimeSeconds ? t('widgets.games.upFor', { time: uptimeText(node.uptimeSeconds, t) }) : '') : t('widgets.proxmox.offline');
   const facts: [string, string][] = [
     [t('widgets.proxmox.fact.updates'), detail?.updates === undefined ? '' : detail.updates ? t('widgets.proxmox.updatesWaiting', { count: detail.updates }) : t('widgets.proxmox.upToDateServer')],
-    [t('widgets.proxmox.fact.address'), node.address ?? ''],
+    [t('widgets.proxmox.fact.address'), hide(node.address ?? '')],
     [t('widgets.proxmox.fact.processor'), detail?.processor ?? ''],
     [t('widgets.proxmox.fact.kernel'), detail?.kernel ?? ''],
   ];

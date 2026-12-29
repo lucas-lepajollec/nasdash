@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { ForgeActivity, ForgeRepository, RepositoriesSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useBoxWidth, useRelativeTime, useShowMore } from '@/components/widgets/content/kit';
@@ -183,10 +184,11 @@ function Activity({ activity }: { activity: ForgeActivity }) {
  */
 function Repository({ repo, account, commits }: { repo: ForgeRepository; account?: string; commits: boolean }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const ago = useRelativeTime();
   const [owner, ...rest] = repo.name.split('/');
   const name = rest.join('/') || owner;
-  const label = rest.length && owner.toLowerCase() !== account?.toLowerCase() ? <><span className="ndw-repo-owner">{owner}/</span>{name}</> : name;
+  const label = rest.length && owner.toLowerCase() !== account?.toLowerCase() ? <><span className="ndw-repo-owner">{hide(owner)}/</span>{name}</> : name;
   const state = repo.checks && ['failure', 'running', 'pending'].includes(repo.checks.state) ? repo.checks : undefined;
   const stateTitle = state ? [t(`widgets.repos.checks.${state.state}`), state.name, state.branch].filter(Boolean).join(' · ') : '';
   const counts = [
@@ -196,7 +198,7 @@ function Repository({ repo, account, commits }: { repo: ForgeRepository; account
   const commit = commits ? repo.lastCommit : undefined;
   const flags = [repo.private ? t('widgets.repos.private') : '', repo.fork ? t('widgets.repos.fork') : '', repo.mirror ? t('widgets.repos.mirror') : ''].filter(Boolean);
   const detail = commit
-    ? [commit.message, commit.author, ago(commit.at ?? repo.updatedAt)].filter(Boolean).join(' · ')
+    ? [commit.message, hide(commit.author), ago(commit.at ?? repo.updatedAt)].filter(Boolean).join(' · ')
     : [...flags, ago(repo.updatedAt)].filter(Boolean).join(' · ');
   const side = state
     ? (state.url

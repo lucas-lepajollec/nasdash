@@ -1198,9 +1198,8 @@ body[data-design="calme"] .nd-settings-modal.ndc-settings {
   font: var(--nd-type-body);
   text-align: left;
   cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* On two lines rather than cut: some languages, and the other font, need more room. */
+  overflow-wrap: anywhere;
 }
 
 .ndc-settings-nav-item:hover { color: var(--nd-text); }
@@ -1392,7 +1391,7 @@ body[data-design="calme"] .ndw-settings .ndc-set-heading:first-child { margin-to
 /* The theme editor: a panel beside the page, which is its preview (FloatingPanel). */
 .ndc-theme-editor { width: 320px; max-height: calc(100svh - 96px); }
 .ndc-theme-color { display: grid; grid-template-columns: 28px minmax(0, 1fr) 88px; align-items: center; gap: 11px; min-height: 40px; }
-.ndc-theme-color > input[type="color"] { width: 28px; height: 28px; padding: 0; overflow: hidden; border: 0; border-radius: 7px; background: none; box-shadow: 0 0 0 1px var(--nd-outline); cursor: pointer; }
+.ndc-theme-color > input[type="color"] { width: 28px; height: 28px; padding: 0; overflow: hidden; border: 0; border-radius: 7px; background: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--nd-text) 18%, transparent); cursor: pointer; }
 .ndc-theme-color > input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
 .ndc-theme-color > input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }
 .ndc-theme-color > input[type="color"]::-moz-color-swatch { border: 0; }
@@ -3420,6 +3419,9 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 /* xterm's own scroll bar: thin and quiet, like the lists'. */
 .ndw-terminal-screen .xterm-scrollable-element > .scrollbar.vertical > .slider { left: auto !important; right: 2px; width: 5px !important; border-radius: 3px; background: color-mix(in srgb, var(--nd-text) 22%, transparent) !important; }
 .ndw-terminal-notice { position: absolute; right: 12px; bottom: 12px; left: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--nd-card-border); border-radius: 8px; background: var(--nd-bg-surface); }
+/* The information is hidden: what runs goes on, out of sight. */
+.ndw-terminal-body.is-covered > :not(.ndw-terminal-cover) { visibility: hidden; }
+.ndw-terminal-cover { position: absolute; inset: 0; display: grid; place-items: center; }
 .ndw-terminal-notice.is-under { position: static; margin-top: 8px; }
 .ndw-terminal-notice-text { flex: 1 1 220px; font: var(--nd-type-body); color: var(--nd-text); overflow-wrap: anywhere; }
 .ndw-terminal-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -3539,8 +3541,8 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .ndc-set-block > .ndc-dialog-hint:first-child { margin-bottom: 14px; }
 .ndc-notif-group + .ndc-notif-group { margin-top: 18px; }
 .ndc-notif-group > h4 { margin: 0 0 8px; }
-.ndc-notif-param { display: block; width: 88px; }
-.ndc-notif-level { display: block; width: 138px; }
+.ndc-notif-param { display: block; width: 100px; }
+.ndc-notif-level { display: block; width: 156px; }
 .ndc-notif-rule { padding: 8px 0; min-height: 52px; box-sizing: border-box; }
 .ndc-notif-rule.is-off .ndc-set-row-label { color: var(--nd-text-muted); }
 .ndc-notif-quiet { display: inline-flex; align-items: center; gap: 8px; margin-right: 6px; color: var(--nd-text-muted); font: var(--nd-type-note); }

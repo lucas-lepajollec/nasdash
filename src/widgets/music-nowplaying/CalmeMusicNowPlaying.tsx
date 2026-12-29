@@ -6,6 +6,7 @@ import { IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MusicNowPlayingResponse, MusicSearchResponse, MusicTrack } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { demoFetch } from '@/lib/demoTransport';
 import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { CalmeWidget } from '../calme';
@@ -41,6 +42,7 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
   widgetId: string; settings?: WidgetSettings; editMode: boolean; isVisible: boolean; onUpdateSettings: (settings: WidgetSettings) => void;
 }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const connection = useMusicConnection(settings);
   const { data, error, mutate, boxClass, offlineLine } = useWidgetData<MusicNowPlayingResponse>('/api/widgets/music/now-playing', widgetId, settings, { refreshMs: 10_000, isVisible, method: 'GET', enabled: !!connection });
   const [box, width] = useBoxWidth<HTMLDivElement>();
@@ -134,7 +136,7 @@ export default function CalmeMusicNowPlaying({ widgetId, settings = {}, editMode
                         {large && <Backdrop src={track.cover} blur />}
                         <Cover id={`${session.id}-cover`} title={track.album ?? track.title} cover={track.cover} size={large ? (width < 420 ? 110 : 160) : 56} />
                         <span className="ndw-music-now-text">
-                          <span className={`ndw-mx-eyebrow ${paused ? '' : 'is-accent'}`}>{[t(paused ? 'widgets.media.paused' : 'widgets.music.listening'), session.player, session.user].filter(Boolean).join(' · ')}</span>
+                          <span className={`ndw-mx-eyebrow ${paused ? '' : 'is-accent'}`}>{[t(paused ? 'widgets.media.paused' : 'widgets.music.listening'), session.player, hide(session.user)].filter(Boolean).join(' · ')}</span>
                           <span className={large ? 'ndw-mx-display' : 'ndw-mx-title'}>{track.title}</span>
                           <span className="ndw-mx-meta">{[track.artist, track.album].filter(Boolean).join(' · ')}</span>
                           {track.durationMs !== undefined && position !== undefined && (

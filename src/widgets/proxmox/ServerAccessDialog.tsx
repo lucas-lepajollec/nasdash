@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { WidgetLoading, WidgetState } from '@/components/ui/WidgetState';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { guestAccessId, isNodeTarget, nodeTarget } from '@/lib/terminal/machines';
 import type { IntegrationInstance } from '@/lib/types';
 import type { ProxmoxNode } from '@/lib/widgetData/contracts';
@@ -27,6 +28,7 @@ export function ServerAccessDialog({ integrationId, node, nodes, onClose }: { in
 /** Every access of a connection: its servers, then the machines that have one of their own. */
 export function ProxmoxServersDialog({ instance, onClose }: { instance: IntegrationInstance; onClose: () => void }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const { config } = useConfig();
   const [open, setOpen] = useState<string | null>(null);
   const { data, error } = useSWR(['proxmox-servers', instance.id], () => readProxmox(instance.id), { revalidateOnFocus: false });
@@ -36,7 +38,7 @@ export function ProxmoxServersDialog({ instance, onClose }: { instance: Integrat
   const chosen = alone ? nodes[0] : nodes.find(node => nodeTarget(node.id) === open), machine = own.find(access => access.guest === open);
   if (chosen) return <ServerAccessDialog integrationId={instance.id} node={chosen} nodes={nodes} onClose={back} />;
   if (machine) return <GuestAccessDialog integrationId={instance.id} guest={machine.guest} name={machine.name} onClose={back} />;
-  const given = ({ ssh }: (typeof own)[number]) => t('widgets.proxmox.access.given', { username: ssh.username, address: ssh.address });
+  const given = ({ ssh }: (typeof own)[number]) => t('widgets.proxmox.access.given', { username: hide(ssh.username), address: hide(ssh.address) });
   const title = t('widgets.proxmox.access.servers', { name: instance.name });
   return (
     <DialogPortal onClose={onClose}>

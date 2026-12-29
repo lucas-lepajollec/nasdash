@@ -8,6 +8,7 @@ import {
   readStringArray,
 } from '@/lib/requestValidation';
 import { isDemoMode } from '@/lib/demoMode';
+import { demoUsers, setDemoUsers } from '@/lib/demoSession';
 
 const MAX_USERS_BODY_BYTES = 16 * 1024;
 
@@ -29,6 +30,7 @@ function samePermissions(left: string[] | undefined, right: string[]): boolean {
 }
 
 export async function GET(req: NextRequest) {
+  if (isDemoMode()) return NextResponse.json(demoUsers());
   const authError = checkAdmin(req);
   if (authError) return authError;
 
@@ -43,13 +45,33 @@ export async function GET(req: NextRequest) {
   return NextResponse.json(safeUsers);
 }
 
-export async function POST(req: NextRequest) {
-  if (isDemoMode()) {
-    return NextResponse.json(
-      { error: 'La gestion des comptes est désactivée dans le bac à sable.' },
-      { status: 403 },
-    );
+/** The demo: fictional accounts, in the visitor's own copy. A password is neither kept nor looked at. */
+async function demoChange(req: NextRequest) {
+  try {
+    const users = demoUsers();
+    if (req.method === 'DELETE') {
+      const name = new URL(req.url).searchParams.get('username')?.toLowerCase();
+      if (name === 'demo' || name === 'viewer') return NextResponse.json({ error: 'Les utilisateurs système par défaut (admin et viewer) ne peuvent pas être supprimés.' }, { status: 400 });
+      setDemoUsers(users.filter(user => user.username.toLowerCase() !== name));
+      return NextResponse.json({ success: true });
+    }
+    const body = await readJsonObject(req, MAX_USERS_BODY_BYTES);
+    const username = validateUsername(readString(body, 'username', { required: true, maxLength: 64 })!), known = users.find(user => user.username.toLowerCase() === username.toLowerCase());
+    const role = username.toLowerCase() === 'demo' ? 'admin' as const : username.toLowerCase() === 'viewer' ? 'viewer' as const : readEnum(body, 'role', ['admin', 'viewer'] as const, true)!;
+    const next = {
+      username: known?.username ?? username, role,
+      allowedTabs: normalizePermissionList(readStringArray(body, 'allowedTabs', { maxItems: 100, maxItemLength: 128 })), allowedWidgets: normalizePermissionList(readStringArray(body, 'allowedWidgets', { maxItems: 100, maxItemLength: 128 })),
+    };
+    setDemoUsers(known ? users.map(user => (user === known ? next : user)) : [...users, next].slice(0, 50));
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    if (error instanceof RequestValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
+    throw error;
   }
+}
+
+export async function POST(req: NextRequest) {
+  if (isDemoMode()) return demoChange(req);
   const authError = checkAdmin(req);
   if (authError) return authError;
 
@@ -124,12 +146,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (isDemoMode()) {
-    return NextResponse.json(
-      { error: 'La gestion des comptes est désactivée dans le bac à sable.' },
-      { status: 403 },
-    );
-  }
+  if (isDemoMode()) return demoChange(req);
   const authError = checkAdmin(req);
   if (authError) return authError;
 

@@ -7,6 +7,7 @@ import type { Category } from '@/lib/types';
 import type { ProxyDomainsSummary, ProxyRoute } from '@/lib/widgetData/contracts';
 import { copyText } from '@/lib/clipboard';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeDialog, CalmeField } from '@/components/shared/CalmeDialog';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
@@ -29,6 +30,7 @@ export function AddNamesDialog({ domain, routes, pending, categories, onChange, 
   onClose: () => void;
 }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const services = useMemo(() => (categories ?? []).flatMap(category => (category.services ?? [])
     .filter(service => targetUrl(service.localUrl ?? ''))
     .map(service => ({ id: service.id, name: service.name, logo: service.logo, url: targetUrl(service.localUrl)! }))), [categories]);
@@ -102,9 +104,9 @@ export function AddNamesDialog({ domain, routes, pending, categories, onChange, 
               <ul>
                 {pending.map(name => (
                   <li key={name.id}>
-                    <span className="ndw-pxy-waiting-name">{name.host}</span>
+                    <span className="ndw-pxy-waiting-name">{hide(name.host)}</span>
                     <span className="ndw-pxy-waiting-target">{name.target}</span>
-                    <IconButton label={t('widgets.proxy.remove', { name: name.host })} size="m" tone="danger" onClick={() => onChange(pending.filter(item => item.id !== name.id))}><X /></IconButton>
+                    <IconButton label={t('widgets.proxy.remove', { name: hide(name.host) })} size="m" tone="danger" onClick={() => onChange(pending.filter(item => item.id !== name.id))}><X /></IconButton>
                   </li>
                 ))}
               </ul>
@@ -119,6 +121,7 @@ export function AddNamesDialog({ domain, routes, pending, categories, onChange, 
 /** What to paste into the proxy for every waiting name, with a copy button. */
 export function ConfigDialog({ provider, names, onClose }: { provider: ProxyDomainsSummary['provider']; names: PendingName[]; onClose: () => void }) {
   const { t } = useI18n();
+  const { hide, hideIn } = useHidden();
   const [copied, setCopied] = useState(false);
   const text = configText(provider, names);
   const copy = async () => {
@@ -143,9 +146,9 @@ export function ConfigDialog({ provider, names, onClose }: { provider: ProxyDoma
           {provider === 'npm' ? (
             <table className="ndw-pxy-table">
               <thead><tr><th>{t('widgets.proxy.npm.domain')}</th><th>{t('widgets.proxy.npm.scheme')}</th><th>{t('widgets.proxy.npm.host')}</th><th>{t('widgets.proxy.npm.port')}</th></tr></thead>
-              <tbody>{npmFields(names).map(field => <tr key={field.host}><td>{field.host}</td><td>{field.scheme}</td><td>{field.forwardHost}</td><td>{field.port}</td></tr>)}</tbody>
+              <tbody>{npmFields(names).map(field => <tr key={field.host}><td>{hide(field.host)}</td><td>{field.scheme}</td><td>{hide(field.forwardHost)}</td><td>{field.port}</td></tr>)}</tbody>
             </table>
-          ) : <pre className="ndw-pxy-code" tabIndex={0}>{text}</pre>}
+          ) : <pre className="ndw-pxy-code" tabIndex={0}>{hideIn(text)}</pre>}
           <p className="ndw-media-sub">{t('widgets.proxy.configAfter')}</p>
         </CalmeDialog>
       )}

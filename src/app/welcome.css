@@ -42,7 +42,6 @@
 
 /* ---------- First-run guide: the settings' window, its steps where the settings have their sections ---------- */
 .ndw-guide { box-sizing: border-box; display: flex; width: 100%; max-width: 1040px; height: min(760px, calc(100dvh - 80px)); overflow: hidden; border: 1px solid var(--nd-card-hover-border); border-radius: 8px; background: var(--nd-bg-surface); }
-body[data-outlines="off"] .ndw-guide { border-color: transparent; }
 .ndw-guide-nav { flex: none; box-sizing: border-box; width: 232px; padding: 16px 12px; border-right: 1px solid var(--nd-card-border); }
 .ndw-guide-name { padding: 8px 10px 20px; font: var(--nd-type-part-title); }
 .ndw-steps { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
@@ -74,7 +73,7 @@ body[data-outlines="off"] .ndw-guide { border-color: transparent; }
 @media (max-width: 600px) {
   .ndw { gap: 32px; padding: 24px 16px; }
   /* Not a sheet over a page: there is no page behind it yet. */
-  body[data-design="calme"] .ndw .nd-modal.ndc-dialog { width: 100% !important; border-radius: 8px !important; border-bottom: 1px solid var(--nd-card-hover-border) !important; padding-bottom: 0; animation: none; }
+  body[data-design="calme"] .ndw .nd-modal.ndc-dialog { width: 100% !important; border-radius: var(--nd-window-radius) !important; border-bottom: 1px solid var(--nd-card-hover-border) !important; padding-bottom: 0; animation: none; }
   body[data-design="calme"] .ndw .nd-modal.ndc-dialog::before { display: none; }
   .ndw:has(> .ndw-guide) { padding: 0; }
   .ndw-guide { height: 100dvh; border: 0; border-radius: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }

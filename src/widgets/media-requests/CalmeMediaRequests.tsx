@@ -7,6 +7,7 @@ import { Button, IconButton } from '@/components/ui/Button';
 import type { WidgetSettings } from '@/lib/pages/types';
 import type { MediaRequestItem, MediaRequestsSummary } from '@/lib/widgetData/contracts';
 import { useI18n } from '@/i18n/I18nProvider';
+import { useHidden } from '@/hooks/useHidden';
 import { CalmeRow, CalmeSlider } from '@/components/modals/settings/shared/CalmeControls';
 import { KitWidget, type KitTools } from '@/components/widgets/content/KitWidget';
 import { bounded, pick, useRelativeTime } from '@/components/widgets/content/kit';
@@ -55,6 +56,7 @@ export default function CalmeMediaRequests(props: { widgetId: string; settings: 
 
 function Requests({ data, tools, settings }: { data: MediaRequestsSummary; tools: KitTools; settings: WidgetSettings }) {
   const { t, locale } = useI18n();
+  const { hide } = useHidden();
   const [expanded, setExpanded] = useState(false);
   // Every decision is confirmed first: a request approved by a stray click starts a download.
   const [asking, setAsking] = useState<{ request: MediaRequestItem; action: 'approve' | 'decline' } | null>(null);
@@ -83,7 +85,7 @@ function Requests({ data, tools, settings }: { data: MediaRequestsSummary; tools
         onClose={() => setAsking(null)}
         onConfirm={() => { const decision = asking; setAsking(null); if (decision) void tools.run(decision.action, decision.request.id); }}
         title={asking ? t(asking.action === 'approve' ? 'widgets.requests.approveTitle' : 'widgets.requests.declineTitle', { title: asking.request.title }) : ''}
-        description={asking ? t(asking.action === 'approve' ? 'widgets.requests.approveConfirm' : 'widgets.requests.declineConfirm', { title: asking.request.title, who: asking.request.requestedBy ?? '?' }) : ''}
+        description={asking ? t(asking.action === 'approve' ? 'widgets.requests.approveConfirm' : 'widgets.requests.declineConfirm', { title: asking.request.title, who: hide(asking.request.requestedBy) ?? '?' }) : ''}
         confirmLabel={asking ? t(asking.action === 'approve' ? 'widgets.requests.approveAction' : 'widgets.requests.declineAction') : ''}
         tone={asking?.action === 'approve' ? 'normal' : 'danger'}
         cancelLabel={t('Annuler')}
@@ -94,6 +96,7 @@ function Requests({ data, tools, settings }: { data: MediaRequestsSummary; tools
 
 function Request({ request, posters, control, tools, onDecide }: { request: MediaRequestItem; posters: boolean; control: boolean; tools: KitTools; onDecide: (action: 'approve' | 'decline') => void }) {
   const { t } = useI18n();
+  const { hide } = useHidden();
   const ago = useRelativeTime();
   const busy = tools.busy === `approve:${request.id}` || tools.busy === `decline:${request.id}`;
   const Kind = request.kind === 'tv' ? Tv : Clapperboard;
@@ -107,7 +110,7 @@ function Request({ request, posters, control, tools, onDecide }: { request: Medi
       )}
       <span className="ndw-req-main">
         <span className="ndw-req-title">{request.title}{request.year ? <span className="ndw-req-year"> {request.year}</span> : null}</span>
-        <span className="ndw-media-sub">{[request.requestedBy, request.requestedAt ? ago(request.requestedAt) : ''].filter(Boolean).join(' · ')}</span>
+        <span className="ndw-media-sub">{[hide(request.requestedBy), request.requestedAt ? ago(request.requestedAt) : ''].filter(Boolean).join(' · ')}</span>
       </span>
       {control && request.status === 'pending' ? (
         <span className="ndw-req-actions">

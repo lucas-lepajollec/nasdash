@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isDemoMode } from '@/lib/demoMode';
+import { demoAccountCookie } from '@/lib/demoAccounts';
 import { clearDemoSession, DEMO_SESSION_COOKIE } from '@/lib/demoSession';
 
 export async function POST(request: Request) {
@@ -18,5 +19,6 @@ export async function POST(request: Request) {
     path: '/',
     maxAge: 0,
   });
+  response.cookies.set({ ...demoAccountCookie('', new URL(request.url).protocol === 'https:'), maxAge: 0 });
   return response;
 }
