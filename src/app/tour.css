@@ -1,52 +1,32 @@
-/* ---------- Dashboard tour: the page darkens, one button stays lit, a bubble points at it ---------- */
-/* Above the header and the edit bar (10050), below dialogs. */
-.nd-tour { position: fixed; inset: 0; z-index: 20000; }
-.nd-tour-blocker { position: absolute; inset: 0; }
-/* The lit button: a hole in the shade, drawn by the spot's own shadow. */
-.nd-tour-spot {
-  position: fixed;
-  border-radius: calc(var(--nd-card-radius, 6px) + 4px);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nd-accent) 55%, transparent), 0 0 0 200vmax rgb(4 6 10 / 0.66);
-  pointer-events: none;
-  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
-}
-.nd-tour-spot.is-hidden { top: 50%; left: 50%; width: 0; height: 0; box-shadow: 0 0 0 200vmax rgb(4 6 10 / 0.66); }
-body.light .nd-tour-spot { box-shadow: 0 0 0 1px color-mix(in srgb, var(--nd-accent) 55%, transparent), 0 0 0 200vmax rgb(15 23 42 / 0.45); }
-body.light .nd-tour-spot.is-hidden { box-shadow: 0 0 0 200vmax rgb(15 23 42 / 0.45); }
+/* ---------- Guided tour: the real screens, and a card always in the same place ---------- */
+/* Above the dialogs it opens (99999 to 100001). */
+.nd-tour { position: fixed; inset: 0; z-index: 100010; }
+.nd-tour-blocker { position: absolute; inset: 0; transition: background 0.2s ease; }
+.nd-tour-blocker.is-dim { background: rgb(4 6 10 / 0.35); }
+body.light .nd-tour-blocker.is-dim { background: rgb(15 23 42 / 0.18); }
+.nd-tour-spot { position: fixed; border-radius: calc(var(--nd-ui-radius, 6px) + 4px); outline: 2px solid var(--nd-accent); background: color-mix(in srgb, var(--nd-accent) 10%, transparent); pointer-events: none; }
 
-/* The bubble: NasDash's own popover surface, text and buttons. */
-.nd-tour-bubble {
-  position: fixed;
-  width: min(320px, calc(100vw - 32px));
-  box-sizing: border-box;
-  padding: 16px 16px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--nd-card-hover-border);
-  background: var(--nd-bg-surface);
-  box-shadow: var(--nd-dropdown-shadow);
-  color: var(--nd-text);
-  transition: top 0.25s ease, left 0.25s ease;
-}
-.nd-tour-bubble::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--nd-tour-arrow) - 6px);
-  width: 11px;
-  height: 11px;
-  background: var(--nd-bg-surface);
-  border: 1px solid var(--nd-card-hover-border);
-  transform: rotate(45deg);
-}
-.nd-tour-bubble.is-below::before { top: -7px; border-right: none; border-bottom: none; }
-.nd-tour-bubble.is-above::before { bottom: -7px; border-left: none; border-top: none; }
-.nd-tour-bubble.is-none::before { display: none; }
-.nd-tour-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-.nd-tour-count { font: var(--nd-type-label); letter-spacing: var(--nd-track-label); text-transform: uppercase; color: var(--nd-text-dimmed); }
-.nd-tour-skip { font: var(--nd-type-detail); }
-.nd-tour-title { margin: 0 0 6px; font: var(--nd-type-part-title); }
-.nd-tour-text { margin: 0; font: var(--nd-type-note); color: var(--nd-text-muted); }
-.nd-tour-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.nd-tour-card { position: fixed; bottom: 24px; left: 50%; box-sizing: border-box; width: min(620px, calc(100vw - 32px)); transform: translateX(-50%); border: 1px solid var(--nd-card-hover-border); border-radius: 8px; background: var(--nd-bg-surface); box-shadow: var(--nd-dropdown-shadow); color: var(--nd-text); }
+/* As tall for one step as for the next: the buttons stay under the finger. */
+.nd-tour-words { min-height: 85px; box-sizing: border-box; padding: 18px 20px 14px; }
+.nd-tour-words > h2 { margin: 0 0 6px; font: var(--nd-type-part-title); }
+.nd-tour-words > p { margin: 0; font: var(--nd-type-body); color: var(--nd-text-muted); }
+.nd-tour-foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--nd-card-border); }
+.nd-tour-progress { display: flex; flex: 1; gap: 4px; min-width: 0; margin-right: 16px; }
+.nd-tour-progress > i { flex: 1; max-width: 18px; height: 3px; border-radius: 2px; background: var(--nd-fill); }
+.nd-tour-progress > i.is-on { background: var(--nd-accent); }
 
-@media (prefers-reduced-motion: reduce) {
-  .nd-tour-spot, .nd-tour-bubble { transition: none; }
+/* What is shown leaves the card its room: nothing is hidden behind it. */
+body.is-touring .nd-modal-overlay { padding-bottom: 196px !important; }
+body.is-touring .nd-modal-overlay > :is(.nd-settings-modal, .nd-page-library) { max-height: calc(100dvh - 216px) !important; }
+@media (max-width: 600px) {
+  .nd-tour-card { bottom: 0; width: 100%; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .nd-tour-words { min-height: 128px; padding: 18px 18px 12px; }
+  .nd-tour-foot { padding: 12px 18px; }
+  .nd-tour-progress { margin-right: 8px; }
+  body.is-touring .nd-modal-overlay:has(> .nd-page-library) { padding-bottom: 205px !important; }
+  body.is-touring .nd-settings-content { padding-bottom: 225px !important; }
+  body.is-touring .nd-modal-overlay > .nd-page-library { height: calc(100dvh - 205px); }
+  .nd-tour-card.is-raised { width: calc(100% - 32px); border-width: 1px; border-radius: 12px; padding-bottom: 0; }
 }
+@media (prefers-reduced-motion: reduce) { .nd-tour-blocker { transition: none; } }

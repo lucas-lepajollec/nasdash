@@ -4,7 +4,8 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Copy, Check } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
-import { normalizeSetupCode, WelcomeShell, useSetupStatus } from '@/components/welcome/WelcomeShell';
+import { CalmeField } from '@/components/shared/CalmeDialog';
+import { normalizeSetupCode, WelcomeShell, WelcomeTitle, useSetupStatus, useWelcomeLanguage } from '@/components/welcome/WelcomeShell';
 import '../welcome.css';
 import { Button, IconButton } from '@/components/ui/Button';
 
@@ -41,6 +42,7 @@ function LoginForm() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [forgotten, setForgotten] = useState(false);
   const setup = useSetupStatus();
+  useWelcomeLanguage(setup);
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedRedirect = searchParams.get('redirect');
@@ -113,70 +115,64 @@ function LoginForm() {
   };
 
   if (checkingSession || !setup) return <LoginFallback />;
-
-  const submit = (label: string) => (
-    <Button variant="primary" className="is-block" busy={loading} type="submit">{label}</Button>
-  );
+  const shell = { wallpaper: setup.wallpaper, mobileWallpaper: setup.mobileWallpaper, theme: setup.theme, customTheme: setup.customTheme, mode: setup.mode, glass: setup.glass, font: setup.font };
+  const alert = error && <p className="ndw-alert is-error" role="alert">{error}</p>;
 
   if (setup.pending) {
     return (
-      <WelcomeShell wallpaper={setup.wallpaper} mobileWallpaper={setup.mobileWallpaper} theme={setup.theme} customTheme={setup.customTheme} mode={setup.mode} glass={setup.glass} font={setup.font}>
-        <form className="ndw-surface ndw-card is-wide" onSubmit={handleSubmit} noValidate>
-          <div>
-            <span className="ndc-settings-crumb">{t('welcome.code.eyebrow')}</span>
-            <h1 className="ndc-settings-title">{t('welcome.code.title')}</h1>
-            <p className="ndc-settings-desc">{t('welcome.code.lead')}</p>
-          </div>
-          {error && <p className="ndw-alert is-error" role="alert">{error}</p>}
-          <div className="ndw-field">
-            <label className="ndw-label" htmlFor="setup-code">{t('welcome.code.label')}</label>
+      <WelcomeShell {...shell}>
+        <SignInWindow title={t('welcome.code.title')} subtitle={t('welcome.code.lead')} width={460} onSubmit={handleSubmit}
+          action={<Button variant="primary" busy={loading} type="submit">{t('welcome.continue')}</Button>}>
+          {alert}
+          <CalmeField label={t('welcome.code.label')} htmlFor="setup-code">
             <input id="setup-code" className="nd-input is-code" value={password} onChange={event => setPassword(event.target.value)}
               placeholder={t('welcome.code.placeholder')} autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} disabled={loading} autoFocus />
-          </div>
-          <div className="ndw-help">
-            <span className="ndw-help-title">{t('welcome.code.where')}</span>
+          </CalmeField>
+          <div className="ndc-callout">
+            <span className="ndc-callout-title">{t('welcome.code.where')}</span>
             <CopyCommand command={SETUP_COMMAND} />
-            <p className="ndw-small">{t('welcome.code.whereHint')}</p>
+            <span className="ndc-callout-text">{t('welcome.code.whereHint')}</span>
           </div>
-          {submit(t('welcome.continue'))}
-        </form>
+        </SignInWindow>
       </WelcomeShell>
     );
   }
 
   return (
-    <WelcomeShell wallpaper={setup.wallpaper} mobileWallpaper={setup.mobileWallpaper} theme={setup.theme} customTheme={setup.customTheme} mode={setup.mode} glass={setup.glass} font={setup.font}>
-      <form className="ndw-surface ndw-card" onSubmit={handleSubmit} noValidate>
-        <div>
-          <span className="ndc-settings-crumb">NasDash</span>
-          <h1 className="ndc-settings-title">{t('welcome.signIn.title')}</h1>
-          <p className="ndc-settings-desc">{t('welcome.signIn.lead')}</p>
-        </div>
-        {notice && <p className="ndw-alert is-ok" role="status">{notice}</p>}
-        {error && <p className="ndw-alert is-error" role="alert">{error}</p>}
-        <div className="ndw-field">
-          <label className="ndw-label" htmlFor="login-username">{t('welcome.signIn.username')}</label>
+    <WelcomeShell {...shell} clock>
+      <SignInWindow title={t('welcome.signIn.title')} width={forgotten ? 460 : 380} onSubmit={handleSubmit}
+        start={<Button variant="link" aria-expanded={forgotten} onClick={() => setForgotten(open => !open)}>{t('welcome.signIn.forgotten')}</Button>}
+        action={<Button variant="primary" busy={loading} type="submit">{t('Se connecter')}</Button>}>
+        {notice && <p className="ndw-alert" role="status">{notice}</p>}
+        {alert}
+        <CalmeField label={t('welcome.signIn.username')} htmlFor="login-username">
           <input id="login-username" className="nd-input" value={username} onChange={e => setUsername(e.target.value)}
             autoComplete="username" autoCapitalize="none" spellCheck={false} disabled={loading} autoFocus />
-        </div>
-        <div className="ndw-field">
-          <div className="ndw-label-row">
-            <label className="ndw-label" htmlFor="login-password">{t('Mot de passe')}</label>
-            <Button variant="link" aria-expanded={forgotten} onClick={() => setForgotten(open => !open)}>{t('welcome.signIn.forgotten')}</Button>
-          </div>
+        </CalmeField>
+        <CalmeField label={t('Mot de passe')} htmlFor="login-password">
           <input id="login-password" type="password" className="nd-input" value={password} onChange={e => setPassword(e.target.value)}
             autoComplete="current-password" disabled={loading} />
-        </div>
+        </CalmeField>
         {forgotten && (
-          <div className="ndw-help">
-            <span className="ndw-help-title">{t('welcome.signIn.resetTitle')}</span>
+          <div className="ndc-callout">
+            <span className="ndc-callout-title">{t('welcome.signIn.resetTitle')}</span>
             <CopyCommand command={RESET_COMMAND} />
-            <p className="ndw-small">{t('welcome.signIn.resetHint')}</p>
+            <span className="ndc-callout-text">{t('welcome.signIn.resetHint')}</span>
           </div>
         )}
-        {submit(t('Se connecter'))}
-      </form>
+      </SignInWindow>
     </WelcomeShell>
+  );
+}
+
+/** One of NasDash's dialogs (`CalmeDialog`), standing on its own page: a title, the fields, the action in the footer. */
+function SignInWindow({ title, subtitle, width, start, action, onSubmit, children }: { title: string; subtitle?: string; width: number; start?: React.ReactNode; action: React.ReactNode; onSubmit: (event: React.FormEvent) => void; children: React.ReactNode }) {
+  return (
+    <form className="nd-modal ndc-dialog ndw-window" style={{ maxWidth: width }} onSubmit={onSubmit} noValidate>
+      <header className="ndc-dialog-head"><div><h1><WelcomeTitle>{title}</WelcomeTitle></h1>{subtitle && <p>{subtitle}</p>}</div></header>
+      <div className="ndc-dialog-body">{children}</div>
+      <footer className="ndc-dialog-foot">{start ?? <span />}<div className="ndc-dialog-actions">{action}</div></footer>
+    </form>
   );
 }
 

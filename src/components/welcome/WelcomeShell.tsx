@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useI18n } from '@/i18n/I18nProvider';
+import { readRequestedLanguage, useI18n } from '@/i18n/I18nProvider';
+import { UI_LANGUAGES } from '@/i18n/messages';
 import { applyThemeClass, applyThemeRules, isLightTheme, knownTheme, themeRule, wallpaperTheme, type CustomTheme } from '@/lib/customThemes';
 import { resolveWallpaper } from '@/lib/wallpapers';
 
@@ -25,6 +26,17 @@ export function useSetupStatus(): SetupStatus | null {
   return status;
 }
 
+/** Before the dashboard's settings can be read: the installation's language, or the browser's while it has none. */
+export function useWelcomeLanguage(status: SetupStatus | null) {
+  const { setLanguage } = useI18n();
+  useEffect(() => {
+    if (!status || readRequestedLanguage()) return;
+    const known = (value: string | null | undefined) => UI_LANGUAGES.find(item => item.id === value)?.id;
+    const own = navigator.languages.map(value => known(value.slice(0, 2).toLowerCase())).find(Boolean);
+    setLanguage((status.pending ? own : known(status.language)) ?? 'en');
+  }, [status, setLanguage]);
+}
+
 /** `abcd efgh jkmn` or `ABCDEFGHJKMN` → `ABCD-EFGH-JKMN`; anything else is returned as typed (trimmed). */
 export function normalizeSetupCode(value: string): string {
   const compact = value.toUpperCase().replace(/[\s-]/g, '');
@@ -42,7 +54,8 @@ function Clock() {
     const timer = window.setInterval(tick, 30_000);
     return () => { window.clearTimeout(first); window.clearInterval(timer); };
   }, []);
-  if (!now) return null;
+  // Its place is kept while it is read, so that the window under it does not move.
+  if (!now) return <div className="ndw-clock" aria-hidden="true"><span className="ndw-clock-time">{'\u00a0'}</span><span className="ndw-clock-date">{'\u00a0'}</span></div>;
   return (
     <div className="ndw-clock" aria-hidden="true">
       <span className="ndw-clock-time">{now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</span>
@@ -52,11 +65,11 @@ function Clock() {
 }
 
 /**
- * The wallpaper with its veil, the name and the time, around NasDash's own surfaces. The glass (opacity, blur,
- * veil) is the dashboard's, from Appearance, so arriving on the dashboard changes nothing but the content.
+ * The dashboard's wallpaper under its own veil, and over it one of NasDash's windows, drawn as every other: what
+ * comes before the dashboard is already the dashboard. Signing in also shows the time, as the clock widget does.
  */
-export function WelcomeShell({ wallpaper, mobileWallpaper, theme: savedTheme, customTheme, mode, glass = DEFAULT_GLASS, font, children }: {
-  wallpaper: string | null; mobileWallpaper?: string; theme?: string; customTheme?: CustomTheme; mode: 'light' | 'dark'; glass?: SetupGlass; font?: 'sans' | 'mono'; children: React.ReactNode;
+export function WelcomeShell({ wallpaper, mobileWallpaper, theme: savedTheme, customTheme, mode, glass = DEFAULT_GLASS, font, clock, children }: {
+  wallpaper: string | null; mobileWallpaper?: string; theme?: string; customTheme?: CustomTheme; mode: 'light' | 'dark'; glass?: SetupGlass; font?: 'sans' | 'mono'; clock?: boolean; children: React.ReactNode;
 }) {
   const [phone, setPhone] = useState(false);
   const theme = savedTheme && knownTheme(savedTheme, customTheme && [customTheme]);
@@ -86,22 +99,24 @@ export function WelcomeShell({ wallpaper, mobileWallpaper, theme: savedTheme, cu
       if (image) localStorage.setItem('nd-bg-preset', image); else localStorage.removeItem('nd-bg-preset');
     } catch { /* Restricted browser storage. */ }
   }, [theme, customTheme, mode, image, font]);
-  const style = {
-    '--ndw-opacity': String(glass.opacity),
-    '--ndw-blur': `${glass.blur}px`,
-    '--nd-wallpaper-dim': String(glass.dim),
-  } as React.CSSProperties;
+  const style = { '--nd-wallpaper-dim': String(glass.dim) } as React.CSSProperties;
   return (
     <main className={`ndw ${image ? '' : 'is-plain'}`} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a full-screen image, already sized */}
       {image && <img className="ndw-wallpaper" src={image} alt="" />}
-      <div className="ndw-brand">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
-        <img src="/logo.svg" alt="" width={18} height={18} />
-        NasDash
-      </div>
-      <Clock />
+      {clock && <Clock />}
       {children}
     </main>
+  );
+}
+
+/** The logo beside the title of a window, before the dashboard is there to say where one is. */
+export function WelcomeTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="ndw-title">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
+      <img src="/logo.svg" alt="" width={20} height={20} />
+      {children}
+    </span>
   );
 }

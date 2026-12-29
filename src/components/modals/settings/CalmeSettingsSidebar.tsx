@@ -23,39 +23,41 @@ export interface CalmeSettingsSection {
  * historical ones, so links from widgets ("Configure") keep working. Widget
  * sections come from the catalogue: one per shared configuration.
  */
+export function calmeSettingsSections(t: (key: string) => string): CalmeSettingsSection[] {
+  const personal = t('settings.calme.groupPersonal');
+  const dashboard = t('settings.calme.groupDashboard');
+  const system = t('settings.calme.groupSystem');
+  const widgetsLabel = t('settings.calme.widgetsNav');
+  const widgetSections = WIDGET_CATALOG
+    .filter((entry, index, all) => entry.settingsTab && all.findIndex(other => other.settingsTab === entry.settingsTab) === index)
+    .map(entry => ({
+      id: entry.settingsTab!,
+      group: dashboard,
+      parent: 'library',
+      label: entry.settingsTab === 'widget-services' ? t('settings.services.nav') : t(entry.nameKey),
+      description: t(entry.descriptionKey),
+      icon: entry.icon,
+    }));
+  return [
+    { id: 'apparence', group: personal, label: t('settings.calme.appearance'), description: t('settings.calme.descAppearance') },
+    { id: 'media', group: personal, label: t('settings.calme.media'), description: t('settings.calme.descMedia') },
+    { id: 'mobile', group: personal, label: t('settings.calme.mobile'), description: t('settings.calme.descMobile') },
+    { id: 'tabs-general', group: personal, label: t('settings.calme.navigation'), description: t('settings.calme.descNavigation') },
+    { id: 'pages', group: dashboard, label: t('settings.calme.pages'), description: t('settings.calme.descPages') },
+    { id: 'library', group: dashboard, label: widgetsLabel, description: t('settings.calme.descWidgets') },
+    ...widgetSections,
+    { id: 'integrations', group: system, label: t('integrations.title'), description: t('integrations.navDescription') },
+    { id: 'notifications', group: system, label: t('notifications.title'), description: t('notifications.desc') },
+    { id: 'security', group: system, label: t('settings.calme.security'), description: t('settings.calme.descSecurity') },
+    { id: 'tasks', group: system, label: t('settings.calme.tasks'), description: t('settings.calme.descTasks') },
+    { id: 'developer', group: system, label: t('settings.calme.developer'), description: t('settings.calme.descDeveloper') },
+    { id: 'help', group: system, label: t('settings.calme.help'), description: t('settings.calme.descHelp') },
+  ];
+}
+
 export function useCalmeSettingsSections(): CalmeSettingsSection[] {
   const { t } = useI18n();
-  return useMemo(() => {
-    const personal = t('settings.calme.groupPersonal');
-    const dashboard = t('settings.calme.groupDashboard');
-    const system = t('settings.calme.groupSystem');
-    const widgetsLabel = t('settings.calme.widgetsNav');
-    const widgetSections = WIDGET_CATALOG
-      .filter((entry, index, all) => entry.settingsTab && all.findIndex(other => other.settingsTab === entry.settingsTab) === index)
-      .map(entry => ({
-        id: entry.settingsTab!,
-        group: dashboard,
-        parent: 'library',
-        label: entry.settingsTab === 'widget-services' ? t('settings.services.nav') : t(entry.nameKey),
-        description: t(entry.descriptionKey),
-        icon: entry.icon,
-      }));
-    return [
-      { id: 'apparence', group: personal, label: t('settings.calme.appearance'), description: t('settings.calme.descAppearance') },
-      { id: 'media', group: personal, label: t('settings.calme.media'), description: t('settings.calme.descMedia') },
-      { id: 'mobile', group: personal, label: t('settings.calme.mobile'), description: t('settings.calme.descMobile') },
-      { id: 'tabs-general', group: personal, label: t('settings.calme.navigation'), description: t('settings.calme.descNavigation') },
-      { id: 'pages', group: dashboard, label: t('settings.calme.pages'), description: t('settings.calme.descPages') },
-      { id: 'library', group: dashboard, label: widgetsLabel, description: t('settings.calme.descWidgets') },
-      ...widgetSections,
-      { id: 'integrations', group: system, label: t('integrations.title'), description: t('integrations.navDescription') },
-      { id: 'notifications', group: system, label: t('notifications.title'), description: t('notifications.desc') },
-      { id: 'security', group: system, label: t('settings.calme.security'), description: t('settings.calme.descSecurity') },
-      { id: 'tasks', group: system, label: t('settings.calme.tasks'), description: t('settings.calme.descTasks') },
-      { id: 'developer', group: system, label: t('settings.calme.developer'), description: t('settings.calme.descDeveloper') },
-      { id: 'help', group: system, label: t('settings.calme.help'), description: t('settings.calme.descHelp') },
-    ];
-  }, [t]);
+  return useMemo(() => calmeSettingsSections(t), [t]);
 }
 
 const normalize = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

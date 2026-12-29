@@ -56,6 +56,10 @@ in `src/lib/reach.ts`. The answer is required for every integration and every wi
 | Does one of its figures say how the installation is, at a glance? | An item of `OVERVIEW_ITEMS` in `src/widgets/quickstats/overview.ts`, read in `useOverview.ts` (through its widget: `THROUGH_WIDGET`), named `overview.item.<id>`, listed in `overview` | One sentence saying why |
 | Does everything it shows come from integrations already answered for? | `reads('<id>', …)`, for a widget | |
 
+A whole new part of NasDash (not one more widget) also deserves a step of the guided tour: `TOUR_STEPS` in
+`src/components/welcome/ProductTour.tsx`, checked by `ProductTour.test.ts`. The first-start guide shows Settings →
+Integrations itself: a new integration is in it already.
+
 Prefer a rule or a figure to a reason, and turn a rule off from the start (`on: false`) when only some people want it.
 An open problem of the notifications shows in the overview by itself: nothing to add there.
 

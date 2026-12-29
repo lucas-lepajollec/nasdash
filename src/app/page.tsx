@@ -28,7 +28,7 @@ import { WidgetLibraryModal } from '@/components/pages/WidgetLibraryModal';
 import { usePages } from '@/providers/PagesProvider';
 import { PageFooter } from '@/components/layout/PageFooter';
 import { insertWidget, newWidgetInstance, removeWidget } from '@/lib/pages/operations';
-import { ProductTour } from '@/components/welcome/ProductTour';
+import { ProductTour, type TourPlace } from '@/components/welcome/ProductTour';
 
 export default function Shell() {
   const { t } = useI18n();
@@ -65,7 +65,7 @@ export default function Shell() {
     if (url.searchParams.has('tour')) {
       url.searchParams.delete('tour');
       window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-      // Once the widgets are drawn, so the bubbles find them.
+      // Once the widgets are drawn.
       timer = window.setTimeout(() => setTouring(true), 700);
     }
     const start = () => setTouring(true);
@@ -82,6 +82,14 @@ export default function Shell() {
     window.addEventListener('nasdash:add-widget', open);
     return () => window.removeEventListener('nasdash:add-widget', open);
   }, []);
+  // The tour opens the real screens. It leaves edit mode only if it entered it: changes under way stay.
+  const tourEdits = useRef(false);
+  const showTourPlace = ({ edit, library, settings }: TourPlace) => {
+    if (edit && !editing) { tourEdits.current = true; startEditing(); }
+    if (!edit && tourEdits.current) { tourEdits.current = false; cancelEditing(); }
+    setLibraryTarget(library ? { pageId: activeTab, section: library } : null);
+    setSettingsModal(settings ? { open: true, targetTab: settings } : { open: false });
+  };
   // Pages are mounted on first visit, then kept mounted to preserve their state.
   const [visitedPages, setVisitedPages] = useState<string[]>([]);
   const settingsTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -274,7 +282,7 @@ export default function Shell() {
         <PageFooter showSecretSections={showSecretSections} onToggleSecretSections={toggleSecretSections} />
       </div>
 
-      {touring && <ProductTour onEnterEdit={startEditing} onLeaveEdit={cancelEditing} onClose={() => setTouring(false)} />}
+      {touring && <ProductTour onGo={showTourPlace} onClose={() => setTouring(false)} />}
 
       {settingsModal.open && user?.role === 'admin' && (
         <SettingsModal showSensitive={showSensitive} onClose={() => {
@@ -370,7 +378,7 @@ export default function Shell() {
       {user?.role === 'admin' && <ProblemReporter />}
 
       {libraryTarget && user?.role === 'admin' && editing && (
-        <WidgetLibraryModal target={libraryTarget} onClose={() => setLibraryTarget(null)} />
+        <WidgetLibraryModal key={libraryTarget.section} target={libraryTarget} onClose={() => setLibraryTarget(null)} />
       )}
       {user?.role === 'admin' && <PageEditorBar onAddWidget={() => setLibraryTarget({ pageId: activeTab })} />}
       {isAdmin && <NotificationToasts />}

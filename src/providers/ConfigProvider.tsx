@@ -18,7 +18,8 @@ function ConfigCombinedProvider({ children }: { children: React.ReactNode }) {
   const { language, setLanguage } = useI18n();
 
   React.useEffect(() => {
-    if (!dashboard.config || readRequestedLanguage()) return;
+    // A new installation has no language yet: its guide starts in the browser's (`useWelcomeLanguage`).
+    if (!dashboard.config || readRequestedLanguage() || (dashboard.config.settings.setupPending && ['/login', '/setup'].includes(window.location.pathname))) return;
     const persistedLanguage = dashboard.config.settings.uiLanguage || 'en';
     if (persistedLanguage !== language) setLanguage(persistedLanguage);
   }, [dashboard.config, language, setLanguage]);

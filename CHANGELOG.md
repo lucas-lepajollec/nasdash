@@ -33,6 +33,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Signing in and the first-start guide look like the rest of NasDash: the dialogs' window under the time for the first, the settings' window for the second. The guide speaks the browser's language from the first screen and keeps it, and its integrations step is the page of the settings itself: everything NasDash connects to is there, with its search and its tests.
+- The guided tour is new. It opens the real screens one after the other (edit mode, the library, integrations, appearance, notifications, access, backups…) and explains them in a card that stays in the same place, on phones too. Nothing it opens is changed. Settings → Help shows it again.
 - The Proxmox widgets have their own family in the widget library.
 - Logos and wallpapers are two separate libraries, in the settings and on disk. Large pictures imported before wallpapers were told apart, which nothing uses, join the wallpapers.
 - The wallpaper gallery opens on small versions of the pictures, and an uploaded picture is no longer downloaded again at every visit: the browser keeps it and asks whether it changed (signed out, it gets nothing).

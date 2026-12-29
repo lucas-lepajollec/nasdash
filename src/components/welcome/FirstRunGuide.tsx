@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Cpu, Container, Download, Film, Globe, Image as ImageIcon, Lock, Network, Zap } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Globe, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { usePages } from '@/providers/PagesProvider';
@@ -9,30 +9,21 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { UI_LANGUAGES, type UiLanguage } from '@/i18n/messages';
 import { demoFetch } from '@/lib/demoTransport';
 import { BUNDLED_WALLPAPERS, isBundledWallpaper, resolveWallpaper } from '@/lib/wallpapers';
-import { ALWAYS, connectedFamilies, familyWidgetConnected, guideFamilyKinds, PRESELECTED, SUGGESTIONS } from '@/lib/welcome/guideFamilies';
-import { getServiceIntegration, selectableDeviceIntegrations } from '@/integrations/registry';
-import { isKitType } from '@/integrations/kit';
-
+import { ALWAYS, connectedFamilies, familyWidgetConnected, PRESELECTED, SUGGESTIONS } from '@/lib/welcome/guideFamilies';
 import { insertWidget, newWidgetInstance } from '@/lib/pages/operations';
 import type { Page } from '@/lib/pages/types';
 import { getWidgetCatalogEntry } from '@/lib/widgets/catalog';
-import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
-import { MonitoringConnectionDialog } from '@/components/integrations/MonitoringConnectionDialog';
-import { ServiceConnectionDialog } from '@/components/integrations/ServiceConnectionDialog';
-import { DockerHostFormModal, type DockerHostDraft } from '@/components/widgets/docker/DockerViews';
-import { saveDockerHosts } from '@/components/widgets/docker/saveHosts';
 import CustomSelect from '@/components/shared/CustomSelect';
-import { CalmeHeading } from '@/components/modals/settings/shared/CalmeControls';
-import { DEFAULT_GLASS, WelcomeShell } from './WelcomeShell';
+import { IntegrationsTab } from '@/components/modals/settings/tabs/IntegrationsTab';
+import { CalmeHeading, CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
+import { CalmeField } from '@/components/shared/CalmeDialog';
+import { DEFAULT_GLASS, WelcomeShell, WelcomeTitle } from './WelcomeShell';
 import { Choices, OptionCard, Segmented, moveChoice } from '@/components/ui/Choices';
 import { WallpaperPreview } from '@/components/modals/ThemePreview';
 import { WidgetIcon } from '@/components/shared/WidgetIcon';
 
 type Step = 'account' | 'appearance' | 'integrations' | 'widgets' | 'access';
 const STEPS: readonly Step[] = ['account', 'appearance', 'integrations', 'widgets', 'access'];
-
-/** Families of connections, in the order a homelab usually has them. Each opens NasDash's own connection dialog. */
-interface Family { id: string; icon: React.ReactNode; kinds: readonly string[]; docker?: boolean; monitoring?: boolean }
 
 interface GuideNav { busy: boolean; onBack: () => void; onSkip: () => void }
 /** Back, skip (possible once the account is secured) and the step's own main action: the settings' buttons. */
@@ -57,7 +48,7 @@ function StepHead({ index, step }: { index: number; step: Step }) {
   const { t } = useI18n();
   return (
     <div className="ndc-settings-head">
-      <span className="ndc-settings-crumb">{t('welcome.guide.title')} / {t('welcome.guide.position', { current: index + 1, total: STEPS.length })}</span>
+      <span className="ndc-settings-crumb">{t('welcome.guide.position', { current: index + 1, total: STEPS.length })}</span>
       <h1 className="ndc-settings-title">{t(`welcome.${step}.title`)}</h1>
       <p className="ndc-settings-desc">{t(`welcome.${step}.lead`)}</p>
     </div>
@@ -66,12 +57,19 @@ function StepHead({ index, step }: { index: number; step: Step }) {
 
 export function FirstRunGuide({ wallpaper: initialWallpaper }: { wallpaper: string }) {
   const { t, language, setLanguage } = useI18n();
-  const { config, refresh, updateConfig } = useConfig();
+  const { config, updateConfig } = useConfig();
   const [step, setStep] = useState<Step>('account');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [wallpaper, setWallpaper] = useState(isBundledWallpaper(config?.settings?.backgroundImage) ? config!.settings.backgroundImage! : initialWallpaper);
   const index = STEPS.indexOf(step);
+  // The browser's language, spoken since the first screen, becomes the installation's.
+  const kept = useRef(false);
+  useEffect(() => {
+    if (!config || kept.current) return;
+    kept.current = true;
+    if ((config.settings?.uiLanguage ?? 'en') !== language) void updateConfig({ uiLanguage: language });
+  }, [config, language, updateConfig]);
 
   const finish = async () => {
     setBusy(true); setError(null);
@@ -97,14 +95,14 @@ export function FirstRunGuide({ wallpaper: initialWallpaper }: { wallpaper: stri
   };
   return (
     <WelcomeShell wallpaper={wallpaper} mode={mode} glass={glass} font={config ? (config.settings?.interfaceFont === 'sans' ? 'sans' : 'mono') : undefined}>
-      <div className="ndw-surface ndw-guide">
-        <nav className="ndc-settings-nav" aria-label={t('welcome.guide.steps')}>
-          <div className="ndc-settings-nav-label">{t('welcome.guide.title')}</div>
+      <div className="ndw-guide">
+        <nav className="ndw-guide-nav" aria-label={t('welcome.guide.steps')}>
+          <div className="ndw-guide-name"><WelcomeTitle>NasDash</WelcomeTitle></div>
           <ol className="ndw-steps">
             {STEPS.map((item, position) => (
               <li key={item} className={`ndw-step ${position < index ? 'is-done' : position === index ? 'is-now' : ''}`} aria-current={position === index ? 'step' : undefined}>
-                <span className="ndw-step-mark" aria-hidden="true">{position < index ? <Check size={13} /> : position + 1}</span>
                 <span className="ndw-step-name">{t(`welcome.step.${item}`)}</span>
+                {position < index && <Check size={14} aria-hidden="true" />}
               </li>
             ))}
           </ol>
@@ -117,7 +115,7 @@ export function FirstRunGuide({ wallpaper: initialWallpaper }: { wallpaper: stri
               onMode={value => void run(async () => { await updateConfig({ mode: value }); })}
               onWallpaper={value => { setWallpaper(value); void run(async () => { await updateConfig({ backgroundImage: value }); }); }} />
           )}
-          {step === 'integrations' && <IntegrationsStep index={index} error={error} nav={nav} onNext={next} onChanged={() => void refresh()} />}
+          {step === 'integrations' && <IntegrationsStep index={index} error={error} nav={nav} onNext={next} />}
           {step === 'widgets' && <WidgetsStep index={index} error={error} nav={nav} busy={busy} run={run} onDone={next} />}
           {step === 'access' && <AccessStep index={index} error={error} nav={nav} busy={busy} run={run} onDone={() => void finish()} />}
         </section>
@@ -164,18 +162,15 @@ function AccountStep({ index, busy, error, run, onDone }: { index: number; busy:
   return (
     <StepFrame index={index} step="account" error={error ?? problem} footer={<GuideFooter primary={<Primary busy={busy} submit form="setup-account">{t('welcome.continue')}</Primary>} />}>
       <form id="setup-account" className="ndw-guide-fields" onSubmit={submit} noValidate>
-        <div className="ndw-field">
-          <label className="ndw-label" htmlFor="setup-user">{t('welcome.signIn.username')}</label>
+        <CalmeField label={t('welcome.signIn.username')} htmlFor="setup-user">
           <input id="setup-user" className="nd-input" value="admin" readOnly autoComplete="username" />
-        </div>
-        <div className="ndw-field">
-          <label className="ndw-label" htmlFor="setup-password">{t('welcome.account.password')}</label>
+        </CalmeField>
+        <CalmeField label={t('welcome.account.password')} htmlFor="setup-password">
           <input id="setup-password" type="password" className="nd-input" value={password} onChange={event => setPassword(event.target.value)} autoComplete="new-password" autoFocus disabled={busy} />
-        </div>
-        <div className="ndw-field">
-          <label className="ndw-label" htmlFor="setup-confirm">{t('welcome.account.confirm')}</label>
+        </CalmeField>
+        <CalmeField label={t('welcome.account.confirm')} htmlFor="setup-confirm">
           <input id="setup-confirm" type="password" className="nd-input" value={confirm} onChange={event => setConfirm(event.target.value)} autoComplete="new-password" disabled={busy} />
-        </div>
+        </CalmeField>
         <p className="ndw-small">{t('welcome.account.hint')}</p>
       </form>
     </StepFrame>
@@ -192,18 +187,16 @@ function AppearanceStep({ index, error, nav, onNext, wallpaper, language, mode, 
     <StepFrame index={index} step="appearance" error={error} footer={<GuideFooter nav={nav} primary={<Primary busy={nav.busy} onClick={onNext}>{t('welcome.continue')}</Primary>} />}>
       <section className="ndc-set-block">
         <CalmeHeading>{t('welcome.appearance.display')}</CalmeHeading>
-        <div className="ndc-inline-row">
-          <span>{t('welcome.appearance.language')}</span>
+        <CalmeRow label={t('welcome.appearance.language')}>
           <div style={{ width: 200 }}>
             <CustomSelect ariaLabel={t('welcome.appearance.language')} value={language} onChange={value => onLanguage(value as UiLanguage)} options={UI_LANGUAGES.map(item => ({ value: item.id, label: item.label }))} />
           </div>
-        </div>
-        <div className="ndc-inline-row">
-          <span>{t('welcome.appearance.mode')}</span>
+        </CalmeRow>
+        <CalmeRow label={t('welcome.appearance.mode')}>
           <Segmented label={t('welcome.appearance.mode')} value={mode}
             options={[{ value: 'dark', label: t('welcome.appearance.dark') }, { value: 'light', label: t('welcome.appearance.light') }]}
             onChange={value => onMode(value)} />
-        </div>
+        </CalmeRow>
       </section>
       <section className="ndc-set-block">
         <CalmeHeading info={t('welcome.appearance.wallpaperHint')}>{t('welcome.appearance.wallpaper')}</CalmeHeading>
@@ -211,7 +204,7 @@ function AppearanceStep({ index, error, nav, onNext, wallpaper, language, mode, 
         <Choices
           label={t('welcome.appearance.wallpaper')}
           frame="picture"
-          min={96}
+          min={150}
           className="ndc-wallpapers"
           value={wallpaper}
           onChange={onWallpaper}
@@ -222,69 +215,12 @@ function AppearanceStep({ index, error, nav, onNext, wallpaper, language, mode, 
   );
 }
 
-function IntegrationsStep({ index, error, nav, onNext, onChanged }: { index: number; error: string | null; nav: GuideNav; onNext: () => void; onChanged: () => void }) {
+/** Settings → Integrations itself: everything NasDash connects to is there, whatever is added later. */
+function IntegrationsStep({ index, error, nav, onNext }: { index: number; error: string | null; nav: GuideNav; onNext: () => void }) {
   const { t } = useI18n();
-  const { config } = useConfig();
-  const [open, setOpen] = useState<string | null>(null);
-  const [monitoring, setMonitoring] = useState<string | null>(null);
-  const [service, setService] = useState<string | null>(null);
-  const [docker, setDocker] = useState<DockerHostDraft['type'] | null>(null);
-  const families: Family[] = useMemo(() => {
-    // Kit connections complete a family (Syncthing next to the machines…) and open their own dialog.
-    const kinds = guideFamilyKinds();
-    return [
-      { id: 'machines', icon: <Cpu size={17} />, kinds: kinds.machines, monitoring: true },
-      { id: 'docker', icon: <Container size={17} />, kinds: kinds.docker, docker: true },
-      { id: 'media', icon: <Film size={17} />, kinds: kinds.media },
-      { id: 'arr', icon: <Download size={17} />, kinds: kinds.arr },
-      { id: 'network', icon: <Network size={17} />, kinds: kinds.network },
-      { id: 'power', icon: <Zap size={17} />, kinds: kinds.power },
-      { id: 'photos', icon: <ImageIcon size={17} />, kinds: kinds.photos },
-    ];
-  }, []);
-  const services = (family: Family) => (config?.integrations ?? []).filter(instance => family.kinds.includes(instance.type)).length;
-  const count = (family: Family) => family.docker ? (config?.dockerHosts ?? []).length + services(family) : services(family);
-  const name = (kind: string) => getServiceIntegration(kind)?.name ?? selectableDeviceIntegrations().find(item => item.id === kind)?.name ?? kind;
-  const addHosts = async (drafts: DockerHostDraft[]) => {
-    try { await saveDockerHosts(drafts, t('integrations.saveFailed')); } finally { onChanged(); }
-    setDocker(null);
-  };
-  const label = (family: Family, kind: string) => family.docker && !isKitType(kind) ? t(`integrations.docker.${kind}`) : name(kind);
   return (
     <StepFrame index={index} step="integrations" error={error} footer={<GuideFooter nav={nav} primary={<Primary busy={nav.busy} onClick={onNext}>{t('welcome.continue')}</Primary>} />}>
-      <div className="ndw-families">
-        {families.map(family => {
-          const connected = count(family);
-          const isOpen = open === family.id;
-          return (
-            <div key={family.id} className="ndw-family">
-              <button type="button" className="ndw-family-row" aria-expanded={isOpen} onClick={() => setOpen(current => current === family.id ? null : family.id)}>
-                <span className="ndw-family-icon" aria-hidden="true">{family.icon}</span>
-                <span className="ndw-family-text">
-                  <span className="ndw-family-name">{t(`welcome.family.${family.id}`)}</span>
-                  <span className="ndw-family-hint">{t(`welcome.family.${family.id}.hint`)}</span>
-                </span>
-                <span className={connected ? 'ndw-family-state is-on' : 'ndw-family-state'}>{connected ? t('welcome.integrations.connected', { count: connected }) : t('welcome.integrations.none')}</span>
-                <ChevronDown size={14} aria-hidden="true" style={{ flex: 'none', color: 'var(--nd-text-dimmed)', transform: isOpen ? 'rotate(180deg)' : undefined, transition: 'transform 0.15s ease' }} />
-              </button>
-              {isOpen && (
-                // The tiles of Settings → Integrations: each opens NasDash's own connection window.
-                <div className="ndc-int-tiles">
-                  {family.kinds.map(kind => (
-                    <button key={kind} type="button" className="ndc-int-tile" onClick={() => isKitType(kind) ? setService(kind) : family.docker ? setDocker(kind as DockerHostDraft['type']) : family.monitoring ? setMonitoring(kind) : setService(kind)}>
-                      <IntegrationLogo id={kind} size={28} />
-                      <span className="ndc-int-tile-text"><span className="ndc-int-tile-name">{label(family, kind)}</span></span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      {monitoring && <MonitoringConnectionDialog type={monitoring} onClose={() => { setMonitoring(null); onChanged(); }} />}
-      {service && <ServiceConnectionDialog type={service} onClose={() => { setService(null); onChanged(); }} onSaved={() => onChanged()} />}
-      {docker && <DockerHostFormModal initialConnection={docker} onClose={() => setDocker(null)} onSave={addHosts} />}
+      <IntegrationsTab guide onOpenTab={() => {}} />
     </StepFrame>
   );
 }

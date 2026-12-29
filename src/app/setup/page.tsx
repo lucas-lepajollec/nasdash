@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { useConfig } from '@/hooks/useConfig';
 import { FirstRunGuide } from '@/components/welcome/FirstRunGuide';
-import { useSetupStatus } from '@/components/welcome/WelcomeShell';
+import { useSetupStatus, useWelcomeLanguage } from '@/components/welcome/WelcomeShell';
 import { DEFAULT_WALLPAPER } from '@/lib/wallpapers';
 import '../welcome.css';
 
@@ -13,6 +13,7 @@ import '../welcome.css';
  */
 export default function SetupPage() {
   const status = useSetupStatus();
+  useWelcomeLanguage(status);
   const { user, authLoading } = useConfig();
   const ready = status !== null && !authLoading;
   const allowed = ready && status.pending && user?.role === 'admin' && !user.isAnonymous;
