@@ -1,10 +1,14 @@
 import type { DockerContainer, Service } from '@/lib/types';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { serviceAddress } from '@/lib/serviceAddress';
+import type { NotificationEvent, RuleId } from '@/lib/notifications/rules';
 import type { DeviceSnapshot } from '../devices/deviceData';
 
+/** Figures read through a widget, wherever it is on the pages: its connection, its choices, and who may see it. */
+export const THROUGH_WIDGET = { updates: 'container-updates', downloads: 'media-downloads', guests: 'proxmox-guests', monitors: 'uptime', power: 'ups', requests: 'media-requests', blocked: 'dns' } as const;
+
 /** What the overview can show beside its main figure, in the default order. */
-export const OVERVIEW_ITEMS = ['services', 'machines', 'containers', 'storage', 'updates', 'downloads', 'temperature', 'latency', 'event', 'categories', 'links', 'ports'] as const;
+export const OVERVIEW_ITEMS = ['services', 'machines', 'containers', 'storage', 'updates', 'downloads', 'temperature', 'guests', 'monitors', 'power', 'requests', 'blocked', 'latency', 'event', 'categories', 'links', 'ports'] as const;
 export type OverviewItem = (typeof OVERVIEW_ITEMS)[number];
 /** Shown until chosen otherwise. */
 const SHOWN: readonly OverviewItem[] = ['services', 'machines', 'containers', 'storage', 'updates'];
@@ -39,7 +43,16 @@ export type Problem =
   | { kind: 'service'; id: string; name: string; url: string }
   | { kind: 'machine' | 'container' | 'docker'; id: string; name: string }
   | { kind: 'disk'; id: string; name: string; disk: string; percent: number }
-  | { kind: 'temperature'; id: string; name: string; value: number };
+  | { kind: 'temperature'; id: string; name: string; value: number }
+  /** An open problem of the notifications. */
+  | { kind: 'event'; id: string; name: string; rule: RuleId; critical: boolean };
+
+/** What the overview finds by itself, live: the notifications would say it a second time. */
+export const FOUND_HERE: readonly RuleId[] = ['machine-offline', 'machine-disk', 'machine-temperature', 'service-down', 'docker-down', 'container-unhealthy'];
+/** The open problems the notifications know of and the overview does not: a new rule shows here by itself. */
+export const problemsOf = (events: readonly NotificationEvent[], hidden: ReadonlySet<string> = new Set()): Problem[] => events
+  .filter(event => !event.once && !event.endedAt && event.level !== 'info' && !FOUND_HERE.includes(event.rule) && !hidden.has(event.name.toLowerCase().trim()))
+  .map(event => ({ kind: 'event', id: event.key, name: event.name, rule: event.rule, critical: event.level === 'critical' }));
 
 /** The usual danger thresholds of the machine widgets. */
 const DISK_FULL = 90, TOO_HOT = 80;

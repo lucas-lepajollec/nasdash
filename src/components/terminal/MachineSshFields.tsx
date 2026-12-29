@@ -34,14 +34,42 @@ export function sshOf(draft: SshDraft): DeviceSsh | null {
 export const authorizeCommand = (publicKey: string) =>
   `mkdir -p ~/.ssh && chmod 700 ~/.ssh && echo '${publicKey}' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys`;
 
-type TestState = { busy: true } | { ok: true; fingerprint: string } | { ok: false; message: string } | null;
+type Opens = 'logs' | 'all';
+type TestResult = { ok: true; fingerprint: string } | { ok: false; message: string; fingerprint?: string };
+export type TestState = { busy: true } | TestResult | null;
+type Translate = ReturnType<typeof useI18n>['t'];
+
+/**
+ * Signs in once. With `wanted`, also checks that the machine really gives that
+ * much: the line run on it, not the choice made here, is what decides.
+ */
+export async function testSsh(target: DeviceSsh, demoMode: boolean, t: Translate, wanted?: Opens): Promise<TestResult> {
+  if (demoMode) {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return { ok: true, fingerprint: DEMO_FINGERPRINT };
+  }
+  try {
+    const { only: _only, ...access } = target;
+    const response = await fetch('/api/terminal/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...access, hostKey: target.hostKey || undefined, ...(wanted ? { probe: true } : {}) }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || typeof body.fingerprint !== 'string') return { ok: false, message: t(body.error ?? 'terminal.error.failed', { fingerprint: body.fingerprint ?? '' }) };
+    if (wanted && body.opens !== wanted) return { ok: false, fingerprint: body.fingerprint, message: t(wanted === 'logs' ? 'widgets.proxmox.access.tooWide' : 'widgets.proxmox.access.tooNarrow') };
+    return { ok: true, fingerprint: body.fingerprint };
+  } catch {
+    return { ok: false, message: t('terminal.error.unreachable') };
+  }
+}
 
 /**
  * The terminal access of a machine, in its dialog: an address, a port and an
  * account. NasDash signs in with its own key, shown here with the command
  * that adds it on the machine; the test trusts the machine's fingerprint.
  */
-export function MachineSshFields({ draft, onChange, demoMode, hint, keyNote, scope, title, command = authorizeCommand }: {
+export function MachineSshFields({ draft, onChange, demoMode, hint, keyNote, scope, opens, tests, title, command = authorizeCommand }: {
   draft: SshDraft | null;
   onChange: (draft: SshDraft | null) => void;
   demoMode: boolean;
@@ -53,6 +81,10 @@ export function MachineSshFields({ draft, onChange, demoMode, hint, keyNote, sco
   title?: string;
   /** What the access opens, chosen above the line to run. */
   scope?: React.ReactNode;
+  /** That choice: the test checks the machine gives as much, and no more. */
+  opens?: Opens;
+  /** The last test, when the dialog runs one of its own (before saving). */
+  tests?: [TestState, (state: TestState) => void];
   /** The line to run, when it is not the usual one. */
   command?: (publicKey: string) => string;
 }) {
@@ -60,8 +92,11 @@ export function MachineSshFields({ draft, onChange, demoMode, hint, keyNote, sco
   const [publicKey, setPublicKey] = useState(demoMode ? DEMO_PUBLIC_KEY : '');
   const [keyError, setKeyError] = useState('');
   const [copied, setCopied] = useState(false);
-  const [test, setTest] = useState<TestState>(null);
+  const own = useState<TestState>(null), [test, setTest] = tests ?? own;
   const enabled = draft !== null;
+  // What was tested is not what is chosen any more.
+  const [tested, setTested] = useState(opens);
+  if (tested !== opens) { setTested(opens); if (!tests) setTest(null); }
 
   useEffect(() => {
     if (!enabled || demoMode || publicKey) return;
@@ -89,28 +124,9 @@ export function MachineSshFields({ draft, onChange, demoMode, hint, keyNote, sco
     const target = draft && sshOf(draft);
     if (!target) return;
     setTest({ busy: true });
-    if (demoMode) {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setTest({ ok: true, fingerprint: DEMO_FINGERPRINT });
-      onChange({ ...draft, hostKey: DEMO_FINGERPRINT });
-      return;
-    }
-    try {
-      const response = await fetch('/api/terminal/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...target, hostKey: target.hostKey || undefined }),
-      });
-      const body = await response.json().catch(() => ({}));
-      if (response.ok && typeof body.fingerprint === 'string') {
-        setTest({ ok: true, fingerprint: body.fingerprint });
-        onChange({ ...draft, hostKey: body.fingerprint });
-      } else {
-        setTest({ ok: false, message: t(body.error ?? 'terminal.error.failed', { fingerprint: body.fingerprint ?? '' }) });
-      }
-    } catch {
-      setTest({ ok: false, message: t('terminal.error.unreachable') });
-    }
+    const result = await testSsh(target, demoMode, t, opens);
+    setTest(result);
+    if (result.fingerprint) onChange({ ...draft, hostKey: result.fingerprint });
   };
 
   const copy = async () => {

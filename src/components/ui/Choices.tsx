@@ -64,7 +64,7 @@ export function Tabs<T extends string>({ label, value, options, onChange, size =
 }) {
   const chosen = options.findIndex(option => option.value === value);
   const list = (
-    <div role="tablist" aria-label={label} className={classes('nd-tabs', `nd-tabs--${variant}`, `nd-tabs--${size}`, block && 'is-block', !end && className)} onKeyDown={event => moveChoice(event)}>
+    <div role="tablist" aria-label={label} className={classes('nd-tabs', `nd-tabs--${variant}`, `nd-tabs--${size}`, block && 'is-block', end === undefined && className)} onKeyDown={event => moveChoice(event)}>
       {options.map((option, index) => (
         <button key={option.value} type="button" role="tab" aria-selected={index === chosen} tabIndex={reachable(index, chosen)} className="nd-tab"
           onClick={event => { intoView(event.currentTarget); onChange(option.value); }}>
@@ -75,7 +75,8 @@ export function Tabs<T extends string>({ label, value, options, onChange, size =
       ))}
     </div>
   );
-  return end ? <div className={classes('nd-tabs-line', className)}>{list}{end}</div> : list;
+  // Given but empty for one tab only: the same box, so that the tabs are not drawn anew when it comes and goes.
+  return end !== undefined ? <div className={classes('nd-tabs-line', className)}>{list}{end}</div> : list;
 }
 
 /** One value out of a few short ones, all in sight. */

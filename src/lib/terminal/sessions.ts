@@ -45,6 +45,8 @@ interface Session {
   listeners: Set<Listener>;
   idle: ReturnType<typeof setTimeout> | null;
   ended: boolean;
+  /** Someone has read it: until then, what it said is kept a little after its end. */
+  read: boolean;
 }
 
 export const TERMINAL_LIMITS = {
@@ -56,6 +58,8 @@ export const TERMINAL_LIMITS = {
   idleMs: 15 * 60_000,
   /** A journal is read again from its end: nothing to keep for long. */
   logsIdleMs: 60_000,
+  /** What a session that ended at once had to say waits this long for the browser that opened it. */
+  unreadMs: 10_000,
   cols: { min: 10, max: 500 },
   rows: { min: 4, max: 200 },
 } as const;
@@ -86,7 +90,8 @@ function end(session: Session): void {
   if (session.ended) return;
   session.ended = true;
   if (session.idle) clearTimeout(session.idle);
-  sessions.delete(session.id);
+  if (session.read) sessions.delete(session.id);
+  else setTimeout(() => sessions.delete(session.id), TERMINAL_LIMITS.unreadMs).unref?.();
   push(session, session.decoder.decode());
   emit(session, { type: 'exit' });
   session.listeners.clear();
@@ -109,8 +114,21 @@ function trust(accessId: string, fingerprint: string): void {
   if (!writeConfig(config)) console.warn('[terminal] Could not save the trusted SSH fingerprint.');
 }
 
+const COMMAND_NOT_FOUND = 127;
+
+/** The exit code of a command that ends at once; nothing for one that goes on. */
+function earlyExit(channel: ClientChannel): Promise<number | undefined> {
+  return new Promise(resolve => {
+    let timer = setTimeout(resolve, 1_500);
+    channel.on('exit', (code: number | null) => { clearTimeout(timer); resolve(code ?? undefined); });
+    channel.on('close', () => { clearTimeout(timer); resolve(undefined); });
+    // It speaks: either its last words, or logs that must not wait.
+    channel.once('data', () => { clearTimeout(timer); timer = setTimeout(resolve, 150); });
+  });
+}
+
 export async function openTerminal(owner: string, device: TerminalMachine, size: { cols: number; rows: number }, kind: TerminalKind = 'shell'): Promise<string> {
-  if ([...sessions.values()].filter(session => session.kind === kind).length >= TERMINAL_LIMITS.sessions) throw new TerminalError('tooMany');
+  if ([...sessions.values()].filter(session => session.kind === kind && !session.ended).length >= TERMINAL_LIMITS.sessions) throw new TerminalError('tooMany');
   const command = commandOf(device, kind), accessId = device.through?.accessId ?? device.id;
   const { client, fingerprint } = await connectSsh(device.ssh, terminalKey().privateKey);
   if (!device.ssh.hostKey) trust(accessId, fingerprint);
@@ -138,6 +156,7 @@ export async function openTerminal(owner: string, device: TerminalMachine, size:
     listeners: new Set(),
     idle: null,
     ended: false,
+    read: false,
   };
   sessions.set(session.id, session);
   const read = (data: Buffer) => push(session, session.decoder.decode(data, { stream: true }));
@@ -147,6 +166,12 @@ export async function openTerminal(owner: string, device: TerminalMachine, size:
   client.on('close', () => end(session));
   client.on('error', () => end(session));
   watchIdle(session);
+  // The server has no script to answer an access to the logs alone.
+  if (command && device.ssh.only && await earlyExit(channel) === COMMAND_NOT_FOUND) {
+    end(session);
+    sessions.delete(session.id);
+    throw new TerminalError('notInstalled');
+  }
   console.info(`[terminal] ${owner} opened ${kind === 'logs' ? 'the logs of' : 'a terminal on'} ${device.name}.`);
   return session.id;
 }
@@ -161,13 +186,19 @@ function owned(id: string, owner: string): Session | null {
  * the function that stops following, or null for an unknown session.
  */
 export function attachTerminal(id: string, owner: string, after: number, listener: Listener): (() => void) | null {
-  const session = owned(id, owner);
-  if (!session) return null;
+  const session = sessions.get(id);
+  if (!session || session.owner !== owner) return null;
+  session.read = true;
   const first = session.chunks[0]?.seq ?? session.seq + 1;
   // What the browser drew is no longer all there: it starts again from what is kept.
   if (after > 0 && after < first - 1) listener({ type: 'reset' });
   const from = after >= first - 1 ? after : 0;
   for (const chunk of session.chunks) if (chunk.seq > from) listener({ type: 'data', seq: chunk.seq, text: chunk.text });
+  if (session.ended) {
+    sessions.delete(id);
+    listener({ type: 'exit' });
+    return () => {};
+  }
   session.listeners.add(listener);
   watchIdle(session);
   return () => {

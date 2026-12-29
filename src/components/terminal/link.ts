@@ -10,8 +10,7 @@
 export type LinkState =
   | { status: 'connecting' }
   | { status: 'open' }
-  /** `silent`: it ended without having shown anything. */
-  | { status: 'ended'; silent?: boolean }
+  | { status: 'ended' }
   | { status: 'error'; code: string; message: string; fingerprint?: string };
 
 interface Sink {
@@ -43,7 +42,6 @@ export class TerminalLink {
   private size = { cols: 80, rows: 24 };
   private sizeTimer = 0;
   private received = false;
-  private drew = false;
   /** A machine's shell and its journal are two sessions. */
   private readonly key: string;
   private disposed = false;
@@ -93,7 +91,6 @@ export class TerminalLink {
     this.detach();
     this.id = id;
     this.received = false;
-    this.drew = false;
     const source = new EventSource(`/api/terminal/sessions/${encodeURIComponent(id)}/stream`);
     this.source = source;
     const ready = () => {
@@ -105,7 +102,6 @@ export class TerminalLink {
     };
     source.addEventListener('output', event => {
       ready();
-      this.drew = true;
       this.sink.write(JSON.parse((event as MessageEvent<string>).data) as string);
     });
     source.addEventListener('open', () => {
@@ -120,7 +116,7 @@ export class TerminalLink {
       storeSession(this.key, null);
       // A shell kept from an earlier visit that no longer exists: a new one, quietly.
       if (resuming && !this.received) void this.open();
-      else this.onState({ status: 'ended', ...(this.drew ? {} : { silent: true }) });
+      else this.onState({ status: 'ended' });
     });
     // The browser reconnects by itself (asking for what followed the last
     // output drawn); meanwhile the terminal says it is reconnecting.

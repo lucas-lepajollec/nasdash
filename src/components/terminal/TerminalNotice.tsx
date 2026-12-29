@@ -3,7 +3,8 @@
 import React from 'react';
 import { Button } from '@/components/ui/Button';
 import { useI18n } from '@/i18n/I18nProvider';
-import type { LinkKind, LinkState } from './link';
+import { WidgetState } from '@/components/ui/WidgetState';
+import type { LinkState } from './link';
 import { LOG_FILE } from './selfStop';
 import type { Held } from './TerminalPane';
 
@@ -23,15 +24,31 @@ export function HeldNotice({ held, onRun, onWrap, onCancel }: { held: Exclude<He
   );
 }
 
-/** What is said over a terminal, or a machine's logs, that stopped: why, and what to do. */
-export function TerminalNotice({ state, kind = 'shell', onSettings, onRetry }: { state: LinkState; kind?: LinkKind; onSettings: () => void; onRetry: () => void }) {
+/** What the machine's settings can put right. */
+const FROM_SETTINGS = ['hostKeyChanged', 'authFailed', 'notConfigured', 'notInstalled', 'unreachable', 'timeout'];
+
+/** Logs that show nothing: why, and what to do, in their place rather than over them. */
+export function LogsState({ state, onSettings, onRetry }: { state: LinkState & { status: 'ended' | 'error' }; onSettings: () => void; onRetry: () => void }) {
   const { t } = useI18n();
+  const failed = state.status === 'error';
+  return (
+    <WidgetState title={t(failed ? 'terminal.logs.failed' : 'terminal.logs.noneTitle')} text={failed ? t(state.message, { fingerprint: state.fingerprint ?? '' }) : t('terminal.logs.none')}>
+      {(!failed || FROM_SETTINGS.includes(state.code)) && <Button size="s" onClick={onSettings}>{t('widgets.proxmox.access.edit')}</Button>}
+      <Button size="s" variant="link" onClick={onRetry}>{t('widgets.terminal.retry')}</Button>
+    </WidgetState>
+  );
+}
+
+/** What is said over a terminal, or under the last lines of a machine's logs, that stopped: why, and what to do. */
+export function TerminalNotice({ state, logs = false, onSettings, onRetry }: { state: LinkState; logs?: boolean; onSettings: () => void; onRetry: () => void }) {
+  const { t } = useI18n();
+  const place = `ndw-terminal-notice ${logs ? 'is-under' : ''}`;
   if (state.status === 'error') {
     return (
-      <div className="ndw-terminal-notice" role="alert">
+      <div className={place} role="alert">
         <span className="ndw-terminal-notice-text">{t(state.message, { fingerprint: state.fingerprint ?? '' })}</span>
         <span className="ndw-terminal-notice-actions">
-          {['hostKeyChanged', 'authFailed', 'notConfigured', 'unreachable', 'timeout'].includes(state.code) && <Button onClick={onSettings}>{t('widgets.terminal.machineSettings')}</Button>}
+          {FROM_SETTINGS.includes(state.code) && <Button onClick={onSettings}>{t('widgets.terminal.machineSettings')}</Button>}
           <Button variant="primary" onClick={onRetry}>{t('widgets.terminal.retry')}</Button>
         </span>
       </div>
@@ -39,9 +56,9 @@ export function TerminalNotice({ state, kind = 'shell', onSettings, onRetry }: {
   }
   if (state.status !== 'ended') return null;
   return (
-    <div className="ndw-terminal-notice">
-      <span className="ndw-terminal-notice-text">{t(kind === 'shell' ? 'widgets.terminal.endedText' : state.silent ? 'terminal.logs.none' : 'terminal.logs.ended')}</span>
-      <Button variant="primary" onClick={onRetry}>{t(kind === 'shell' ? 'widgets.terminal.newSession' : 'widgets.terminal.retry')}</Button>
+    <div className={place}>
+      <span className="ndw-terminal-notice-text">{t(logs ? 'terminal.logs.ended' : 'widgets.terminal.endedText')}</span>
+      <Button variant="primary" onClick={onRetry}>{t(logs ? 'widgets.terminal.retry' : 'widgets.terminal.newSession')}</Button>
     </div>
   );
 }

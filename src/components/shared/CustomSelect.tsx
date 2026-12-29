@@ -303,7 +303,7 @@ export default function CustomSelect({ value, options, onChange, className, styl
                   justifyContent: 'space-between',
                   font: isSelected ? 'var(--nd-type-note-strong)' : 'var(--nd-type-note)',
                   color: isSelected ? 'var(--nd-accent)' : 'var(--nd-text)',
-                  transition: 'all 0.15s ease'
+                  transition: 'background 0.15s ease'
                 }}
               >
                 <span>{opt.label}</span>

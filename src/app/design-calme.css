@@ -3420,6 +3420,7 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 /* xterm's own scroll bar: thin and quiet, like the lists'. */
 .ndw-terminal-screen .xterm-scrollable-element > .scrollbar.vertical > .slider { left: auto !important; right: 2px; width: 5px !important; border-radius: 3px; background: color-mix(in srgb, var(--nd-text) 22%, transparent) !important; }
 .ndw-terminal-notice { position: absolute; right: 12px; bottom: 12px; left: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--nd-card-border); border-radius: 8px; background: var(--nd-bg-surface); }
+.ndw-terminal-notice.is-under { position: static; margin-top: 8px; }
 .ndw-terminal-notice-text { flex: 1 1 220px; font: var(--nd-type-body); color: var(--nd-text); overflow-wrap: anywhere; }
 .ndw-terminal-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 

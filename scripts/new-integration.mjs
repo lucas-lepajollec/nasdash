@@ -41,7 +41,7 @@ if (!section || !/^[a-z]+$/.test(section)) fail('--section (or --into) is lowerc
 if (!into) {
   if (!widget || !/^[a-z][a-z0-9-]{1,40}$/.test(widget)) fail('--widget is the new widget type, e.g. `uptime`.');
   if (!['machines', 'docker', 'network', 'media'].includes(guide)) fail('--guide is machines, docker, network or media (the first-start family).');
-  if (!['services', 'system', 'docker', 'network', 'media', 'music', 'downloads', 'content', 'gadgets'].includes(group)) fail('--group is a widget library group.');
+  if (!['services', 'system', 'docker', 'proxmox', 'network', 'media', 'music', 'downloads', 'content', 'gadgets'].includes(group)) fail('--group is a widget library group.');
 }
 
 const path = file => join(root, file);
@@ -221,6 +221,10 @@ patch('src/integrations/registry.ts', '// new:integration manifests', `import { 
 patch('src/integrations/registry.ts', '/* new:integration list */', `${camel}Manifest, `);
 patch('src/integrations/kitServer.ts', '// new:integration imports', `import { ${camel}Kit } from './${id}/collect';`);
 patch('src/integrations/kitServer.ts', '  // new:integration servers', `  ${camel}: ${camel}Kit,`);
+// What it brings to the notifications and the overview is a decision: `reach.test.ts` fails until it is made.
+patch('src/lib/reach.ts', '  // new:integration reach', `  ${camel}: { notifications: 'TODO: a rule of rules.ts, or why nothing of it is worth telling', overview: 'TODO: a figure of overview.ts, or why it has none' },`);
+if (into) writeFileSync(path('src/lib/reach.ts'), read('src/lib/reach.ts').replace(`'${existing[1]}': reads(`, `'${existing[1]}': reads('${id}', `).replace(`${existing[1]}: reads(`, `${existing[1]}: reads('${id}', `));
+else patch('src/lib/reach.ts', '  // new:integration widget reach', `  '${widget}': reads('${id}'),`);
 if (into) {
   const source = read('src/integrations/kit.ts');
   writeFileSync(path('src/integrations/kit.ts'), source.replace(existing[0], `{ section: '${section}', widget: '${existing[1]}', types: [${existing[2]}, '${id}']`));
@@ -260,5 +264,6 @@ console.log(`Next:
   1. Save a real answer in src/integrations/${id}/samples/service.json and write src/integrations/${id}/collect.ts against it.
   2. Translate ${relative(root, path(messagesFile))} (en, fr, es, de, it), then: node scripts/i18n-add.mjs ${messagesFile}
   3. Add a connection${into ? '' : ' and the widget'} to demo/fixtures (config.json integrations, pages.json).
-  4. Check: npm run check:i18n && npx tsc --noEmit && npx vitest run src/integrations src/widgets src/lib/demoFixtures.test.ts
-  5. Document it (docs repository: content/docs/integrations, five languages) and in CHANGELOG.md.`);
+  4. Decide what it brings to the notifications and to the overview (docs/ADDING.md, "What it brings elsewhere") and write it in src/lib/reach.ts: its test fails until then.
+  5. Check: npm run check:i18n && npx tsc --noEmit && npx vitest run src/integrations src/widgets src/lib/demoFixtures.test.ts src/lib/reach.test.ts
+  6. Document it (docs repository: content/docs/integrations, five languages) and in CHANGELOG.md.`);

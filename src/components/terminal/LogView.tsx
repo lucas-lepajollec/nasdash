@@ -59,7 +59,7 @@ export function LogsHead({ children }: { children?: React.ReactNode }) {
 }
 
 /** The lines, following the latest until scrolled up by hand. */
-export function LogView({ lines, look, empty, over }: { lines: readonly LogLine[]; look: LogLook; /** Said while there is no line. */ empty: React.ReactNode; /** Over the last lines (why it stopped…). */ over?: React.ReactNode }) {
+export function LogView({ lines, look, empty, over }: { lines: readonly LogLine[]; look: LogLook; /** Said while there is no line. */ empty: React.ReactNode; /** Under the last lines (why it stopped…). */ over?: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [follow, setFollow] = useState(true);
   useEffect(() => { if (follow && box.current) box.current.scrollTop = box.current.scrollHeight; }, [lines, follow, look.height, look.size, look.wrap]);

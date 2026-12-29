@@ -5,7 +5,13 @@ import { KIT_FAMILIES } from '@/integrations/kit';
 import { kitServer } from '@/integrations/kitServer';
 import { collectNut } from '@/integrations/nut/collect';
 import { collectApcupsd } from '@/integrations/apcupsd/collect';
-import { BACKUPS_WIDGET, collectProxmox } from '@/integrations/proxmox/kit';
+import { collectAdguard } from '@/integrations/adguard/collect';
+import { collectArrStatus } from '@/integrations/arr/collect';
+import { collectDownloadClient } from '@/integrations/downloads/collect';
+import { collectGluetun } from '@/integrations/gluetun/collect';
+import { collectPihole } from '@/integrations/pihole/collect';
+import { collectTechnitium } from '@/integrations/technitium/collect';
+import { BACKUPS_WIDGET, collectProxmox, proxmoxGuestDetail } from '@/integrations/proxmox/kit';
 import { isDemoMode } from '@/lib/demoMode';
 import { classifyDockerError, fetchDockerApi, readDockerJson, requireDockerArray } from '@/lib/dockerClient';
 import { placedCategories } from '@/lib/pages/placed';
@@ -13,12 +19,13 @@ import { readPagesDocument } from '@/lib/pages/store';
 import { pingUrl } from '@/lib/ping';
 import { normalizePingTarget } from '@/lib/pingTargets';
 import { lastTaskRuns } from '@/lib/tasks';
-import type { ContainerUpdatesSummary, ProxyDomainsSummary, UpsSummary } from '@/lib/widgetData/contracts';
-import { UPS_TYPES } from '@/lib/widgetData/contracts';
+import type { ContainerUpdatesSummary, GameServersSummary, MediaRequestsSummary, ProxmoxNodeDetail, ProxyDomainsSummary, SyncthingSummary, UpsSummary, UptimeSummary } from '@/lib/widgetData/contracts';
+import { ARR_TYPES, DNS_TYPES, DOWNLOAD_CLIENT_TYPES, UPS_TYPES, VPN_TUNNEL_TYPES } from '@/lib/widgetData/contracts';
 import { closeKeys, step, type Reading, type Sample } from './engine';
 import { compose, failureKey, send, wantedBy, type Outgoing } from './channels';
 import type { NotificationChannel } from './channelTypes';
 import { effectiveRule, RULES, type NotificationEvent, type RuleId } from './rules';
+import { downloadSamples, dnsSamples, gameSamples, guestStopWanted, mediaAppSamples, monitorSamples, proxmoxHardwareSamples, proxmoxStateSamples, requestSamples, syncSamples, vpnSamples, type Answers } from './serviceSamples';
 import { readChoices, readLog, writeChoices, writeLog } from './store';
 
 /**
@@ -94,7 +101,7 @@ async function dockerSamples({ config, on }: Context): Promise<Sample[]> {
 }
 
 /** Each connection of a kind; one that does not answer is named, so its problems are not taken for over. */
-async function everyOne<T>(config: DashboardConfig, types: readonly string[], read: (instance: NonNullable<DashboardConfig['integrations']>[number]) => Promise<T>) {
+async function everyOne<T>(config: DashboardConfig, types: readonly string[], read: (instance: NonNullable<DashboardConfig['integrations']>[number]) => Promise<T>): Promise<Answers<T>> {
   const unread: string[] = [], answers: { id: string; name: string; answer: T }[] = [];
   await Promise.all((config.integrations ?? []).filter(instance => types.includes(instance.type)).map(async instance => {
     try { answers.push({ id: instance.id, name: instance.name, answer: await read(instance) }); } catch { unread.push(instance.id); }
@@ -105,7 +112,7 @@ async function everyOne<T>(config: DashboardConfig, types: readonly string[], re
 export function powerSamples({ answers, unread }: { answers: readonly { id: string; name: string; answer: UpsSummary }[]; unread: string[] }): Sample[] {
   const lost = [...unread, ...answers.filter(({ answer }) => answer.offline).map(({ id }) => id)];
   const readings = (active: (summary: UpsSummary) => boolean) => answers.filter(({ answer }) => !answer.offline).map(({ id, name, answer: summary }) => ({ subject: id, name: summary.description || name, active: active(summary), ...(summary.batteryPercent !== undefined ? { value: Math.round(summary.batteryPercent) } : {}) }));
-  return [{ rule: 'power-battery', readings: readings(summary => summary.power === 'battery'), unread: lost }, { rule: 'power-low', readings: readings(summary => summary.lowBattery === true), unread: lost }];
+  return [{ rule: 'power-battery', readings: readings(summary => summary.power === 'battery'), unread: lost }, { rule: 'power-low', readings: readings(summary => summary.lowBattery === true), unread: lost }, { rule: 'power-replace', readings: readings(summary => summary.replaceBattery === true), unread: lost }];
 }
 
 const PROXIES = KIT_FAMILIES.find(family => family.section === 'proxy')!.types;
@@ -119,11 +126,15 @@ export function certificateReadings(answers: readonly { id: string; answer: Prox
   }));
 }
 
+/** Everything of a kit service, read as its widget reads it. */
+const ofKit = <T>(instance: NonNullable<DashboardConfig['integrations']>[number]) => kitServer(instance.type)!.collect(instance) as Promise<T>;
+const only = (samples: Sample[], on: Context['on']) => samples.filter(sample => on(sample.rule));
+
 const SOURCES: readonly Source[] = [
   { id: 'machines', rules: ['machine-offline', 'machine-disk', 'machine-temperature', 'machine-memory', 'machine-cpu'], every: 10 * SECOND, read: machineSamples },
   { id: 'services', rules: ['service-down'], every: MINUTE, read: serviceSamples },
   { id: 'docker', rules: ['docker-down', 'container-stopped', 'container-unhealthy'], every: MINUTE, read: dockerSamples },
-  { id: 'power', rules: ['power-battery', 'power-low'], every: 20 * SECOND, read: async ({ config }) => powerSamples(await everyOne(config, UPS_TYPES, instance => (instance.type === 'nut' ? collectNut(instance, undefined) : collectApcupsd(instance)))) },
+  { id: 'power', rules: ['power-battery', 'power-low', 'power-replace'], every: 20 * SECOND, read: async ({ config }) => powerSamples(await everyOne(config, UPS_TYPES, instance => (instance.type === 'nut' ? collectNut(instance, undefined) : collectApcupsd(instance)))) },
   { id: 'certificates', rules: ['certificate-ending'], every: 6 * HOUR, read: async ({ config, at, now }) => {
     const { answers, unread } = await everyOne(config, PROXIES, instance => kitServer(instance.type)!.collect(instance) as Promise<ProxyDomainsSummary>);
     return [{ rule: 'certificate-ending', readings: certificateReadings(answers, at('certificate-ending').days, now), unread }];
@@ -141,8 +152,29 @@ const SOURCES: readonly Source[] = [
       { rule: 'proxmox-late', unread: blind, readings: answers.filter(({ id }) => !blind.includes(id)).flatMap(({ id, answer }) => (answer.backups?.guests ?? []).filter(guest => guest.scheduled !== false && (guest.lastAt || guest.scheduled)).map(guest => ({ subject: `${id}:${guest.vmid}`, name: guest.name, active: now - (guest.lastAt ?? 0) > late, ...(guest.lastAt ? { value: Math.floor((now - guest.lastAt) / (24 * HOUR)) } : { detail: 'widgets.proxmox.never' }) }))) },
     ] as Sample[]).filter(sample => on(sample.rule));
   } },
+  { id: 'proxmox-state', rules: ['proxmox-node', 'proxmox-guest', 'proxmox-storage'], every: MINUTE, read: async ({ config, at, on }) => {
+    const answers = await everyOne(config, ['proxmox'], instance => collectProxmox(instance)), log = readLog();
+    const { samples, ran } = proxmoxStateSamples(answers, { percent: at('proxmox-storage').percent, ran: log.ran, wanted: guestStopWanted });
+    Object.assign(log.ran, ran);
+    return only(samples, on);
+  } },
+  { id: 'proxmox-hardware', rules: ['proxmox-disk', 'proxmox-update'], every: 6 * HOUR, read: async ({ config, on }) => only(proxmoxHardwareSamples(await everyOne(config, ['proxmox'], async instance => {
+    const { nodes } = await collectProxmox(instance);
+    return Promise.all(nodes.map(async node => ({ node: node.id, detail: node.online ? await proxmoxGuestDetail(instance, `node.${node.id}`, { admin: true }).catch(() => undefined) as ProxmoxNodeDetail | undefined : undefined })));
+  })), on) },
+  { id: 'vpn', rules: ['vpn-down'], every: MINUTE, read: async ({ config }) => vpnSamples(await everyOne(config, VPN_TUNNEL_TYPES, collectGluetun)) },
+  { id: 'dns', rules: ['dns-off'], every: 5 * MINUTE, read: async ({ config }) => dnsSamples(await everyOne(config, DNS_TYPES, instance => (instance.type === 'pihole' ? collectPihole(instance) : instance.type === 'technitium' ? collectTechnitium(instance) : collectAdguard(instance)))) },
+  { id: 'monitors', rules: ['monitor-down'], every: MINUTE, read: async ({ config }) => monitorSamples(await everyOne(config, ['uptimekuma'], ofKit<UptimeSummary>)) },
+  { id: 'media-apps', rules: ['media-app', 'indexer-down'], every: 10 * MINUTE, read: async ({ config, on }) => only(mediaAppSamples(await everyOne(config, ARR_TYPES, collectArrStatus)), on) },
+  { id: 'downloads', rules: ['download-failed'], every: 5 * MINUTE, read: async ({ config }) => downloadSamples(await everyOne(config, DOWNLOAD_CLIENT_TYPES, collectDownloadClient)) },
+  { id: 'requests', rules: ['request-waiting'], every: 5 * MINUTE, read: async ({ config }) => requestSamples(await everyOne(config, ['seerr'], ofKit<MediaRequestsSummary>)) },
+  { id: 'games', rules: ['game-down'], every: MINUTE, read: async ({ config }) => gameSamples(await everyOne(config, ['crafty', 'minecraft'], ofKit<GameServersSummary>)) },
+  { id: 'sync', rules: ['sync-failed'], every: 5 * MINUTE, read: async ({ config }) => syncSamples(await everyOne(config, ['syncthing'], ofKit<SyncthingSummary>)) },
   { id: 'backup', rules: ['nasdash-backup'], every: MINUTE, read: () => { const run = lastTaskRuns().backups; return run ? [{ rule: 'nasdash-backup', readings: [{ subject: 'backup', name: 'NasDash', active: !run.ok, ...(run.note && !run.ok ? { detail: run.note } : {}) }] }] : []; } },
 ];
+
+/** What is read from somewhere: a rule outside of it would never tell anything. */
+export const WATCHED_RULES: readonly RuleId[] = SOURCES.flatMap(source => source.rules);
 
 /** Tried again twice when a service does not answer: the network often comes back with what it announces. */
 const RETRIES = [MINUTE, 5 * MINUTE];

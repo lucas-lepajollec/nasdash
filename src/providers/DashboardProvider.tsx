@@ -1,7 +1,7 @@
 'use client';
 
 import { takeBoot } from '@/lib/bootFetch';
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { applyAccent, applyCardOpacity, applySoftEdges, applyWallpaperDim } from '@/lib/appearance';
 import { DashboardConfig, Category, Service, Device, DockerActionConfig, DockerHost, LocalCalendarEvent, type IntegrationInstance } from '@/lib/types';
 import { isCustomCssSafeMode, sanitizeCustomCss } from '@/lib/sanitizeCss';
@@ -108,8 +108,13 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user]);
 
-  const fetchConfig = useCallback(async (retryCount = 0) => {
+  /** Settings on their way to the server, one after the other, and how many changes were made. */
+  const settingsSaves = useRef<Promise<unknown>>(Promise.resolve()), settingsChanges = useRef(0);
+  const fetchConfig = useCallback(async (retryCount = 0): Promise<void> => {
     try {
+      // What is being saved is on screen already: read before it lands, the settings would undo it for a moment.
+      await settingsSaves.current;
+      const changes = settingsChanges.current;
       const res = await (takeBoot('/api/config') ?? fetch('/api/config'));
       if (res.status === 401) {
         const isLoginPage = window.location.pathname === '/login';
@@ -130,6 +135,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         if (!local.ok) throw new Error('Demo workspace unavailable');
         data = await local.json();
       }
+      if (changes !== settingsChanges.current) return fetchConfig(retryCount);
       if (!data.devices) data.devices = [];
       setConfig(data);
       setConfigError(null);
@@ -461,6 +467,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateConfig = async (updates: DashboardConfigUpdate) => {
+    settingsChanges.current += 1;
     setConfig(prev => {
       if (!prev) return prev;
       const next = { ...prev };
@@ -486,11 +493,13 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     });
 
     try {
-      const response = await fetchWithAuth('/api/config', {
+      const sent = settingsSaves.current.then(() => fetchWithAuth('/api/config', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'settings', ...updates }),
-      });
+      }));
+      settingsSaves.current = sent.catch(() => {});
+      const response = await sent;
       if (!response.ok) {
         const payload = await response.json().catch(() => null) as { error?: string } | null;
         throw new Error(payload?.error ? t(payload.error) : t('errors.configSave', { status: response.status }));

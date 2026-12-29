@@ -35,11 +35,14 @@ export function ProxmoxLogs({ machine, source, isVisible, hidden, mute = false, 
   const { config } = useConfig();
   const { connection } = useGuestSelection(source.settings);
   const [editing, setEditing] = useState<'server' | 'own' | null>(null);
+  // The access was just looked at, and maybe the server put right: connected again.
+  const [visits, setVisits] = useState(0);
+  const close = () => { setEditing(null); setVisits(visits + 1); };
   const chosen = logLookOf(source.settings), look = height ? { ...chosen, height } : chosen;
   return (
     <div>
       {machine && !mute && !hidden && isVisible
-        ? <MachineLogs key={machine.id} machine={machine} demo={config?.demoMode === true} look={look} onSettings={() => setEditing(machine.through || !own ? 'server' : 'own')} />
+        ? <MachineLogs key={`${machine.id}:${visits}`} machine={machine} demo={config?.demoMode === true} look={look} onSettings={() => setEditing(machine.through || !own ? 'server' : 'own')} />
         : (
           <>
             <LogsHead />
@@ -57,8 +60,8 @@ export function ProxmoxLogs({ machine, source, isVisible, hidden, mute = false, 
             </div>
           </>
         )}
-      {editing === 'server' && <ServerAccessDialog integrationId={connection} node={server.node} nodes={server.nodes} onClose={() => setEditing(null)} />}
-      {editing === 'own' && own && <GuestAccessDialog integrationId={connection} guest={own.guest} name={own.name} addresses={own.addresses} onClose={() => setEditing(null)} />}
+      {editing === 'server' && <ServerAccessDialog integrationId={connection} node={server.node} nodes={server.nodes} onClose={close} />}
+      {editing === 'own' && own && <GuestAccessDialog integrationId={connection} guest={own.guest} name={own.name} addresses={own.addresses} onClose={close} />}
     </div>
   );
 }

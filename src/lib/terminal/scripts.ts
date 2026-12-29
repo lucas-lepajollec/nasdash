@@ -4,10 +4,11 @@
  */
 
 /**
- * The system journal, live: systemd's, or the classic file of the systems
- * without it (Alpine…). `sh -c` because the account's shell may be another one.
+ * The system journal, live: systemd's when it holds something, or the classic
+ * file of the systems without it (Alpine…) or whose journal does not run
+ * (some containers). `sh -c` because the account's shell may be another one.
  */
-export const LOGS_COMMAND = `sh -c 'if command -v journalctl >/dev/null 2>&1; then exec journalctl -n 200 -f --no-pager; fi; for file in /var/log/syslog /var/log/messages; do if [ -r "$file" ]; then exec tail -n 200 -f "$file"; fi; done'`;
+export const LOGS_COMMAND = `sh -c 'if [ -n "$(journalctl -n 1 -q --no-pager 2>/dev/null)" ]; then exec journalctl -n 200 -f --no-pager; fi; for file in /var/log/syslog /var/log/messages; do if [ -s "$file" ] && [ -r "$file" ]; then exec tail -n 200 -f "$file"; fi; done; if command -v journalctl >/dev/null 2>&1; then exec journalctl -n 200 -f --no-pager; fi'`;
 
 /** Proxmox's tools are root's: another account goes through sudo, never asking for a password. */
 export const asRoot = (command: string) => `PATH="$PATH:/usr/sbin:/sbin"; if [ "$(id -u)" = 0 ]; then root=; else root="sudo -n"; fi; exec $root ${command}`;

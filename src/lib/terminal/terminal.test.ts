@@ -8,7 +8,7 @@ import { Server, utils, type Connection } from 'ssh2';
 import type { DashboardConfig, Device } from '@/lib/types';
 import type { TerminalMachine } from './machines';
 
-const state = vi.hoisted(() => ({ config: { devices: [] as Device[] } as unknown as DashboardConfig, writes: 0 }));
+const state = vi.hoisted(() => ({ config: { devices: [] as Device[] } as unknown as DashboardConfig, writes: 0, limited: false, missing: false }));
 vi.mock('@/lib/config', () => ({
   readConfig: () => JSON.parse(JSON.stringify(state.config)),
   writeConfig: (config: DashboardConfig) => { state.config = JSON.parse(JSON.stringify(config)); state.writes += 1; return true; },
@@ -19,7 +19,7 @@ process.env.NASDASH_DATA_DIR = directory;
 process.env.NASDASH_JWT_SECRET = 'terminal-test-secret';
 
 const { terminalKey, resetTerminalKeyCache } = await import('./key');
-const { connectSsh, hostKeyFingerprint } = await import('./ssh');
+const { connectSsh, hostKeyFingerprint, probeAccess } = await import('./ssh');
 const { guestMachine, terminalMachines } = await import('./machines');
 const { commandOf } = await import('./commands');
 const { LOGS_COMMAND, LOGS_SCRIPT_TEXT, serverCommand } = await import('./scripts');
@@ -47,6 +47,8 @@ beforeAll(async () => {
         session.on('exec', (ok, _reject, info) => {
           const stream = ok();
           commands.push(info.command);
+          if (info.command === `echo nasdash-open`) { if (state.limited) { stream.stderr.write('This key only reads logs.\n'); stream.exit(1); } else { stream.write('nasdash-open\n'); stream.exit(0); } stream.end(); return; }
+          if (state.missing) { stream.write('sh: nasdash-logs: not found\r\n'); stream.exit(127); stream.end(); return; }
           stream.write('first line\r\n');
           stream.on('data', (data: Buffer) => { commands.push(`typed ${data}`); });
         });
@@ -187,6 +189,43 @@ describe('terminal sessions', () => {
     const [server] = terminalMachines(state.config), guest = guestMachine(state.config, 'pve', { id: 'qemu.12', vmid: 12, kind: 'vm', node: 'alpha', name: 'db' })!;
     await expect(openTerminal('admin', server, { cols: 80, rows: 24 })).rejects.toMatchObject({ code: 'notConfigured' });
     expect([commandOf(server, 'logs'), commandOf(guest, 'logs')]).toEqual(['nasdash-logs', 'nasdash-logs qemu 12']);
+  });
+
+  it('sees what the machine really gives, whatever was chosen', async () => {
+    for (const limited of [false, true]) {
+      state.limited = limited;
+      const { client } = await connectSsh({ address: '127.0.0.1', port, username: 'admin' }, terminalKey().privateKey);
+      expect(await probeAccess(client)).toBe(limited ? 'logs' : 'all');
+      client.end();
+    }
+    state.limited = false;
+  });
+
+  it('says that the script of the logs is missing, and keeps the last words of what ended at once', async () => {
+    state.config = { devices: [], guestAccess: [{ id: 'pve:node.alpha', integrationId: 'pve', guest: 'node.alpha', name: 'alpha', ssh: { address: '127.0.0.1', port, username: 'admin', only: 'logs' } }] } as unknown as DashboardConfig;
+    state.missing = true;
+    try {
+      await expect(openTerminal('admin', terminalMachines(state.config)[0], { cols: 80, rows: 24 }, 'logs')).rejects.toMatchObject({ code: 'notInstalled' });
+      state.config = { devices: [{ id: 'nas', name: 'NAS', host: '', icon: '', ssh: { address: '127.0.0.1', port, username: 'admin' } }] } as unknown as DashboardConfig;
+      const id = await openTerminal('admin', device(), { cols: 80, rows: 24 }, 'logs');
+      await new Promise(resolve => setTimeout(resolve, 150));
+      const view = follow(id);
+      expect(view.text()).toContain('not found');
+      expect(view.events.at(-1)?.type).toBe('exit');
+      expect(attachTerminal(id, 'admin', 0, () => {})).toBeNull();
+    } finally { state.missing = false; }
+  });
+
+  it('reads the classic file when the journal is empty', () => {
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'nasdash-journal-')), log = path.join(bin, 'syslog');
+    fs.writeFileSync(path.join(bin, 'tail'), '#!/bin/sh\necho "tail $4"\n', { mode: 0o755 });
+    const journal = (entries: string) => fs.writeFileSync(path.join(bin, 'journalctl'), `#!/bin/sh\ncase "$*" in *-q*) printf '${entries}' ;; *) echo journal ;; esac\n`, { mode: 0o755 });
+    const read = () => spawnSync('/bin/sh', ['-c', LOGS_COMMAND.replaceAll('/var/log/syslog', log).replaceAll('/var/log/messages', `${bin}/none`)], { env: { NODE_ENV: 'test', PATH: `${bin}:/usr/bin:/bin` }, encoding: 'utf8' }).stdout.trim();
+    fs.writeFileSync(log, 'line\n');
+    journal('an entry'); expect(read()).toBe('journal');
+    journal(''); expect(read()).toBe(`tail ${log}`);
+    fs.rmSync(log); expect(read()).toBe('journal');
+    fs.rmSync(bin, { recursive: true });
   });
 
   it('is held to the logs by the server itself', () => {
