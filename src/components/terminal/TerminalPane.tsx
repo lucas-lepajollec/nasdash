@@ -5,13 +5,20 @@ import type { Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 import { TerminalLink, type LinkState } from './link';
 import { createDemoShell, type DemoMachine } from './demoShell';
+import { goesOnAlone, stopsNasDash, typedLine, WRAP_KEYS, wrapped } from './selfStop';
 import { terminalScroll } from './terminalScroll';
 
 export interface TerminalPaneHandle {
   reconnect(): void;
   close(): void;
   focus(): void;
+  /** The command held back (`onHeld`): run as it is, or rewritten on its line to go on without this terminal. */
+  runHeld(): void;
+  wrapHeld(): void;
 }
+
+/** `asked`: a command that would stop NasDash waits; `wrapped`: rewritten, it waits for Enter. */
+export type Held = 'asked' | 'wrapped' | null;
 
 /** The page's colours and monospace font, read where the terminal is drawn. */
 function themeOf(element: HTMLElement) {
@@ -31,6 +38,16 @@ function themeOf(element: HTMLElement) {
   };
 }
 
+/** The line the cursor is on, whole when it wraps, with its prompt. */
+function currentLine(term: Terminal): string {
+  const buffer = term.buffer.active;
+  let row = buffer.baseY + buffer.cursorY;
+  while (row > 0 && buffer.getLine(row)?.isWrapped) row--;
+  let text = buffer.getLine(row)?.translateToString(true) ?? '';
+  while (buffer.getLine(++row)?.isWrapped) text += buffer.getLine(row)!.translateToString(true);
+  return text;
+}
+
 /**
  * One machine's terminal: an xterm.js view joined to its shell on the server,
  * or, in the public demo, to a simulated shell in the browser. It stays
@@ -48,7 +65,9 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
   /** Scrolled up by hand (off) or back to the last line (on). */
   onAutoScrollChange: (value: boolean) => void;
   onState: (state: LinkState) => void;
-}>(function TerminalPane({ deviceId, machine, demo, active, focusRequest, autoScroll, onAutoScrollChange, onState }, ref) {
+  /** A command that would stop NasDash, and this terminal with it, waits for a decision. */
+  onHeld: (held: Held) => void;
+}>(function TerminalPane({ deviceId, machine, demo, active, focusRequest, autoScroll, onAutoScrollChange, onState, onHeld }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const terminal = useRef<Terminal | null>(null);
   const fitRef = useRef<{ fit(): void } | null>(null);
@@ -57,6 +76,10 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
   const stateRef = useRef(onState);
   useEffect(() => { stateRef.current = onState; }, [onState]);
   const machineRef = useRef(machine);
+  const heldRef = useRef(onHeld);
+  useEffect(() => { heldRef.current = onHeld; }, [onHeld]);
+  const send = useRef<(data: string) => void>(() => {});
+  const typed = useRef('');
   const followRef = useRef(autoScroll);
   const followChangeRef = useRef(onAutoScrollChange);
   useEffect(() => { followChangeRef.current = onAutoScrollChange; }, [onAutoScrollChange]);
@@ -69,7 +92,15 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
     reconnect: () => restart.current(),
     close: () => { void link.current?.close(); },
     focus: () => terminal.current?.focus(),
-  }), []);
+    runHeld: () => { typed.current = ''; send.current('\r'); heldRef.current(null); terminal.current?.focus(); },
+    wrapHeld: () => {
+      // The demo's little shell only knows how to erase.
+      send.current(demo ? '\x7f'.repeat(typed.current.length) + wrapped(typed.current) : WRAP_KEYS);
+      typed.current = wrapped(typed.current);
+      heldRef.current('wrapped');
+      terminal.current?.focus();
+    },
+  }), [demo]);
 
   useEffect(() => {
     let disposed = false;
@@ -105,16 +136,28 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
       observer = new ResizeObserver(refit);
       observer.observe(element);
 
+      let title = '';
+      term.onTitleChange(next => { title = next; });
+      /** What is typed goes to the shell, except the Enter of a command that would stop NasDash. */
+      const type = (data: string) => {
+        // The screen may still show the line as it was before it was prepared.
+        if (data === '\r' && term.buffer.active.type === 'normal' && !goesOnAlone(typed.current) && [typed.current, currentLine(term)].some(line => stopsNasDash(line, `${title}\n${currentLine(term)}`))) { heldRef.current('asked'); return; }
+        typed.current = typedLine(typed.current, data);
+        heldRef.current(null);
+        send.current(data);
+      };
+
       if (demo) {
         let shell = createDemoShell(machineRef.current);
         const begin = () => { shell = createDemoShell(machineRef.current); term.reset(); show(shell.banner); stateRef.current({ status: 'open' }); };
         restart.current = begin;
         link.current = null;
-        term.onData(data => {
+        send.current = data => {
           if (shell.ended) return;
           show(shell.write(data));
           if (shell.ended) stateRef.current({ status: 'ended' });
-        });
+        };
+        term.onData(type);
         begin();
         return;
       }
@@ -122,7 +165,8 @@ export const TerminalPane = React.forwardRef<TerminalPaneHandle, {
       const live = new TerminalLink(deviceId, { write: show, reset: () => term.reset() }, state => stateRef.current(state));
       link.current = live;
       restart.current = () => void live.open();
-      term.onData(data => live.input(data));
+      send.current = data => live.input(data);
+      term.onData(type);
       term.onResize(({ cols, rows }) => live.resize(cols, rows));
       live.start(term.cols, term.rows);
     });

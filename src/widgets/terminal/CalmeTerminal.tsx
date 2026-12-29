@@ -12,9 +12,9 @@ import { Emoji } from '@/components/shared/Emoji';
 import { WidgetSettingsButton } from '@/components/widgets/content/kit';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
 import type { LinkState } from '@/components/terminal/link';
-import { TerminalPane, type TerminalPaneHandle } from '@/components/terminal/TerminalPane';
+import { TerminalPane, type Held, type TerminalPaneHandle } from '@/components/terminal/TerminalPane';
 import { AutoScrollSwitch, TerminalBackgroundField, terminalBackgroundOf, TerminalHeightField, terminalHeightOf } from '@/components/terminal/TerminalControls';
-import { TerminalNotice } from '@/components/terminal/TerminalNotice';
+import { HeldNotice, TerminalNotice } from '@/components/terminal/TerminalNotice';
 import { CalmeRow } from '@/components/modals/settings/shared/CalmeControls';
 import { Switch } from '@/components/ui/Checks';
 import { GuestAccessDialog } from '../proxmox/GuestAccessDialog';
@@ -67,6 +67,7 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
   // Machines whose terminal was opened here: kept mounted, so their shell stays drawn.
   const [opened, setOpened] = useState<string[]>([]);
   const [states, setStates] = useState<Record<string, LinkState>>({});
+  const [held, setHeld] = useState<Record<string, Held>>({});
   const [focusRequests, setFocusRequests] = useState<Record<string, number>>({});
   const panes = useRef<Record<string, TerminalPaneHandle | null>>({});
   const height = terminalHeightOf(settings);
@@ -168,9 +169,14 @@ export default function CalmeTerminal({ widgetId, settings, editMode, isVisible,
                 onAutoScrollChange={setAutoScroll}
                 focusRequest={focusRequests[id] ?? 0}
                 onState={next => report(id, next)}
+                onHeld={next => setHeld(all => ((all[id] ?? null) === next ? all : { ...all, [id]: next }))}
               />
             );
           })}
+          {state.status === 'open' && held[current.id] && (
+            <HeldNotice held={held[current.id]!} onRun={() => panes.current[current.id]?.runHeld()} onWrap={() => panes.current[current.id]?.wrapHeld()}
+              onCancel={() => { setHeld(all => ({ ...all, [current.id]: null })); panes.current[current.id]?.focus(); }} />
+          )}
           <TerminalNotice state={state} onSettings={openMachineSettings} onRetry={() => panes.current[current.id]?.reconnect()} />
         </div>
       </div>
