@@ -5,8 +5,8 @@ import { getServiceIntegration } from '@/integrations/registry';
 import { demoFetch } from '@/lib/demoTransport';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, Pencil, RefreshCw, Trash2 } from 'lucide-react';
-import { IconButton } from '@/components/ui/Button';
+import { CheckCircle2, Loader2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Button, IconButton } from '@/components/ui/Button';
 import type { DockerHost, IntegrationInstance } from '@/lib/types';
 import { selectableDeviceIntegrations } from '@/integrations/registry';
 import { devicesUsing, monitoringInstances } from '@/integrations/sources';
@@ -21,20 +21,22 @@ import { ServiceConnectionDialog } from '@/components/integrations/ServiceConnec
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
 import { DockerHostFormModal, type DockerHostDraft } from '@/components/widgets/docker/DockerViews';
 import { saveDockerHosts } from '@/components/widgets/docker/saveHosts';
-import { KIT_SERVICE_FAMILIES, type KitFamily, type KitSection } from '@/integrations/kit';
-import { ARR_TYPES, CUSTOM_API_TYPES, DNS_TYPES, DOWNLOAD_CLIENT_TYPES, MEDIA_SERVER_TYPES, PHOTO_STATS_TYPES, UPS_TYPES, VPN_TUNNEL_TYPES } from '@/lib/widgetData/contracts';
+import { INTEGRATION_SECTIONS, sectionOfType, type IntegrationSection } from '@/integrations/sections';
+import { Tabs } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
 
 /** Where the widgets and dialogs link to: `settings → integrations → <section>`. */
-/** Media servers, and TMDB (the movie catalogue Coming soon can read). */
-const MEDIA_SECTION_TYPES = [...MEDIA_SERVER_TYPES, 'navidrome', 'tmdb'] as const;
-/** Kit families (`src/integrations/kit.ts`) bring their own sections. */
-export type IntegrationSection = 'monitoring' | 'docker' | 'vpn' | 'tunnel' | 'power' | 'dns' | 'media' | 'arr' | 'downloads' | 'photos' | 'custom' | KitSection;
 export const integrationSectionId = (section: IntegrationSection) => `settings-integrations-${section}`;
 
 type Status = TestResult | 'running' | undefined;
+const DOCKER_KINDS = ['tcp', 'socket', 'portainer', 'dockhand'] as const;
+const UNTESTED = new Set(['tailscale', 'headscale']);
+/** The families whose lines or forms are not those of the others. */
+const DRAWN_APART: readonly IntegrationSection[] = ['monitoring', 'docker', 'vpn'];
 
-/** A tile of the catalogue: logo, name, one line; a click adds one. */
-function Tile({ logo, name, description, onClick }: { logo: string; name: string; description: string; onClick: () => void }) {
+/** A tile of the catalogue: logo, name, one line, whether there is one already; a click adds one. */
+function Tile({ logo, name, description, connected = false, onClick }: { logo: string; name: string; description: string; connected?: boolean; onClick: () => void }) {
+  const { t } = useI18n();
   return (
     <button type="button" className="ndc-int-tile" onClick={onClick}>
       <IntegrationLogo id={logo} size={34} />
@@ -42,6 +44,7 @@ function Tile({ logo, name, description, onClick }: { logo: string; name: string
         <span className="ndc-int-tile-name">{name}</span>
         <span className="ndc-int-tile-desc">{description}</span>
       </span>
+      {connected && <span className="ndc-int-tile-mark" role="img" aria-label={t('integrations.connected')} title={t('integrations.connected')}><CheckCircle2 size={15} /></span>}
     </button>
   );
 }
@@ -82,11 +85,11 @@ function Connection({ logo, name, details, status, onTest, onEdit, onRemove }: {
 }
 
 /**
- * Every connection of the dashboard in one place, in the order a newcomer
- * needs them. Each category shows the connections already set up (their
- * state is tested when the page opens) and, below, the tiles to add one:
- * machine monitoring, Docker engines, private network. Widgets and dialogs
- * link to a category of this page.
+ * Every connection of the dashboard in one place, on two tabs: what is
+ * connected here (its state is tested when the page opens), and the catalogue
+ * of all NasDash can connect to. Both keep the same families, in the order a
+ * newcomer needs them; a search looks through both. Widgets and dialogs link
+ * to a family: where it is connected, or where to add it.
  */
 export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = false, guide = false }: {
   targetSection?: string;
@@ -111,24 +114,30 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
   const instances = monitoringInstances(config);
   const devices = config?.devices ?? [];
   const hosts = config?.dockerHosts ?? [];
-  const mesh = (config?.integrations ?? []).filter(instance => instance.type === 'tailscale' || instance.type === 'headscale');
-  const dns = (config?.integrations ?? []).filter(instance => (DNS_TYPES as readonly string[]).includes(instance.type));
-  const tunnel = (config?.integrations ?? []).filter(instance => (VPN_TUNNEL_TYPES as readonly string[]).includes(instance.type));
-  const power = (config?.integrations ?? []).filter(instance => (UPS_TYPES as readonly string[]).includes(instance.type));
-  const photos = (config?.integrations ?? []).filter(instance => (PHOTO_STATS_TYPES as readonly string[]).includes(instance.type));
-  const custom = (config?.integrations ?? []).filter(instance => (CUSTOM_API_TYPES as readonly string[]).includes(instance.type));
-  const media = (config?.integrations ?? []).filter(instance => (MEDIA_SECTION_TYPES as readonly string[]).includes(instance.type));
-  const arr = (config?.integrations ?? []).filter(instance => (ARR_TYPES as readonly string[]).includes(instance.type));
-  const downloads = (config?.integrations ?? []).filter(instance => (DOWNLOAD_CLIENT_TYPES as readonly string[]).includes(instance.type));
-  const kit = Object.fromEntries(KIT_SERVICE_FAMILIES.map(family => [family.section, (config?.integrations ?? []).filter(instance => family.types.includes(instance.type))]));
+  const savedIn = (id: IntegrationSection) => {
+    const types = INTEGRATION_SECTIONS.find(item => item.id === id)!.types;
+    return (config?.integrations ?? []).filter(instance => types.includes(instance.type));
+  };
+  const connected = new Set([...(config?.integrations ?? []).map(instance => instance.type), ...hosts.map(host => host.type as string)]);
+  const connections = hosts.length + INTEGRATION_SECTIONS.reduce((sum, { id }) => sum + savedIn(id).length, 0);
+  const has = (id: IntegrationSection) => (id === 'docker' ? hosts.length : savedIn(id).length) > 0;
+  const kinds = INTEGRATION_SECTIONS.reduce((sum, { id, types }) => sum + (id === 'docker' ? DOCKER_KINDS.length : types.length), 0);
+  // What is connected first, the catalogue as long as nothing is; a link chooses by what it leads to.
+  const [chosenView, setView] = useState<'mine' | 'catalogue' | null>(() => (targetSection ? (has(targetSection as IntegrationSection) ? 'mine' : 'catalogue') : guide ? 'catalogue' : null));
+  const view = chosenView ?? (connections ? 'mine' : 'catalogue');
   const serviceName = (type: string) => getServiceIntegration(type)?.name ?? type;
 
-  // Opened from a widget or a dialog: straight to its category.
+  const [goTo, setGoTo] = useState<{ section: string } | null>(targetSection ? { section: targetSection } : null);
+  // Opened from a widget or a dialog, or something just connected: straight to its family.
   useEffect(() => {
-    if (!targetSection) return;
-    const frame = window.requestAnimationFrame(() => document.getElementById(integrationSectionId(targetSection as IntegrationSection))?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+    if (!goTo) return;
+    const frame = window.requestAnimationFrame(() => document.getElementById(integrationSectionId(goTo.section as IntegrationSection))?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
     return () => window.cancelAnimationFrame(frame);
-  }, [targetSection]);
+  }, [goTo]);
+  const show = (next: 'mine' | 'catalogue', section?: IntegrationSection) => {
+    setView(next);
+    if (section) setGoTo({ section });
+  };
 
   const runTest = async (instance: IntegrationInstance) => {
     setTests(current => ({ ...current, [instance.id]: 'running' }));
@@ -139,7 +148,9 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
   // Each saved connection is tried once when the page opens: its state shows at a glance.
   const tested = useRef(new Set<string>());
   useEffect(() => {
-    for (const instance of [...instances, ...tunnel, ...power, ...dns, ...media, ...arr, ...downloads, ...photos, ...custom, ...Object.values(kit).flat()]) {
+    for (const instance of config?.integrations ?? []) {
+      // The private networks have no test.
+      if (UNTESTED.has(instance.type)) continue;
       if (tested.current.has(instance.id)) continue;
       tested.current.add(instance.id);
       void runTest(instance);
@@ -154,6 +165,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
   const saveHosts = async (drafts: DockerHostDraft[], id?: string) => {
     // Those saved before one was refused are there: shown as such.
     try { await saveDockerHosts(drafts, t('integrations.saveFailed'), id); } finally { await refresh(); }
+    if (!id) show('mine', 'docker');
     setAddingHost(null);
     setEditingHost(null);
   };
@@ -165,25 +177,23 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
     await refresh();
   };
 
-  const scrollTo = (section: IntegrationSection) => document.getElementById(integrationSectionId(section))?.scrollIntoView({ behavior: 'smooth' });
-
   // A search keeps the categories whose name matches, whole, and otherwise only the connections and services that do.
   let sectionsShown = 0;
   const words = (node: React.ReactNode) => {
     const props = (React.isValidElement(node) ? node.props : {}) as { name?: string; details?: string; description?: string; logo?: string };
     return [props.name, props.details, props.description, props.logo];
   };
-  const section = (id: IntegrationSection, title: string, hint: string, rows: React.ReactNode[], empty: string, tiles: React.ReactNode[]) => {
+  const section = (id: IntegrationSection, title: string, hint: string, rows: React.ReactNode[], tiles: React.ReactNode[]) => {
     const whole = matches(query, title);
-    const shownRows = whole ? rows : rows.filter(row => matches(query, ...words(row)));
-    const shownTiles = whole ? tiles : tiles.filter(tile => matches(query, ...words(tile)));
-    if (searching && !shownRows.length && !shownTiles.length) return null;
+    const shownRows = !searching ? (view === 'mine' ? rows : []) : whole ? rows : rows.filter(row => matches(query, ...words(row)));
+    const shownTiles = !searching ? (view === 'catalogue' ? tiles : []) : whole ? tiles : tiles.filter(tile => matches(query, ...words(tile)));
+    if (!shownRows.length && !shownTiles.length) return null;
     sectionsShown += 1;
     return (
       <section className="ndc-set-block ndc-int-section" id={integrationSectionId(id)}>
-        <CalmeHeading info={hint}>{title}</CalmeHeading>
-        {shownRows.length ? <div className="ndc-int-rows">{shownRows}</div> : !searching && <div className="ndc-int-empty">{empty}</div>}
-        {shownTiles.length > 0 && <div className="ndc-int-add-label">{t('integrations.addLabel')}</div>}
+        <CalmeHeading info={hint} action={!searching && view === 'mine' ? <IconButton label={t('integrations.addTo', { name: title })} title={t('Ajouter')} onClick={() => show('catalogue', id)}><Plus /></IconButton> : undefined}>{title}</CalmeHeading>
+        {shownRows.length > 0 && <div className="ndc-int-rows">{shownRows}</div>}
+        {searching && shownTiles.length > 0 && <div className="ndc-int-add-label">{t('integrations.addLabel')}</div>}
         {shownTiles.length > 0 && <div className="ndc-int-tiles">{shownTiles}</div>}
       </section>
     );
@@ -192,9 +202,9 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
   return (
     <div className="ndc-set-page ndc-int-page">
       <SettingsSearch value={query} onChange={setQuery} label={t('settings.search.integrations')} placeholder={t('settings.search.integrationsPlaceholder')} />
-      {!searching && !guide && <section className="ndc-set-block">
+      {!searching && !guide && !(instances.length && devices.length) && <section className="ndc-set-block">
         <div className="ndc-setup">
-          <button type="button" className={`ndc-setup-step ${instances.length ? 'is-done' : 'is-next'}`} onClick={() => scrollTo('monitoring')}>
+          <button type="button" className={`ndc-setup-step ${instances.length ? 'is-done' : 'is-next'}`} onClick={() => show(instances.length ? 'mine' : 'catalogue', 'monitoring')}>
             <span className="ndc-setup-number" aria-hidden="true">{instances.length ? <CheckCircle2 size={15} /> : 1}</span>
             <span className="ndc-setup-text">
               <span className="ndc-setup-label">{t('integrations.stepSources')}</span>
@@ -210,6 +220,16 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
           </button>
         </div>
       </section>}
+
+      {!searching && (
+        <Tabs label={t('integrations.views')} value={view} onChange={next => setView(next)} options={[
+          { value: 'mine', label: t('integrations.view.mine'), count: connections },
+          { value: 'catalogue', label: t('integrations.view.catalogue'), count: kinds },
+        ]} />
+      )}
+      {!searching && view === 'mine' && !connections && (
+        <WidgetState title={t('integrations.noneTitle')} text={t('integrations.noneText')}><Button size="s" onClick={() => show('catalogue')}>{t('integrations.openCatalogue')}</Button></WidgetState>
+      )}
 
       {section(
         'monitoring', t('integrations.monitoring'), t('integrations.monitoringHint'),
@@ -229,9 +249,8 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
             />
           );
         }),
-        t('integrations.monitoringEmpty'),
         selectableDeviceIntegrations().map(manifest => (
-          <Tile key={manifest.id} logo={manifest.id} name={manifest.name} description={t(MONITORING_INFO[manifest.id]?.descriptionKey ?? '')} onClick={() => setEditing({ type: manifest.id })} />
+          <Tile key={manifest.id} connected={connected.has(manifest.id)} logo={manifest.id} name={manifest.name} description={t(MONITORING_INFO[manifest.id]?.descriptionKey ?? '')} onClick={() => setEditing({ type: manifest.id })} />
         )),
       )}
 
@@ -247,15 +266,14 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
             onRemove={() => setRemovingHost({ id: host.id, name: host.name })}
           />
         )),
-        t('integrations.dockerEmpty'),
-        (['tcp', 'socket', 'portainer', 'dockhand'] as const).map(kind => (
-          <Tile key={kind} logo={kind} name={t(`integrations.docker.${kind}`)} description={t(`integrations.dockerInfo.${kind}`)} onClick={() => setAddingHost(kind)} />
+        DOCKER_KINDS.map(kind => (
+          <Tile key={kind} connected={connected.has(kind)} logo={kind} name={t(`integrations.docker.${kind}`)} description={t(`integrations.dockerInfo.${kind}`)} onClick={() => setAddingHost(kind)} />
         )),
       )}
 
       {section(
         'vpn', t('integrations.vpn'), demoMode ? t('integrations.vpnDemo') : t('integrations.vpnHint'),
-        mesh.map(instance => (
+        savedIn('vpn').map(instance => (
           <Connection
             key={instance.id}
             logo={instance.type}
@@ -265,21 +283,17 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
             onRemove={() => setRemoving(instance)}
           />
         )),
-        t('integrations.vpnEmpty'),
         (['tailscale', 'headscale'] as const).map(kind => (
-          <Tile key={kind} logo={kind} name={kind === 'tailscale' ? 'Tailscale' : 'Headscale'} description={t(`integrations.info.${kind}`)} onClick={() => { if (!demoMode) setService({ type: kind }); }} />
+          <Tile key={kind} connected={connected.has(kind)} logo={kind} name={kind === 'tailscale' ? 'Tailscale' : 'Headscale'} description={t(`integrations.info.${kind}`)} onClick={() => { if (!demoMode) setService({ type: kind }); }} />
         )),
       )}
 
-      {([...['tunnel', 'power', 'dns', 'media', 'arr', 'downloads', 'photos'], ...KIT_SERVICE_FAMILIES.map(family => family.section), 'custom'] as IntegrationSection[]).map(id => {
-        const family: KitFamily | undefined = KIT_SERVICE_FAMILIES.find(item => item.section === id);
-        const saved = family ? kit[family.section] : ({ tunnel, power, dns, media, arr, downloads, photos, custom } as Record<string, IntegrationInstance[]>)[id];
-        const kinds: readonly string[] = family ? family.types : ({ tunnel: VPN_TUNNEL_TYPES, power: UPS_TYPES, dns: DNS_TYPES, media: MEDIA_SECTION_TYPES, arr: ARR_TYPES, downloads: DOWNLOAD_CLIENT_TYPES, photos: PHOTO_STATS_TYPES, custom: CUSTOM_API_TYPES } as Record<string, readonly string[]>)[id];
+      {INTEGRATION_SECTIONS.filter(({ id }) => !DRAWN_APART.includes(id)).map(({ id, types }) => {
         return (
           <React.Fragment key={id}>
             {section(
               id, t(`integrations.${id}`), t(`integrations.${id}Hint`),
-              saved.map(instance => (
+              savedIn(id).map(instance => (
                 <Connection
                   key={instance.id}
                   logo={instance.type}
@@ -291,9 +305,8 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
                   onRemove={() => setRemoving(instance)}
                 />
               )),
-              t(`integrations.${id}Empty`),
-              kinds.map(kind => (
-                <Tile key={kind} logo={kind} name={serviceName(kind)} description={t(`integrations.info.${kind}`)} onClick={() => setService({ type: kind })} />
+              types.map(kind => (
+                <Tile key={kind} connected={connected.has(kind)} logo={kind} name={serviceName(kind)} description={t(`integrations.info.${kind}`)} onClick={() => setService({ type: kind })} />
               )),
             )}
           </React.Fragment>
@@ -302,8 +315,8 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
 
       {searching && sectionsShown === 0 && <p className="ndc-page-search-empty">{t('settings.search.none', { query: query.trim() })}</p>}
 
-      {editing && <MonitoringConnectionDialog type={editing.type} instance={editing.instance} onClose={() => setEditing(null)} showSensitive={showSensitive} />}
-      {service && <ServiceConnectionDialog type={service.type} instance={service.instance} onClose={() => setService(null)} onSaved={instance => { if (instance.type !== 'tailscale' && instance.type !== 'headscale') { tested.current.add(instance.id); void runTest(instance); } }} />}
+      {editing && <MonitoringConnectionDialog type={editing.type} instance={editing.instance} onAdded={() => show('mine', 'monitoring')} onClose={() => setEditing(null)} showSensitive={showSensitive} />}
+      {service && <ServiceConnectionDialog type={service.type} instance={service.instance} onClose={() => setService(null)} onSaved={instance => { if (!service.instance) show('mine', sectionOfType(instance.type)); if (instance.type !== 'tailscale' && instance.type !== 'headscale') { tested.current.add(instance.id); void runTest(instance); } }} />}
       {addingHost && <DockerHostFormModal initialConnection={addingHost} onClose={() => setAddingHost(null)} onSave={drafts => saveHosts(drafts)} />}
       {editingHost && <DockerHostFormModal host={editingHost} onClose={() => setEditingHost(null)} onSave={drafts => saveHosts(drafts, editingHost.id)} />}
       <ConfirmModal

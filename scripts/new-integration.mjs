@@ -249,7 +249,6 @@ const messages = {
     [`widget.${widget}.description`]: texts(`${name}: what it shows.`),
     [`integrations.${section}`]: texts(name),
     [`integrations.${section}Hint`]: texts(`${name}, for the ${name} widget.`),
-    [`integrations.${section}Empty`]: texts(`No ${name} connected.`),
     [`setup.${section}.title`]: texts(`To show ${name}`),
     [`setup.${section}.connect`]: texts(`Connect ${name}`),
     [`setup.${section}.connectAction`]: texts('Integrations'),

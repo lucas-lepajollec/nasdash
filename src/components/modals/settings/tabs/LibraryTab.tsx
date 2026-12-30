@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { WIDGET_CATALOG, WIDGET_GROUP_ORDER, type WidgetCatalogEntry } from '@/lib/widgets/catalog';
+import { connectedTo, isWidgetInUse } from '@/lib/inUse';
+import { useConfig } from '@/hooks/useConfig';
 import { usePages } from '@/providers/PagesProvider';
 import { ChevronRight } from 'lucide-react';
 import { CalmeHeading, CalmeInfo } from '../shared/CalmeControls';
@@ -20,13 +22,17 @@ interface LibraryTabProps {
 export function LibraryTab({ setActiveTab }: LibraryTabProps) {
   const { t } = useI18n();
   const { pages } = usePages();
+  const { config } = useConfig();
   const [query, setQuery] = useState('');
 
   const label = (entry: WidgetCatalogEntry) => (entry.settingsTab === 'widget-services' ? t('settings.services.nav') : t(entry.nameKey));
   const usage = (type: string) => pages.filter(page => page.widgets.some(widget => widget.type === type && !widget.hidden));
 
   // A widget is found by its name, what it does, its group or a page it is on.
-  const found = WIDGET_GROUP_ORDER.flatMap(group => WIDGET_CATALOG.filter(entry => entry.group === group && !entry.internal
+  // Those nothing connected here can feed are left out, unless they are looked for or have options of their own.
+  const connected = connectedTo(config);
+  const listed = (entry: WidgetCatalogEntry) => query.trim() !== '' || !!entry.settingsTab || usage(entry.type).length > 0 || isWidgetInUse(entry.type, connected);
+  const found = WIDGET_GROUP_ORDER.flatMap(group => WIDGET_CATALOG.filter(entry => entry.group === group && !entry.internal && listed(entry)
     && matches(query, label(entry), t(entry.descriptionKey), entry.type, t(`pages.library.group.${group}`), ...usage(entry.type).map(page => t(page.name)))));
   // First those with options of their own here; the others are set up in the widget itself or by their connection.
   const general = found.filter(entry => entry.settingsTab), others = found.filter(entry => !entry.settingsTab);

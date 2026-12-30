@@ -1,7 +1,7 @@
 'use client';
 
 import { useConfig } from '@/hooks/useConfig';
-import type { IntegrationSection } from '@/components/modals/settings/tabs/IntegrationsTab';
+import type { IntegrationSection } from '@/integrations/sections';
 
 /**
  * Opens the settings on a tab (and a section of it), from a widget, a dialog
@@ -11,7 +11,7 @@ import type { IntegrationSection } from '@/components/modals/settings/tabs/Integ
 export function useOpenSettings() {
   const { setSettingsModal, setDeviceModal } = useConfig();
   return {
-    openIntegrations: (section: IntegrationSection) => {
+    openIntegrations: (section?: IntegrationSection) => {
       setDeviceModal({ open: false });
       setSettingsModal({ open: true, targetTab: 'integrations', targetSection: section });
     },

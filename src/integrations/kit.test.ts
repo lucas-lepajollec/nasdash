@@ -36,7 +36,7 @@ describe('integration kit', () => {
         expect(server.demo(source(type))).toMatchObject({ provider: type, name: 'Fictional' });
       }
       const keys = [
-        ...(service ? [`integrations.${family.section}`, `integrations.${family.section}Hint`, `integrations.${family.section}Empty`] : []),
+        ...(service ? [`integrations.${family.section}`, `integrations.${family.section}Hint`] : []),
         `setup.${family.section}.title`, `setup.${family.section}.connect`, `setup.${family.section}.connectAction`,
         widget!.nameKey, widget!.descriptionKey, ...family.types.map(type => `integrations.info.${type}`),
         ...(service ? family.types.flatMap(type => getServiceIntegration(type)!.fields.map(field => field.label)) : []),

@@ -506,7 +506,7 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
           {/* ==========================================
              TAB: SECURITY
              ========================================== */}
-          {currentTab === 'integrations' && <IntegrationsTab targetSection={settingsModal.targetSection} onOpenTab={setActiveTab} showSensitive={showSensitive} />}
+          {currentTab === 'integrations' && <IntegrationsTab key={settingsModal.targetSection} targetSection={settingsModal.targetSection} onOpenTab={setActiveTab} showSensitive={showSensitive} />}
           {currentTab === 'security' && <SecurityTab />}
 
           {/* ==========================================

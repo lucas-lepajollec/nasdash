@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Lock a widget in place (edit mode → the lock among its controls): it can no longer be moved or resized, and moving or resizing the others never pushes it: they stop before it or go past it. A small lock on its corner tells it apart while editing. A widget above it that grows with its content still makes it move down, so that nothing overlaps.
 
+### Changed
+
+- Only what you use is in sight, with nothing to choose. **Settings → Integrations** opens on what is connected; everything NasDash can connect to is in its catalogue, on a second tab, with a mark on what you already have. The widget library offers the widgets that have something to show here; the others wait under **Discover**, by what to connect, one press away from its form. The alerts of the notification settings, the figures of the overview and the list of widgets in the settings follow the same rule. Connect something, and its widgets, alerts and figures show up by themselves; a search still finds everything. Nothing already on a page changes.
+
 ## [0.5.1] - 2026-12-30
 
 ### Upgrading from 0.5.0

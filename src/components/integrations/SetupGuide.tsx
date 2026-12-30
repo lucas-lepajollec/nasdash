@@ -9,7 +9,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { monitoringInstances } from '@/integrations/sources';
 import { latestInstance } from '@/integrations/instances';
 import { useOpenSettings } from './useOpenSettings';
-import type { IntegrationSection } from '@/components/modals/settings/tabs/IntegrationsTab';
+import type { IntegrationSection } from '@/integrations/sections';
 import { kitFamilyOfSection, kitSettingsSection, type KitSection } from '@/integrations/kit';
 import { ARR_TYPES, CUSTOM_API_TYPES, DNS_TYPES, DOWNLOAD_CLIENT_TYPES, MEDIA_SERVER_TYPES, PHOTO_STATS_TYPES, UPS_TYPES, VPN_TUNNEL_TYPES } from '@/lib/widgetData/contracts';
 

@@ -135,6 +135,8 @@ body {
 /* The integrations page holds dozens of them: frames without a ground, which leave the logos the colour. */
 .ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step), .ndc-int-page .ndc-page-search { border: 1px solid var(--nd-outline); }
 .ndc-int-page :is(.ndc-int-tile, .ndc-int-rows, .ndc-setup-step) { border-radius: 10px; background: transparent; }
+.ndc-notif-group + .nd-state { margin-top: 16px; }
+.ndc-int-page > .nd-tabs + * { margin-top: 10px; }
 .ndc-int-page .ndc-int-row + .ndc-int-row { border-top-color: var(--nd-outline); }
 .ndc-int-page .ndc-setup-step.is-done { border-color: color-mix(in srgb, var(--nd-green) 35%, var(--nd-outline)); }
 .ndc-int-page .ndc-setup-step.is-next { border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-outline)); }

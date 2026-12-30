@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CircleCheck } from 'lucide-react';
+import { connectedTo, figuresInUse } from '@/lib/inUse';
 import type { WidgetSettings } from '@/lib/pages/types';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useConfig } from '@/hooks/useConfig';
@@ -43,6 +44,7 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
   const display = pick(settings.display, OVERVIEW_DISPLAYS, 'line');
   const attention = settings.attention !== false;
   const items = overviewItems(settings);
+  const inUse = useMemo(() => figuresInUse(connectedTo(config)), [config]);
   const wanted = new Set<OverviewItem>([...items.filter(item => item.shown).map(item => item.id), ...(main === 'state' ? [] : [main])]);
   const data = useOverview({ items: wanted, problems: attention || main === 'state' }, isVisible);
   const { events } = useCalendarEvents(isVisible && wanted.has('event'));
@@ -109,9 +111,12 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
         <WidgetSettingsButton title={t('widgets.settingsOf', { name: t('widget.quickstats.name') })} settings={settings} onSave={onUpdateSettings}>
           {(draft, change) => {
             const list = overviewItems(draft);
+            // What nothing connected here brings waits out of sight, unless it is shown already.
+            const offered = list.filter(item => item.shown || inUse.has(item.id));
             const move = (index: number, direction: -1 | 1) => {
               const order: string[] = list.map(item => item.id);
-              [order[index], order[index + direction]] = [order[index + direction], order[index]];
+              const from = order.indexOf(offered[index].id), to = order.indexOf(offered[index + direction].id);
+              [order[from], order[to]] = [order[to], order[from]];
               change({ itemOrder: order });
             };
             const toggle = (id: OverviewItem, on: boolean) => change({ items: list.filter(item => (item.id === id ? on : item.shown)).map(item => item.id) });
@@ -132,7 +137,7 @@ export default function CalmeQuickStats({ settings, editMode, isVisible, onUpdat
                 </CalmeField>
                 <CalmeField label={t('overview.items')}>
                   <CalmeOrderList moveUpLabel={t('Monter')} moveDownLabel={t('Descendre')} onMove={move}
-                    items={list.map(item => ({ id: item.id, label: label(item.id), sub: missing(item.id), enabled: item.shown, onToggle: (on: boolean) => toggle(item.id, on) }))} />
+                    items={offered.map(item => ({ id: item.id, label: label(item.id), sub: missing(item.id), enabled: item.shown, onToggle: (on: boolean) => toggle(item.id, on) }))} />
                 </CalmeField>
               </>
             );

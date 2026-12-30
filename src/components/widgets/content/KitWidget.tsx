@@ -9,7 +9,7 @@ import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { SetupGuide, type SetupKind } from '@/components/integrations/SetupGuide';
-import type { IntegrationSection } from '@/components/modals/settings/tabs/IntegrationsTab';
+import type { IntegrationSection } from '@/integrations/sections';
 import { CalmeWidget } from '@/widgets/calme';
 import { DataError, useWidgetData, WidgetDataError, WidgetSettingsButton } from './kit';
 import { chosenConnection, ConnectionPicker } from './ConnectionPicker';
