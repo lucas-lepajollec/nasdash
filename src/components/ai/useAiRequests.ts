@@ -15,7 +15,7 @@ export function useAiRequests() {
     const response = await fetch(url);
     if (!response.ok) throw new Error(String(response.status));
     return await response.json() as Feed;
-  }, { refreshInterval: latest => (latest?.enabled ? 4_000 : 60_000), dedupingInterval: 1_500 });
+  }, { refreshInterval: latest => (latest?.enabled ? 4_000 : 20_000), dedupingInterval: 1_500 });
   /** Agrees or declines. The message to show when it could not be answered any more. */
   const answer = useCallback(async (id: string, agreed: boolean): Promise<string | null> => {
     void mutate(current => current && { ...current, requests: current.requests.filter(request => request.id !== id) }, { revalidate: false });
@@ -24,5 +24,7 @@ export function useAiRequests() {
     void mutate();
     return response?.ok ? null : body?.error ?? 'widgets.error.network';
   }, [mutate]);
-  return { requests: data?.requests ?? [], changedAt: data?.changedAt ?? 0, answer };
+  /** Looks at once: the feature was just turned on, or off. */
+  const look = useCallback(() => { void mutate(); }, [mutate]);
+  return { requests: data?.requests ?? [], changedAt: data?.changedAt ?? 0, answer, look };
 }

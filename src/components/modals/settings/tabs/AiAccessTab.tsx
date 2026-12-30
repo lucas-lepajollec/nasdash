@@ -33,7 +33,7 @@ export function AiAccessTab() {
   const ago = useRelativeTime();
   const { data, mutate } = useSWR<Answer>(URL, async (url: string) => { const response = await fetch(url); if (!response.ok) throw new Error(String(response.status)); return await response.json() as Answer; }, { refreshInterval: 15_000 });
   const { hideIn } = useHidden();
-  const { requests } = useAiRequests();
+  const { requests, look } = useAiRequests();
   /** The page of one access: saved as it changes, or only at the end for a new one. */
   const [editing, setEditing] = useState<{ id?: string; draft: AiAccessDraft } | null>(null);
   const [made, setMade] = useState<{ name: string; key: string } | null>(null);
@@ -53,6 +53,7 @@ export function AiAccessTab() {
     const answer = await response?.json().catch(() => null) as Answer & { error?: string } | null;
     if (!response?.ok || !answer) throw new Error(answer?.error ?? 'widgets.error.network');
     await mutate({ ...answer, added: undefined }, { revalidate: false });
+    look();
     return answer;
   };
   const change = (body: Record<string, unknown>, now: Partial<Answer>) => {
