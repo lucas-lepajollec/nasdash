@@ -93,12 +93,13 @@ test('core dashboard and settings stay keyboard accessible', async ({ page }) =>
   // Widget settings open from the Widgets hub: first what is general to a type, then the rest, which has nothing to open.
   await sidebar.getByRole('button', { name: 'Widgets', exact: true }).click();
   await expect(dialog.getByRole('heading', { level: 3 })).toHaveText([/^General options/, /^Nothing to set here/]);
-  // A widget nothing connected here can feed is only there for who looks for it.
-  await expect(dialog.locator('.ndc-lib-row').filter({ hasText: 'Tailscale VPN' })).toHaveCount(0);
-  await dialog.getByRole('searchbox', { name: 'Search widgets' }).fill('tailscale');
+  // On a page, though nothing is connected for it: listed. A widget nothing here can feed is only there for who looks for it.
   await expect(dialog.locator('.ndc-lib-row').filter({ hasText: 'Tailscale VPN' })).toHaveCount(1);
-  await expect(dialog.getByRole('button', { name: /^\W*Tailscale VPN\b/u })).toHaveCount(0);
+  await expect(dialog.locator('.ndc-lib-row').filter({ hasText: 'Game servers' })).toHaveCount(0);
+  await dialog.getByRole('searchbox', { name: 'Search widgets' }).fill('game servers');
+  await expect(dialog.locator('.ndc-lib-row').filter({ hasText: 'Game servers' })).toHaveCount(1);
   await dialog.getByRole('searchbox', { name: 'Search widgets' }).fill('');
+  await expect(dialog.getByRole('button', { name: /^\W*Tailscale VPN\b/u })).toHaveCount(0);
   const widgetPages = [
     { hub: /^\W*Devices\b/u, title: 'Devices' },
     { hub: /^\W*Clock\b/u, title: 'Clock', selectName: 'Time Zone' },
