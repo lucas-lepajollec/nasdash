@@ -30,7 +30,7 @@ export async function ask<T = unknown>(user: User, handler: RouteHandler, path: 
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
   });
   const response = await handler(request, { params: Promise.resolve((options.params ?? {}) as never) });
-  const answer = await response.json().catch(() => null) as (T & { error?: unknown }) | null;
-  if (!response.ok || answer === null) throw new InsideError(response.status, typeof answer?.error === 'string' ? answer.error : 'widgets.error.network');
+  const answer = await response.json().catch(() => null) as (T & { error?: unknown; code?: unknown }) | null;
+  if (!response.ok || answer === null) throw new InsideError(response.status, typeof answer?.code === 'string' && response.status !== 409 ? `docker.failure.${answer.code}` : typeof answer?.error === 'string' ? answer.error : 'widgets.error.network');
   return answer;
 }

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { actionOf, mayDo, type McpAccess, type McpActionId, type McpRequest } from './areas';
 import { actedLately, logCall, openAccess } from './store';
-import { ToolError } from './errors';
+import { reason, ToolError } from './errors';
 import { inVisit } from './inside';
 
 /**
@@ -103,6 +103,6 @@ export async function answerRequest(id: string, agreed: boolean): Promise<boolea
   if (!access || mayDo(access, actionOf(request.action)!) === 'never') { close(request, 'failed', 'This access may no longer do that.'); return true; }
   request.state = 'running';
   try { close(request, 'done', await carryOut(access, request.deed)); }
-  catch (error) { close(request, 'failed', error instanceof ToolError ? error.message : 'It was agreed to, but failed.'); }
+  catch (error) { close(request, 'failed', `It was agreed to, but failed: ${reason(error)}`); }
   return true;
 }

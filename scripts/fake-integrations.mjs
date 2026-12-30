@@ -44,6 +44,9 @@ function docker(containers) {
   return (req, res) => {
     const path = (req.url ?? '').split('?')[0];
     if (path === '/containers/json') return send(res, 200, JSON.stringify(containers));
+    // Started, stopped, restarted: remembered until this script ends.
+    const asked = req.method === 'POST' && /^\/containers\/([^/]+)\/(start|stop|restart)$/.exec(path), one = asked && containers.find(item => item.Id.startsWith(asked[1]));
+    if (one) { Object.assign(one, asked[2] === 'stop' ? { State: 'exited', Status: 'Exited (0) 1 second ago' } : { State: 'running', Status: 'Up 1 second' }); res.writeHead(204); return res.end(); }
     if (path === '/images/json') return send(res, 200, '[]');
     if (path === '/volumes') return send(res, 200, JSON.stringify({ Volumes: [], Warnings: null }));
     send(res, 404, JSON.stringify({ message: 'page not found' }));
