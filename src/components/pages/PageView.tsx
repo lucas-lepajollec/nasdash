@@ -18,13 +18,13 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { Check, List, Plus, RotateCcw, Settings2, SquareStack, X } from 'lucide-react';
+import { Check, List, Lock, LockOpen, Plus, RotateCcw, Settings2, SquareStack, X } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { WidgetTitleContext, WidgetTitleText, WidgetTitleVisibility } from '@/widgets/calme';
 import { WidgetIcon } from '@/components/shared/WidgetIcon';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
-import { applyPlacements, isHiddenOnMobile, mobileOrder, pushOverlaps, reflowHeights, removeWidget, settleBelow, snapToEdges, snapWidth, widthFormats } from '@/lib/pages/operations';
+import { applyPlacements, clearOfLocked, isHiddenOnMobile, isLocked, lockedIds, mobileOrder, pushOverlaps, reflowHeights, removeWidget, settleBelow, snapToEdges, snapWidth, widthFormats } from '@/lib/pages/operations';
 import { magnetEnabled } from '@/lib/pages/magnet';
 import { hasLook, lookProps, NO_LOOK, pickedWidgets, readLook, setLook, subscribePicked, togglePickedWidget } from '@/lib/pages/look';
 import { MobileOrderEditor } from './MobileOrderEditor';
@@ -97,7 +97,7 @@ const PEEK_ROWS = 7;
 /** Controls inside widgets keep working: a widget drag never starts from them. */
 const NO_WIDGET_DRAG = [
   'button', 'a', 'input', 'textarea', 'select', 'label', 'summary', '[contenteditable="true"]', '[role="slider"]',
-  '[aria-roledescription="draggable"]', '[aria-roledescription="sortable"]', '[data-no-widget-drag]', '.nd-anchor-plus',
+  '[aria-roledescription="draggable"]', '[aria-roledescription="sortable"]', '[data-no-widget-drag]', '[data-locked]', '.nd-anchor-plus',
 ].join(',');
 
 type InnerDrag = { kind: 'service'; service: Service } | { kind: 'device'; icon?: string; name: string };
@@ -350,7 +350,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
           placed = snapped.widgets;
           guide = snapped.guide;
         }
-        const settled = settleBelow(placed, moved.id);
+        const settled = clearOfLocked(settleBelow(placed, moved.id), moved.id, lockedIds(widgetsRef.current));
         const landed = settled.find(placement => placement.id === moved.id);
         if (guide && landed?.y !== placed.find(placement => placement.id === moved.id)?.y) guide = null;
         return settled;
@@ -432,7 +432,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
             return { id, x: node.x ?? 0, y: node.y ?? 0, w: node.w ?? 1, h: heightsRef.current[id] ?? node.h ?? 1 };
           });
           const settled = release && landing(release);
-          if (release && settled) placements = pushOverlaps(settled, release.id);
+          if (release && settled) placements = pushOverlaps(settled, release.id, lockedIds(widgetsRef.current));
           editRef.current(current => applyPlacements(current, unfitRef.current(placements)));
         });
       };
@@ -474,7 +474,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
             locate?.();
             const settled = dropped && landing(dropped);
             // As the page will show it: stored gaps kept around the measured heights.
-            const layout = settled ? reflowHeights(pushOverlaps(settled, id), heightsRef.current) : null;
+            const layout = settled ? reflowHeights(pushOverlaps(settled, id, lockedIds(widgetsRef.current)), heightsRef.current) : null;
             const target = layout?.find(placement => placement.id === id);
             showPreview(target ?? null);
             showGuide(target ? guide : null);
@@ -567,7 +567,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
     const base = resize ? fitted.map(widget => widget.id === resize.id ? { ...widget, x: resize.x, w: resize.w } : widget) : fitted;
     const flowed = reflowHeights(base, heights);
     if (hits) return packSearchResults(flowed, hits);
-    return resize ? pushOverlaps(flowed, resize.id) : flowed;
+    return resize ? pushOverlaps(flowed, resize.id, lockedIds(flowed)) : flowed;
   }, [fitted, heights, hits, resize]);
   const displayedRef = useRef(displayed);
   useEffect(() => { displayedRef.current = displayed; }, [displayed]);
@@ -590,7 +590,15 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
     const formats = formatsOf(widget);
     const right = widget.x + widget.w;
     const room = edge === 'e' ? GRID_COLUMNS - widget.x : right;
-    const fitting = formats.filter(size => size <= room);
+    // Never over a locked neighbour: only the widths that stop before it.
+    const shown = displayedRef.current;
+    const at = shown.find(other => other.id === widget.id) ?? widget;
+    const beside = shown.filter(other => other.id !== widget.id && isLocked(other) && other.y < at.y + at.h && at.y < other.y + other.h);
+    const free = (size: number) => {
+      const x = edge === 'e' ? widget.x : right - size;
+      return size <= widget.w || !beside.some(other => other.x < x + size && x < other.x + other.w);
+    };
+    const fitting = formats.filter(size => size <= room && free(size));
     const startX = event.clientX;
     let current: ResizeState = { id: widget.id, x: widget.x, w: widget.w };
     setResize(current);
@@ -954,6 +962,7 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
             gs-w={widget.w}
             gs-h={widget.h}
             data-widget-type={widget.type}
+            data-locked={isLocked(widget) || undefined}
             style={{
               order: readingOrder.get(widget.id),
               ...(tablet?.places.has(widget.id) ? { '--nd-tablet-column': tablet.places.get(widget.id)!.column, '--nd-tablet-top': `${tablet.places.get(widget.id)!.top}px` } : {}),
@@ -973,7 +982,8 @@ function PageGrid({ page, widgets, editMode, edit, onRevealed, ...props }: PageG
                 onMeasure={measure}
                 onMeasureWidth={measureWidth}
                 onResizeStart={editable && !looking ? startResize : undefined}
-                canResizeWidth={editable && !getWidgetCatalogEntry(widget.type)?.fixedWidth && formatsOf(widget).length > 1}
+                canLock={editable}
+                canResizeWidth={editable && !isLocked(widget) && !getWidgetCatalogEntry(widget.type)?.fixedWidth && formatsOf(widget).length > 1}
               />
             </div>
           </div>
@@ -1036,6 +1046,8 @@ interface WidgetFrameProps extends PageViewProps {
   onMeasureWidth: (widgetId: string, px: number) => void;
   /** Starts choosing the width from a side (`e`, `w`). */
   onResizeStart?: (widget: WidgetInstance, edge: ResizeEdge, event: React.PointerEvent<HTMLElement>) => void;
+  /** On the grid only: phones and tablets have an order, not places. */
+  canLock?: boolean;
   /** More than one width format at this screen width. */
   canResizeWidth?: boolean;
 }
@@ -1045,13 +1057,14 @@ interface WidgetFrameProps extends PageViewProps {
  * mode its controls sit in its top-right corner, together with the header
  * buttons of the widget (`WidgetHeaderActions`).
  */
-const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, removable, updateWidgetSettings, setSettingsModal, editMode, edit, onMeasure, onMeasureWidth, onResizeStart, canResizeWidth, ...props }: WidgetFrameProps) {
+const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, removable, updateWidgetSettings, setSettingsModal, editMode, edit, onMeasure, onMeasureWidth, onResizeStart, canLock, canResizeWidth, ...props }: WidgetFrameProps) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const [slot, setSlot] = useState<HTMLSpanElement | null>(null);
   const actions = useRef<HTMLDivElement>(null);
   const [actionsWidth, setActionsWidth] = useState(0);
   const look = useMemo(() => lookProps(readLook(widget.settings)), [widget.settings]);
+  const locked = isLocked(widget);
   const dressed = hasLook(readLook(widget.settings));
   const resetLook = useMemo(() => (dressed ? () => edit(current => setLook(current, [widget.id], NO_LOOK)) : undefined), [dressed, edit, widget.id]);
   const picked = useSyncExternalStore(subscribePicked, () => pickedWidgets()?.includes(widget.id) ?? null, () => null);
@@ -1187,11 +1200,15 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
       {editMode && picked !== null && resetLook && (
         <span className="nd-look-reset" data-no-widget-drag><IconButton label={t('pages.look.resetNamed', { name: customTitle?.trim() || name })} title={t('pages.look.reset')} onClick={resetLook}><RotateCcw /></IconButton></span>
       )}
+      {editMode && canLock && locked && <span className="nd-page-lock-mark" aria-hidden="true"><Lock /></span>}
       {editMode && (
         <div ref={actions} className="nd-page-widget-actions" data-no-widget-drag>
           <span ref={setSlot} className="nd-page-widget-actions-slot" />
           {configure && (
             <IconButton label={t('pages.widget.configureNamed', { name })} onClick={configure}><Settings2 /></IconButton>
+          )}
+          {canLock && (
+            <IconButton label={t(locked ? 'pages.widget.unlockNamed' : 'pages.widget.lockNamed', { name })} title={t(locked ? 'pages.widget.unlock' : 'pages.widget.lock')} pressed={locked} onClick={() => updateWidgetSettings(pageId, widget.id, { locked: !locked })}>{locked ? <Lock /> : <LockOpen />}</IconButton>
           )}
           {/* The last menu and the last buttons of a page stay: without them the page would be a dead end. */}
           {removable && (

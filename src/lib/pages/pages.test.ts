@@ -5,6 +5,7 @@ import type { Category, DashboardConfig } from '../types';
 import { migrateLegacyPages } from './legacy-migration';
 import {
   applyPlacements,
+  clearOfLocked,
   firstFreePlacement,
   insertWidget,
   newWidgetInstance,
@@ -301,5 +302,28 @@ describe('dropping a widget under another', () => {
   it('keeps settling below a stack of widgets', () => {
     const placed = settleBelow([upper, { id: 'second', x: 0, y: 40, w: 6, h: 20 }, { id: 'moved', x: 0, y: 30, w: 6, h: 10 }], 'moved');
     expect(placed.find(item => item.id === 'moved')).toMatchObject({ y: 40 });
+  });
+});
+
+describe('locked widgets', () => {
+  const locked = new Set(['safe']);
+  const safe = { id: 'safe', x: 0, y: 20, w: 6, h: 20 };
+  const drop = (y: number, others: (typeof safe)[] = []) => {
+    const layout = pushOverlaps(clearOfLocked(settleBelow([safe, ...others, { id: 'moved', x: 0, y, w: 6, h: 10 }], 'moved'), 'moved', locked), 'moved', locked);
+    return Object.fromEntries(layout.map(widget => [widget.id, widget.y]));
+  };
+  it('are never pushed: a widget dropped on one goes just above it, or below', () => {
+    expect(drop(22)).toEqual({ safe: 20, moved: 10 });
+    expect(drop(34)).toEqual({ safe: 20, moved: 40 });
+    // No room above another locked one: the nearest free rows.
+    expect(clearOfLocked([safe, { ...safe, id: 'top', y: 5, h: 15 }, { id: 'moved', x: 0, y: 8, w: 6, h: 10 }], 'moved', new Set(['safe', 'top'])).at(-1)).toMatchObject({ y: 40 });
+  });
+  it('let what is pushed go past them', () => {
+    expect(drop(0, [{ id: 'other', x: 0, y: 5, w: 6, h: 12 }])).toEqual({ safe: 20, moved: 0, other: 40 });
+  });
+  it('are kept with the page', () => {
+    const page = { id: 'p', name: 'P', icon: '', revision: 0, widgets: [{ id: 'a', type: 'clock', x: 0, y: 0, w: 6, h: 10, settings: { locked: true } }] };
+    expect(validatePage(page).widgets[0].settings.locked).toBe(true);
+    expect(() => validatePage({ ...page, widgets: [{ ...page.widgets[0], settings: { locked: 'yes' } }] })).toThrow();
   });
 });
