@@ -4,7 +4,7 @@ import { readUsers, type User } from '@/lib/auth';
 import { safeWriteFileSync } from '@/lib/config';
 import { getDataPath } from '@/lib/dataDirectory';
 import { isDemoMode } from '@/lib/demoMode';
-import { readLevels, readShows, type McpAccess, type McpLevels, type McpLogEntry, type McpPrivate, type McpSettings } from './areas';
+import { readLevels, readLimits, readRules, readShows, type McpAccess, type McpLogEntry, type McpSettings } from './areas';
 
 /**
  * The accesses given to AIs (`mcp.json`) and what they asked (`mcp-log.json`).
@@ -40,7 +40,7 @@ function savedAccess(value: unknown): Saved[] {
   const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
   if (typeof raw.id !== 'string' || typeof raw.by !== 'string' || typeof raw.hash !== 'string' || !/^[0-9a-f]{64}$/.test(raw.hash)) return [];
   return [{
-    id: raw.id, name: text(raw.name, 60) || 'AI', levels: readLevels(raw.levels), shows: readShows(raw.shows), paused: raw.paused === true, by: raw.by,
+    id: raw.id, name: text(raw.name, 60) || 'AI', levels: readLevels(raw.levels), shows: readShows(raw.shows), rules: readRules(raw.rules), limits: readLimits(raw.limits), paused: raw.paused === true, by: raw.by,
     createdAt: time(raw.createdAt), ...(raw.usedAt ? { usedAt: time(raw.usedAt) } : {}), hash: raw.hash,
   }];
 }
@@ -60,7 +60,7 @@ function log(): McpLogEntry[] {
 }
 
 /** Everything the settings show; never a key nor its fingerprint. */
-export function readMcp(): McpSettings {
+export function readMcp(): Omit<McpSettings, 'requests'> {
   const { enabled, accesses } = state();
   return { enabled, accesses: accesses.map(({ hash: _hash, ...access }) => { void _hash; return access; }), log: log().slice(0, 100) };
 }
@@ -69,13 +69,14 @@ export function setMcpEnabled(enabled: boolean) { save({ ...state(), enabled });
 const fingerprint = (key: string) => crypto.createHash('sha256').update(key).digest('hex');
 
 /** Lets someone in: the only time its key exists in the open. */
-export function addAccess({ name, levels, shows, by }: { name: string; levels: McpLevels; shows: McpPrivate[]; by: string }): { access: McpAccess; key: string } {
+export type AccessChoice = Pick<McpAccess, 'name' | 'levels' | 'shows' | 'rules' | 'limits'>;
+export function addAccess({ name, levels, shows, rules, limits, by }: AccessChoice & { by: string }): { access: McpAccess; key: string } {
   const current = state(), key = `nasdash_${crypto.randomBytes(32).toString('base64url')}`;
-  const access: McpAccess = { id: crypto.randomUUID(), name, levels, shows, paused: false, by, createdAt: Date.now() };
+  const access: McpAccess = { id: crypto.randomUUID(), name, levels, shows, rules, limits, paused: false, by, createdAt: Date.now() };
   save({ ...current, accesses: [...current.accesses, { ...access, hash: fingerprint(key) }] });
   return { access, key };
 }
-export function changeAccess(id: string, patch: Partial<Pick<McpAccess, 'name' | 'levels' | 'shows' | 'paused'>>): boolean {
+export function changeAccess(id: string, patch: Partial<AccessChoice & Pick<McpAccess, 'paused'>>): boolean {
   const current = state();
   if (!current.accesses.some(access => access.id === id)) return false;
   save({ ...current, accesses: current.accesses.map(access => (access.id === id ? { ...access, ...patch } : access)) });
@@ -88,22 +89,40 @@ export function removeAccess(id: string): boolean {
   return true;
 }
 
+/** Neither paused nor past its last day. */
+const isOpen = (access: McpAccess) => !access.paused && (access.limits.until === undefined || access.limits.until > Date.now());
+/** The access as it is now, for something it asked a while ago: nothing when it may no longer act at all. */
+export function openAccess(id: string): McpAccess | undefined {
+  const { enabled, accesses } = state();
+  return enabled ? accesses.find(access => access.id === id && isOpen(access)) : undefined;
+}
+
 /** Who holds this key, as long as the feature is on, it is not paused, and the administrator who made it still is one. */
 export function accessOf(key: string): { access: McpAccess; user: User } | null {
   const { enabled, accesses } = state();
   if (!enabled || !/^nasdash_[A-Za-z0-9_-]{43}$/.test(key)) return null;
   const given = Buffer.from(fingerprint(key), 'hex');
   const access = accesses.find(item => crypto.timingSafeEqual(Buffer.from(item.hash, 'hex'), given));
-  if (!access || access.paused) return null;
+  if (!access || !isOpen(access)) return null;
   const user = isDemoMode() ? { username: 'demo', role: 'admin' as const, passwordHash: '', sessionVersion: 0 } : readUsers().find(item => item.username.toLowerCase() === access.by.toLowerCase());
   return user?.role === 'admin' ? { access, user } : null;
 }
 
 /** Writes down what was asked, soon: a hundred questions are not a hundred writes. */
-export function logCall(access: McpAccess, entry: Pick<McpLogEntry, 'tool' | 'detail' | 'outcome'>) {
+export function logCall(access: McpAccess, entry: Pick<McpLogEntry, 'tool' | 'detail' | 'outcome' | 'acted' | 'undo'>) {
   const at = Date.now(), saved = state().accesses.find(item => item.id === access.id);
   if (saved) saved.usedAt = at;
   cache.log = [{ at, access: access.id, name: access.name, ...entry }, ...log()].slice(0, LOGGED);
+  keepLog();
+}
+/** How many things an access did in the last hour. */
+export const actedLately = (access: McpAccess, now = Date.now()) => log().filter(entry => entry.access === access.id && entry.acted && entry.outcome === 'ok' && entry.at > now - 3_600_000).length;
+/** What was put back can no longer be. */
+export function forgetUndo(undo: string) {
+  cache.log = log().map(entry => (entry.undo === undo ? { ...entry, undo: undefined } : entry));
+  keepLog();
+}
+function keepLog() {
   if (isDemoMode() || cache.timer) return;
   cache.timer = setTimeout(() => {
     cache.timer = undefined;

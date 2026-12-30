@@ -99,4 +99,4 @@ export const WIDGET_REACH: Readonly<Record<string, Reach | { reads: readonly str
 };
 
 /** What NasDash watches of itself. */
-export const OWN_RULES: readonly RuleId[] = ['nasdash-backup'];
+export const OWN_RULES: readonly RuleId[] = ['nasdash-backup', 'ai-request'];

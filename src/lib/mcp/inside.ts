@@ -1,5 +1,16 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { generateToken, type User } from '@/lib/auth';
+import { DEMO_SESSION_COOKIE, withDemoSession } from '@/lib/demoSession';
+import { isDemoMode } from '@/lib/demoMode';
+
+/** In the demo, what an AI does lasts as long as one visit: its own. */
+const DEMO_VISIT = '00000000-0000-4000-8000-000000000a11';
+export async function inVisit<T>(work: () => Promise<T>): Promise<T> {
+  if (!isDemoMode()) return work();
+  let result: { value: T } | undefined;
+  await withDemoSession(new Request('http://nasdash.internal', { headers: { cookie: `${DEMO_SESSION_COOKIE}=${DEMO_VISIT}` } }), async () => { result = { value: await work() }; return new NextResponse(null); });
+  return result!.value;
+}
 
 /**
  * NasDash's own routes, asked from inside: an AI goes through the very checks,

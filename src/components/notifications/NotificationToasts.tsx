@@ -7,6 +7,7 @@ import { StatusDot } from '@/components/ui/Parts';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useHidden } from '@/hooks/useHidden';
 import { eventDetail, eventTitle, type NotificationEvent } from '@/lib/notifications/rules';
+import { AiRequestCards } from '@/components/ai/AiRequests';
 import { eventTone, NotificationPanel } from './NotificationPanel';
 import { browserNotificationsOn, OPEN_NOTIFICATIONS, useNotifications } from './useNotifications';
 
@@ -33,7 +34,8 @@ export function NotificationToasts() {
     const since = latest.current;
     latest.current = Math.max(since ?? 0, newest);
     if (since === null || !feed.enabled) return;
-    const fresh = feed.events.filter(event => event.at > since && !event.endedAt);
+    // What an AI asks has its own card, with its answers.
+    const fresh = feed.events.filter(event => event.at > since && !event.endedAt && event.rule !== 'ai-request');
     if (!fresh.length) return;
     if (document.visibilityState === 'hidden' && browserNotificationsOn()) {
       for (const event of fresh.slice(0, SHOWN)) {
@@ -64,6 +66,7 @@ export function NotificationToasts() {
   return (
     <>
       <div className="nd-toasts" role="status" aria-live="polite" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
+        <AiRequestCards />
         {/* Seen in the bell meanwhile, on this screen or another: nothing left to announce. */}
         {cards.filter(event => event.at > (feed?.seenAt ?? 0)).map(event => (
           <div key={event.id} className="nd-toast">

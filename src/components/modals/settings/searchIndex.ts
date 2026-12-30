@@ -7,10 +7,23 @@ export interface SettingsIndexEntry { tab: string; label: string; words: readonl
 export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   {
     tab: "ai-access",
+    label: "settings.themes.name",
+    words: [
+      "mcp.nameHint",
+      "mcp.namePlaceholder"
+    ]
+  },
+  {
+    tab: "ai-access",
     label: "mcp.enabled",
     words: [
       "mcp.enabledHint"
     ]
+  },
+  {
+    tab: "ai-access",
+    label: "mcp.requests",
+    words: []
   },
   {
     tab: "ai-access",

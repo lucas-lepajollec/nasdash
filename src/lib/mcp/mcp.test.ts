@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { messages } from '@/i18n/messages';
 import { ADDRESS } from '@/lib/addresses';
 import { INTEGRATION_REACH } from '@/lib/reach';
-import { MCP_AREAS, MCP_PRIVATE, readLevels, readShows, startLevels, type McpLevels, type McpPrivate } from './areas';
+import { levelsOf, MCP_ACTIONS, MCP_AREAS, MCP_PRIVATE, MCP_SIGHTS, mayDo, profileLevels, profileOf, readRules, readLevels, readShows, startLevels, startLimits, type McpLevels, type McpLimits, type McpPrivate, type McpRule } from './areas';
 
 /*
  * The door an AI comes through. Played on the demo, whose data is made up of
@@ -12,7 +12,7 @@ import { MCP_AREAS, MCP_PRIVATE, readLevels, readShows, startLevels, type McpLev
  */
 type Store = typeof import('./store');
 type Route = typeof import('@/app/api/mcp/route');
-let store: Store, route: Route, settings: typeof import('@/app/api/mcp/settings/route'), TOOLS: typeof import('./tools').TOOLS, READINGS: Record<string, import('./readings').Reading>, sight: typeof import('./sight');
+let store: Store, route: Route, settings: typeof import('@/app/api/mcp/settings/route'), TOOLS: typeof import('./tools').TOOLS, ACTS: typeof import('./acts').ACTS, requests: typeof import('./requests'), READINGS: Record<string, import('./readings').Reading>, sight: typeof import('./sight');
 const everything = Object.fromEntries(MCP_AREAS.map(area => [area.id, 'look'])) as McpLevels;
 const URL_ = 'http://nasdash.test/api/mcp';
 
@@ -20,12 +20,12 @@ beforeAll(async () => {
   vi.stubEnv('NASDASH_DEMO_MODE', 'true');
   vi.resetModules();
   store = await import('./store'); route = await import('@/app/api/mcp/route'); settings = await import('@/app/api/mcp/settings/route'); sight = await import('./sight');
-  ({ TOOLS } = await import('./tools')); ({ READINGS } = await import('./readings'));
+  ({ TOOLS } = await import('./tools')); ({ ACTS } = await import('./acts')); requests = await import('./requests'); requests.patience.ms = 0; ({ READINGS } = await import('./readings'));
 }, 60_000);
 afterAll(() => { vi.unstubAllEnvs(); });
 beforeEach(() => { store.setMcpEnabled(true); for (const access of store.readMcp().accesses) store.removeAccess(access.id); });
 
-const letIn = (levels: McpLevels = everything, shows: McpPrivate[] = []) => store.addAccess({ name: 'Test', levels, shows, by: 'demo' });
+const letIn = (levels: McpLevels = everything, shows: McpPrivate[] = [], rules: Record<string, McpRule> = {}, limits: Partial<McpLimits> = {}) => store.addAccess({ name: 'Test', levels, shows, rules, limits: { ...startLimits(), ...limits }, by: 'demo' });
 const send = (key: string | undefined, body: unknown, headers: Record<string, string> = {}) => route.POST(new Request(URL_, { method: 'POST', headers: { 'content-type': 'application/json', host: 'nasdash.test', ...(key ? { authorization: `Bearer ${key}` } : {}), ...headers }, body: JSON.stringify(body) }));
 const rpc = async (key: string, method: string, params: Record<string, unknown> = {}) => (await send(key, { jsonrpc: '2.0', id: 1, method, params })).json();
 const list = async (key: string): Promise<{ name: string; inputSchema: { properties: Record<string, { enum?: string[] }> } }[]> => (await rpc(key, 'tools/list')).result.tools;
@@ -88,7 +88,7 @@ describe('what it is given', () => {
     const { key } = letIn({ ...readLevels({}), docker: 'look' });
     const tools = await list(key);
     expect(tools.map(tool => tool.name)).toEqual(['overview', 'list_containers', 'docker_storage', 'read_service']);
-    expect(tools.at(-1)!.inputSchema.properties.what.enum).toEqual(['container_updates']);
+    expect(tools.find(tool => tool.name === 'read_service')!.inputSchema.properties.what.enum).toEqual(['container_updates']);
     for (const [name, args] of [['list_services', {}], ['container_logs', { container: 'jellyfin' }], ['read_service', { what: 'dns_blocking' }], ['show_dashboard', {}]] as const) expect([name, (await call(key, name, args)).failed]).toEqual([name, true]);
     const overview = JSON.parse((await call(key, 'overview')).text);
     expect(Object.keys(overview).filter(part => ['services', 'machines', 'openProblems'].includes(part))).toEqual([]);
@@ -136,8 +136,95 @@ describe('what it is given', () => {
     expect(Object.values(READINGS).flatMap(entry => (entry.area === 'personal' ? [] : entry.types.filter(type => !byArea.has(type)).map(type => `${entry.area}: ${type}`))), 'list it in its area (areas.ts)').toEqual([]);
   });
   it('is named in the settings and the journal', () => {
-    const keys = [...MCP_AREAS.flatMap(area => [`mcp.area.${area.id}`, `mcp.area.${area.id}.hint`]), ...MCP_PRIVATE.flatMap(kind => [`mcp.private.${kind}`, `mcp.private.${kind}.hint`]), ...TOOLS.map(tool => `mcp.tool.${tool.name}`)];
+    const keys = [...MCP_AREAS.flatMap(area => [`mcp.area.${area.id}`, `mcp.area.${area.id}.hint`]), ...MCP_PRIVATE.flatMap(kind => [`mcp.private.${kind}`, `mcp.private.${kind}.hint`]), ...TOOLS.map(tool => `mcp.tool.${tool.name}`), ...MCP_SIGHTS.map(sight => `mcp.tool.${sight.id}`), ...MCP_ACTIONS.map(action => `mcp.action.${action.id}`)];
     expect(keys.filter(key => !messages.en[key])).toEqual([]);
+  });
+});
+
+describe('what it does', () => {
+  const all = (level: 'ask' | 'act') => Object.fromEntries(MCP_AREAS.map(area => [area.id, levelsOf(area.id).includes(level) ? level : 'look'])) as McpLevels;
+  const waiting = () => requests.waitingRequests();
+  it('is nothing with an access that looks: no such tool is listed, and none is answered', async () => {
+    const { key } = letIn(everything, [...MCP_PRIVATE]), names = (await list(key)).map(tool => tool.name);
+    expect(ACTS.map(act => act.name).filter(name => names.includes(name))).toEqual([]);
+    expect(await call(key, 'control_container', { container: 'jellyfin', action: 'stop' })).toMatchObject({ failed: true });
+    expect(waiting()).toEqual([]);
+  });
+  it('waits for a person, and is done only once they agree', async () => {
+    const { key } = letIn(all('ask')), asked = await call(key, 'control_container', { container: 'jellyfin', action: 'stop' });
+    expect(asked.text).toContain('Waiting for an administrator');
+    const [request] = waiting(), state = async () => JSON.parse((await call(key, 'list_containers', { host: 'Homelab Docker Cluster' })).text)[0].containers.find((item: { name: string }) => item.name === 'jellyfin').state;
+    expect(request).toMatchObject({ action: 'docker.stop', detail: 'jellyfin', name: 'Test' });
+    expect(await state()).toBe('running');
+    // Asked twice, it is the same request; another access cannot follow it.
+    await call(key, 'control_container', { container: 'jellyfin', action: 'stop' });
+    expect(waiting()).toHaveLength(1);
+    expect((await call(letIn(all('ask')).key, 'check_request', { id: request.id })).failed).toBe(true);
+    expect(await requests.answerRequest(request.id, true)).toBe(true);
+    expect((await call(key, 'check_request', { id: request.id })).text).toContain('stopped');
+    expect(await state()).toBe('exited');
+    expect(await requests.answerRequest(request.id, true)).toBe(false);
+  });
+  it('is not done when they decline, or when the access was narrowed meanwhile', async () => {
+    const { key, access } = letIn(all('ask'));
+    await call(key, 'control_container', { container: 'navidrome', action: 'stop' });
+    await requests.answerRequest(waiting()[0].id, false);
+    await call(key, 'control_container', { container: 'kavita', action: 'stop' });
+    const [late] = waiting();
+    store.changeAccess(access.id, { levels: everything });
+    await requests.answerRequest(late.id, true);
+    const list = JSON.parse((await call(key, 'list_containers', { host: 'Homelab Docker Cluster' })).text)[0].containers as { name: string; state: string }[];
+    expect(list.filter(item => ['navidrome', 'kavita'].includes(item.name)).map(item => item.state)).toEqual(['running', 'running']);
+    expect(store.readMcp().log.filter(entry => entry.outcome === 'declined')).toHaveLength(1);
+  });
+  it('asks for what cuts something off even when left to act alone, and always for a page to delete', () => {
+    const level = { levels: all('act'), rules: {} }, how = (id: string, rules = {}) => mayDo({ ...level, rules }, MCP_ACTIONS.find(action => action.id === id)!);
+    expect([how('docker.restart'), how('docker.stop'), how('dashboard.deletePage')]).toEqual(['act', 'ask', 'ask']);
+    expect([how('docker.stop', { 'docker.stop': 'act' }), how('docker.restart', { 'docker.restart': 'never' }), how('dashboard.deletePage', { 'dashboard.deletePage': 'act' })]).toEqual(['act', 'never', 'ask']);
+    expect(readRules({ 'docker.stop': 'act', 'dashboard.deletePage': 'act', 'docker.remove': 'act', list_services: 'act', overview: 'never' })).toEqual({ 'docker.stop': 'act' });
+  });
+  it('stays within what bounds the access', async () => {
+    const off = letIn(all('act'), [], {}, { keepOff: ['Jellyfin'] });
+    expect((await call(off.key, 'control_container', { container: 'jellyfin', action: 'restart' })).text).toContain('left alone');
+    const few = letIn(all('act'), [], {}, { hourly: 5 });
+    for (let at = 0; at < 5; at += 1) expect((await call(few.key, 'control_container', { container: 'immich-server', action: 'restart' })).failed).toBe(false);
+    expect((await call(few.key, 'control_container', { container: 'immich-server', action: 'restart' })).text).toContain('5 things an hour');
+    expect((await send(letIn(everything, [], {}, { until: Date.now() - 1 }).key, { jsonrpc: '2.0', id: 1, method: 'tools/list' })).status).toBe(401);
+  });
+  it('builds a page: created, filled, arranged, dressed', async () => {
+    const { key } = letIn(all('act')), done = async (name: string, args: Record<string, unknown>) => { const answer = await call(key, name, args); expect([name, answer.failed ? answer.text : 'ok']).toEqual([name, 'ok']); return JSON.parse(answer.text); };
+    const page = await done('create_page', { name: 'Built', icon: 'lucide:Server' });
+    const first = await done('add_widget', { page: page.id, type: 'clock' }), second = await done('add_widget', { page: 'Built', type: 'ups', title: 'Battery', x: 0, y: first.y, w: 8 });
+    // Dropped where the clock was: the clock moved, nothing overlaps.
+    const shown = async () => JSON.parse((await call(key, 'show_dashboard', { page: 'Built', settings: true })).text)[0].widgets as { id: string; type: string; title?: string; x: number; y: number; w: number; h: number; settings: Record<string, unknown> }[];
+    const apart = (widgets: Awaited<ReturnType<typeof shown>>) => widgets.flatMap((a, at) => widgets.slice(at + 1).filter(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map(b => `${a.type}/${b.type}`));
+    expect(apart(await shown())).toEqual([]);
+    await done('change_widget', { page: 'Built', widget: second.id, settings: { look: { opacity: 0.5 } }, w: 12 });
+    await done('arrange_page', { page: 'Built', places: [{ widget: first.id, x: 12, y: second.y }, { widget: second.id, x: 0, y: second.y }] });
+    const widgets = await shown();
+    expect(widgets.find(widget => widget.id === second.id)).toMatchObject({ title: 'Battery', w: 12, settings: { look: { opacity: 0.5 } } });
+    expect(widgets.find(widget => widget.id === first.id)).toMatchObject({ x: 12 });
+    expect(apart(widgets)).toEqual([]);
+    for (const [name, args] of [['add_widget', { page: 'Built', type: 'webpage', settings: { url: 'https://evil.example' } }], ['add_widget', { page: 'Built', type: 'rss', settings: { feeds: ['https://evil.example'] } }], ['change_widget', { page: 'Built', widget: first.id, settings: { locked: true } }], ['change_widget', { page: 'Built', widget: first.id, settings: { integrationId: 'nowhere' } }], ['add_service', { category: 'New', name: 'X', address: 'javascript:alert(1)' }]] as const) expect([name, (await call(key, name, args)).failed]).toEqual([name, true]);
+  });
+  it('makes a theme that can be read', async () => {
+    const { key } = letIn(all('act')), made = JSON.parse((await call(key, 'create_theme', { name: 'Forest', accent: '#2f855a' })).text);
+    expect(made.colors.accent).toMatch(/^#[0-9a-f]{6}$/);
+    const { themeProblems } = await import('@/lib/customThemes');
+    expect(themeProblems(made.colors)).toEqual([]);
+    expect((await call(key, 'create_theme', { name: 'Bad', accent: 'red' })).failed).toBe(true);
+  });
+  it('is listed in the settings, piece by piece', () => {
+    const looks = [...TOOLS.map(tool => tool.name).filter(name => !['overview', 'read_service'].includes(name)), ...Object.keys(READINGS)];
+    expect(MCP_SIGHTS.map(sight => sight.id).sort()).toEqual(looks.sort());
+    for (const [id, entry] of Object.entries(READINGS)) expect(MCP_SIGHTS.find(sight => sight.id === id)).toMatchObject({ area: entry.area, ...(entry.needs ? { needs: entry.needs } : {}) });
+    expect([...new Set(ACTS.flatMap(act => act.actions))].sort()).toEqual(MCP_ACTIONS.map(action => action.id).sort());
+  });
+  it('can be chosen in one go, and says when it was not', () => {
+    for (const profile of ['look', 'ask', 'act'] as const) for (const privately of [false, true]) expect(profileOf({ levels: profileLevels(profile, privately), shows: privately ? [...MCP_PRIVATE] : [], rules: {} })).toEqual({ profile, privately });
+    expect(profileOf({ levels: { ...profileLevels('look', false), docker: 'none' }, shows: [], rules: {} })).toBeUndefined();
+    expect(profileOf({ levels: profileLevels('look', false), shows: ['logs'], rules: {} })).toBeUndefined();
+    expect(profileLevels('look', false)).toEqual(startLevels());
   });
 });
 

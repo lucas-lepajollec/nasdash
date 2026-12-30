@@ -5,8 +5,11 @@
  * looks, at nothing private (docs/MCP.md).
  */
 
-/** How far an access goes in one area, each level holding the ones before it. */
-export const MCP_LEVELS = ['none', 'look'] as const;
+/**
+ * How far an access goes in one area, each level holding the ones before it:
+ * nothing, look, act once an administrator agreed each time, act alone.
+ */
+export const MCP_LEVELS = ['none', 'look', 'ask', 'act'] as const;
 export type McpLevel = (typeof MCP_LEVELS)[number];
 export const reaches = (level: McpLevel | undefined, wanted: McpLevel) => MCP_LEVELS.indexOf(level ?? 'none') >= MCP_LEVELS.indexOf(wanted);
 
@@ -35,6 +38,7 @@ export const MCP_AREAS = [
   { id: 'personal', group: 'homelab', icon: 'CalendarHeart', start: 'none' },
   { id: 'alerts', group: 'nasdash', icon: 'Bell', start: 'look' },
   { id: 'dashboard', group: 'nasdash', icon: 'LayoutDashboard', start: 'look' },
+  { id: 'appearance', group: 'nasdash', icon: 'Palette', start: 'look' },
   { id: 'upkeep', group: 'nasdash', icon: 'Wrench', start: 'look' },
 ] as const satisfies readonly McpArea[];
 export type McpAreaId = (typeof MCP_AREAS)[number]['id'];
@@ -48,12 +52,29 @@ export type McpLevels = Record<McpAreaId, McpLevel>;
 export const startLevels = (): McpLevels => Object.fromEntries(MCP_AREAS.map(area => [area.id, area.start])) as McpLevels;
 
 /** One AI (or one tool) let in: its own key, its own limits. */
+/** Never, or as the level says; `ask` and `act` only mean something for what acts. */
+export type McpRule = 'never' | 'look' | 'ask' | 'act';
+/** What bounds an access whatever it is allowed: its last day, how much it does, what it never touches. */
+export interface McpLimits {
+  /** When it stops by itself. */
+  until?: number;
+  /** Actions in an hour, agreed ones included. */
+  hourly: number;
+  /** Names it never acts on: containers, machines, pages… */
+  keepOff: string[];
+}
+export const HOURLY = [5, 20, 60] as const;
+export const startLimits = (): McpLimits => ({ hourly: 20, keepOff: [] });
+
 export interface McpAccess {
   id: string;
   name: string;
   levels: McpLevels;
   /** What it may see of the private kinds. */
   shows: McpPrivate[];
+  /** Decided one by one (Detailed), over the level of the area: by `MCP_SIGHTS` or `MCP_ACTIONS` id. */
+  rules: Record<string, McpRule>;
+  limits: McpLimits;
   /** Kept, but turned away for now. */
   paused: boolean;
   /** The administrator who let it in: it never goes further than them, and stops with their account. */
@@ -63,13 +84,172 @@ export interface McpAccess {
 }
 
 /** One thing an AI asked, kept for the administrator. */
-export interface McpLogEntry { at: number; access: string; name: string; tool: string; detail?: string; outcome: 'ok' | 'refused' | 'failed' }
+export interface McpLogEntry {
+  at: number;
+  access: string;
+  name: string;
+  /** What was asked: a tool's name, or an action's id. */
+  tool: string;
+  detail?: string;
+  /** `declined`: an administrator said no, or nobody answered in time. */
+  outcome: 'ok' | 'refused' | 'failed' | 'declined';
+  /** It changed something, rather than looked. */
+  acted?: boolean;
+  /** What it changed can be put back (`undo.ts`). */
+  undo?: string;
+}
 
-export interface McpSettings { enabled: boolean; accesses: McpAccess[]; log: McpLogEntry[] }
+/** Something an AI wants to do, waiting for an administrator. */
+export interface McpRequest { id: string; name: string; action: string; detail?: string; at: number; until: number }
+
+export interface McpSettings { enabled: boolean; accesses: McpAccess[]; log: McpLogEntry[]; requests: McpRequest[] }
 
 /** Levels out of untrusted data: what is unknown or missing is closed. */
 export function readLevels(value: unknown): McpLevels {
   const raw = (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as Record<string, unknown>;
-  return Object.fromEntries(MCP_AREAS.map(area => [area.id, MCP_LEVELS.includes(raw[area.id] as McpLevel) ? raw[area.id] : 'none'])) as McpLevels;
+  return Object.fromEntries(MCP_AREAS.map(area => [area.id, levelsOf(area.id).includes(raw[area.id] as McpLevel) ? raw[area.id] : 'none'])) as McpLevels;
 }
 export const readShows = (value: unknown): McpPrivate[] => (Array.isArray(value) ? MCP_PRIVATE.filter(item => value.includes(item)) : []);
+
+export const readLimits = (value: unknown): McpLimits => {
+  const raw = (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as Record<string, unknown>;
+  return {
+    hourly: (HOURLY as readonly unknown[]).includes(raw.hourly) ? raw.hourly as number : startLimits().hourly,
+    keepOff: Array.isArray(raw.keepOff) ? [...new Set(raw.keepOff.filter((item): item is string => typeof item === 'string' && !!item.trim()).map(item => item.trim().slice(0, 80)))].slice(0, 40) : [],
+    ...(typeof raw.until === 'number' && Number.isFinite(raw.until) && raw.until > 0 ? { until: raw.until } : {}),
+  };
+};
+
+/* ---------- One by one ---------- */
+
+/** What can be seen, piece by piece: the tools and the readings (`tools.ts`, `readings.ts`; the test keeps them the same). */
+export interface McpSight { id: string; area: McpAreaId; needs?: McpPrivate; reads?: readonly string[] }
+export const MCP_SIGHTS: readonly McpSight[] = [
+  { id: 'list_services', area: 'services' },
+  { id: 'list_machines', area: 'machines' },
+  { id: 'machine_history', area: 'machines' },
+  { id: 'power', area: 'machines', reads: ['nut', 'apcupsd'] },
+  { id: 'list_containers', area: 'docker' },
+  { id: 'container_logs', area: 'docker', needs: 'logs' },
+  { id: 'docker_storage', area: 'docker' },
+  { id: 'container_updates', area: 'docker', reads: ['wud'] },
+  { id: 'proxmox', area: 'proxmox' },
+  { id: 'proxmox_machine', area: 'proxmox' },
+  { id: 'dns_blocking', area: 'network', reads: ['pihole', 'adguard', 'technitium'] },
+  { id: 'vpn_tunnel', area: 'network', reads: ['gluetun'] },
+  { id: 'private_network', area: 'network', reads: ['tailscale', 'headscale'] },
+  { id: 'internet_speed', area: 'network', reads: ['speedtest'] },
+  { id: 'uptime', area: 'network', reads: ['uptimekuma'] },
+  { id: 'domains', area: 'network', needs: 'addresses', reads: ['caddy', 'npm', 'traefik'] },
+  { id: 'recently_added', area: 'media', reads: ['jellyfin', 'emby', 'plex'] },
+  { id: 'media_library', area: 'media', reads: ['jellyfin', 'emby', 'plex'] },
+  { id: 'watching', area: 'media', needs: 'people', reads: ['jellyfin', 'emby', 'plex'] },
+  { id: 'music_library', area: 'media', reads: ['navidrome', 'jellyfin', 'emby', 'plex'] },
+  { id: 'listening', area: 'media', needs: 'people', reads: ['navidrome', 'jellyfin', 'emby', 'plex'] },
+  { id: 'upcoming_releases', area: 'media', reads: ['sonarr', 'radarr', 'lidarr', 'tmdb'] },
+  { id: 'import_queue', area: 'media', reads: ['sonarr', 'radarr', 'lidarr'] },
+  { id: 'media_apps', area: 'media', reads: ['sonarr', 'radarr', 'lidarr', 'prowlarr'] },
+  { id: 'indexers', area: 'media', reads: ['prowlarr'] },
+  { id: 'media_requests', area: 'media', reads: ['seerr'] },
+  { id: 'photo_library', area: 'media', reads: ['immich', 'photoprism', 'piwigo', 'librephotos'] },
+  { id: 'reading', area: 'media', needs: 'people', reads: ['audiobookshelf', 'kavita', 'komga'] },
+  { id: 'retro_games', area: 'media', reads: ['romm'] },
+  { id: 'downloads', area: 'downloads' },
+  { id: 'game_servers', area: 'games' },
+  { id: 'file_sync', area: 'files', reads: ['syncthing'] },
+  { id: 'repositories', area: 'files', reads: ['forgejo', 'gitea', 'github', 'gitlab'] },
+  { id: 'personal_notes', area: 'personal' },
+  { id: 'messages', area: 'personal', reads: ['ntfy', 'gotify'] },
+  { id: 'list_alerts', area: 'alerts' },
+  { id: 'show_dashboard', area: 'dashboard' },
+  { id: 'list_widget_types', area: 'dashboard' },
+  { id: 'show_appearance', area: 'appearance' },
+  { id: 'nasdash_upkeep', area: 'upkeep' },
+];
+
+export interface McpAction {
+  id: string;
+  area: McpAreaId;
+  reads?: readonly string[];
+  /** It cuts something off or cannot be put back: an area left to act alone still asks for it, until it is set by itself. */
+  careful?: true;
+  /** Asked for each time, whatever is chosen. */
+  always?: true;
+}
+/**
+ * Everything an AI can do. What is not here cannot be done, whatever is
+ * allowed: accounts, passwords, keys, connections, the terminal, this access,
+ * deleting containers, volumes, services or backups, going back to a snapshot.
+ */
+export const MCP_ACTIONS = [
+  { id: 'docker.start', area: 'docker', reads: ['docker'] },
+  { id: 'docker.restart', area: 'docker', reads: ['docker'] },
+  { id: 'docker.stop', area: 'docker', reads: ['docker'], careful: true },
+  { id: 'docker.update', area: 'docker', reads: ['wud'], careful: true },
+  { id: 'proxmox.start', area: 'proxmox' },
+  { id: 'proxmox.reboot', area: 'proxmox', careful: true },
+  { id: 'proxmox.shutdown', area: 'proxmox', careful: true },
+  { id: 'proxmox.snapshot', area: 'proxmox' },
+  { id: 'proxmox.backup', area: 'proxmox' },
+  { id: 'network.speedtest', area: 'network', reads: ['speedtest'] },
+  { id: 'network.dns', area: 'network', reads: ['pihole', 'adguard', 'technitium'], careful: true },
+  { id: 'network.vpn', area: 'network', reads: ['gluetun'], careful: true },
+  { id: 'media.request', area: 'media', reads: ['seerr'], careful: true },
+  { id: 'downloads.pause', area: 'downloads' },
+  { id: 'downloads.resume', area: 'downloads' },
+  { id: 'games.start', area: 'games', reads: ['crafty'] },
+  { id: 'games.restart', area: 'games', reads: ['crafty'], careful: true },
+  { id: 'games.stop', area: 'games', reads: ['crafty'], careful: true },
+  { id: 'personal.event', area: 'personal' },
+  { id: 'alerts.mute', area: 'alerts', careful: true },
+  { id: 'dashboard.page', area: 'dashboard' },
+  { id: 'dashboard.widget', area: 'dashboard' },
+  { id: 'dashboard.remove', area: 'dashboard', careful: true },
+  { id: 'dashboard.service', area: 'dashboard' },
+  { id: 'dashboard.deletePage', area: 'dashboard', always: true },
+  { id: 'appearance.theme', area: 'appearance' },
+  { id: 'appearance.apply', area: 'appearance' },
+  { id: 'upkeep.backup', area: 'upkeep' },
+] as const satisfies readonly McpAction[];
+export type McpActionId = (typeof MCP_ACTIONS)[number]['id'];
+export const actionOf = (id: string): McpAction | undefined => (MCP_ACTIONS as readonly McpAction[]).find(action => action.id === id);
+export const areaActs = (area: McpAreaId) => MCP_ACTIONS.some(action => action.area === area);
+/** The levels that mean something in an area: where nothing can be done, looking is the last. */
+export const levelsOf = (area: McpAreaId): readonly McpLevel[] => (areaActs(area) ? MCP_LEVELS : ['none', 'look']);
+
+type Allowed = Pick<McpAccess, 'levels' | 'shows' | 'rules'>;
+/** Whether something is seen: as chosen for it, or as its area says; never without the private kind it is made of. */
+export function sees({ levels, shows, rules }: Allowed, sight: Pick<McpSight, 'id' | 'area' | 'needs'>): boolean {
+  if (sight.needs && !shows.includes(sight.needs)) return false;
+  return Object.prototype.hasOwnProperty.call(rules, sight.id) ? rules[sight.id] !== 'never' : reaches(levels[sight.area], 'look');
+}
+/** How an action is answered: never, after an agreement, or at once. */
+export function mayDo({ levels, rules }: Pick<Allowed, 'levels' | 'rules'>, action: McpAction): 'never' | 'ask' | 'act' {
+  const own = Object.prototype.hasOwnProperty.call(rules, action.id) ? rules[action.id] : undefined, level = levels[action.area];
+  const chosen = own === 'never' || own === 'look' ? 'never' : own ?? (level === 'act' ? (action.careful ? 'ask' : 'act') : level === 'ask' ? 'ask' : 'never');
+  return chosen === 'act' && action.always ? 'ask' : chosen;
+}
+/** Rules out of untrusted data; one that says the same as its area is kept: the area may change. */
+export function readRules(value: unknown): Record<string, McpRule> {
+  const raw = (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as Record<string, unknown>;
+  return Object.fromEntries([
+    ...MCP_SIGHTS.flatMap(sight => (raw[sight.id] === 'never' || raw[sight.id] === 'look' ? [[sight.id, raw[sight.id]]] : [])),
+    ...MCP_ACTIONS.flatMap(action => (raw[action.id] === 'never' || raw[action.id] === 'ask' || (raw[action.id] === 'act' && !('always' in action)) ? [[action.id, raw[action.id]]] : [])),
+  ]) as Record<string, McpRule>;
+}
+
+/* ---------- In one choice ---------- */
+
+export const MCP_PROFILES = ['look', 'ask', 'act'] as const;
+export type McpProfile = (typeof MCP_PROFILES)[number];
+/** The simple choice: the same level everywhere it means something. Personal things follow the private ones. */
+export function profileLevels(profile: McpProfile, privately: boolean): McpLevels {
+  return Object.fromEntries(MCP_AREAS.map(({ id }) => [id, id === 'personal' && !privately ? 'none' : areaActs(id) ? profile : 'look'])) as McpLevels;
+}
+/** The simple choice an access comes to, or nothing when it was set finer than that. */
+export function profileOf({ levels, shows, rules }: Allowed): { profile: McpProfile; privately: boolean } | undefined {
+  if (Object.keys(rules).length || (shows.length && shows.length < MCP_PRIVATE.length)) return undefined;
+  const privately = shows.length > 0;
+  const profile = MCP_PROFILES.find(item => { const wanted = profileLevels(item, privately); return MCP_AREAS.every(area => levels[area.id] === wanted[area.id]); });
+  return profile && { profile, privately };
+}

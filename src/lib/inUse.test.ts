@@ -13,7 +13,7 @@ describe('what is in sight', () => {
   it('is what works by itself, as long as nothing is connected', () => {
     for (const type of ['clock', 'weather', 'service-category', 'notes', 'terminal']) expect([type, isWidgetInUse(type, nothing)]).toEqual([type, true]);
     for (const type of ['devices', 'proxmox', 'dockercontainers', 'dns', 'media-nowplaying']) expect([type, isWidgetInUse(type, nothing)]).toEqual([type, false]);
-    expect([...rulesInUse(nothing)].sort()).toEqual(['nasdash-backup', 'service-down']);
+    expect([...rulesInUse(nothing)].sort()).toEqual(['ai-request', 'nasdash-backup', 'service-down']);
     expect(figuresInUse(nothing).has('services')).toBe(true);
     expect(figuresInUse(nothing).has('machines')).toBe(false);
   });

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { inVisit } from '@/lib/mcp/inside';
 import { answer } from '@/lib/mcp/protocol';
 import { accessOf } from '@/lib/mcp/store';
 import { boundedJson, ServiceError } from '@/lib/widgetData/services';
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
   if (tooMany(who.access.id, CALLS)) return problem(429, 'Too many requests with this key. Try again in a minute.', { 'Retry-After': '60' });
   let message: unknown;
   try { message = await boundedJson(request); } catch (error) { return problem(error instanceof ServiceError ? error.status : 400, 'The request is not JSON, or is too long.'); }
-  const { status, body } = await answer(message, request.headers, who);
+  const { status, body } = await inVisit(() => answer(message, request.headers, who));
   return body === undefined ? new NextResponse(null, { status, headers }) : NextResponse.json(body, { status, headers });
 }
 const onlyPost = () => problem(405, 'Requests are sent here with POST.', { Allow: 'POST' });

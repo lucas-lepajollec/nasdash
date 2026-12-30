@@ -1,3 +1,4 @@
+import { waitingRequests } from '@/lib/mcp/requests';
 import type { DashboardConfig, DockerHost } from '@/lib/types';
 import type { DeviceStatus } from '@/integrations/runtime';
 import { resolveDeviceConnection } from '@/integrations/sources';
@@ -171,6 +172,8 @@ const SOURCES: readonly Source[] = [
   { id: 'games', rules: ['game-down'], every: MINUTE, read: async ({ config }) => gameSamples(await everyOne(config, ['crafty', 'minecraft'], ofKit<GameServersSummary>)) },
   { id: 'sync', rules: ['sync-failed'], every: 5 * MINUTE, read: async ({ config }) => syncSamples(await everyOne(config, ['syncthing'], ofKit<SyncthingSummary>)) },
   { id: 'backup', rules: ['nasdash-backup'], every: MINUTE, read: () => { const run = lastTaskRuns().backups; return run ? [{ rule: 'nasdash-backup', readings: [{ subject: 'backup', name: 'NasDash', active: !run.ok, ...(run.note && !run.ok ? { detail: run.note } : {}) }] }] : []; } },
+  // An AI that waits for an answer: told once, wherever the administrator is.
+  { id: 'ai', rules: ['ai-request'], every: 5_000, read: () => [{ rule: 'ai-request', once: true, readings: waitingRequests().map(request => ({ subject: request.id, name: request.name, active: true, detail: `mcp.do.${request.action}`, parameters: { about: request.detail ?? '' } })) }] },
 ];
 
 /** What is read from somewhere: a rule outside of it would never tell anything. */
