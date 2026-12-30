@@ -48,6 +48,7 @@ export function calmeSettingsSections(t: (key: string) => string): CalmeSettings
     ...widgetSections,
     { id: 'integrations', group: system, label: t('integrations.title'), description: t('integrations.navDescription') },
     { id: 'notifications', group: system, label: t('notifications.title'), description: t('notifications.desc') },
+    { id: 'ai-access', group: system, label: t('mcp.title'), description: t('mcp.desc') },
     { id: 'security', group: system, label: t('settings.calme.security'), description: t('settings.calme.descSecurity') },
     { id: 'tasks', group: system, label: t('settings.calme.tasks'), description: t('settings.calme.descTasks') },
     { id: 'developer', group: system, label: t('settings.calme.developer'), description: t('settings.calme.descDeveloper') },

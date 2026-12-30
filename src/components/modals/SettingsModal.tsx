@@ -343,6 +343,7 @@ import { IntegrationsTab } from './settings/tabs/IntegrationsTab';
 import { ThemeEditor } from './settings/shared/ThemeEditor';
 import { MediaTab } from './settings/tabs/MediaTab';
 import { NotificationsTab } from './settings/tabs/NotificationsTab';
+import { AiAccessTab } from './settings/tabs/AiAccessTab';
 import { TasksTab } from './settings/tabs/TasksTab';
 import { HelpTab } from './settings/tabs/HelpTab';
 import { applyThemeClass, isLightTheme, wallpaperTheme, type CustomTheme } from '@/lib/customThemes';
@@ -493,6 +494,7 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
                 <MediaTab onOpenThemeGallery={(tab) => { setGalleryInitialTab(tab); setIsThemeGalleryOpen(true); }} />
               )}
               {currentTab === 'notifications' && <NotificationsTab />}
+              {currentTab === 'ai-access' && <AiAccessTab />}
               {currentTab === 'tasks' && <TasksTab />}
               {currentTab === 'help' && <HelpTab />}
               {currentTab === 'mobile' && <MobileTab />}

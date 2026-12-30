@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- AI access (Settings → AI access): an assistant that speaks MCP (Claude, a local assistant…) can look at the installation through NasDash and answer about it: what is wrong, services, machines and their history, Docker, Proxmox, network, media, downloads, alerts, pages. **Off by default, and it can only look.** Each assistant has a key of its own, shown once, a level for each part (nothing or look), and can be paused or removed. Addresses and domains, people and what they do, and logs stay hidden until allowed one by one; the calendar, notes and messages are closed at first; secret categories, passwords and environment variables are never given. The latest requests are listed, refused ones included.
 - Lock a widget in place (edit mode → the lock among its controls): it can no longer be moved or resized, and moving or resizing the others never pushes it: they stop before it or go past it. A small lock on its corner tells it apart while editing. A widget above it that grows with its content still makes it move down, so that nothing overlaps.
 
 ### Changed

@@ -111,6 +111,7 @@ The wallpaper can follow the active theme. In Settings, search Integrations or W
 - Widgets that keep their shape: a service that stops answering or a machine that is off keeps its last data, greyed, with a red dot and since when.
 - Proxmox VE: the cluster with its nodes and storages, every virtual machine and container (sorted by load, start, restart, shut down, snapshots, live logs, a terminal), its physical disks and waiting updates, and which ones are backed up or late.
 - Notifications: the server watches machines, services, containers, power, certificates and backups on its own, and tells administrators in the dashboard, on ntfy, Gotify, Discord, Telegram or any webhook, with quiet hours.
+- AI access: an assistant that speaks MCP can look at the installation and answer about it. Off by default, read only, with one key per assistant, a level for each part, and addresses, people and logs hidden until you allow them.
 - Your own themes, made from another one, a colour or your wallpaper, then shared as files; and a look of its own (opacity, blur, corners, outline, accent) for any widget.
 - Themes, wallpapers, fonts and an accent presence (discreet, balanced or strong) that goes for the whole interface.
 - Problem reports: `Ctrl + Alt + B` prepares a file about a bug that comes and goes, saved on your computer and sent nowhere.

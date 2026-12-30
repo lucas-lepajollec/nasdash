@@ -3543,6 +3543,17 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .ndc-set-block > .ndc-dialog-hint:first-child { margin-bottom: 14px; }
 .ndc-notif-group + .ndc-notif-group { margin-top: 18px; }
 .ndc-notif-group > h4 { margin: 0 0 8px; }
+.ndc-ai-area .ndc-set-row-label > .ndc-access-icon { margin-right: 10px; color: var(--nd-text-muted); vertical-align: -3px; }
+.ndc-ai-area { min-height: 42px; }
+@media (max-width: 700px) { .ndc-set-row.ndc-ai-area { grid-template-columns: 1fr auto; } }
+.ndc-ai-area .ndc-access-icon svg { width: 16px; height: 16px; }
+/* What the AIs asked: one line each. */
+.ndc-ai-log { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ndc-ai-log > li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 0; }
+.ndc-ai-log > li + li { border-top: 1px solid var(--nd-line); }
+.ndc-ai-log-what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--nd-type-body); color: var(--nd-text); }
+.ndc-ai-log-what > small { margin-left: 8px; font: var(--nd-type-detail); color: var(--nd-text-dimmed); }
+.ndc-ai-log-who { flex-shrink: 0; font: var(--nd-type-detail); color: var(--nd-text-dimmed); }
 .ndc-notif-param { display: block; width: 100px; }
 .ndc-notif-level { display: block; width: 156px; }
 .ndc-notif-rule { padding: 8px 0; min-height: 52px; box-sizing: border-box; }

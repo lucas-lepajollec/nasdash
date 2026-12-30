@@ -55,6 +55,9 @@ The same answer decides what is in sight (`src/lib/inUse.ts`): a widget whose `r
 **Discover** in the library, and an alert or a figure of the overview that nothing connected brings is not listed in the
 settings. Name every service a widget can read, or it stays hidden from someone who has that service.
 
+An AI may ask about it too: a new family of integrations gets a reading in `src/lib/mcp/readings.ts`, with each of its
+fields declared plain, private or left out ([MCP.md](MCP.md)); `mcp.test.ts` fails until then.
+
 | Ask | When yes | When no |
 | --- | --- | --- |
 | Can something of it go wrong while nobody looks? | A rule (next section), listed in `notifications` | One sentence saying why |

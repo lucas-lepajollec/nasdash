@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Copy, Check } from 'lucide-react';
+import { CopyCommand } from '@/components/shared/CopyCommand';
 import { inSameLanguage, useI18n } from '@/i18n/I18nProvider';
 import { CalmeField } from '@/components/shared/CalmeDialog';
 import { normalizeSetupCode, WelcomeShell, WelcomeTitle, useSetupStatus, useWelcomeLanguage } from '@/components/welcome/WelcomeShell';
@@ -178,19 +178,5 @@ function SignInWindow({ title, subtitle, width, start, action, onSubmit, childre
       <div className="ndc-dialog-body">{children}</div>
       <footer className="ndc-dialog-foot">{start ?? <span />}<div className="ndc-dialog-actions">{action}</div></footer>
     </form>
-  );
-}
-
-function CopyCommand({ command }: { command: string }) {
-  const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(command); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { /* The command stays selectable. */ }
-  };
-  return (
-    <div className="ndw-command">
-      <code>{command}</code>
-      <IconButton label={t('welcome.copyCommand')} size="m" onClick={() => void copy()}>{copied ? <Check /> : <Copy />}</IconButton>
-    </div>
   );
 }

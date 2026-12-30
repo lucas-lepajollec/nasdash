@@ -6,6 +6,35 @@ export interface SettingsIndexEntry { tab: string; label: string; words: readonl
 
 export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   {
+    tab: "ai-access",
+    label: "mcp.enabled",
+    words: [
+      "mcp.enabledHint"
+    ]
+  },
+  {
+    tab: "ai-access",
+    label: "mcp.accesses",
+    words: [
+      "mcp.accessesHint",
+      "mcp.add"
+    ]
+  },
+  {
+    tab: "ai-access",
+    label: "mcp.address",
+    words: [
+      "mcp.addressHint"
+    ]
+  },
+  {
+    tab: "ai-access",
+    label: "mcp.log",
+    words: [
+      "mcp.logHint"
+    ]
+  },
+  {
     tab: "apparence",
     label: "settings.calme.theme",
     words: [
