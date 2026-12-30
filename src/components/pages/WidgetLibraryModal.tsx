@@ -50,7 +50,7 @@ interface Pick { key: string; entry: WidgetCatalogEntry; settings: WidgetSetting
 export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget; onClose: () => void }) {
   const { t, locale } = useI18n();
   const { config, setCategoryModal } = useConfig();
-  const { openIntegrations } = useOpenSettings();
+  const { addIntegration } = useOpenSettings();
   const { pages, getPage, applyToPage } = usePages();
   const dialogRef = useDialogAccessibility(onClose);
   const page = getPage(target.pageId);
@@ -131,7 +131,7 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
     discover.get(key)!.entries.push(entry);
   }
   const waiting = [...discover.values()].reduce((sum, { entries }) => sum + entries.length, 0);
-  const connect = (type: string) => { onClose(); openIntegrations(sectionOfType(type)); };
+  const connect = (type: string) => { onClose(); addIntegration(sectionOfType(type)); };
   const hidden = page.widgets.filter(widget => widget.hidden && matches(widgetName(widget)));
   // A search looks everywhere; otherwise one family at a time, or all of them.
   const shows = (id: string) => !!normalized || section === 'all' || section === id;

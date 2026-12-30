@@ -27,35 +27,35 @@ export type SetupKind = KitSection | 'devices' | 'docker' | 'vpn' | 'tunnel' | '
 export function SetupGuide({ kind }: { kind: SetupKind }) {
   const { t } = useI18n();
   const { config, user } = useConfig();
-  const { openIntegrations, openMachines, openWidgetSettings } = useOpenSettings();
+  const { addIntegration, openMachines, openWidgetSettings } = useOpenSettings();
   const admin = user?.role === 'admin';
 
   const family = kitFamilyOfSection(kind);
   const steps = family
-    ? [{ done: !!latestInstance(config ?? {}, [...family.types]), label: t(`setup.${kind}.connect`), action: t(`setup.${kind}.connectAction`), open: () => openIntegrations(kitSettingsSection(family) as IntegrationSection) }]
+    ? [{ done: !!latestInstance(config ?? {}, [...family.types]), label: t(`setup.${kind}.connect`), action: t(`setup.${kind}.connectAction`), open: () => addIntegration(kitSettingsSection(family) as IntegrationSection) }]
     : kind === 'devices'
     ? [
-      { done: monitoringInstances(config).length > 0, label: t('setup.devices.source'), action: t('setup.devices.sourceAction'), open: () => openIntegrations('monitoring') },
+      { done: monitoringInstances(config).length > 0, label: t('setup.devices.source'), action: t('setup.devices.sourceAction'), open: () => addIntegration('monitoring') },
       { done: (config?.devices ?? []).length > 0, label: t('setup.devices.machines'), action: t('setup.devices.machinesAction'), open: openMachines },
     ]
     : kind === 'docker'
-      ? [{ done: (config?.dockerHosts ?? []).length > 0, label: t('setup.docker.engine'), action: t('setup.docker.engineAction'), open: () => openIntegrations('docker') }]
+      ? [{ done: (config?.dockerHosts ?? []).length > 0, label: t('setup.docker.engine'), action: t('setup.docker.engineAction'), open: () => addIntegration('docker') }]
       : kind === 'vpn'
-        ? [{ done: !!latestInstance(config ?? {}, ['tailscale', 'headscale']), label: t('setup.vpn.connect'), action: t('setup.vpn.connectAction'), open: () => openIntegrations('vpn') }]
+        ? [{ done: !!latestInstance(config ?? {}, ['tailscale', 'headscale']), label: t('setup.vpn.connect'), action: t('setup.vpn.connectAction'), open: () => addIntegration('vpn') }]
         : kind === 'tunnel'
-          ? [{ done: !!latestInstance(config ?? {}, [...VPN_TUNNEL_TYPES]), label: t('setup.tunnel.connect'), action: t('setup.tunnel.connectAction'), open: () => openIntegrations('tunnel') }]
+          ? [{ done: !!latestInstance(config ?? {}, [...VPN_TUNNEL_TYPES]), label: t('setup.tunnel.connect'), action: t('setup.tunnel.connectAction'), open: () => addIntegration('tunnel') }]
         : kind === 'ups'
-          ? [{ done: !!latestInstance(config ?? {}, [...UPS_TYPES]), label: t('setup.ups.connect'), action: t('setup.ups.connectAction'), open: () => openIntegrations('power') }]
+          ? [{ done: !!latestInstance(config ?? {}, [...UPS_TYPES]), label: t('setup.ups.connect'), action: t('setup.ups.connectAction'), open: () => addIntegration('power') }]
         : kind === 'dns'
-          ? [{ done: !!latestInstance(config ?? {}, [...DNS_TYPES]), label: t('setup.dns.connect'), action: t('setup.dns.connectAction'), open: () => openIntegrations('dns') }]
+          ? [{ done: !!latestInstance(config ?? {}, [...DNS_TYPES]), label: t('setup.dns.connect'), action: t('setup.dns.connectAction'), open: () => addIntegration('dns') }]
           : kind === 'photos'
-            ? [{ done: !!latestInstance(config ?? {}, [...PHOTO_STATS_TYPES]), label: t('setup.photos.connect'), action: t('setup.photos.connectAction'), open: () => openIntegrations('photos') }]
+            ? [{ done: !!latestInstance(config ?? {}, [...PHOTO_STATS_TYPES]), label: t('setup.photos.connect'), action: t('setup.photos.connectAction'), open: () => addIntegration('photos') }]
           : kind === 'arr' || kind === 'prowlarr' || kind === 'downloads'
-            ? [{ done: !!latestInstance(config ?? {}, kind === 'arr' ? [...ARR_TYPES] : kind === 'prowlarr' ? ['prowlarr'] : [...DOWNLOAD_CLIENT_TYPES]), label: t(`setup.${kind}.connect`), action: t('setup.media.connectAction'), open: () => openIntegrations(kind === 'downloads' ? 'downloads' : 'arr') }]
+            ? [{ done: !!latestInstance(config ?? {}, kind === 'arr' ? [...ARR_TYPES] : kind === 'prowlarr' ? ['prowlarr'] : [...DOWNLOAD_CLIENT_TYPES]), label: t(`setup.${kind}.connect`), action: t('setup.media.connectAction'), open: () => addIntegration(kind === 'downloads' ? 'downloads' : 'arr') }]
           : kind === 'media'
-            ? [{ done: !!latestInstance(config ?? {}, [...MEDIA_SERVER_TYPES]), label: t('setup.media.connect'), action: t('setup.media.connectAction'), open: () => openIntegrations('media') }]
+            ? [{ done: !!latestInstance(config ?? {}, [...MEDIA_SERVER_TYPES]), label: t('setup.media.connect'), action: t('setup.media.connectAction'), open: () => addIntegration('media') }]
           : kind === 'customapi'
-            ? [{ done: !!latestInstance(config ?? {}, [...CUSTOM_API_TYPES]), label: t('setup.customapi.connect'), action: t('setup.customapi.connectAction'), open: () => openIntegrations('custom') }]
+            ? [{ done: !!latestInstance(config ?? {}, [...CUSTOM_API_TYPES]), label: t('setup.customapi.connect'), action: t('setup.customapi.connectAction'), open: () => addIntegration('custom') }]
           : kind === 'bookmarks'
             ? [{ done: (config?.settings?.bookmarks ?? []).some(item => item.kind === 'link'), label: t('setup.bookmarks.links'), action: t('setup.bookmarks.linksAction'), open: () => openWidgetSettings('widget-bookmarks') }]
           : kind === 'rss'

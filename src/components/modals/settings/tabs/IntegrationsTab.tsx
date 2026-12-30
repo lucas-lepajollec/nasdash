@@ -91,8 +91,10 @@ function Connection({ logo, name, details, status, onTest, onEdit, onRemove }: {
  * newcomer needs them; a search looks through both. Widgets and dialogs link
  * to a family: where it is connected, or where to add it.
  */
-export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = false, guide = false }: {
+export function IntegrationsTab({ targetSection, adding = false, onOpenTab, showSensitive = false, guide = false }: {
   targetSection?: string;
+  /** Opened to connect something there: on the catalogue. */
+  adding?: boolean;
   /** In the first-start guide: without the way to the machines, which comes later. */
   guide?: boolean;
   /** Opens another settings tab (the machines). */
@@ -123,7 +125,7 @@ export function IntegrationsTab({ targetSection, onOpenTab, showSensitive = fals
   const has = (id: IntegrationSection) => (id === 'docker' ? hosts.length : savedIn(id).length) > 0;
   const kinds = INTEGRATION_SECTIONS.reduce((sum, { id, types }) => sum + (id === 'docker' ? DOCKER_KINDS.length : types.length), 0);
   // What is connected first, the catalogue as long as nothing is; a link chooses by what it leads to.
-  const [chosenView, setView] = useState<'mine' | 'catalogue' | null>(() => (targetSection ? (has(targetSection as IntegrationSection) ? 'mine' : 'catalogue') : guide ? 'catalogue' : null));
+  const [chosenView, setView] = useState<'mine' | 'catalogue' | null>(() => (targetSection ? (!adding && has(targetSection as IntegrationSection) ? 'mine' : 'catalogue') : guide ? 'catalogue' : null));
   const view = chosenView ?? (connections ? 'mine' : 'catalogue');
   const serviceName = (type: string) => getServiceIntegration(type)?.name ?? type;
 

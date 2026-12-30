@@ -82,9 +82,10 @@ test('core dashboard and settings stay keyboard accessible', async ({ page }) =>
   await sidebar.getByRole('button', { name: 'Tabs and dock', exact: true }).click();
   await expect(dialog.getByText('Dock Position', { exact: true })).toBeVisible();
 
-  // Every connection lives on the Integrations page, one block per category.
+  // Every connection lives on the Integrations page; its catalogue has one block per category.
   await sidebar.getByRole('button', { name: 'Integrations', exact: true }).click();
   await expect(dialog.getByRole('heading', { level: 2, name: 'Integrations' })).toBeVisible();
+  await dialog.getByRole('tab', { name: /^Catalogue/ }).click();
   for (const category of ['Machine monitoring', 'Docker containers', 'Private network']) {
     await expect(dialog.getByRole('heading', { level: 3, name: category })).toBeVisible();
   }
@@ -92,8 +93,12 @@ test('core dashboard and settings stay keyboard accessible', async ({ page }) =>
   // Widget settings open from the Widgets hub: first what is general to a type, then the rest, which has nothing to open.
   await sidebar.getByRole('button', { name: 'Widgets', exact: true }).click();
   await expect(dialog.getByRole('heading', { level: 3 })).toHaveText([/^General options/, /^Nothing to set here/]);
+  // A widget nothing connected here can feed is only there for who looks for it.
+  await expect(dialog.locator('.ndc-lib-row').filter({ hasText: 'Tailscale VPN' })).toHaveCount(0);
+  await dialog.getByRole('searchbox', { name: 'Search widgets' }).fill('tailscale');
   await expect(dialog.locator('.ndc-lib-row').filter({ hasText: 'Tailscale VPN' })).toHaveCount(1);
   await expect(dialog.getByRole('button', { name: /^\W*Tailscale VPN\b/u })).toHaveCount(0);
+  await dialog.getByRole('searchbox', { name: 'Search widgets' }).fill('');
   const widgetPages = [
     { hub: /^\W*Devices\b/u, title: 'Devices' },
     { hub: /^\W*Clock\b/u, title: 'Clock', selectName: 'Time Zone' },

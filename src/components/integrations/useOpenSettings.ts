@@ -15,6 +15,11 @@ export function useOpenSettings() {
       setDeviceModal({ open: false });
       setSettingsModal({ open: true, targetTab: 'integrations', targetSection: section });
     },
+    /** To connect something of this family: straight to the catalogue, whatever is connected already. */
+    addIntegration: (section: IntegrationSection) => {
+      setDeviceModal({ open: false });
+      setSettingsModal({ open: true, targetTab: 'integrations', targetSection: section, adding: true });
+    },
     /** A widget type's shared settings (Settings → Widgets → its tab). */
     openWidgetSettings: (tab: string) => {
       setDeviceModal({ open: false });
