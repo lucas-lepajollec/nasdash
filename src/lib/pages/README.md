@@ -31,6 +31,10 @@ Rules worth keeping:
   it. Titles shown in edit mode therefore push widgets down and leaving edit
   mode restores the stored layout exactly; estimated heights from a migration
   or template never leave holes.
+- A locked widget (`settings.locked`) is moved or resized by no gesture: a drop
+  lands beside it (`clearOfLocked`), what is pushed goes past it
+  (`pushOverlaps`), a neighbour's width stops before it. Heights that change
+  still move it like the others (`reflowHeights`): widgets never overlap.
 - The grid is editable from 700 px wide; below, widgets are listed in reading
   order in one column whose heights follow the content.
 - Visibility for non-admin users follows `canViewWidget`, identically on the

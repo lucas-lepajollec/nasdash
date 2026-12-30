@@ -260,10 +260,6 @@ export function snapWidth(formats: readonly number[], requested: number): number
 }
 
 /**
- * Moves widgets down until none overlaps another, placing `firstId` first so
- * the widget being resized keeps its place and pushes its neighbours.
- */
-/**
  * Where a dropped widget lands when its top edge falls inside a widget above
  * it: in that widget's lower half, the drop means "under it", so the dropped
  * widget settles just below (instead of pushing the upper one down); in its
@@ -319,9 +315,38 @@ export function settleBelow<T extends GridPlacement & { id: string }>(widgets: T
   return result;
 }
 
-export function pushOverlaps<T extends GridPlacement & { id: string }>(widgets: T[], firstId: string): T[] {
-  const placed: T[] = [];
+const NONE: ReadonlySet<string> = new Set();
+/** The widgets their owner locked on the page (edit mode): no gesture moves or resizes them. */
+export const isLocked = (widget: Pick<WidgetInstance, 'settings'>) => widget.settings.locked === true;
+export const lockedIds = (widgets: Pick<WidgetInstance, 'id' | 'settings'>[]): Set<string> => new Set(widgets.filter(isLocked).map(widget => widget.id));
+
+/**
+ * A dropped widget never covers a locked one: it goes to the nearest rows free
+ * of them, above or below, in the columns it was dropped on.
+ */
+export function clearOfLocked<T extends GridPlacement & { id: string }>(widgets: T[], movedId: string, locked: ReadonlySet<string>): T[] {
+  const index = widgets.findIndex(widget => widget.id === movedId);
+  if (index < 0 || !locked.size) return widgets;
+  const moved = widgets[index];
+  const fixed = widgets.filter(widget => widget.id !== movedId && locked.has(widget.id));
+  const rows = [moved.y, ...fixed.flatMap(other => [other.y - moved.h, other.y + other.h])]
+    .filter(y => y >= 0 && !fixed.some(other => overlaps(other, { ...moved, y })));
+  const y = rows.reduce((best, row) => (Math.abs(row - moved.y) < Math.abs(best - moved.y) ? row : best), rows[0]);
+  if (y === moved.y) return widgets;
+  const result = [...widgets];
+  result[index] = { ...moved, y };
+  return result;
+}
+
+/**
+ * Moves widgets down until none overlaps another, placing `firstId` first so
+ * the widget being moved or resized keeps its place and pushes its neighbours.
+ * The `locked` ones stay where they are: what is pushed goes past them.
+ */
+export function pushOverlaps<T extends GridPlacement & { id: string }>(widgets: T[], firstId: string, locked: ReadonlySet<string> = NONE): T[] {
+  const placed: T[] = widgets.filter(widget => locked.has(widget.id));
   const order = widgets.map((widget, index) => ({ widget, index }))
+    .filter(({ widget }) => !locked.has(widget.id))
     .sort((a, b) => Number(b.widget.id === firstId) - Number(a.widget.id === firstId) || a.widget.y - b.widget.y || a.widget.x - b.widget.x);
   const result = [...widgets];
   for (const { widget, index } of order) {
