@@ -220,11 +220,15 @@ describe('terminal sessions', () => {
     const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'nasdash-journal-')), log = path.join(bin, 'syslog');
     fs.writeFileSync(path.join(bin, 'tail'), '#!/bin/sh\necho "tail $4"\n', { mode: 0o755 });
     const journal = (entries: string) => fs.writeFileSync(path.join(bin, 'journalctl'), `#!/bin/sh\ncase "$*" in *-q*) printf '${entries}' ;; *) echo journal ;; esac\n`, { mode: 0o755 });
-    const read = () => spawnSync('/bin/sh', ['-c', LOGS_COMMAND.replaceAll('/var/log/syslog', log).replaceAll('/var/log/messages', `${bin}/none`)], { env: { NODE_ENV: 'test', PATH: `${bin}:/usr/bin:/bin` }, encoding: 'utf8' }).stdout.trim();
+    const read = () => spawnSync('/bin/sh', ['-c', LOGS_COMMAND.replaceAll('/var/log/syslog', log).replaceAll('/var/log/messages', `${bin}/none`).replaceAll('/run/log/journal', `${bin}/run`).replaceAll('/var/log/journal', `${bin}/var`)], { env: { NODE_ENV: 'test', PATH: `${bin}:/usr/bin:/bin` }, encoding: 'utf8' }).stdout.trim();
     fs.writeFileSync(log, 'line\n');
     journal('an entry'); expect(read()).toBe('journal');
     journal(''); expect(read()).toBe(`tail ${log}`);
-    fs.rmSync(log); expect(read()).toBe('journal');
+    // Neither: not a word, whatever journalctl would say. A journal that only waits for its first entry is followed.
+    fs.rmSync(log); expect(read()).toBe('');
+    fs.writeFileSync(log, ''); expect(read()).toBe('');
+    fs.mkdirSync(path.join(bin, 'var/id'), { recursive: true });
+    fs.writeFileSync(path.join(bin, 'var/id/system.journal'), ''); expect(read()).toBe('journal');
     fs.rmSync(bin, { recursive: true });
   });
 

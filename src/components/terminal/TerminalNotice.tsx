@@ -28,11 +28,11 @@ export function HeldNotice({ held, onRun, onWrap, onCancel }: { held: Exclude<He
 const FROM_SETTINGS = ['hostKeyChanged', 'authFailed', 'notConfigured', 'notInstalled', 'unreachable', 'timeout'];
 
 /** Logs that show nothing: why, and what to do, in their place rather than over them. */
-export function LogsState({ state, onSettings, onRetry }: { state: LinkState & { status: 'ended' | 'error' }; onSettings: () => void; onRetry: () => void }) {
+export function LogsState({ state, container, onSettings, onRetry }: { state: LinkState & { status: 'ended' | 'error' }; /** A Proxmox container: its journal often stops for one known reason. */ container: boolean; onSettings: () => void; onRetry: () => void }) {
   const { t } = useI18n();
   const failed = state.status === 'error';
   return (
-    <WidgetState title={t(failed ? 'terminal.logs.failed' : 'terminal.logs.noneTitle')} text={failed ? t(state.message, { fingerprint: state.fingerprint ?? '' }) : t('terminal.logs.none')}>
+    <WidgetState title={t(failed ? 'terminal.logs.failed' : 'terminal.logs.noneTitle')} text={failed ? t(state.message, { fingerprint: state.fingerprint ?? '' }) : t(container ? 'terminal.logs.noneContainer' : 'terminal.logs.none')}>
       {(!failed || FROM_SETTINGS.includes(state.code)) && <Button size="s" onClick={onSettings}>{t('widgets.proxmox.access.edit')}</Button>}
       <Button size="s" variant="link" onClick={onRetry}>{t('widgets.terminal.retry')}</Button>
     </WidgetState>

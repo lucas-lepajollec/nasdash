@@ -3399,6 +3399,7 @@ const en: Dictionary = {
   'tour.help.firstStart': "See the first-start guide",
   'tour.help.firstStartHint': "What a new installation shows, step by step.",
   'terminal.hidden': "Terminal hidden with the rest of the information. What runs in it goes on.",
+  'terminal.logs.noneContainer': "This container keeps no logs: its journal is empty or does not run. Most often, “Nesting” is off: turn it on in Proxmox (the container → Options → Features), then restart the container.",
 };
 
 const fr: Dictionary = {
@@ -6784,6 +6785,7 @@ const fr: Dictionary = {
   'tour.help.firstStart': "Voir le guide de premier démarrage",
   'tour.help.firstStartHint': "Ce que montre une nouvelle installation, étape par étape.",
   'terminal.hidden': "Terminal masqué avec les autres infos. Ce qui tourne dedans continue.",
+  'terminal.logs.noneContainer': "Ce conteneur ne garde aucun journal : il est vide ou ne tourne pas. Le plus souvent, l’option « Imbrication » (Nesting) est désactivée : activez-la dans Proxmox (le conteneur → Options → Fonctionnalités), puis redémarrez le conteneur.",
 };
 
 const es: Dictionary = {
@@ -10169,6 +10171,7 @@ const es: Dictionary = {
   'tour.help.firstStart': "Ver la guía del primer inicio",
   'tour.help.firstStartHint': "Lo que muestra una instalación nueva, paso a paso.",
   'terminal.hidden': "Terminal oculta con el resto de la información. Lo que se ejecuta sigue.",
+  'terminal.logs.noneContainer': "Este contenedor no guarda registros: su diario está vacío o no funciona. Lo más habitual es que «Nesting» esté desactivado: actívalo en Proxmox (el contenedor → Opciones → Características) y reinicia el contenedor.",
 };
 
 const de: Dictionary = {
@@ -13554,6 +13557,7 @@ const de: Dictionary = {
   'tour.help.firstStart': "Die Anleitung zum ersten Start ansehen",
   'tour.help.firstStartHint': "Was eine neue Installation zeigt, Schritt für Schritt.",
   'terminal.hidden': "Terminal zusammen mit den übrigen Informationen verborgen. Was darin läuft, läuft weiter.",
+  'terminal.logs.noneContainer': "Dieser Container führt keine Logs: Sein Journal ist leer oder läuft nicht. Meist ist „Nesting“ ausgeschaltet: Schalte es in Proxmox ein (Container → Optionen → Features) und starte den Container neu.",
 };
 
 const it: Dictionary = {
@@ -16938,6 +16942,7 @@ const it: Dictionary = {
   'tour.help.firstStart': "Vedi la guida al primo avvio",
   'tour.help.firstStartHint': "Ciò che mostra una nuova installazione, passo dopo passo.",
   'terminal.hidden': "Terminale nascosto con le altre informazioni. Ciò che è in esecuzione continua.",
+  'terminal.logs.noneContainer': "Questo container non conserva log: il suo registro è vuoto o non è attivo. Di solito «Nesting» è disattivato: attivalo in Proxmox (il container → Opzioni → Funzionalità), poi riavvia il container.",
 };
 
 export const messages: Record<UiLanguage, Dictionary> = {
