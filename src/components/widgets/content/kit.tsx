@@ -14,7 +14,7 @@ import CustomSelect from '@/components/shared/CustomSelect';
 import { WidgetHeaderActions } from '@/components/widgets/WidgetHeaderActions';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
-import type { IntegrationSection } from '@/components/modals/settings/tabs/IntegrationsTab';
+import type { IntegrationSection } from '@/integrations/sections';
 import { CheckRow, Switch } from '@/components/ui/Checks';
 import { Chip, Chips, Choices, Segmented } from '@/components/ui/Choices';
 import { OfflineLine, WidgetState } from '@/components/ui/WidgetState';

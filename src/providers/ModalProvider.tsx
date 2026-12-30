@@ -8,8 +8,8 @@ export interface ServiceModalState { open: boolean; service?: Service; categoryI
 export interface CategoryModalState { open: boolean; category?: Category; placement?: { pageId: string } }
 export interface DeviceModalState { open: boolean; device?: Device }
 export interface DockerActionModalState { open: boolean; action?: DockerActionConfig }
-/** `targetSection`: a section of the tab to scroll to (e.g. `monitoring` on the Integrations page). */
-export interface SettingsModalState { open: boolean; targetTab?: string; targetSection?: string }
+/** `targetSection`: a section of the tab to scroll to (e.g. `monitoring` on the Integrations page); `adding`: to connect something there, not to manage what is. */
+export interface SettingsModalState { open: boolean; targetTab?: string; targetSection?: string; adding?: boolean }
 export interface CalendarEventModalState { open: boolean; date?: string; events?: CalendarDisplayEvent[]; event?: LocalCalendarEvent }
 export interface ViewEventModalState { open: boolean; event?: CalendarDisplayEvent }
 

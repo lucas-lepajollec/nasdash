@@ -6,9 +6,13 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { ChannelDialog } from '@/components/notifications/ChannelDialog';
 import { setBrowserNotifications, useBrowserNotifications } from '@/components/notifications/useNotifications';
 import { IntegrationLogo } from '@/components/integrations/IntegrationLogo';
-import { IconButton } from '@/components/ui/Button';
+import { useOpenSettings } from '@/components/integrations/useOpenSettings';
+import { Button, IconButton } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Checks';
 import { Chip, Chips } from '@/components/ui/Choices';
+import { WidgetState } from '@/components/ui/WidgetState';
+import { useConfig } from '@/hooks/useConfig';
+import { connectedTo, rulesInUse } from '@/lib/inUse';
 import { useRelativeTime } from '@/components/widgets/content/relativeTime';
 import { useI18n } from '@/i18n/I18nProvider';
 import { createLocalId } from '@/lib/pages/operations';
@@ -31,10 +35,14 @@ export function NotificationsTab() {
   const [editing, setEditing] = useState<{ channel: NotificationChannel; isNew: boolean } | null>(null);
   const [removing, setRemoving] = useState<NotificationChannel | null>(null);
   const browser = useBrowserNotifications();
+  const { config } = useConfig();
+  const { openIntegrations } = useOpenSettings();
   /** One save at a time, in order; how many were asked for. */
   const saves = useRef<Promise<unknown>>(Promise.resolve()), asked = useRef(0);
   if (!data) return <div className="ndc-set-page"><div className="ndc-empty"><span className="nd-spinner" aria-hidden="true" /></div></div>;
   const { settings, channels, demo } = data;
+  // What nothing connected here can set off waits out of sight (`src/lib/inUse.ts`).
+  const inUse = rulesInUse(connectedTo(config)), watchable = (RULES as readonly NotificationRule[]).filter(rule => inUse.has(rule.id as RuleId));
 
   /** Null when saved, otherwise the message to show. */
   const put = async (body: Record<string, unknown>): Promise<string | null> => {
@@ -121,12 +129,15 @@ export function NotificationsTab() {
 
         <section className="ndc-set-block">
           <CalmeHeading info={t('notifications.settings.watchHint')}>{t('notifications.settings.watch')}</CalmeHeading>
-          {RULE_GROUPS.map(group => (
+          {RULE_GROUPS.filter(group => watchable.some(rule => rule.group === group)).map(group => (
             <div key={group} className="ndc-notif-group">
               <h4 className="nd-type-label">{t(`notifications.group.${group}`)}</h4>
-              {(RULES as readonly NotificationRule[]).filter(rule => rule.group === group).map(rule => <RuleRow key={rule.id} rule={rule} settings={settings} onChange={patch => changeRule(rule.id as RuleId, patch)} />)}
+              {watchable.filter(rule => rule.group === group).map(rule => <RuleRow key={rule.id} rule={rule} settings={settings} onChange={patch => changeRule(rule.id as RuleId, patch)} />)}
             </div>
           ))}
+          {watchable.length < RULES.length && (
+            <WidgetState title={t('notifications.settings.more', { count: RULES.length - watchable.length })} text={t('notifications.settings.moreHint')}><Button size="s" onClick={() => openIntegrations()}>{t('integrations.openPage')}</Button></WidgetState>
+          )}
         </section>
 
         {settings.muted.length > 0 && (

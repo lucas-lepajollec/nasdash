@@ -51,6 +51,10 @@ The rest is in [src/integrations/README.md](../src/integrations/README.md).
 A widget is not alone on the dashboard. Before it is finished, ask what the rest of NasDash should now know, and answer
 in `src/lib/reach.ts`. The answer is required for every integration and every widget: `reach.test.ts` fails until it is there.
 
+The same answer decides what is in sight (`src/lib/inUse.ts`): a widget whose `reads` are not connected waits under
+**Discover** in the library, and an alert or a figure of the overview that nothing connected brings is not listed in the
+settings. Name every service a widget can read, or it stays hidden from someone who has that service.
+
 | Ask | When yes | When no |
 | --- | --- | --- |
 | Can something of it go wrong while nobody looks? | A rule (next section), listed in `notifications` | One sentence saying why |

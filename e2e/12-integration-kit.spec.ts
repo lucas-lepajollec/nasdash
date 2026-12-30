@@ -78,6 +78,7 @@ test('kit integrations connect from the settings, show their widgets and run the
     await page.getByRole('button', { name: 'Global Settings' }).click();
     const settings = page.getByRole('dialog', { name: 'NasDash Settings' });
     await settings.locator('.nd-settings-sidebar').getByRole('button', { name: 'Integrations', exact: true }).click();
+    await settings.getByRole('tab', { name: /^Catalogue/ }).click();
     const section = settings.locator('#settings-integrations-sync');
     await expect(section).toContainText('File sync');
     await section.locator('.ndc-int-tile', { hasText: 'Syncthing' }).click();
@@ -86,7 +87,11 @@ test('kit integrations connect from the settings, show their widgets and run the
     await dialog.locator('#service-apiKey').fill('kit-syncthing-key');
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(dialog).toHaveCount(0);
+    // Connected: it moves to what is connected, and the catalogue still offers the others.
+    await expect(settings.getByRole('tab', { name: /^Connected/ })).toHaveAttribute('aria-selected', 'true');
     await expect(section.locator('.ndc-int-state.is-ok')).toHaveCount(1);
+    await expect(settings.locator('#settings-integrations-speedtest')).toHaveCount(0);
+    await settings.getByRole('tab', { name: /^Catalogue/ }).click();
     await expect(settings.locator('#settings-integrations-speedtest')).toContainText('Speedtest Tracker');
     await expect(settings.locator('#settings-integrations-updates')).toContainText("What's Up Docker");
     await page.keyboard.press('Escape');

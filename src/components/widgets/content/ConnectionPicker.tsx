@@ -6,7 +6,7 @@ import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { getDeviceIntegration, getServiceIntegration } from '@/integrations/registry';
-import type { IntegrationSection } from '@/components/modals/settings/tabs/IntegrationsTab';
+import type { IntegrationSection } from '@/integrations/sections';
 import { useOpenSettings } from '@/components/integrations/useOpenSettings';
 import type { IntegrationInstance } from '@/lib/types';
 import { CloseWidgetDialog } from './kit';

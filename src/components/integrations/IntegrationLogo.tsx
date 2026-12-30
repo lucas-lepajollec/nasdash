@@ -35,6 +35,7 @@ const LOGOS: Record<string, string> = {
   jellyfin: `${ICONS}/svg/jellyfin.svg`,
   emby: `${ICONS}/svg/emby.svg`,
   plex: `${ICONS}/svg/plex.svg`,
+  navidrome: `${ICONS}/svg/navidrome.svg`,
   sonarr: `${ICONS}/svg/sonarr.svg`,
   radarr: `${ICONS}/svg/radarr.svg`,
   lidarr: `${ICONS}/svg/lidarr.svg`,
