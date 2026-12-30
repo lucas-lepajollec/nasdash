@@ -48,7 +48,7 @@ export function MachineLogs({ machine, demo, look, onSettings }: {
     return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', back); };
   }, [stopped, away, demo]);
 
-  if (stopped && lines.length === 0) return <><LogsHead /><div className="ndc-box"><LogsState state={stopped} onSettings={onSettings} onRetry={() => retry.current()} /></div></>;
+  if (stopped && lines.length === 0) return <><LogsHead /><div className="ndc-box"><LogsState state={stopped} container={Boolean(machine.guest?.id.startsWith('lxc.'))} onSettings={onSettings} onRetry={() => retry.current()} /></div></>;
   return (
     <>
       <span className="ndw-terminal-sr" role="status">{t(`widgets.terminal.status.${state.status}`)}</span>

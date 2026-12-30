@@ -6,8 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-30
+
 ### Upgrading from 0.5.0
 
+- Pull and recreate NasDash with the same data mount; pages, widgets and settings are kept as they are. Make a backup before upgrading: it is what a return to `0.5.0` starts from.
 - The notifications are on after the upgrade, in the dashboard only: nothing is sent anywhere until you add a destination. To know when a service stops, the server asks each service's address once a minute even with no dashboard open; turn the rule (or the whole feature) off in Settings → Notifications.
 - Uploaded wallpapers move from `data/logos/` to `data/wallpapers/` on the first start, and the settings that name them are updated; nothing to do. An older address (in a widget or custom CSS) still works. An older version does not look in the new folder: to roll back, restore the backup made before the upgrade.
 
@@ -52,7 +55,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - The access to a Proxmox server is tried before it is saved, and NasDash checks that the server gives exactly what was chosen (the logs alone, or the terminal too): what does not match is said in the window. A successful test says that the access still has to be saved. The logs connect again by themselves after a change, or when you come back to the page.
-- Logs that cannot be read say why in their place, instead of a message drawn over the widget. A container whose system journal does not run shows `/var/log/syslog` when it has one.
+- Logs that cannot be read say why in their place, instead of a message drawn over the widget. A container whose system journal does not run shows `/var/log/syslog` when it has one. When it keeps no logs at all, the widget says so and names the usual cause on Proxmox, the container's Nesting option.
 - Longer languages and the monospaced font: choices that ran out of the theme editor, labels under figures and entries of the settings that were cut now take a second line. A few messages of Settings → Users and access were only in French.
 - Choices that jumped back for a moment: several changes made quickly in the notification settings, and any setting changed while the dashboard was reading them again. Changing the period of a machine's chart, or the tab of the Docker explorer, no longer takes the widget apart and back.
 - A category taken off its page kept its services in the overview, the ports and the notifications, with nowhere to find it. They are no longer counted nor watched; Settings → Widgets → Services lists these categories, to delete the ones no longer needed.
@@ -1064,7 +1067,8 @@ The first release of the new NasDash: every page is a free grid of widgets, the 
 
 Earlier development remains available in Git history; this changelog does not invent releases that were never deliberately published.
 
-[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/lucas-lepajollec/nasdash/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.5...v0.5.0
 [0.4.5]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.3...v0.4.4
