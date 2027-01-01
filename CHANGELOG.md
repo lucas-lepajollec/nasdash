@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.2] - 2027-01-01
+
+### Upgrading from 0.5.1
+
+- Pull and recreate NasDash with the same data mount; nothing else to do. Recommended to everyone: it protects the settings.
+- If NasDash once started over with default settings after a power cut or a forced stop, look in its data directory for a file whose name ends in `.rollback`: it is the version from before. NasDash now names it in its logs when it starts. Stop NasDash, rename it to `config.json` (or `services.json`…), start again.
+
 ### Added
 
 - Lock a widget in place (edit mode → the lock among its controls): it can no longer be moved or resized, and moving or resizing the others never pushes it: they stop before it or go past it. A small lock on its corner tells it apart while editing. A widget above it that grows with its content still makes it move down, so that nothing overlaps.
@@ -13,6 +20,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Only what you use is in sight, with nothing to choose. **Settings → Integrations** opens on what is connected; everything NasDash can connect to is in its catalogue, on a second tab, with a mark on what you already have. The widget library offers the widgets that have something to show here; the others wait under **Discover**, by what to connect, one press away from its form. The alerts of the notification settings, the figures of the overview and the list of widgets in the settings follow the same rule. Connect something, and its widgets, alerts and figures show up by themselves; a search still finds everything. Nothing already on a page changes.
+
+### Fixed
+
+- A process killed at the very moment it saved (a power cut, a forced stop, no memory left) could leave `config.json`, `services.json`, `topology.json` or `calendar.json` without its name, and the next start replaced it with the default one, although the old file was intact beside it. The new file now takes the place of the old one in a single step, so one of the two is always there; a start that finds a file missing after such a save brings it back.
 
 ## [0.5.1] - 2026-12-30
 
@@ -1075,7 +1086,8 @@ The first release of the new NasDash: every page is a free grid of widgets, the 
 
 Earlier development remains available in Git history; this changelog does not invent releases that were never deliberately published.
 
-[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/lucas-lepajollec/nasdash/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/lucas-lepajollec/nasdash/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/lucas-lepajollec/nasdash/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.5...v0.5.0
 [0.4.5]: https://github.com/lucas-lepajollec/nasdash/compare/v0.4.4...v0.4.5

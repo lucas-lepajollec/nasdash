@@ -6,7 +6,7 @@ import { encrypt, decrypt } from './crypto';
 import { LegacyConfigData, migrateLegacySplitFiles } from './configMigration';
 import { getDataDirectory } from './dataDirectory';
 import { preserveCorruptFile } from './corruptFileRecovery';
-import { writeFileTransaction, writeNewFile } from './fileTransaction';
+import { clearInterruptedWrites, recoverInterruptedWrite, writeFileTransaction, writeNewFile } from './fileTransaction';
 import { decryptConfigSecrets, encryptConfigSecrets } from './configSecrets';
 import { isDemoMode } from './demoMode';
 import { getDemoSessionConfig, setDemoSessionConfig } from './demoSession';
@@ -80,6 +80,21 @@ export function safeWriteFileSync(filePath: string, data: string | Buffer, optio
   }
 }
 
+const looked = new Set<string>();
+/** Once per start and file, before anything takes the place of a missing one: what an interrupted save left is used, then cleared. */
+function settleInterruptedWrite(file: string) {
+  if (isDemoMode() || (looked.has(file) && fs.existsSync(file))) return;
+  looked.add(file);
+  try {
+    const name = path.basename(file), used = recoverInterruptedWrite(file);
+    if (used) console.warn(`[NASDASH] ${name} was missing after an interrupted save: brought back from ${used}.`);
+    const older = clearInterruptedWrites(file);
+    if (older.length && !used) console.warn(`[NASDASH] An interrupted save once left ${older.join(', ')}. If settings were lost then, stop NasDash and rename it to ${name}; otherwise it can be deleted.`);
+  } catch (error) {
+    console.error(`[NASDASH] Cannot look for what an interrupted save of ${path.basename(file)} left.`, error);
+  }
+}
+
 interface SplitFile<T extends object> {
   path: string;
   example: string;
@@ -118,9 +133,10 @@ function assertWritable(...files: string[]) {
  */
 function readSplitFile<T extends object>(file: SplitFile<T>): T {
   const name = path.basename(file.path);
+  const cached = globalAny[file.value] as T | null | undefined;
+  if (!cached) settleInterruptedWrite(file.path);
   let mtime: number | undefined;
   try { mtime = fs.statSync(file.path).mtimeMs; } catch { /* not there yet */ }
-  const cached = globalAny[file.value] as T | null | undefined;
   if (cached && (mtime === undefined || mtime === globalAny[file.mtime])) return cloneJson(cached);
 
   if (mtime === undefined) {
@@ -176,6 +192,7 @@ export function readConfig(): DashboardConfig {
 
   // 1. Lire la configuration de base (avec cache + mtime)
   let shouldReadConfig = !globalAny.__cachedConfig;
+  if (shouldReadConfig) settleInterruptedWrite(CONFIG_PATH);
   try {
     const mtime = fs.statSync(CONFIG_PATH).mtimeMs;
     if (!globalAny.__cachedConfigMtime || mtime !== globalAny.__cachedConfigMtime) {
