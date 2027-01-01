@@ -12,7 +12,7 @@ import type { McpPrivate } from './areas';
  */
 export interface Sight { plain: string; addresses?: string; people?: string; drop?: string }
 
-const HIDDEN = '[hidden]', LONGEST = 1_200;
+const HIDDEN = '[hidden]', LONGEST = 1_200, READ = 3_000;
 type Kind = 'plain' | 'drop' | McpPrivate;
 const compiled = new WeakMap<Sight, Map<string, Kind>>();
 function fieldsOf(sight: Sight): Map<string, Kind> {
@@ -27,7 +27,11 @@ export const fieldKind = (sight: Sight, parent: string, name: string): Kind | un
 
 /** Free text: addresses taken out unless they may be seen, and never endless. */
 export function plainText(value: string, shows: readonly McpPrivate[]): string {
-  const clean = shows.includes('addresses') ? value : value.replace(ADDRESS, HIDDEN);
+  // Only what may be given is searched. Cut between two words: half an address would not be told for one.
+  let end = Math.min(value.length, READ);
+  while (end < value.length && end > LONGEST && /[\w.:/-]/.test(value[end - 1])) end -= 1;
+  const near = value.slice(0, end);
+  const clean = shows.includes('addresses') ? near : near.replace(ADDRESS, HIDDEN);
   return clean.length > LONGEST ? `${clean.slice(0, LONGEST)}…` : clean;
 }
 /** The same for every text of something NasDash holds itself, whose fields are all known. */

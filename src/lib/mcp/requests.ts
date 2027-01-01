@@ -23,7 +23,21 @@ export interface Deed {
   changes?: readonly McpChange[];
   /** Every name it touches, checked against what the access keeps off. */
   touches?: readonly string[];
+  /** More for the journal than what it is about. */
+  noted?: string;
+  /** The same, worked out again from what is there now: time passes before a person agrees. */
+  again?: () => Promise<Deed>;
   run: () => Promise<{ result: unknown; undo?: string }>;
+}
+/** What a person reads of a deed, and agrees to. */
+const shape = ({ action, also, about, changes }: Deed) => JSON.stringify([action, also ?? [], about ?? '', changes ?? []]);
+const oneLine = (value: string) => value.replace(/[\p{C}\s]+/gu, ' ').trim();
+/** Ready to be shown: on one line each, what goes away first, then every address. */
+const READ_AT_ONCE = 100;
+function shown({ about, changes = [] }: Deed): { detail?: string; changes?: McpChange[] } {
+  if (changes.length > READ_AT_ONCE) throw new ToolError(`That is ${changes.length} changes: more than a person can read before agreeing. Send ${READ_AT_ONCE} at most, and the rest after.`);
+  const rank = ({ sign, text }: McpChange) => (sign === '-' ? 0 : /:\/\/|\d+\.\d+\.\d+\.\d+/.test(text) ? 1 : 2), sorted = changes.map(change => ({ ...change, text: oneLine(change.text) })).sort((a, b) => rank(a) - rank(b));
+  return { ...(about ? { detail: oneLine(about).slice(0, 160) } : {}), ...(sorted.length ? { changes: sorted } : {}) };
 }
 const LIVES_MS = 10 * 60_000, WAITING = 10, QUESTIONS = 3, MANY = 'Too many requests are waiting for an administrator already.';
 /** How long a call is held for an administrator who is there: less than what applications give a tool. */
@@ -40,8 +54,11 @@ const kept = (memory.__nasdashMcpRequests ??= new Map());
  */
 const HOUR_MS = 3_600_000, DECLINED_MS = 15 * 60_000;
 const asked: Map<string, number[]> = (memory.__nasdashMcpAsked ??= new Map()), declined: Map<string, number> = (memory.__nasdashMcpDeclined ??= new Map());
-const same = (request: Pick<Kept, 'accessId' | 'action' | 'detail' | 'questions'>) => JSON.stringify([request.accessId, request.action, request.detail, request.questions?.map(question => question.ask.toLowerCase())]);
-function mayShow(access: McpAccess, request: Pick<Kept, 'accessId' | 'action' | 'detail' | 'questions'>, now = Date.now()) {
+type Asked = Pick<Kept, 'accessId' | 'action' | 'detail' | 'questions' | 'changes'>;
+/** An arrangement that did not please may be shown again once changed: a no to that page is not a no to every page. What cuts something off is not. */
+const redrawn = (action?: string) => { const known = action ? actionOf(action) : undefined; return !!known && (known.area === 'dashboard' || known.area === 'appearance') && !known.careful && !known.always; };
+const same = (request: Asked) => JSON.stringify([request.accessId, request.action, request.detail, request.questions?.map(question => question.ask.toLowerCase()), redrawn(request.action) ? request.changes : undefined]);
+function mayShow(access: McpAccess, request: Asked, now = Date.now()) {
   for (const [key, until] of declined) if (until < now) declined.delete(key);
   if (declined.has(same(request))) throw new ToolError('The person said no to this a moment ago. Do not ask again, in these words or others, unless they bring it up.');
   const lately = (asked.get(access.id) ?? []).filter(at => at > now - HOUR_MS);
@@ -79,15 +96,21 @@ function open(request: Omit<Kept, 'id' | 'at' | 'state' | 'listeners'>): Kept {
   return made;
 }
 
-async function carryOut(access: McpAccess, deed: Deed): Promise<string> {
+async function carryOut(access: McpAccess, deed: Deed, agreed = false): Promise<string> {
   if (actedLately(access) >= access.limits.hourly) throw new ToolError(`This access may do ${access.limits.hourly} things an hour, and has. Try later; an administrator can raise it in NasDash: Settings → AI access.`);
+  const detail = [deed.about, deed.noted && `(${deed.noted})`].filter(Boolean).join(' ');
   try {
-    const { result, undo } = await inVisit(deed.run);
-    logCall(access, { tool: deed.action, detail: deed.about, outcome: 'ok', acted: true, ...(undo ? { undo } : {}) });
+    const { result, undo } = await inVisit(async () => {
+      if (!deed.again || !agreed) return deed.run();
+      const now = await deed.again();
+      if (shape(now) !== shape(deed)) throw new ToolError('Things changed meanwhile: it would not do what was agreed to any more, so nothing was done. Look again, then ask again.');
+      return now.run();
+    });
+    logCall(access, { tool: deed.action, detail, outcome: 'ok', acted: true, ...(undo ? { undo } : {}) });
     changed.at = Date.now();
     return typeof result === 'string' ? result : JSON.stringify(result);
   } catch (error) {
-    logCall(access, { tool: deed.action, detail: deed.about, outcome: 'failed', acted: true });
+    logCall(access, { tool: deed.action, detail, outcome: 'failed', acted: true });
     throw error;
   }
 }
@@ -112,7 +135,7 @@ export async function perform(access: McpAccess, deed: Deed, waitMs: number): Pr
 
   expire();
   const mine = [...kept.values()].filter(request => request.kind === 'deed' && isWaiting(request, access));
-  const wanted = { kind: 'deed' as const, accessId: access.id, name: access.name, action: deed.action, ...(deed.about ? { detail: deed.about.slice(0, 160) } : {}), ...(deed.changes?.length ? { changes: deed.changes.slice(0, 60) } : {}) };
+  const wanted = { kind: 'deed' as const, accessId: access.id, name: access.name, action: deed.action, ...shown(deed) };
   const already = mine.find(request => request.action === wanted.action && request.detail === wanted.detail && JSON.stringify(request.changes) === JSON.stringify(wanted.changes));
   if (!already && mine.length >= WAITING) throw new ToolError(MANY);
   if (!already) mayShow(access, wanted);
@@ -228,7 +251,7 @@ export async function answerRequest(id: string, agreed: boolean, given: Given): 
   const access = openAccess(request.accessId!);
   if (!access || allowed(access, request.deed!) === 'never') { close(request, 'failed', 'This access may no longer do that.'); return true; }
   request.state = 'running';
-  try { close(request, 'done', await carryOut(access, request.deed!)); }
+  try { close(request, 'done', await carryOut(access, request.deed!, true)); }
   catch (error) { close(request, 'failed', `It was agreed to, but failed: ${reason(error)}`); }
   return true;
 }

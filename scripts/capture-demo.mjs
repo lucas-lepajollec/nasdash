@@ -432,7 +432,7 @@ try {
   await desktopPage.getByRole('button', { name: 'Done', exact: true }).click();
 
   const themeShots = [
-    ['github-light', 'nasdash-demo-home-github-light'],
+    ['gruvbox-light', 'nasdash-demo-home-gruvbox-light'],
     ['apple-dark', 'nasdash-demo-home-apple-dark'],
     ['dracula', 'nasdash-demo-home-dracula'],
     ['nord', 'nasdash-demo-home-nord'],
@@ -497,7 +497,7 @@ try {
       }
     }
     await firstPage.getByRole('button', { name: 'Open the dashboard', exact: true }).click();
-    const bubble = firstPage.locator('.nd-tour-bubble');
+    const bubble = firstPage.locator('.nd-tour-card');
     await bubble.waitFor({ timeout: 30_000 });
     await firstPage.keyboard.press('ArrowRight');
     await firstPage.waitForTimeout(600);

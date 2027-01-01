@@ -12,13 +12,13 @@ import { actionOf, MCP_AREAS, MCP_SIGHTS, mayDo, sees, type McpAccess, type McpP
 import { ACTS, type Act } from './acts';
 import { GUIDES, TOPIC, type GuideTopic } from './guide';
 import { VOICE, type Voice } from './talk';
-import { tellOptions } from './widgetOptions';
+import { optionsOf, tellOptions } from './widgetOptions';
 import type { Arguments, Property, ToolContext, ToolSchema } from './context';
 import { english, everyName, reason, ToolError } from './errors';
 import { connectionsOf, containersOf, hostsNamed } from './found';
 import { ask } from './inside';
 import { checkRequest, patience, perform, type Deed } from './requests';
-import { logCall } from './store';
+import { logCall, openAccess } from './store';
 import { READINGS, type Reading } from './readings';
 import { partsFor, readPart, SETTINGS_PART, tellParts } from './setup';
 import { cleaned, plainText, seen, type Sight } from './sight';
@@ -323,7 +323,8 @@ const UPKEEP: Sight = { plain: 'settings monitoringSeconds idleMonitoringSeconds
 /** How a widget is set up, without what a person wrote in it or where it reads: those have their own tools and rules. */
 function shownSettings(type: string, settings: Record<string, unknown>, allowed: readonly McpPrivate[]) {
   if (['notes', 'todo', 'countdown', 'webpage', 'customapi'].includes(type)) return {};
-  return cleaned(settings, allowed);
+  const known = optionsOf(type);
+  return cleaned(Object.fromEntries(Object.entries(settings).filter(([name]) => known.includes(name))), allowed);
 }
 
 /* ---------- What it is given ---------- */
@@ -338,15 +339,16 @@ const GUIDE: Tool = {
   name: 'design_guide', title: 'How to draw a good page', description: 'How a good page, a theme or a network map is put together in NasDash. Read it once before the first one you make.', open: true,
   inputSchema: schema({ about: TOPIC }, ['about']), run: async (_, args) => GUIDES[args.about as GuideTopic],
 };
-const toolOf = (act: Act, { access }: ToolContext): Tool => ({
-  name: act.name, title: act.title, description: act.description, inputSchema: schema(act.offers?.(id => mayDo(access, actionOf(id)!) !== 'never') ?? act.properties, act.required), acts: act.actions.some(id => actionOf(id)?.careful || actionOf(id)?.always) ? 'careful' : 'plain',
+const toolOf = (act: Act, context: ToolContext): Tool => { const { access } = context; return {
+  name: act.name, title: act.title, description: act.description, inputSchema: schema(act.offers?.((id, sight) => mayDo(access, actionOf(id)!) !== 'never' && may(context, sight)) ?? act.properties, act.required), acts: act.actions.some(id => actionOf(id)?.careful || actionOf(id)?.always) ? 'careful' : 'plain',
   async run(context, args) {
     let deed: Deed;
     try { deed = await act.plan(context, args); }
     catch (error) { logCall(context.access, { tool: act.actions[0], outcome: 'failed', acted: true }); throw error; }
-    return perform(context.access, deed, patience.ms);
+    const again = () => act.plan({ ...context, ...toolContext(openAccess(context.access.id) ?? context.access, context.user, context.address) }, args);
+    return perform(context.access, { ...deed, again }, patience.ms);
   },
-});
+}; };
 const CHECK: Tool = {
   name: 'check_request', title: 'What became of a request', description: 'The answer to something you asked or that had to be agreed to, waiting a little for it.', open: true,
   inputSchema: schema({ id: { type: 'string', description: 'The id given when it was asked.' } }, ['id']), voice: true, run: (context, args) => checkRequest(context.access, String(args.id), patience.ms),
@@ -371,7 +373,7 @@ export function toolsFor(context: ToolContext): Tool[] {
       inputSchema: schema({ what: { type: 'string', description: 'What to read.', enum: offered.map(([id]) => id) }, connection: { type: 'string', description: 'One connection, by name, when several give the same thing.' } }, ['what']),
     }];
   });
-  const acts = actsFor(context), voices = VOICE.filter(voice => mayDo(context.access, actionOf(voice.action)!) !== 'never');
+  const acts = actsFor(context).filter(act => !act.offers || settingsFor(context).length > 0), voices = VOICE.filter(voice => mayDo(context.access, actionOf(voice.action)!) !== 'never');
   const waits = voices.some(voice => voice.name === 'ask_person') || acts.some(act => act.actions.some(id => mayDo(context.access, actionOf(id)!) === 'ask'));
   return [...looks, ...voices.map(voiceOf), ...(mayDraw(context) ? [GUIDE] : []), ...acts.map(act => toolOf(act, context)), ...(waits ? [CHECK] : [])];
 }

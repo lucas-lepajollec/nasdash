@@ -4,7 +4,7 @@ import type { ToolContext } from './context';
 import { ToolError } from './errors';
 import { ask } from './inside';
 import { text } from './pages';
-import { isIcon, type Part, type Values } from './part';
+import { isIcon, maySee, type Part, type Values } from './part';
 import { remember } from './undo';
 
 /**
@@ -19,6 +19,11 @@ const kindOf = (type: NetworkNode['type']) => (Object.keys(KINDS) as Kind[]).fin
 const ICONS: Record<Kind, string> = { infra: 'lucide:Router', machine: 'lucide:Server', network: 'lucide:Shield', service: 'lucide:Box' };
 const MOST = { nodes: 200, groups: 40, links: 400 }, ID = /^[A-Za-z0-9_-]{1,64}$/;
 const empty: NetworkTopology = { nodes: [], groups: [], connections: [] };
+/** A service of a hidden category is hidden here too, by its link or by its name, as on the map itself. */
+function secretOf(context: ToolContext) {
+  const all = (context.config.categories ?? []).filter(category => category.isSecret), ids = new Set(all.flatMap(category => category.services.map(service => service.id))), names = new Set(all.flatMap(category => [category.title, ...category.services.map(service => service.name)]).map(name => name.trim().toLowerCase()));
+  return (item: { name: string; linkedServiceId?: string }) => (!!item.linkedServiceId && ids.has(item.linkedServiceId)) || names.has(item.name.trim().toLowerCase());
+}
 const mapOf = (context: ToolContext): NetworkTopology => context.config.settings?.networkTopology ?? empty;
 const items = (value: unknown, name: string): Values[] => {
   if (value === undefined) return [];
@@ -36,28 +41,30 @@ const HOW = {
 export const MAP: Part = {
   action: 'dashboard.map', sight: 'show_dashboard', about: 'the network map of the widget "network-topology": nodes, groups, links', how: HOW,
   now(context) {
-    const { nodes, groups, connections } = mapOf(context), secret = new Set((context.config.categories ?? []).filter(category => category.isSecret).flatMap(category => category.services.map(service => service.id)));
-    const shown = nodes.filter(node => !node.linkedServiceId || !secret.has(node.linkedServiceId)), ids = new Set([...shown, ...groups].map(item => item.id));
+    const { nodes, groups: every, connections } = mapOf(context), secret = secretOf(context), groups = every.filter(group => !secret(group));
+    const shown = nodes.filter(node => !secret(node)), ids = new Set([...shown, ...groups].map(item => item.id)), addresses = context.access.shows.includes('addresses');
     return {
       groups: groups.map(({ id, name, type }) => ({ id, name, kind: kindOf(type) })),
-      nodes: shown.map(({ id, name, type, icon, ip, ports, groupId, linkedServiceId, linkedDeviceId }) => ({ id, name, kind: kindOf(type), icon, ...(ip ? { ip } : {}), ...(ports?.length ? { port: ports[0] } : {}), ...(groupId ? { group: groupId } : {}), ...(linkedServiceId ? { service: linkedServiceId } : {}), ...(linkedDeviceId ? { machine: linkedDeviceId } : {}) })),
+      nodes: shown.map(({ id, name, type, icon, ip, ports, groupId, linkedServiceId, linkedDeviceId }) => ({ id, name, kind: kindOf(type), icon, ...(addresses && ip ? { ip } : {}), ...(addresses && ports?.length ? { port: ports[0] } : {}), ...(groupId && ids.has(groupId) ? { group: groupId } : {}), ...(linkedServiceId ? { service: linkedServiceId } : {}), ...(linkedDeviceId ? { machine: linkedDeviceId } : {}) })),
       links: connections.filter(link => ids.has(link.fromId) && ids.has(link.toId)).map(({ fromId, toId, label, type }) => ({ from: fromId, to: toId, ...(label ? { label } : {}), ...(type === 'bidirectional' ? { both: true } : {}) })),
     };
   },
   plan(context, values) {
-    const strange = Object.keys(values).find(name => !(name in HOW));
+    const strange = Object.keys(values).find(name => !Object.prototype.hasOwnProperty.call(HOW, name));
     if (strange) throw new ToolError(`There is no "${strange}" here: a map has groups, nodes, links, remove and replace.`);
-    const before = mapOf(context), whole = values.replace === true, base = whole ? empty : before, gone = new Set(Array.isArray(values.remove) ? values.remove.map(String) : []);
-    const services = (context.config.categories ?? []).filter(category => !category.isSecret).flatMap(category => category.services), devices = context.config.devices ?? [], changes: McpChange[] = [];
+    const before = mapOf(context), secret = secretOf(context), whole = values.replace === true, hidden = (id: string) => [...before.nodes, ...before.groups].some(item => item.id === id && secret(item));
+    // What is hidden from an AI stays where it is, whatever it draws.
+    const base = whole ? { nodes: before.nodes.filter(secret), groups: before.groups.filter(secret), connections: before.connections } : before, gone = new Set(Array.isArray(values.remove) ? values.remove.map(String) : []);
+    const services = maySee(context, 'list_services') ? (context.config.categories ?? []).filter(category => !category.isSecret).flatMap(category => category.services) : [], devices = maySee(context, 'list_machines') ? context.config.devices ?? [] : [], changes: McpChange[] = [];
     const named = <T extends { id: string; name: string }>(all: readonly T[], wanted: unknown, what: string): T | undefined => {
       if (wanted === undefined) return undefined;
       const found = all.find(item => item.id === wanted) ?? all.find(item => item.name.toLowerCase() === text(wanted).toLowerCase());
       if (!found) throw new ToolError(`No ${what} named "${wanted}". There is: ${all.slice(0, 60).map(item => item.name).join(', ') || 'none'}.`);
       return found;
     };
-    const idOf = (raw: Values) => { const id = text(raw.id); if (!ID.test(id)) throw new ToolError('An id is made of letters, digits, - and _.'); return id; };
+    const idOf = (raw: Values) => { const id = text(raw.id); if (!ID.test(id) || hidden(id)) throw new ToolError('An id is made of letters, digits, - and _, and is not taken.'); return id; };
     const kind = (raw: Values, usual?: NetworkNode['type']) => { if (raw.kind === undefined && usual) return usual; const type = KINDS[raw.kind as Kind]; if (!type) throw new ToolError(`"kind" is ${Object.keys(KINDS).join(', ')}.`); return type; };
-    for (const id of gone) if (![...before.nodes, ...before.groups].some(item => item.id === id)) throw new ToolError(`Nothing on the map has the id "${id}".`);
+    for (const id of gone) if (hidden(id) || ![...before.nodes, ...before.groups].some(item => item.id === id)) throw new ToolError(`Nothing on the map has the id "${id}".`);
 
     const groups = new Map(base.groups.filter(group => !gone.has(group.id)).map(group => [group.id, group]));
     for (const raw of items(values.groups, 'groups')) { const id = idOf(raw), old = groups.get(id), name = text(raw.name).slice(0, 60) || old?.name; if (!name) throw new ToolError('A group has a "name".'); groups.set(id, { mergeIncomingLinks: true, ...old, id, name, type: kind(raw, old?.type) }); }

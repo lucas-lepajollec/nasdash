@@ -111,6 +111,21 @@ describe('the network map', () => {
   });
 });
 
+describe('a hidden category', () => {
+  it('is hidden on the map too, and an AI that draws it again does not wipe it out', async () => {
+    const { config: now } = here(), topology = { nodes: [{ id: 'n1', name: 'Money', type: 'stdsvc' as const, icon: '', linkedServiceId: 'bank' }, { id: 'n2', name: 'bank', type: 'stdsvc' as const, icon: '' }, { id: 'n3', name: 'Box', type: 'infra' as const, icon: '', ip: 'box', ports: [80] }], groups: [{ id: 'g', name: 'Hidden', type: 'stdsvc' as const }], connections: [{ id: 'c', fromId: 'n3', toId: 'n1' }] };
+    config.writeConfig({ ...now, settings: { ...now.settings, networkTopology: topology } });
+    const read = async (shows: ToolContext['access']['shows']) => { const context = here(); context.access.shows = shows; return (await setup.readPart(context, 'network_map')).now; };
+    expect(await read([])).toEqual({ groups: [], nodes: [{ id: 'n3', name: 'Box', kind: 'infra', icon: '' }], links: [] });
+    expect(JSON.stringify(await read(['addresses']))).toContain('"ip":"box"');
+    for (const values of [{ nodes: [{ id: 'n1', name: 'x', kind: 'service' }] }, { remove: ['g'] }]) await expect(change('network_map', values)).rejects.toThrow();
+    const drawn = await change('network_map', { nodes: [{ id: 'nas', machine: 'NAS' }], replace: true });
+    expect(drawn.changes).toEqual([{ sign: '-', text: 'Box' }, { sign: '+', text: 'NAS' }]);
+    await drawn.run();
+    expect(settings().networkTopology?.nodes.map(node => node.id)).toEqual(['n1', 'n2', 'nas']);
+  });
+});
+
 describe('the services', () => {
   const names = () => categories().map(category => [category.title, category.services.map(service => service.name)]);
   it('are renamed, moved and ordered, and put back', async () => {

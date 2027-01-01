@@ -55,8 +55,15 @@ a command connects with one message, and has the same tools by MCP or from its c
   that means harm"):
   - what a person agrees to shows what will really happen: the type of a widget whatever its title, the words written in
     it in quotes, the address of a service, what goes away first. A page that changed meanwhile is asked for again;
-  - it cannot wear anyone down: what was declined is refused for a quarter of an hour, and requests are counted with the
-    actions of the hour;
+  - it cannot wear anyone down: what was declined is refused for a quarter of an hour (a page or a look may come back once
+    changed), and requests are counted with the actions of the hour;
+  - only the documented settings of a widget are read or written (`widgetOptions.ts`): some widgets also keep in theirs what
+    a person trusts as their own, such as the names to paste in the configuration of a reverse proxy;
+  - what was agreed to is worked out again at that moment: if it does not come to the same any more, nothing is done. More
+    than 100 changes at once are refused, and the addresses come first;
+  - a mistake never names what an access does not see (`maySee`), and a hidden category is hidden on the network map too;
+  - what it writes, and the logs it reads, are searched in a time that does not grow with what someone put there on purpose:
+    bound every repetition of a pattern used on them;
   - it writes no script, style sheet or API request, hides neither the menu nor the buttons of a page, and its text loses
     the signs that hide or turn words around;
   - what fills a disk, drops old backups or makes the server call an address is `careful`; NasDash's own container is

@@ -942,7 +942,8 @@ body {
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, never a very short time: every change would then be a transition, and a size read at once the one before it. */
+    transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
 }/* ==================== SHELL ==================== */

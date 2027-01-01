@@ -43,7 +43,7 @@ export interface Act {
   properties: Record<string, Property>;
   required?: readonly string[];
   /** Its arguments for an access, when they depend on what it may do. */
-  offers?(allowed: (action: McpActionId) => boolean): Record<string, Property>;
+  offers?(allowed: (action: McpActionId, sight: string) => boolean): Record<string, Property>;
   plan(context: ToolContext, args: Arguments): Promise<Deed>;
 }
 const DRAFT_ID = 'ai', RECENT_MS = 12 * 3_600_000;

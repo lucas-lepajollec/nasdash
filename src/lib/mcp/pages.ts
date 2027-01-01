@@ -11,7 +11,9 @@ import { remember } from './undo';
 import { wrongOption } from './widgetOptions';
 
 /** What the tools that change pages share: finding, checking, placing and saving. */
-export const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+/** As it will be read: without the signs that hide words or turn them around. */
+export const text = (value: unknown) => (typeof value === 'string' ? value.replace(/[^\P{C}\n]/gu, '').trim() : '');
+const tidied = (value: unknown): unknown => (typeof value === 'string' ? value.replace(/[^\P{C}\n\t]/gu, '') : Array.isArray(value) ? value.map(tidied) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, tidied(item)])) : value);
 export function pageNamed(wanted: string): Page {
   const { pages } = readPagesDocument(), name = wanted.toLowerCase();
   const page = pages.find(item => item.id === wanted) ?? pages.find(item => everyName(item.name).some(own => own.toLowerCase() === name));
@@ -34,7 +36,7 @@ export async function savePage(context: ToolContext, before: Page, after: Page, 
   return { page, undo: remember(isNew ? { kind: 'page-added', id: before.id } : { kind: 'page', page: before }) };
 }
 /** An address anywhere in what is written, however deep. */
-const holdsAddress = (value: unknown): boolean => (typeof value === 'string' ? /[a-z][a-z0-9+.-]*:\/\/|\b(?:javascript|data|vbscript):|\bwww\.|^\s*\/\//i.test(value) : !!value && typeof value === 'object' && Object.values(value).some(holdsAddress));
+const holdsAddress = (value: unknown): boolean => (typeof value === 'string' ? /:\/\/|\b(?:javascript|data|vbscript):|\bwww\.|(?:^|[\s(\"'=])\/\/[\w[]/i.test(value) : !!value && typeof value === 'object' && Object.values(value).some(holdsAddress));
 /** A web address one may open or NasDash may read: http(s), without a password in it. */
 export function webAddress(value: unknown): string | undefined {
   const address = text(value);
@@ -45,9 +47,11 @@ export const addressed = (settings: readonly WidgetSettings[]): { also?: readonl
 /** What it writes for people to read, in its own words: shown to whoever has to agree. */
 export function wordsIn(settings: WidgetSettings, title = ''): McpChange[] {
   const said: string[] = title ? [title] : [];
-  const walk = (value: unknown) => { if (typeof value === 'string') { if (!/^[\w.:#+-]*$/.test(value.trim())) said.push(value); } else if (value && typeof value === 'object') Object.values(value).forEach(walk); };
+  const walk = (value: unknown) => { if (typeof value === 'string') { if (!/^[\w:#+-]*$/.test(value.trim())) said.push(value); } else if (value && typeof value === 'object') Object.values(value).forEach(walk); };
   walk(settings);
-  return said.slice(0, 8).map(value => ({ sign: '+', text: `“${value.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 140)}”` }));
+  const shown = said.slice(0, 20).map((value): McpChange => { const line = value.replace(/[\p{C}\s]+/gu, ' ').trim(); return { sign: '+', text: `“${line.slice(0, 600)}${line.length > 600 ? '…' : ''}”` }; });
+  // Never silently less than what is written.
+  return said.length > shown.length ? [...shown, { sign: '+', text: `“…” × ${said.length - shown.length}` }] : shown;
 }
 /**
  * The settings an AI may write on a widget: its own, never a lock, an address
@@ -56,7 +60,7 @@ export function wordsIn(settings: WidgetSettings, title = ''): McpChange[] {
  */
 export function safeSettings(context: ToolContext, type: string, value: unknown): WidgetSettings {
   if (value === undefined) return {};
-  const { connection, category, ...settings } = value as WidgetSettings;
+  const { connection, category, ...settings } = tidied(value) as WidgetSettings;
   const { integrations = [] } = context.config, categories = (context.config.categories ?? []).filter(item => !item.isSecret), is = (wanted: unknown, name: string) => text(wanted).toLowerCase() === name.toLowerCase();
   if (connection != null) settings.integrationId = integrations.find(item => is(connection, item.name) || item.id === connection)?.id ?? String(connection);
   if (category != null) settings.categoryId = categories.find(item => is(category, item.title) || item.id === category)?.id ?? String(category);

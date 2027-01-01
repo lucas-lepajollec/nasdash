@@ -30,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - A drop-down list is as wide as its longest choice: names no longer wrap on two lines in a narrow one.
+- With animations turned off on the device (reduced motion), the buttons of the header could run off the right edge of the page.
 
 ## [0.5.2] - 2027-01-01
 

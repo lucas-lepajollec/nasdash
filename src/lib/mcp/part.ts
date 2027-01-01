@@ -1,5 +1,5 @@
 import type { DashboardConfig } from '@/lib/types';
-import type { McpActionId, McpChange } from './areas';
+import { MCP_SIGHTS, sees, type McpActionId, type McpChange } from './areas';
 import type { ToolContext } from './context';
 import { ask } from './inside';
 import { say } from './pages';
@@ -31,6 +31,8 @@ export async function saveSettings(context: ToolContext, after: Partial<Settings
   return remember({ kind: 'settings', settings: before });
 }
 
+/** What an access does not see is not named to it either, not even to say what was mistyped. */
+export const maySee = ({ access }: ToolContext, id: string) => { const sight = MCP_SIGHTS.find(item => item.id === id); return !!sight && sees(access, sight); };
 export const isIcon = (value: unknown): value is string => typeof value === 'string' && /^lucide:[A-Za-z0-9]{1,40}$/.test(value);
 /** `{ add: […], remove: […] }`, the shape of every list. */
 export function listsOf(values: Values) {

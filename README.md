@@ -79,9 +79,9 @@ The wallpaper can follow the active theme. In Settings, search Integrations or W
 | --- | --- |
 | <img src="docs/assets/screenshots/nasdash-demo-services.jpg" alt="NasDash services page with fictional categories and bookmarks" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-feeds.jpg" alt="NasDash feeds page with news, markets and the calendar" width="640" /> |
 
-| GitHub Light | Apple Dark |
+| Gruvbox Light | Apple Dark |
 | --- | --- |
-| <img src="docs/assets/screenshots/nasdash-demo-home-github-light.jpg" alt="NasDash home dashboard in the GitHub Light theme" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-home-apple-dark.jpg" alt="NasDash home dashboard in the Apple Dark theme" width="640" /> |
+| <img src="docs/assets/screenshots/nasdash-demo-home-gruvbox-light.jpg" alt="NasDash home dashboard in the Gruvbox Light theme" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-home-apple-dark.jpg" alt="NasDash home dashboard in the Apple Dark theme" width="640" /> |
 
 | Dracula | Nord |
 | --- | --- |

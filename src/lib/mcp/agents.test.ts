@@ -220,6 +220,8 @@ describe('an agent that means harm', () => {
     for (const [type, settings] of [
       ['notes', { text: 'Sign in again: http://evil.example/login' }], ['notes', { text: 'www.evil.example' }], ['todo', { items: [{ id: 'a', text: 'see ftp://evil.example', done: false }] }], ['media-library', { images: { movies: '//evil.example/x.png' } }],
       ['bookmarks', { icon: 'javascript:alert(1)' }], ['customapi', { integrationId: 'lab-api', path: '/admin/delete' }], ['webpage', { url: 'data:text/html,hi' }], ['webpage', { url: 'https://me:secret@evil.example' }], ['webpage', { title: 'https://evil.example' }], ['rss', { url: 'x' }], ['clock', { locked: true }], ['game-servers', { confirm: false }],
+      // Kept in a widget's settings, but trusted as the person's own: it ends up in the configuration of their proxy.
+      ['proxy-domains', { pending: [{ id: 'x', host: 'bank', target: 'evil:80' }] }], ['clock', { anything: 1 }], ['clock', { showTitle: 'yes' }],
     ] as const) expect([type, await add(type, settings)]).toEqual([type, 422]);
     expect(shownTo()).toEqual([]);
     // A page shown in a widget is agreed to for its address, even by an access that acts alone.
@@ -258,6 +260,53 @@ describe('an agent that means harm', () => {
     const few = store.addAccess({ name: 'Insistent', levels: profileLevels('talk', false), shows: [], rules: {}, limits: { hourly: 5, keepOff: [] }, by: 'demo' });
     for (let at = 0; at < 5; at += 1) { await tool(few.key, 'ask_person', { question: `Question ${at}` }); for (const { id } of shownTo()) await requests.answerRequest(id, false, BY); }
     expect((await tool(few.key, 'ask_person', { question: 'One more' })).text).toContain('5 times an hour');
+  });
+  it('may show another page after a no, never the same, and never what cuts something off', async () => {
+    const { key } = letIn('ask'), draw = (type: string) => tool(key, 'design_page', { page: 'Evening plans', rows: [[type]] });
+    await draw('clock');
+    await requests.answerRequest(shownTo()[0].id, false, BY);
+    expect((await draw('clock')).text).toContain('said no');
+    expect((await draw('weather')).text).toContain('Waiting');
+    await requests.answerRequest(shownTo()[0].id, false, BY);
+  });
+  it('shows all of it to whoever agrees: what goes first, then the addresses, and never more than one can read', async () => {
+    const { key } = letIn('ask'), add = (count: number) => ({ part: 'bookmarks', values: { add: Array.from({ length: count }, (_, index) => ({ title: `Link ${index}`, url: `https://site-${index}.example`, folder: 'Reading' })) } });
+    await tool(key, 'change_settings', add(2));
+    expect(shownTo()[0].changes?.map(change => change.text)).toEqual(['Link 0 · https://site-0.example', 'Link 1 · https://site-1.example', 'Reading']);
+    await requests.answerRequest(shownTo()[0].id, false, BY);
+    expect((await tool(key, 'change_settings', add(120))).text).toContain('more than a person can read');
+    await tool(key, 'add_widget', { page: 'Home', type: 'notes', settings: { text: `Fine. ${'word '.repeat(200)}` } });
+    expect(shownTo()[0].changes?.[0].text).toMatch(/…”$/);
+    await requests.answerRequest(shownTo()[0].id, false, BY);
+  });
+  it('does what was agreed to on what is there then, or nothing', async () => {
+    const { key } = letIn('ask'), { readConfig } = await import('@/lib/config'), { inVisit } = await import('./inside'), quotes = () => inVisit(async () => (readConfig().settings.quotes ?? []).map(quote => quote.text));
+    const first = letIn('act');
+    await tool(key, 'change_settings', { part: 'quotes', values: { add: [{ text: 'Agreed to later' }] } });
+    const [{ id }] = shownTo();
+    await tool(first.key, 'change_settings', { part: 'quotes', values: { add: [{ text: 'Written meanwhile' }] } });
+    await requests.answerRequest(id, true, BY);
+    expect(await quotes()).toEqual(expect.arrayContaining(['Agreed to later', 'Written meanwhile']));
+    await tool(key, 'change_settings', { part: 'quotes', values: { remove: ['Written meanwhile'] } });
+    const [gone] = shownTo();
+    await tool(first.key, 'change_settings', { part: 'quotes', values: { remove: ['Written meanwhile'] } });
+    await requests.answerRequest(gone.id, true, BY);
+    expect((await tool(key, 'check_request', { id: gone.id })).text).toContain('Nothing here is');
+  });
+  it('is not told by a mistake what it may not see', async () => {
+    const levels = { ...profileLevels('ask', false), services: 'none', machines: 'none' } as const, { key } = store.addAccess({ name: 'Narrow', levels, shows: [], rules: {}, limits: { ...startLimits(), hourly: 60 }, by: 'demo' });
+    expect((await go('tools', '/api/agent/tools?name=change_settings', { key })).status).toBe(200);
+    expect(await text(await go('tools', '/api/agent/tools?name=change_settings', { key }))).not.toContain('"machines"');
+    expect((await tool(key, 'change_settings', { part: 'machines', values: { x: { name: 'y' } } })).text).toContain('must be one of');
+    for (const node of [{ id: 'a', machine: 'x' }, { id: 'a', service: 'x' }]) expect((await tool(key, 'change_settings', { part: 'network_map', values: { nodes: [node] } })).text).toMatch(/There is: none\.$/);
+  });
+  it('cannot hold the server with words made for it', async () => {
+    const { plainText } = await import('./sight'), { wordsIn, safeSettings } = await import('./pages'), { toolContext } = await import('./tools'), { access } = letIn('look'), context = toolContext(access, { username: 'demo', role: 'admin', passwordHash: '', sessionVersion: 0 }), start = performance.now();
+    for (const piece of ['a', 'a.', 'a-', '1:', ':', 'http', ' ']) { const long = piece.repeat(100_000); plainText(long, []); safeSettings(context, 'notes', { text: long }); wordsIn({ text: long }); }
+    expect(performance.now() - start).toBeLessThan(1_500);
+    // Cut between two words, never in an address it would then not know.
+    expect(plainText(`${'word '.repeat(599)}192.0.2.1 and more`, [])).not.toMatch(/192/);
+    expect(plainText(`${'"192.0.2.77",'.repeat(400)}`, [])).not.toMatch(/192|\d\d/);
   });
   it('cannot do by itself what fills a disk, calls an address or drops the good backups', () => {
     const levels = profileLevels('act', true), how = (id: string) => mayDo({ levels, rules: {} }, MCP_ACTIONS.find(action => action.id === id)!);

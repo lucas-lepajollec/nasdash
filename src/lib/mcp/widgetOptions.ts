@@ -34,11 +34,11 @@ export const WIDGET_OPTIONS: Readonly<Record<string, Readonly<Record<string, Wid
   syncthing: { style: ['full', 'compact'], folders: ['all', 'active'], rate: true, devices: true, hiddenFolders: 'the ids of folders left out' },
   tailscale: { itemsPerPage: 'machines at a time, or "all"', autoScroll: false },
   'docker-hosts': { style: 'left out for one host; "list" shows every host at once', load: false, resources: false },
-  'docker-container-list': { style: ['standard', 'compact'], visibleRows: 'rows before it scrolls: 4, 5, 6, 8, 10, 12, 16 or "all"', search: true, actions: true, autoScroll: false },
+  'docker-container-list': { style: ['standard', 'compact'], visibleRows: 'rows before it scrolls: 4, 5, 6, 8, 10, 12, 16 or "all"', search: true, actions: true, autoScroll: false, sort: ['recent', 'name', 'state', 'cpu', 'memory'], state: ['all', 'running', 'stopped'], stack: 'only one stack: its name' },
   dockeractions: { display: ['list', 'buttons', 'icons'] },
   'container-updates': { digests: true, icons: true, hosts: 'the Docker hosts to show: a list of names' },
   proxmox: { counts: true, nodes: true, storage: true, tasks: true, hiddenStorages: 'the ids of storages left out' },
-  'proxmox-guests': { style: ['standard', 'compact'], visibleRows: 'rows before it scrolls: 4, 6, 8, 10, 12, 16 or "all"', byNode: false, search: true },
+  'proxmox-guests': { style: ['standard', 'compact'], visibleRows: 'rows before it scrolls: 4, 6, 8, 10, 12, 16 or "all"', byNode: false, search: true, sort: ['name', 'id', 'state', 'cpu', 'memory', 'uptime'], state: ['all', 'running', 'stopped'], kind: ['all', 'vm', 'lxc'], tag: 'only one tag', node: 'only one server' },
   'proxmox-guest': { load: true, facts: true, snapshots: true, actions: true },
   'proxmox-backups': { onlyProblems: false, failures: true, late: 'days without a backup before it warns: 1, 2, 3, 7, 14 or 31' },
   terminal: { background: ['theme', 'dark'], height: 'pixels, 200 to 1200', containers: true },
@@ -72,14 +72,26 @@ export const WIDGET_OPTIONS: Readonly<Record<string, Readonly<Record<string, Wid
   bookmarks: { display: ['tree', 'tiles', 'icons'], search: false, descriptions: false, newTab: true, rootId: 'one folder only: its id (read_settings "bookmarks")' },
   repositories: { show: ['both', 'activity', 'repositories'], commits: true, rows: 'how many, 3 to 40', forks: true, waiting: true },
   notifications: { style: ['full', 'compact', 'bubbles', 'timeline'], level: ['all', 'high'], rows: COUNT, text: ['short', 'full', 'none'], group: false, source: true, markNew: true },
+  webpage: { url: 'the page shown: http:// or https://', height: 'pixels', title: true },
   spacer: { height: 'pixels, 20 to 1000' },
 };
 
 /** In one line each, for an AI to read. */
 export const tellOptions = (type: string): Record<string, string> => Object.fromEntries(Object.entries(WIDGET_OPTIONS[type] ?? {}).map(([name, option]) => [name, typeof option === 'string' ? option : typeof option === 'boolean' ? `true or false (${option} unless set)` : `${option.join(' | ')} (the first unless set)`]));
 
-/** A setting whose value means nothing, before it is written and silently ignored. */
+/** What every widget has: its title, its place on the page is not a setting. */
+const COMMON: readonly string[] = ['showTitle', 'titleInside', 'look', 'integrationId', 'categoryId'];
+/** The settings of a widget an AI reads and writes: no other leaves, no other is written. */
+export const optionsOf = (type: string): string[] => [...Object.keys(WIDGET_OPTIONS[type] ?? {}), ...COMMON];
+/**
+ * A setting that does not exist or whose value means nothing, before it is
+ * written. Only what is documented here is written at all: some widgets also
+ * keep things in their settings that a person trusts as their own.
+ */
 export function wrongOption(type: string, settings: Record<string, unknown>): string | undefined {
+  const known = optionsOf(type), strange = Object.keys(settings).find(name => !known.includes(name));
+  if (strange) return `${type} has no setting "${strange.slice(0, 40)}". It has: ${known.join(', ')}.`;
+  for (const name of ['showTitle', 'titleInside']) if (settings[name] != null && typeof settings[name] !== 'boolean') return `"${name}" is true or false.`;
   for (const [name, option] of Object.entries(WIDGET_OPTIONS[type] ?? {})) {
     const value = settings[name];
     if (value === undefined || value === null) continue;

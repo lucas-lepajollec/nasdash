@@ -200,7 +200,8 @@ const TASKS: Part = {
 
 /* ---------- The machines' names, the Docker buttons ---------- */
 const MACHINES: Part = {
-  action: 'dashboard.settings', sight: 'list_machines', about: 'the name and the icon of each machine',
+  // A machine under the name of another would be stopped in its place.
+  action: 'dashboard.editService', sight: 'list_machines', about: 'the name and the icon of each machine',
   how: { '<name or id of a machine>': '{"name": "NAS", "icon": "lucide:Server"}' },
   now: ({ config }) => Object.fromEntries((config.devices ?? []).map(({ id, name, icon }) => [id, { name, icon }])),
   plan(context, values) {
@@ -268,6 +269,8 @@ const IDS = Object.keys(PARTS) as PartId[];
 /** In the description of the tools: what each part holds, in a line. */
 export const tellParts = (ids: readonly PartId[]) => ids.map(id => `- ${id}: ${PARTS[id].about}`).join('\n');
 export const partsFor = (test: (part: Part) => boolean) => IDS.filter(id => test(PARTS[id]));
+/** Their sentence says which part it is. */
+const NAMED: ReadonlySet<McpActionId> = new Set(['appearance.look', 'dashboard.map', 'alerts.rules', 'docker.buttons', 'upkeep.tasks']);
 const PART = (ids: readonly PartId[]): Property => ({ type: 'string', description: 'Which part.', enum: ids });
 const VALUES: Property = { type: 'object', description: 'Only what changes, written as read_settings says.' };
 export const readPart = async (context: ToolContext, id: PartId) => { const part: Part = PARTS[id]; return { now: await part.now(context), how: part.how }; };
@@ -278,11 +281,11 @@ export const CHANGE_SETTINGS: Act = {
   description: 'Changes the settings of NasDash, one part at a time. Call read_settings with the part first: it says how each value is written.',
   properties: { part: PART(IDS), values: VALUES }, required: ['part', 'values'],
   // Only the parts this access may change.
-  offers: allowed => ({ part: PART(partsFor(part => allowed(part.action))), values: VALUES }),
+  offers: allowed => ({ part: PART(partsFor(part => allowed(part.action, part.sight))), values: VALUES }),
   async plan(context, args) {
     const id = args.part as PartId, part: Part = PARTS[id], values = args.values as Values;
     if (!Object.keys(values).length) throw new ToolError(`Nothing to change. Read ${id} with read_settings.`);
     const { changes, touches, also, run } = await part.plan(context, values);
-    return { action: part.action, ...(also ? { also } : {}), about: `mcp.part.${id}`, changes, touches: touches ?? [], run };
+    return { action: part.action, ...(also ? { also } : {}), ...(NAMED.has(part.action) ? {} : { about: say(context, `mcp.part.${id}`) }), changes, touches: touches ?? [], noted: changes.slice(0, 3).map(change => `${change.sign === '-' ? '− ' : ''}${say(context, change.text)}`).join(' · '), run };
   },
 };
