@@ -54,6 +54,8 @@ import ups from './ups/definition';
 import syncthing from './syncthing/definition';
 import speedtest from './speedtest/definition';
 import containerUpdates from './container-updates/definition';
+import aiNote from './ai-note/definition';
+import aiRequests from './ai-requests/definition';
 import notes from './notes/definition';
 import terminal from './terminal/definition';
 import todo from './todo/definition';
@@ -96,6 +98,7 @@ export const WIDGET_DEFINITIONS: readonly WidgetDefinition[] = [
   // Content
   rss, markets, quotes, photos, photosStats, bookmarks, customapi, webpage,
   // Gadgets
+  aiNote, aiRequests,
   clock, calendar, weather, notes, todo, countdown,
   // Integration kit widgets added by `npm run new:integration`
   uptimekumaWidget,

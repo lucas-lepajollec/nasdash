@@ -1,32 +1,41 @@
 import crypto from 'node:crypto';
-import { actionOf, mayDo, type McpAccess, type McpActionId, type McpRequest } from './areas';
-import { actedLately, logCall, openAccess } from './store';
+import { actionOf, mayDo, type McpAccess, type McpActionId, type McpChange, type McpRequest } from './areas';
+import { readAnswers, tellAnswers, type McpQuestion } from './asks';
+import { actedLately, addAccess, logCall, openAccess, type AccessChoice } from './store';
 import { reason, ToolError } from './errors';
 import { inVisit } from './inside';
+import { waitCommand } from './commands';
 
 /**
- * Between an AI and anything it wants to change: what it may do at once, what
- * waits for an administrator, what is refused. A request is kept in memory: a
- * restart forgets it, it is never carried out by surprise.
+ * Between an AI and a person: what it wants to change, what it asks, and its
+ * first coming in. An action is done at once, waits for an administrator or is
+ * refused; a question waits for its answer, which permits nothing by itself.
+ * All of it is kept in memory: a restart forgets it, nothing is ever carried
+ * out by surprise.
  */
 export interface Deed {
   action: McpActionId;
+  /** What else it does: the strictest of them all decides. */
+  also?: readonly McpActionId[];
   /** What it is about, as an administrator knows it: "jellyfin", "Home · UPS". */
   about?: string;
+  /** What will be there and what will not, when one line does not say it. */
+  changes?: readonly McpChange[];
   /** Every name it touches, checked against what the access keeps off. */
   touches?: readonly string[];
   run: () => Promise<{ result: unknown; undo?: string }>;
 }
-const LIVES_MS = 10 * 60_000, WAITING = 10;
+const LIVES_MS = 10 * 60_000, WAITING = 10, QUESTIONS = 3, MANY = 'Too many requests are waiting for an administrator already.';
 /** How long a call is held for an administrator who is there: less than what applications give a tool. */
 export const patience = { ms: 40_000 };
-type Kept = McpRequest & { accessId: string; deed: Deed; state: 'waiting' | 'running' | 'done' | 'declined' | 'failed'; answer?: string; listeners: Set<() => void> };
-const memory = globalThis as typeof globalThis & { __nasdashMcpRequests?: Map<string, Kept> };
+type State = 'waiting' | 'running' | 'done' | 'declined' | 'failed';
+type Kept = McpRequest & { accessId?: string; deed?: Deed; code?: string; file?: string; state: State; answer?: string; listeners: Set<() => void> };
+const memory = globalThis as typeof globalThis & { __nasdashMcpRequests?: Map<string, Kept>; __nasdashMcpCodes?: Map<string, number> };
 const kept = (memory.__nasdashMcpRequests ??= new Map());
 
 function expire(now = Date.now()) {
   for (const request of kept.values()) {
-    if (request.state === 'waiting' && request.until < now) close(request, 'declined', 'Nobody answered in time: nothing was done.');
+    if (request.state === 'waiting' && request.until < now) close(request, 'declined', request.kind === 'deed' ? 'Nobody answered in time: nothing was done.' : 'Nobody answered in time.');
     // Its outcome stays a while for the AI that comes back for it.
     else if (request.state !== 'waiting' && request.until + LIVES_MS < now) kept.delete(request.id);
   }
@@ -34,13 +43,23 @@ function expire(now = Date.now()) {
 function close(request: Kept, state: 'done' | 'declined' | 'failed', answer: string) {
   request.state = state;
   request.answer = answer;
-  if (state === 'declined') { const access = openAccess(request.accessId); if (access) logCall(access, { tool: request.action, detail: request.detail, outcome: 'declined', acted: true }); }
+  // A question answered early is kept as long as an action, not for the rest of its day.
+  request.until = Math.min(request.until, Date.now() + LIVES_MS);
+  const access = state === 'declined' && request.accessId ? openAccess(request.accessId) : undefined;
+  if (access) logCall(access, request.kind === 'deed' ? { tool: request.action!, detail: request.detail, outcome: 'declined', acted: true } : { tool: 'ask_person', detail: request.questions![0].ask, outcome: 'declined' });
   request.listeners.forEach(listener => listener());
   request.listeners.clear();
 }
 export function waitingRequests(): McpRequest[] {
   expire();
-  return [...kept.values()].filter(request => request.state === 'waiting').map(({ id, name, action, detail, at, until }) => ({ id, name, action, ...(detail ? { detail } : {}), at, until }));
+  return [...kept.values()].filter(request => request.state === 'waiting')
+    .map(({ id, kind, name, action, detail, changes, questions, machine, at, until }) => ({ id, kind, name, ...(action ? { action } : {}), ...(detail ? { detail } : {}), ...(changes?.length ? { changes } : {}), ...(questions ? { questions } : {}), ...(machine ? { machine } : {}), at, until }));
+}
+const isWaiting = (request: Kept, access: McpAccess) => request.accessId === access.id && request.state === 'waiting';
+function open(request: Omit<Kept, 'id' | 'at' | 'state' | 'listeners'>): Kept {
+  const made: Kept = { ...request, id: crypto.randomUUID().slice(0, 8), at: Date.now(), state: 'waiting', listeners: new Set() };
+  kept.set(made.id, made);
+  return made;
 }
 
 async function carryOut(access: McpAccess, deed: Deed): Promise<string> {
@@ -60,49 +79,130 @@ const changes = globalThis as typeof globalThis & { __nasdashMcpChanged?: { at: 
 const changed = (changes.__nasdashMcpChanged ??= { at: 0 });
 export const lastChange = () => changed.at;
 
+/** How a whole deed is answered: as the strictest of the things it does. */
+function allowed(access: McpAccess, deed: Deed) {
+  const ways = [deed.action, ...deed.also ?? []].map(id => mayDo(access, actionOf(id)!));
+  return ways.includes('never') ? 'never' : ways.includes('ask') ? 'ask' : 'act';
+}
+
 /** Does it, asks for it, or says why not. */
 export async function perform(access: McpAccess, deed: Deed, waitMs: number): Promise<string> {
-  const action = actionOf(deed.action)!, how = mayDo(access, action);
+  const how = allowed(access, deed);
   if (how === 'never') { logCall(access, { tool: deed.action, detail: deed.about, outcome: 'refused', acted: true }); throw new ToolError('This access may not do that. An administrator chooses it in NasDash: Settings → AI access. Do not look for another way.'); }
   const off = access.limits.keepOff.map(name => name.toLowerCase()), touched = (deed.touches ?? [deed.about ?? '']).find(name => off.includes(name.toLowerCase()));
   if (touched) { logCall(access, { tool: deed.action, detail: deed.about, outcome: 'refused', acted: true }); throw new ToolError(`An administrator asked that "${touched}" be left alone.`); }
   if (how === 'act') return carryOut(access, deed);
 
   expire();
-  const same = [...kept.values()].find(request => request.accessId === access.id && request.state === 'waiting' && request.action === deed.action && request.detail === deed.about);
-  if (!same && [...kept.values()].filter(request => request.accessId === access.id && request.state === 'waiting').length >= WAITING) throw new ToolError('Too many requests are waiting for an administrator already.');
-  const at = Date.now();
-  const request: Kept = same ?? { id: crypto.randomUUID().slice(0, 8), accessId: access.id, name: access.name, action: deed.action, ...(deed.about ? { detail: deed.about.slice(0, 160) } : {}), at, until: at + LIVES_MS, deed, state: 'waiting', listeners: new Set() };
-  kept.set(request.id, request);
-  return outcome(request, waitMs);
-}
-async function outcome(request: Kept, waitMs: number): Promise<string> {
-  if ((request.state === 'waiting' || request.state === 'running') && waitMs > 0) {
-    await new Promise<void>(resolve => { const timer = setTimeout(resolve, waitMs); request.listeners.add(() => { clearTimeout(timer); resolve(); }); });
-  }
-  if (request.state === 'waiting' || request.state === 'running') return `Waiting for an administrator to agree in NasDash (request ${request.id}, for ${Math.max(1, Math.round((request.until - Date.now()) / 60_000))} more minutes). Nothing is done yet: tell the person, then call check_request with this id.`;
-  if (request.state === 'done') return request.answer!;
-  throw new ToolError(request.answer!);
-}
-/** What became of a request, for the access that made it only. */
-export function checkRequest(access: McpAccess, id: string, waitMs: number): Promise<string> {
-  expire();
-  const request = kept.get(id);
-  if (!request || request.accessId !== access.id) throw new ToolError(`No request ${id}: it was forgotten, or never made.`);
-  return outcome(request, waitMs);
+  const mine = [...kept.values()].filter(request => request.kind === 'deed' && isWaiting(request, access));
+  const same = mine.find(request => request.action === deed.action && request.detail === deed.about && JSON.stringify(request.changes) === JSON.stringify(deed.changes));
+  if (!same && mine.length >= WAITING) throw new ToolError(MANY);
+  return told(await outcome(same ?? open({ kind: 'deed', accessId: access.id, name: access.name, action: deed.action, ...(deed.about ? { detail: deed.about.slice(0, 160) } : {}), ...(deed.changes?.length ? { changes: deed.changes.slice(0, 60) } : {}), until: Date.now() + LIVES_MS, deed }), waitMs));
 }
 
-/** An administrator's answer. False when there is nothing left to answer. */
-export async function answerRequest(id: string, agreed: boolean): Promise<boolean> {
+/** Asks a person something. Its answer is information: an action still goes through `perform`. */
+export async function askPerson(access: McpAccess, questions: McpQuestion[], minutes: number, waitMs: number, address: string): Promise<string> {
+  expire();
+  const mine = [...kept.values()].filter(request => request.kind === 'question' && isWaiting(request, access)), same = mine.find(request => JSON.stringify(request.questions) === JSON.stringify(questions));
+  if (!same && mine.length >= QUESTIONS) throw new ToolError(`${QUESTIONS} of your questions are waiting already: put several in one with "more", or wait for an answer.`);
+  return told(await outcome(same ?? open({ kind: 'question', accessId: access.id, name: access.name, questions, until: Date.now() + minutes * 60_000 }), waitMs, address));
+}
+
+interface Outcome { state: State; text: string }
+async function outcome(request: Kept, waitMs: number, address = ''): Promise<Outcome> {
+  const handle = request.accessId && openAccess(request.accessId)?.handle, waiting = address && handle ? waitCommand(address, handle, request.id) : '';
+  const pending = () => request.state === 'waiting' || request.state === 'running';
+  if (pending() && waitMs > 0) {
+    await new Promise<void>(resolve => {
+      const done = () => { clearTimeout(timer); request.listeners.delete(done); resolve(); }, timer = setTimeout(done, waitMs);
+      request.listeners.add(done);
+    });
+    expire();
+  }
+  if (!pending()) return { state: request.state, text: request.answer! };
+  const minutes = Math.max(1, Math.round((request.until - Date.now()) / 60_000));
+  return { state: request.state, text: request.kind === 'deed'
+    ? `Waiting for an administrator to agree in NasDash (request ${request.id}, for ${minutes} more minutes). Nothing is done yet: tell the person, then call check_request with this id.`
+    : `No answer yet (request ${request.id}, open for ${minutes} more minutes). Do not ask again. Carry on with what does not depend on it, then call check_request with this id.${waiting ? ` Or wait without spending anything: run this in the background, it prints the answer when it comes: ${waiting}` : ''}` };
+}
+function told({ state, text }: Outcome): string {
+  if (state === 'declined' || state === 'failed') throw new ToolError(text);
+  return text;
+}
+/** What became of a request, for the access that made it only. */
+export function requestOf(access: McpAccess, id: string, waitMs: number): Promise<Outcome> | null {
+  expire();
+  const request = kept.get(id);
+  return request && request.accessId === access.id ? outcome(request, waitMs) : null;
+}
+export async function checkRequest(access: McpAccess, id: string, waitMs: number): Promise<string> {
+  const found = requestOf(access, id, waitMs);
+  if (!found) throw new ToolError(`No request ${id}: it was forgotten, or never made.`);
+  return told(await found);
+}
+
+/* ---------- Coming in ---------- */
+
+const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CODES = 5;
+const codes = (memory.__nasdashMcpCodes ??= new Map());
+const plain = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+/** A code an administrator gives to one agent: good once, for ten minutes, and it only lets it ask. */
+export function newCode(now = Date.now()): { code: string; until: number } {
+  for (const [code, until] of codes) if (until < now) codes.delete(code);
+  while (codes.size >= CODES) codes.delete(codes.keys().next().value!);
+  const made = Array.from({ length: 8 }, () => LETTERS[crypto.randomInt(LETTERS.length)]).join(''), until = now + LIVES_MS;
+  codes.set(made, until);
+  return { code: `${made.slice(0, 4)}-${made.slice(4)}`, until };
+}
+/**
+ * An agent shows its code: an administrator sees who it says it is, and decides
+ * what it may do. Its key is given once, in the answer to this very call, or to
+ * the next one with the same code. Nothing when the code is not good.
+ */
+export async function join(given: string, { name, machine, file }: { name: string; machine: string; /** What it calls its key file over there. */ file: string }, waitMs: number): Promise<Outcome | null> {
+  expire();
+  const code = plain(given), now = Date.now();
+  let request = [...kept.values()].find(item => item.kind === 'join' && item.code === code);
+  if (!request) {
+    if ((codes.get(code) ?? 0) < now) return null;
+    codes.delete(code);
+    request = open({ kind: 'join', name, file, ...(machine ? { machine } : {}), code, until: now + LIVES_MS });
+  }
+  const answer = await outcome(request, waitMs);
+  // Said once, then forgotten.
+  if (answer.state !== 'waiting' && answer.state !== 'running') kept.delete(request.id);
+  return answer;
+}
+
+/** What an administrator sent with their answer: their words, or what the newcomer may do. */
+export interface Given { answers?: unknown; access?: Partial<AccessChoice>; by: string }
+/** An administrator's answer. False when there is nothing left to answer, or when it does not answer. */
+export async function answerRequest(id: string, agreed: boolean, given: Given): Promise<boolean> {
   expire();
   const request = kept.get(id);
   if (!request || request.state !== 'waiting') return false;
+  if (request.kind === 'join') {
+    if (!agreed) { close(request, 'declined', 'An administrator declined. Do not try again unless they say so.'); return true; }
+    const { levels, shows = [], rules = {}, limits, name } = given.access ?? {};
+    if (!levels || !limits) return false;
+    close(request, 'done', addAccess({ name: name || request.name, ...(request.machine ? { machine: request.machine } : {}), ...(request.file ? { handle: request.file } : {}), levels, shows, rules, limits, by: given.by }).key);
+    return true;
+  }
+  if (request.kind === 'question') {
+    if (!agreed) { close(request, 'declined', 'The person passed on this question. Decide by yourself or carry on without it; do not ask it again.'); return true; }
+    const answers = readAnswers(request.questions!, given.answers);
+    if (!answers) return false;
+    const access = openAccess(request.accessId!);
+    if (access) logCall(access, { tool: 'ask_person', detail: request.questions![0].ask, outcome: 'ok' });
+    close(request, 'done', tellAnswers(request.questions!, answers));
+    return true;
+  }
   if (!agreed) { close(request, 'declined', 'An administrator declined. Nothing was done; do not ask again unless they say so.'); return true; }
   // The access may have been closed, paused or narrowed since it asked.
-  const access = openAccess(request.accessId);
-  if (!access || mayDo(access, actionOf(request.action)!) === 'never') { close(request, 'failed', 'This access may no longer do that.'); return true; }
+  const access = openAccess(request.accessId!);
+  if (!access || allowed(access, request.deed!) === 'never') { close(request, 'failed', 'This access may no longer do that.'); return true; }
   request.state = 'running';
-  try { close(request, 'done', await carryOut(access, request.deed)); }
+  try { close(request, 'done', await carryOut(access, request.deed!)); }
   catch (error) { close(request, 'failed', `It was agreed to, but failed: ${reason(error)}`); }
   return true;
 }

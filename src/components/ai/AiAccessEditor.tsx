@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Eye, Hand, Zap } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Chip, Chips, moveChoice, OptionCard, Segmented, Tabs } from '@/components/ui/Choices';
 import { Switch } from '@/components/ui/Checks';
@@ -12,12 +12,12 @@ import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { connectedTo } from '@/lib/inUse';
 import { HOURLY, levelsOf, MCP_ACTIONS, MCP_AREAS, MCP_PRIVATE, MCP_PROFILES, MCP_SIGHTS, mayDo, profileLevels, profileOf, sees, startLimits, type McpAccess, type McpAction, type McpArea, type McpAreaId, type McpLevel, type McpRule, type McpSight } from '@/lib/mcp/areas';
+import { PROFILE_ICONS } from './profileIcons';
 
 export type AiAccessDraft = Pick<McpAccess, 'name' | 'levels' | 'shows' | 'rules' | 'limits'>;
 export const newAccess = (): AiAccessDraft => ({ name: '', levels: profileLevels('look', false), shows: [], rules: {}, limits: startLimits() });
 type Way = 'simple' | 'parts' | 'detail';
 const DAY = 86_400_000, LASTS = [1, 7, 30, 90] as const;
-const PROFILE_ICONS = { look: <Eye />, ask: <Hand />, act: <Zap /> };
 
 /**
  * What one AI may see and do, at the depth its administrator wants: one choice
@@ -68,10 +68,16 @@ function Simple({ draft, onChange }: PartProps) {
   );
 }
 
+/** The levels of a part, in words; a voice is given or not. */
+function useLevelOptions() {
+  const { t } = useI18n();
+  return (id: McpAreaId) => levelsOf(id).map(value => ({ value, label: t(id === 'talk' && value === 'act' ? 'mcp.level.talk' : `mcp.level.${value}`) }));
+}
 const AreaIcon = ({ area }: { area: McpArea }) => <span className="ndc-access-icon" aria-hidden="true"><Emoji emoji={`lucide:${area.icon}`} forcedTheme="lucide" /></span>;
 
 function Parts({ draft, onChange, here }: PartProps & { here: Here }) {
   const { t } = useI18n();
+  const levelOptions = useLevelOptions();
   // A part set here is set whole: what was decided one by one in it is taken back.
   const setLevel = (area: McpAreaId, level: McpLevel) => onChange({ levels: { ...draft.levels, [area]: level }, rules: without(draft.rules, area) });
   return (
@@ -86,7 +92,7 @@ function Parts({ draft, onChange, here }: PartProps & { here: Here }) {
             const id = area.id as McpAreaId, own = ownRules(draft.rules, id);
             return (
               <CalmeRow key={id} className="ndc-ai-area" info={t(`mcp.area.${id}.hint`)} value={own ? t('mcp.ownRules', { count: own }) : undefined} label={<><AreaIcon area={area} />{t(`mcp.area.${id}`)}</>}>
-                <Segmented label={t(`mcp.area.${id}`)} value={draft.levels[id]} options={levelsOf(id).map(level => ({ value: level, label: t(`mcp.level.${level}`) }))} onChange={level => setLevel(id, level)} />
+                <Segmented label={t(`mcp.area.${id}`)} value={draft.levels[id]} options={levelOptions(id)} onChange={level => setLevel(id, level)} />
               </CalmeRow>
             );
           })}
@@ -117,12 +123,13 @@ function Private({ draft, onChange }: PartProps) {
 /** Everything, on the page of its part: what is seen, what is done, then what bounds it all. */
 function Detail({ draft, onChange, here }: PartProps & { here: Here }) {
   const { t } = useI18n();
+  const levelOptions = useLevelOptions();
   const [open, setOpen] = useState<McpAreaId | 'private' | 'limits' | null>(null);
   const area = here.areas.find(item => item.id === open);
   const count = (id: string) => {
     const seen = here.sights.filter(sight => sight.area === id && sees(draft, sight)).length, ways = here.actions.filter(action => action.area === id).map(action => mayDo(draft, action));
     const asks = ways.filter(way => way === 'ask').length, acts = ways.filter(way => way === 'act').length;
-    return [seen ? t('mcp.count.sees', { count: seen }) : t('mcp.count.nothing'), asks ? t('mcp.count.asks', { count: asks }) : '', acts ? t('mcp.count.acts', { count: acts }) : ''].filter(Boolean).join(' · ');
+    return [seen ? t('mcp.count.sees', { count: seen }) : id === 'talk' && acts ? '' : t('mcp.count.nothing'), asks ? t('mcp.count.asks', { count: asks }) : '', acts ? t('mcp.count.acts', { count: acts }) : ''].filter(Boolean).join(' · ');
   };
   const back = <Button variant="link" className="ndc-ai-back" onClick={() => setOpen(null)}><ChevronLeft />{t('mcp.allParts')}</Button>;
   if (open === 'private') return <>{back}<Private draft={draft} onChange={onChange} /></>;
@@ -137,10 +144,10 @@ function Detail({ draft, onChange, here }: PartProps & { here: Here }) {
         <section className="ndc-set-block">
           <CalmeHeading info={t(`mcp.area.${id}.hint`)}>{t(`mcp.area.${id}`)}</CalmeHeading>
           <CalmeRow label={t('mcp.wholePart')} info={t('mcp.wholePartHint')} className="ndc-ai-area">
-            <Segmented label={t('mcp.wholePart')} value={level} options={levelsOf(id).map(value => ({ value, label: t(`mcp.level.${value}`) }))} onChange={value => onChange({ levels: { ...draft.levels, [id]: value }, rules: without(draft.rules, id) })} />
+            <Segmented label={t('mcp.wholePart')} value={level} options={levelOptions(id)} onChange={value => onChange({ levels: { ...draft.levels, [id]: value }, rules: without(draft.rules, id) })} />
           </CalmeRow>
         </section>
-        <section className="ndc-set-block">
+        {sights.length > 0 && <section className="ndc-set-block">
           <CalmeHeading>{t('mcp.canSee')}</CalmeHeading>
           {sights.map(sight => {
             const closed = !!sight.needs && !draft.shows.includes(sight.needs);
@@ -150,12 +157,12 @@ function Detail({ draft, onChange, here }: PartProps & { here: Here }) {
               </CalmeRow>
             );
           })}
-        </section>
+        </section>}
         {actions.length > 0 && (
           <section className="ndc-set-block">
             <CalmeHeading>{t('mcp.canDo')}</CalmeHeading>
             {actions.map(action => {
-              const ways = (['never', 'ask', 'act'] as const).filter(way => way !== 'act' || !action.always);
+              const ways = (['never', 'ask', 'act'] as const).filter(way => (way !== 'act' || !action.always) && (way !== 'ask' || action.area !== 'talk'));
               return (
                 <CalmeRow key={action.id} className="ndc-ai-area" label={t(`mcp.action.${action.id}`)} value={action.always ? t('mcp.alwaysAsked') : undefined}>
                   <Segmented label={t(`mcp.action.${action.id}`)} value={mayDo(draft, action)} options={ways.map(way => ({ value: way, label: t(`mcp.do.way.${way}`) }))} onChange={way => rule(action.id, way)} />

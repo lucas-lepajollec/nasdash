@@ -3567,6 +3567,59 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .ndc-ai-keep > input { flex: 1; min-width: 0; }
 .ndc-ai-create { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .nd-ai-request { align-items: center; gap: 12px; }
+.nd-ai-request.has-changes { flex-wrap: wrap; }
+.nd-ai-request.has-changes > .nd-ai-request-answers { margin-left: auto; }
+/* What a change comes to: signs in a column, then names. */
+.nd-ai-changes { display: flex; flex-direction: column; gap: 4px; width: 100%; margin: 0; padding: 0; list-style: none; color: var(--nd-text); font: var(--nd-type-note); }
+.nd-ai-changes > li { display: flex; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.nd-ai-changes > li > span[aria-hidden] { flex: none; width: 10px; color: var(--nd-text-dimmed); text-align: center; }
+.nd-ai-changes > .is-added > span[aria-hidden] { color: var(--nd-green); }
+.nd-ai-changes > .is-removed > span[aria-hidden] { color: var(--nd-red); }
+.nd-ai-changes > .is-moved { color: var(--nd-text-muted); }
+.nd-ai-changes .nd-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A question: its words, what answers it, the two ways out. */
+.nd-ai-question { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin: 0; }
+.nd-ai-ask { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.nd-ai-ask > strong { color: var(--nd-text); font: var(--nd-type-part-title); text-wrap: pretty; }
+.nd-ai-ask > small { color: var(--nd-text-dimmed); font: var(--nd-type-detail); }
+.nd-ai-ask > p { margin: 8px 0 0; color: var(--nd-text-muted); font: var(--nd-type-note); white-space: pre-line; }
+.nd-ai-options { display: flex; flex-direction: column; gap: 12px; }
+.nd-ai-options :is(.nd-radio, .nd-check-row) { align-items: flex-start; padding: 0; border: 0; }
+.nd-ai-option { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; overflow-wrap: anywhere; }
+.nd-ai-option > small { flex-basis: 100%; color: var(--nd-text-dimmed); font: var(--nd-type-detail); }
+.nd-ai-words { box-sizing: border-box; width: 100%; height: auto; min-height: 36px; padding-block: 8px; resize: none; field-sizing: content; max-height: 220px; }
+.nd-ai-number { display: flex; align-items: center; gap: 14px; }
+.nd-ai-question-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.nd-ai-question-gap { flex: 1; }
+.nd-ai-profiles { grid-template-columns: 1fr; }
+.nd-ai-profiles .ndc-tag { margin-left: 8px; }
+.nd-ai-question .nd-choice-frame img { width: 100%; height: 100%; object-fit: cover; }
+.nd-ai-dialog > .ndc-dialog-foot:not(:has(button, a)) { display: none; }
+.nd-ai-waiting { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--nd-text-muted); font: var(--nd-type-note); }
+/* The widgets of the assistants. */
+.ndw-ai-note { display: flex; flex-direction: column; gap: 14px; min-width: 0; overflow-wrap: anywhere; }
+.ndw-ai-note > p { margin: 0; color: var(--nd-text); font: var(--nd-type-part-title); font-weight: 400; text-wrap: pretty; white-space: pre-line; }
+.ndw-ai-note.is-large > p { font: var(--nd-type-dialog-title); font-weight: 400; }
+.ndw-ai-note > ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ndw-ai-note li { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
+.ndw-ai-note li > .nd-dot { margin-top: 6px; }
+.ndw-ai-note li > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.ndw-ai-note li strong { color: var(--nd-text); font: var(--nd-type-body); }
+.ndw-ai-note li small, .ndw-ai-note > footer { color: var(--nd-text-dimmed); font: var(--nd-type-detail); }
+.ndw-ai-nothing { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--nd-text); font: var(--nd-type-body); }
+.ndw-ai-requests { display: flex; flex-direction: column; container-type: inline-size; }
+.ndw-ai-requests > * + * { border-top: 1px solid var(--nd-line); }
+.ndw-ai-request, .ndw-ai-form { display: flex; padding: 12px 0; }
+.ndw-ai-form { display: block; }
+.ndw-ai-instead { display: none; }
+.ndw-ai-requests > :first-child:is(.ndw-ai-request, .ndw-ai-form), .ndw-ai-requests > .ndw-ai-form:first-child + .ndw-ai-instead > * { padding-top: 0; }
+.ndw-ai-requests > .ndw-ai-form:first-child + .ndw-ai-instead { border-top: 0; }
+.ndw-ai-requests > :last-child { padding-bottom: 0; }
+@container (max-width: 300px) {
+  .ndw-ai-form { display: none; }
+  .ndw-ai-instead { display: block; }
+  .ndw-ai-request { flex-direction: column; align-items: flex-start; }
+}
 .nd-ai-request-answers { display: flex; flex-shrink: 0; gap: 6px; }
 @media (max-width: 700px) {
   .ndc-ai-outcome > div { grid-template-columns: 1fr; }

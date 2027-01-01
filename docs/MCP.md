@@ -1,19 +1,27 @@
 # AI access (MCP)
 
-NasDash answers AI assistants over the [Model Context Protocol](https://modelcontextprotocol.io) at `/api/mcp`, so that
-they can look at the installation it watches and, when allowed, act on it. It is closed until an administrator opens it
-(Settings → AI access), and then only to the keys they made. A new access only looks.
+NasDash answers AI assistants over the [Model Context Protocol](https://modelcontextprotocol.io) at `/api/mcp`, and over
+plain requests at `/api/agent/…`, so that they can look at the installation it watches, speak to its owner and, when
+allowed, act on it. It is closed until an administrator opens it (Settings → AI access), and then only to the keys they
+made. A new access only looks.
+
+There is no integration per agent: there are too many, and they change every week. Any agent that can read a page and run
+a command connects with one message, and has the same tools by MCP or from its command line.
 
 | File (`src/lib/mcp/`) | What it holds |
 | --- | --- |
 | `areas.ts` | The parts, the levels (`none`, `look`, `ask`, `act`), everything seen (`MCP_SIGHTS`) and done (`MCP_ACTIONS`), the private kinds, and how an access answers for each (`sees`, `mayDo`) |
+| `door.ts` | Who comes in by either door: the key, the counted calls, pages of other websites refused |
 | `store.ts` | `mcp.json` (accesses; a key is kept as its SHA-256 only) and `mcp-log.json` (what was asked, never the answers) |
 | `inside.ts` | Asks NasDash's own routes from inside, as the administrator who made the access: same checks, caches and refusals |
 | `readings.ts` | One entry per thing read from the connected services, taken from the route its widgets use |
 | `sight.ts` | What is left of an answer once its private fields are out |
 | `tools.ts` | The tools that look, and which tools an access is given |
-| `acts.ts` | The tools that act: each turns its arguments into a deed |
-| `requests.ts` | Carries a deed out, submits it to an administrator or refuses it |
+| `acts.ts`, `pages.ts`, `compose.ts` | The tools that act: each turns its arguments into a deed. `compose.ts` builds a whole page out of rows |
+| `widgetOptions.ts`, `guide.ts` | What an AI reads before it draws: how each widget is set up, how a good page is put together |
+| `talk.ts`, `asks.ts`, `notes.ts`, `pictures.ts` | Its own voice: the note it writes, the questions it asks and the pictures it shows with them |
+| `requests.ts` | Everything that waits for a person: an action, a question, an agent that wants in |
+| `agentPage.ts`, `commands.ts` | `/agent.md`, what an agent reads to connect itself |
 | `undo.ts` | What was there before a change to a page, a theme or the services |
 | `protocol.ts` | The protocol itself: `2026-07-28` (stateless) and the versions that begin with `initialize` |
 
@@ -38,19 +46,55 @@ they can look at the installation it watches and, when allowed, act on it. It is
 - An address an AI would write in a widget (a web page, a feed) is refused: the server would fetch it.
 - Few tools, named after what a person would ask. Prefer a new reading of `read_service` to a new tool.
 
+## Connecting an agent
+
+1. **Settings → AI access → Connect an agent** gives a message: the address of `/agent.md` and a code, good once and for ten
+   minutes. The code only lets an agent ask.
+2. The agent runs the command of that page: `POST /api/agent/join` with the code, its name and its computer. It is held
+   until an administrator answers (`202`: ask again).
+3. The administrator sees who it says it is and chooses what it may do. The answer to the command **is** the key, written
+   straight to `~/.config/nasdash/<name>` on the agent's computer: it never goes through its conversation.
+
+| `/api/agent/…` | |
+| --- | --- |
+| `join` | Comes in with a code |
+| `tools`, `tools?name=` | What this access may use, a line each; how one is called |
+| `call/<tool>` | Any tool of the MCP server: arguments in JSON, answer as text (`422` when it failed) |
+| `wait?id=` | Stays open until a person has answered request `id`, then prints the answer |
+| `picture` | Takes a PNG, JPEG or WebP file, gives the id to use in `ask_person` |
+
+## Speaking to a person
+
+- `write_note` replaces the assistant's last note, shown by the widget `ai-note`. Words only: no link, no formatting.
+- `ask_person` takes choices (one or several), a number, words, pictures, or up to six of these in one go; where choices are
+  given, the person may still answer in their own words. What is not understood is refused to the assistant, never half shown.
+- **An answer permits nothing.** "Yes" to "Stop jellyfin?" is information: the action still goes through `perform`, with a
+  sentence written by NasDash. Never make one from an answer.
+- Every format belongs in `asks.ts` (read, checked, told) and in `AiAnswer.tsx` (drawn).
+
+## Tokens
+
+What an access may use is paid for in each conversation: `weightOf` measures it, the settings show it and `agents.test.ts`
+caps it (about 700 tokens to speak only, 2 000 to look). So: short descriptions, no example that the schema already gives,
+and what is only read before doing something (`design_guide`, the settings of one widget) is a tool, not a description.
+Waiting costs nothing: `wait` is run in the background, and its end wakes the agent.
+
 ## Adding
 
 - **A service of an existing family** (another DNS blocker…): nothing to do, its family is read already.
 - **A new family**: an entry in `readings.ts` (its area, what it holds in one English sentence, its fields) and its types in
   `areas.ts`.
 - **A tool that looks**: an entry in `tools.ts`, one in `MCP_SIGHTS`, and its name, `mcp.tool.<id>`, in five languages.
+- **A widget**: its settings worth choosing in `widgetOptions.ts`; the test refuses a name or a value no widget reads.
 - **An action**: an entry in `acts.ts`, one in `MCP_ACTIONS` (`careful` if it cuts something off or cannot be put back), its
   name `mcp.action.<id>` and its sentence `mcp.do.<id>` ("Stop {about}"). Test that nothing happens before the agreement.
 
 ## In the interface
 
 `src/components/ai/`: the three ways to set an access (`AiAccessEditor.tsx`) write the same data, so a simpler one never
-hides that a finer one was used. `AiRequests.tsx` shows what waits, over the page and in the bell.
+hides that a finer one was used. `ConnectAgent.tsx` lets one in. `AiRequests.tsx` shows what waits, over the page and in
+the bell, and `AiAnswer.tsx` answers it; the widget `ai-requests` does both in place, and the cards give way to it while it
+is on screen.
 
 `npx vitest run src/lib/mcp` plays every tool on the demo with a careful access and looks for addresses, people and logs in
-the answers.
+the answers (`mcp.test.ts`), and an agent that connects, asks, writes and builds a page (`agents.test.ts`).

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { messages } from '@/i18n/messages';
 import { ADDRESS } from '@/lib/addresses';
 import { INTEGRATION_REACH } from '@/lib/reach';
-import { levelsOf, MCP_ACTIONS, MCP_AREAS, MCP_PRIVATE, MCP_SIGHTS, mayDo, profileLevels, profileOf, readRules, readLevels, readShows, startLevels, startLimits, type McpLevels, type McpLimits, type McpPrivate, type McpRule } from './areas';
+import { levelsOf, MCP_ACTIONS, MCP_AREAS, MCP_PRIVATE, MCP_SIGHTS, mayDo, profileLevels, profileOf, readRules, readLevels, readShows, sees, startLevels, startLimits, type McpLevels, type McpLimits, type McpPrivate, type McpRule } from './areas';
 
 /*
  * The door an AI comes through. Played on the demo, whose data is made up of
@@ -12,7 +12,7 @@ import { levelsOf, MCP_ACTIONS, MCP_AREAS, MCP_PRIVATE, MCP_SIGHTS, mayDo, profi
  */
 type Store = typeof import('./store');
 type Route = typeof import('@/app/api/mcp/route');
-let store: Store, route: Route, settings: typeof import('@/app/api/mcp/settings/route'), TOOLS: typeof import('./tools').TOOLS, ACTS: typeof import('./acts').ACTS, requests: typeof import('./requests'), READINGS: Record<string, import('./readings').Reading>, sight: typeof import('./sight');
+let store: Store, route: Route, settings: typeof import('@/app/api/mcp/settings/route'), TOOLS: typeof import('./tools').TOOLS, ACTS: typeof import('./acts').ACTS, VOICE: typeof import('./talk').VOICE, requests: typeof import('./requests'), READINGS: Record<string, import('./readings').Reading>, sight: typeof import('./sight');
 const everything = Object.fromEntries(MCP_AREAS.map(area => [area.id, 'look'])) as McpLevels;
 const URL_ = 'http://nasdash.test/api/mcp';
 
@@ -20,7 +20,7 @@ beforeAll(async () => {
   vi.stubEnv('NASDASH_DEMO_MODE', 'true');
   vi.resetModules();
   store = await import('./store'); route = await import('@/app/api/mcp/route'); settings = await import('@/app/api/mcp/settings/route'); sight = await import('./sight');
-  ({ TOOLS } = await import('./tools')); ({ ACTS } = await import('./acts')); requests = await import('./requests'); requests.patience.ms = 0; ({ READINGS } = await import('./readings'));
+  ({ TOOLS } = await import('./tools')); ({ ACTS } = await import('./acts')); ({ VOICE } = await import('./talk')); requests = await import('./requests'); requests.patience.ms = 0; ({ READINGS } = await import('./readings'));
 }, 60_000);
 afterAll(() => { vi.unstubAllEnvs(); });
 beforeEach(() => { store.setMcpEnabled(true); for (const access of store.readMcp().accesses) store.removeAccess(access.id); });
@@ -30,7 +30,7 @@ const send = (key: string | undefined, body: unknown, headers: Record<string, st
 const rpc = async (key: string, method: string, params: Record<string, unknown> = {}) => (await send(key, { jsonrpc: '2.0', id: 1, method, params })).json();
 const list = async (key: string): Promise<{ name: string; inputSchema: { properties: Record<string, { enum?: string[] }> } }[]> => (await rpc(key, 'tools/list')).result.tools;
 const call = async (key: string, name: string, args: Record<string, unknown> = {}) => { const { result, error } = await rpc(key, 'tools/call', { name, arguments: args }); return { text: result?.content?.[0].text as string ?? error?.message, failed: !!result?.isError || !!error }; };
-const SAMPLE: Record<string, Record<string, unknown>> = { machine_history: { machine: 'Atlas NAS' }, container_logs: { container: 'jellyfin' }, proxmox_machine: { id: 'lxc.112' } };
+const SAMPLE: Record<string, Record<string, unknown>> = { write_note: { text: 'All is well.' }, ask_person: { question: 'Which one?' }, check_request: { id: 'x' }, machine_history: { machine: 'Atlas NAS' }, container_logs: { container: 'jellyfin' }, proxmox_machine: { id: 'lxc.112' } };
 /** Every tool this access has, with every reading. */
 async function askAll(key: string) {
   const answers: Record<string, string> = {};
@@ -130,7 +130,7 @@ describe('what it is given', () => {
   it('covers every integration', () => {
     const byArea = new Set(MCP_AREAS.flatMap(area => ('reads' in area ? [...area.reads] : [])));
     // Read as machines, Docker, or messages; a custom API means nothing without the names its widget gives.
-    const elsewhere = ['glances', 'netdata', 'beszel', 'prometheus', 'lhm', 'homeassistant', 'custom', 'docker', 'customapi'];
+    const elsewhere = ['glances', 'netdata', 'beszel', 'prometheus', 'lhm', 'homeassistant', 'custom', 'docker', 'ai', 'customapi'];
     const read = new Set(Object.values(READINGS).flatMap(entry => [...entry.types]));
     expect(Object.keys(INTEGRATION_REACH).filter(type => !read.has(type) && !elsewhere.includes(type)), 'add a reading in src/lib/mcp/readings.ts').toEqual([]);
     expect(Object.values(READINGS).flatMap(entry => (entry.area === 'personal' ? [] : entry.types.filter(type => !byArea.has(type)).map(type => `${entry.area}: ${type}`))), 'list it in its area (areas.ts)').toEqual([]);
@@ -147,6 +147,7 @@ describe('what it does', () => {
   it('is nothing with an access that looks: no such tool is listed, and none is answered', async () => {
     const { key } = letIn(everything, [...MCP_PRIVATE]), names = (await list(key)).map(tool => tool.name);
     expect(ACTS.map(act => act.name).filter(name => names.includes(name))).toEqual([]);
+    expect(names).not.toContain('design_guide');
     expect(await call(key, 'control_container', { container: 'jellyfin', action: 'stop' })).toMatchObject({ failed: true });
     expect(waiting()).toEqual([]);
   });
@@ -160,19 +161,19 @@ describe('what it does', () => {
     await call(key, 'control_container', { container: 'jellyfin', action: 'stop' });
     expect(waiting()).toHaveLength(1);
     expect((await call(letIn(all('ask')).key, 'check_request', { id: request.id })).failed).toBe(true);
-    expect(await requests.answerRequest(request.id, true)).toBe(true);
+    expect(await requests.answerRequest(request.id, true, { by: 'demo' })).toBe(true);
     expect((await call(key, 'check_request', { id: request.id })).text).toContain('stopped');
     expect(await state()).toBe('exited');
-    expect(await requests.answerRequest(request.id, true)).toBe(false);
+    expect(await requests.answerRequest(request.id, true, { by: 'demo' })).toBe(false);
   });
   it('is not done when they decline, or when the access was narrowed meanwhile', async () => {
     const { key, access } = letIn(all('ask'));
     await call(key, 'control_container', { container: 'navidrome', action: 'stop' });
-    await requests.answerRequest(waiting()[0].id, false);
+    await requests.answerRequest(waiting()[0].id, false, { by: 'demo' });
     await call(key, 'control_container', { container: 'kavita', action: 'stop' });
     const [late] = waiting();
     store.changeAccess(access.id, { levels: everything });
-    await requests.answerRequest(late.id, true);
+    await requests.answerRequest(late.id, true, { by: 'demo' });
     const list = JSON.parse((await call(key, 'list_containers', { host: 'Homelab Docker Cluster' })).text)[0].containers as { name: string; state: string }[];
     expect(list.filter(item => ['navidrome', 'kavita'].includes(item.name)).map(item => item.state)).toEqual(['running', 'running']);
     expect(store.readMcp().log.filter(entry => entry.outcome === 'declined')).toHaveLength(1);
@@ -193,14 +194,14 @@ describe('what it does', () => {
   });
   it('builds a page: created, filled, arranged, dressed', async () => {
     const { key } = letIn(all('act')), done = async (name: string, args: Record<string, unknown>) => { const answer = await call(key, name, args); expect([name, answer.failed ? answer.text : 'ok']).toEqual([name, 'ok']); return JSON.parse(answer.text); };
-    const page = await done('create_page', { name: 'Built', icon: 'lucide:Server' });
+    const page = await done('design_page', { page: 'Built', icon: 'lucide:Server', rows: [] });
     const first = await done('add_widget', { page: page.id, type: 'clock' }), second = await done('add_widget', { page: 'Built', type: 'ups', title: 'Battery', x: 0, y: first.y, w: 8 });
     // Dropped where the clock was: the clock moved, nothing overlaps.
     const shown = async () => JSON.parse((await call(key, 'show_dashboard', { page: 'Built', settings: true })).text)[0].widgets as { id: string; type: string; title?: string; x: number; y: number; w: number; h: number; settings: Record<string, unknown> }[];
     const apart = (widgets: Awaited<ReturnType<typeof shown>>) => widgets.flatMap((a, at) => widgets.slice(at + 1).filter(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map(b => `${a.type}/${b.type}`));
     expect(apart(await shown())).toEqual([]);
     await done('change_widget', { page: 'Built', widget: second.id, settings: { look: { opacity: 0.5 } }, w: 12 });
-    await done('arrange_page', { page: 'Built', places: [{ widget: first.id, x: 12, y: second.y }, { widget: second.id, x: 0, y: second.y }] });
+    await done('design_page', { page: 'Built', rows: [[{ id: second.id, w: 12 }, { id: first.id, w: 6 }]] });
     const widgets = await shown();
     expect(widgets.find(widget => widget.id === second.id)).toMatchObject({ title: 'Battery', w: 12, settings: { look: { opacity: 0.5 } } });
     expect(widgets.find(widget => widget.id === first.id)).toMatchObject({ x: 12 });
@@ -218,13 +219,17 @@ describe('what it does', () => {
     const looks = [...TOOLS.map(tool => tool.name).filter(name => !['overview', 'read_service'].includes(name)), ...Object.keys(READINGS)];
     expect(MCP_SIGHTS.map(sight => sight.id).sort()).toEqual(looks.sort());
     for (const [id, entry] of Object.entries(READINGS)) expect(MCP_SIGHTS.find(sight => sight.id === id)).toMatchObject({ area: entry.area, ...(entry.needs ? { needs: entry.needs } : {}) });
-    expect([...new Set(ACTS.flatMap(act => act.actions))].sort()).toEqual(MCP_ACTIONS.map(action => action.id).sort());
+    expect([...new Set([...ACTS.flatMap(act => act.actions), ...VOICE.map(voice => voice.action)])].sort()).toEqual(MCP_ACTIONS.map(action => action.id).sort());
   });
   it('can be chosen in one go, and says when it was not', () => {
     for (const profile of ['look', 'ask', 'act'] as const) for (const privately of [false, true]) expect(profileOf({ levels: profileLevels(profile, privately), shows: privately ? [...MCP_PRIVATE] : [], rules: {} })).toEqual({ profile, privately });
     expect(profileOf({ levels: { ...profileLevels('look', false), docker: 'none' }, shows: [], rules: {} })).toBeUndefined();
     expect(profileOf({ levels: profileLevels('look', false), shows: ['logs'], rules: {} })).toBeUndefined();
     expect(profileLevels('look', false)).toEqual(startLevels());
+    // Only a voice: it sees nothing and touches nothing.
+    const talk = { levels: profileLevels('talk', false), shows: [], rules: {} };
+    expect(profileOf(talk)).toEqual({ profile: 'talk', privately: false });
+    expect([MCP_SIGHTS.filter(sight => sees(talk, sight)), MCP_ACTIONS.filter(action => mayDo(talk, action) !== 'never').map(action => action.id)]).toEqual([[], ['talk.note', 'talk.ask']]);
   });
 });
 

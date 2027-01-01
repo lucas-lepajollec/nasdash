@@ -47,6 +47,17 @@ function docker(containers) {
     // Started, stopped, restarted: remembered until this script ends.
     const asked = req.method === 'POST' && /^\/containers\/([^/]+)\/(start|stop|restart)$/.exec(path), one = asked && containers.find(item => item.Id.startsWith(asked[1]));
     if (one) { Object.assign(one, asked[2] === 'stop' ? { State: 'exited', Status: 'Exited (0) 1 second ago' } : { State: 'running', Status: 'Up 1 second' }); res.writeHead(204); return res.end(); }
+    const shown = /^\/containers\/([^/]+)\/(json|stats|logs)$/.exec(path), item = shown && containers.find(candidate => candidate.Id.startsWith(shown[1]));
+    if (item && shown[2] === 'json') return send(res, 200, JSON.stringify({
+      Id: item.Id, Name: item.Names[0], Created: new Date(item.Created * 1000).toISOString(), RestartCount: 0, Mounts: item.Mounts ?? [],
+      Config: { Image: item.Image, Env: ['TZ=Europe/Paris'], Labels: item.Labels ?? {} }, State: { Status: item.State, StartedAt: new Date(Date.now() - 3 * 86_400_000).toISOString(), FinishedAt: new Date(Date.now() - 2 * 3_600_000).toISOString() },
+      HostConfig: { PortBindings: Object.fromEntries((item.Ports ?? []).filter(port => port.PublicPort).map(port => [`${port.PrivatePort}/${port.Type}`, [{ HostIp: port.IP ?? '', HostPort: String(port.PublicPort) }]])) },
+    }));
+    if (item && shown[2] === 'stats') return send(res, 200, JSON.stringify({
+      cpu_stats: { cpu_usage: { total_usage: 2_000_000_000 + Math.round(Math.random() * 90_000_000) }, system_cpu_usage: 101_000_000_000, online_cpus: 4 }, precpu_stats: { cpu_usage: { total_usage: 1_980_000_000 }, system_cpu_usage: 100_000_000_000, online_cpus: 4 },
+      memory_stats: { usage: 420_000_000, limit: 16_000_000_000, stats: { inactive_file: 30_000_000 } },
+    }));
+    if (item) { const line = `${new Date().toISOString()} ${item.Names[0].slice(1)} is ready\n`, head = Buffer.alloc(8); head[0] = 1; head.writeUInt32BE(Buffer.byteLength(line), 4); res.writeHead(200, { 'Content-Type': 'application/vnd.docker.raw-stream' }); return res.end(Buffer.concat([head, Buffer.from(line)])); }
     if (path === '/images/json') return send(res, 200, '[]');
     if (path === '/volumes') return send(res, 200, JSON.stringify({ Volumes: [], Warnings: null }));
     send(res, 404, JSON.stringify({ message: 'page not found' }));

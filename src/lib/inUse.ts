@@ -11,12 +11,14 @@ import type { OverviewItem } from '@/widgets/quickstats/overview';
  * the connection exists.
  */
 
-/** What NasDash is connected to: integration ids, and `docker`. */
-export function connectedTo(config: Pick<DashboardConfig, 'integrations' | 'devices' | 'dockerHosts' | 'demoMode'> | null | undefined): ReadonlySet<string> {
+/** What NasDash is connected to: integration ids, `docker`, and `ai` when assistants may come in. */
+export function connectedTo(config: Pick<DashboardConfig, 'integrations' | 'devices' | 'dockerHosts' | 'demoMode' | 'aiAccess'> | null | undefined): ReadonlySet<string> {
   const kinds = new Set((config?.integrations ?? []).map(instance => instance.type as string));
   if (config?.dockerHosts?.length) kinds.add('docker');
   // A machine kept from an older version, or without a source: the machine widgets show it all the same.
   if (config?.devices?.length) kinds.add('custom');
+  // What the assistants write and ask, once one may come in.
+  if (config?.aiAccess) kinds.add('ai');
   // The demo draws its private network without a connection.
   if (config?.demoMode) kinds.add('tailscale');
   return kinds;

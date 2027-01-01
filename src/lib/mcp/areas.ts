@@ -1,3 +1,5 @@
+import type { McpQuestion } from './asks';
+
 /**
  * What an AI may be allowed to do in NasDash (browser-safe): the parts of the
  * installation, how far it may go in each, and what stays private whatever the
@@ -26,6 +28,8 @@ export interface McpArea {
 
 const MACHINES = ['glances', 'netdata', 'beszel', 'prometheus', 'proxmox', 'lhm', 'homeassistant', 'custom', 'nut', 'apcupsd'];
 export const MCP_AREAS = [
+  // Its own voice: what it writes in its widget and asks a person. It touches nothing, so it is there from the start.
+  { id: 'talk', group: 'nasdash', icon: 'MessageCircle', start: 'act' },
   { id: 'services', group: 'homelab', icon: 'LayoutGrid', start: 'look' },
   { id: 'machines', group: 'homelab', icon: 'Server', reads: MACHINES, start: 'look' },
   { id: 'docker', group: 'homelab', icon: 'Container', reads: ['docker', 'wud'], start: 'look' },
@@ -69,6 +73,10 @@ export const startLimits = (): McpLimits => ({ hourly: 20, keepOff: [] });
 export interface McpAccess {
   id: string;
   name: string;
+  /** The computer it said it runs on, when it came in by itself. */
+  machine?: string;
+  /** The file it keeps its key in over there (`commands.ts`); none when the key was copied by hand. */
+  handle?: string;
   levels: McpLevels;
   /** What it may see of the private kinds. */
   shows: McpPrivate[];
@@ -99,8 +107,24 @@ export interface McpLogEntry {
   undo?: string;
 }
 
-/** Something an AI wants to do, waiting for an administrator. */
-export interface McpRequest { id: string; name: string; action: string; detail?: string; at: number; until: number }
+/** One line of what a change comes to: what will be there, what will not, what moves. */
+export interface McpChange { sign: '+' | '-' | '~'; /** A name, the key of one, or how many when they move. */ text: string }
+/** Something that waits for an administrator: an action to agree to, questions to answer, an agent that wants in. */
+export interface McpRequest {
+  id: string;
+  kind: 'deed' | 'question' | 'join';
+  /** Who asks. */
+  name: string;
+  action?: string;
+  detail?: string;
+  changes?: readonly McpChange[];
+  questions?: readonly McpQuestion[];
+  machine?: string;
+  at: number;
+  until: number;
+}
+/** What an assistant wrote for the dashboard: a few words, and what stands out. */
+export interface McpNote { access: string; name: string; at: number; text: string; points: { text: string; detail?: string; state: 'ok' | 'warn' | 'bad' }[] }
 
 export interface McpSettings { enabled: boolean; accesses: McpAccess[]; log: McpLogEntry[]; requests: McpRequest[] }
 
@@ -182,6 +206,8 @@ export interface McpAction {
  * deleting containers, volumes, services or backups, going back to a snapshot.
  */
 export const MCP_ACTIONS = [
+  { id: 'talk.note', area: 'talk' },
+  { id: 'talk.ask', area: 'talk' },
   { id: 'docker.start', area: 'docker', reads: ['docker'] },
   { id: 'docker.restart', area: 'docker', reads: ['docker'] },
   { id: 'docker.stop', area: 'docker', reads: ['docker'], careful: true },
@@ -203,6 +229,7 @@ export const MCP_ACTIONS = [
   { id: 'personal.event', area: 'personal' },
   { id: 'alerts.mute', area: 'alerts', careful: true },
   { id: 'dashboard.page', area: 'dashboard' },
+  { id: 'dashboard.compose', area: 'dashboard' },
   { id: 'dashboard.widget', area: 'dashboard' },
   { id: 'dashboard.remove', area: 'dashboard', careful: true },
   { id: 'dashboard.service', area: 'dashboard' },
@@ -214,8 +241,8 @@ export const MCP_ACTIONS = [
 export type McpActionId = (typeof MCP_ACTIONS)[number]['id'];
 export const actionOf = (id: string): McpAction | undefined => (MCP_ACTIONS as readonly McpAction[]).find(action => action.id === id);
 export const areaActs = (area: McpAreaId) => MCP_ACTIONS.some(action => action.area === area);
-/** The levels that mean something in an area: where nothing can be done, looking is the last. */
-export const levelsOf = (area: McpAreaId): readonly McpLevel[] => (areaActs(area) ? MCP_LEVELS : ['none', 'look']);
+/** The levels that mean something in an area: where nothing can be done, looking is the last; a voice is given or not. */
+export const levelsOf = (area: McpAreaId): readonly McpLevel[] => (area === 'talk' ? ['none', 'act'] : areaActs(area) ? MCP_LEVELS : ['none', 'look']);
 
 type Allowed = Pick<McpAccess, 'levels' | 'shows' | 'rules'>;
 /** Whether something is seen: as chosen for it, or as its area says; never without the private kind it is made of. */
@@ -240,16 +267,18 @@ export function readRules(value: unknown): Record<string, McpRule> {
 
 /* ---------- In one choice ---------- */
 
-export const MCP_PROFILES = ['look', 'ask', 'act'] as const;
+export const MCP_PROFILES = ['talk', 'look', 'ask', 'act'] as const;
 export type McpProfile = (typeof MCP_PROFILES)[number];
-/** The simple choice: the same level everywhere it means something. Personal things follow the private ones. */
+/** The simple choice: only a voice, or the same level everywhere it means something. Personal things follow the private ones. */
 export function profileLevels(profile: McpProfile, privately: boolean): McpLevels {
-  return Object.fromEntries(MCP_AREAS.map(({ id }) => [id, id === 'personal' && !privately ? 'none' : areaActs(id) ? profile : 'look'])) as McpLevels;
+  return Object.fromEntries(MCP_AREAS.map(({ id }) => [id, id === 'talk' ? 'act' : profile === 'talk' || (id === 'personal' && !privately) ? 'none' : areaActs(id) ? profile : 'look'])) as McpLevels;
 }
 /** The simple choice an access comes to, or nothing when it was set finer than that. */
 export function profileOf({ levels, shows, rules }: Allowed): { profile: McpProfile; privately: boolean } | undefined {
   if (Object.keys(rules).length || (shows.length && shows.length < MCP_PRIVATE.length)) return undefined;
   const privately = shows.length > 0;
+  // Nothing is seen, so nothing private is: the two would be the same.
+  if (privately && MCP_AREAS.every(area => levels[area.id] === profileLevels('talk', false)[area.id])) return undefined;
   const profile = MCP_PROFILES.find(item => { const wanted = profileLevels(item, privately); return MCP_AREAS.every(area => levels[area.id] === wanted[area.id]); });
   return profile && { profile, privately };
 }

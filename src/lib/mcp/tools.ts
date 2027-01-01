@@ -1,6 +1,6 @@
 import { version as productVersion } from '../../../package.json';
 import { readConfig } from '@/lib/config';
-import { connectedTo, isWidgetInUse } from '@/lib/inUse';
+import { connectedTo, isWidgetInUse, readsOf } from '@/lib/inUse';
 import type { User } from '@/lib/auth';
 import type { NotificationEvent } from '@/lib/notifications/rules';
 import { readPagesDocument } from '@/lib/pages/store';
@@ -10,6 +10,9 @@ import type { DashboardConfig, Service } from '@/lib/types';
 import { WIDGET_CATALOG, getWidgetCatalogEntry } from '@/lib/widgets/catalog';
 import { actionOf, MCP_AREAS, MCP_SIGHTS, mayDo, sees, type McpAccess, type McpPrivate } from './areas';
 import { ACTS, type Act } from './acts';
+import { GUIDES, TOPIC, type GuideTopic } from './guide';
+import { VOICE, type Voice } from './talk';
+import { tellOptions } from './widgetOptions';
 import type { Arguments, Property, ToolContext, ToolSchema } from './context';
 import { english, everyName, reason, ToolError } from './errors';
 import { connectionsOf, containersOf, hostsNamed } from './found';
@@ -31,6 +34,8 @@ export interface Tool {
   description: string;
   /** What it changes, when it does; it is then offered by what its access may do, not by what it may see. */
   acts?: 'careful' | 'plain';
+  /** An assistant's own words, which change nothing else; written down where they are said (talk.ts). */
+  voice?: true;
   /** Every access may ask it, whatever it sees. */
   open?: true;
   inputSchema: ToolSchema;
@@ -141,7 +146,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'overview', title: 'Overview', description: 'Start here. The state of the whole installation in one answer: open problems, then how many services, machines and containers are up. Also says what this access may see and do.', inputSchema: schema(), open: true,
     async run(context) {
-      const { access } = context, answer: Record<string, unknown> = { nasdash: productVersion, now: new Date().toISOString(), sees: MCP_SIGHTS.filter(sight => may(context, sight.id)).map(sight => sight.id), does: actsFor(context).flatMap(act => act.actions.filter(id => mayDo(access, actionOf(id)!) !== 'never').map(id => (mayDo(access, actionOf(id)!) === 'ask' ? `${id} (asks a person first)` : id))), keptPrivate: (['addresses', 'people', 'logs'] as const).filter(kind => !access.shows.includes(kind)) };
+      const { access } = context, answer: Record<string, unknown> = { nasdash: productVersion, now: new Date().toISOString(), sees: MCP_SIGHTS.filter(sight => may(context, sight.id)).map(sight => sight.id), does: [...VOICE, ...actsFor(context)].flatMap(act => ('actions' in act ? act.actions : [act.action]).filter(id => mayDo(access, actionOf(id)!) !== 'never').map(id => (mayDo(access, actionOf(id)!) === 'ask' ? `${id} (asks a person first)` : id))), keptPrivate: (['addresses', 'people', 'logs'] as const).filter(kind => !access.shows.includes(kind)) };
       const [open, up, machine, docker] = await Promise.all([
         may(context, 'list_alerts') ? settled(alerts(context)) : undefined,
         may(context, 'list_services') && openCategories(context.config).some(category => category.services.length) ? settled(services(context)) : undefined,
@@ -269,8 +274,19 @@ export const TOOLS: readonly Tool[] = [
     },
   },
   {
-    name: 'list_widget_types', title: 'Widgets that can be added', description: 'Every kind of widget NasDash has: what it shows, the widths it takes, and whether it has something to show here.', inputSchema: schema(),
-    run: async context => WIDGET_CATALOG.filter(entry => !entry.internal).map(entry => ({ type: entry.type, name: english(entry.nameKey), about: english(entry.descriptionKey), family: entry.group, defaultWidth: entry.grid.w, widths: `${Math.min(...entry.grid.sizes)}-${Math.max(...entry.grid.sizes)}`, ready: isWidgetInUse(entry.type, context.connected) })),
+    name: 'list_widget_types', title: 'Widgets that can be added', description: 'The widgets that have something to show here, by family. With a type: its usual size and how it can be set up.',
+    inputSchema: schema({ type: { type: 'string', description: 'One type, for its settings.' } }), detail: args => args.type as string | undefined,
+    async run(context, args) {
+      const offered = WIDGET_CATALOG.filter(entry => !entry.internal && entry.group !== 'layout'), ready = (type: string) => isWidgetInUse(type, context.connected);
+      if (args.type !== undefined) {
+        const entry = getWidgetCatalogEntry(String(args.type));
+        if (!entry) throw new ToolError(`Unknown type "${args.type}".`);
+        const reads = readsOf(entry.type), { sizes, w, h } = entry.grid;
+        return { type: entry.type, name: english(entry.nameKey), about: english(entry.descriptionKey), widths: `${Math.min(...sizes)} to ${Math.max(...sizes)} columns, ${w} usually`, usualHeightPx: h, settings: tellOptions(entry.type), ...(reads.length ? { connections: (context.config.integrations ?? []).filter(item => reads.includes(item.type)).map(item => item.name) } : {}), ...(ready(entry.type) ? {} : { nothingToShow: `Needs one of: ${reads.join(', ')}.` }) };
+      }
+      const families = [...new Set(offered.map(entry => entry.group))].map(group => [group, offered.filter(entry => entry.group === group && ready(entry.type))] as const).filter(([, entries]) => entries.length);
+      return [...families.map(([group, entries]) => `${group}\n${entries.map(entry => `- ${entry.type} (${entry.grid.w} wide): ${english(entry.descriptionKey)}`).join('\n')}`), `Nothing connected for: ${offered.filter(entry => !ready(entry.type)).map(entry => entry.type).join(', ') || 'none'}.`].join('\n\n');
+    },
   },
   {
     name: 'show_appearance', title: 'Theme and appearance', description: 'The theme the dashboard wears, and those it could.', inputSchema: schema(),
@@ -307,6 +323,12 @@ const actsFor = (context: ToolContext) => ACTS.filter(act => act.actions.some(id
   const action = actionOf(id)!, area = MCP_AREAS.find(item => item.id === action.area), feeds = action.reads ?? (area && 'reads' in area ? area.reads : undefined);
   return mayDo(context.access, action) !== 'never' && (!feeds || feeds.some(type => context.connected.has(type)));
 }));
+const voiceOf = ({ action, ...voice }: Voice): Tool => { void action; return { ...voice, voice: true }; };
+const mayDraw = ({ access }: ToolContext) => (['dashboard.compose', 'dashboard.widget', 'appearance.theme'] as const).some(id => mayDo(access, actionOf(id)!) !== 'never');
+const GUIDE: Tool = {
+  name: 'design_guide', title: 'How to draw a good page', description: 'How a good page, or a theme, is put together in NasDash. Read it once before the first one you make.', open: true,
+  inputSchema: schema({ about: TOPIC }, ['about']), run: async (_, args) => GUIDES[args.about as GuideTopic],
+};
 const toolOf = (act: Act): Tool => ({
   name: act.name, title: act.title, description: act.description, inputSchema: schema(act.properties, act.required), acts: act.actions.some(id => actionOf(id)?.careful || actionOf(id)?.always) ? 'careful' : 'plain',
   async run(context, args) {
@@ -317,11 +339,11 @@ const toolOf = (act: Act): Tool => ({
   },
 });
 const CHECK: Tool = {
-  name: 'check_request', title: 'What became of a request', description: 'What an administrator answered to something that had to be agreed to, waiting a little for it.', open: true,
-  inputSchema: schema({ id: { type: 'string', description: 'The id given when it was asked.' } }, ['id']), acts: 'plain', run: (context, args) => checkRequest(context.access, String(args.id), patience.ms),
+  name: 'check_request', title: 'What became of a request', description: 'The answer to something you asked or that had to be agreed to, waiting a little for it.', open: true,
+  inputSchema: schema({ id: { type: 'string', description: 'The id given when it was asked.' } }, ['id']), voice: true, run: (context, args) => checkRequest(context.access, String(args.id), patience.ms),
 };
 /** Every tool there is, for the protocol to tell an unknown name from a closed one. */
-export const TOOL_NAMES: readonly string[] = [...TOOLS.map(tool => tool.name), ...ACTS.map(act => act.name), CHECK.name];
+export const TOOL_NAMES: readonly string[] = [...TOOLS.map(tool => tool.name), ...VOICE.map(voice => voice.name), GUIDE.name, ...ACTS.map(act => act.name), CHECK.name];
 
 /** Only what this access may use, in the same order each time. */
 export function toolsFor(context: ToolContext): Tool[] {
@@ -334,14 +356,20 @@ export function toolsFor(context: ToolContext): Tool[] {
       inputSchema: schema({ what: { type: 'string', description: 'What to read.', enum: offered.map(([id]) => id) }, connection: { type: 'string', description: 'One connection, by name, when several give the same thing.' } }, ['what']),
     }];
   });
-  const acts = actsFor(context), asks = acts.some(act => act.actions.some(id => mayDo(context.access, actionOf(id)!) === 'ask'));
-  return [...looks, ...acts.map(toolOf), ...(asks ? [CHECK] : [])];
+  const acts = actsFor(context), voices = VOICE.filter(voice => mayDo(context.access, actionOf(voice.action)!) !== 'never');
+  const waits = voices.some(voice => voice.name === 'ask_person') || acts.some(act => act.actions.some(id => mayDo(context.access, actionOf(id)!) === 'ask'));
+  return [...looks, ...voices.map(voiceOf), ...(mayDraw(context) ? [GUIDE] : []), ...acts.map(toolOf), ...(waits ? [CHECK] : [])];
 }
 
-export function toolContext(access: McpAccess, user: User): ToolContext {
+export function toolContext(access: McpAccess, user: User, address = ''): ToolContext {
   const config = readConfig();
-  return { access, user, config, connected: connectedTo(config) };
+  return { access, user, config, connected: connectedTo({ ...config, aiAccess: true }), address };
 }
+
+/** What an application is told of a tool. */
+export const described = ({ name, title, description, inputSchema, acts }: Tool) => ({ name, title, description, inputSchema, annotations: { readOnlyHint: !acts, ...(acts ? { destructiveHint: acts === 'careful' } : {}), openWorldHint: false } });
+/** About how many tokens its tools add to each conversation: what most applications pass on, four characters to a token. */
+export const weightOf = (context: ToolContext) => Math.round(toolsFor(context).reduce((sum, { name, description, inputSchema }) => sum + JSON.stringify({ name, description, inputSchema }).length, 0) / 4 / 50) * 50;
 
 /** The arguments as the tool declared them, or what is wrong with them. */
 export function readArguments({ properties, required = [] }: ToolSchema, value: unknown): Arguments {
@@ -354,7 +382,7 @@ export function readArguments({ properties, required = [] }: ToolSchema, value: 
     if (item === null || item === undefined) continue;
     const right = property.type === 'integer' ? Number.isInteger(item) : property.type === 'array' ? Array.isArray(item) : property.type === 'object' ? typeof item === 'object' && !Array.isArray(item) : typeof item === property.type;
     if (!right) throw new ToolError(`"${name}" must be ${property.type === 'integer' ? 'a whole number' : property.type === 'array' ? 'a list' : `a${property.type === 'object' ? 'n' : ''} ${property.type}`}.`);
-    if (typeof item === 'string' && (item.length > 300 || (property.enum && !property.enum.includes(item)))) throw new ToolError(property.enum ? `"${name}" must be one of: ${property.enum.join(', ')}.` : `"${name}" is too long.`);
+    if (typeof item === 'string' && (item.length > (property.maxLength ?? 300) || (property.enum && !property.enum.includes(item)))) throw new ToolError(property.enum ? `"${name}" must be one of: ${property.enum.join(', ')}.` : `"${name}" is too long.`);
     if (typeof item === 'number' && ((property.minimum !== undefined && item < property.minimum) || (property.maximum !== undefined && item > property.maximum))) throw new ToolError(`"${name}" must be between ${property.minimum} and ${property.maximum}.`);
     read[name] = item;
   }

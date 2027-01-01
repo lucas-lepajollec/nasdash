@@ -7,19 +7,21 @@ import { CUSTOM_THEME_LIMIT, isLightColors, mendTheme, newThemeId, readCustomThe
 import { LIGHT_THEMES } from '@/lib/themes';
 import { THEMED_WALLPAPERS } from '@/lib/wallpapers';
 import type { NotificationEvent } from '@/lib/notifications/rules';
-import { applyPlacements, clearOfLocked, isLocked, lockedIds, newWidgetInstance, placementProblem, pushOverlaps, removeWidget, updateWidget } from '@/lib/pages/operations';
+import { isLocked, newWidgetInstance, placementProblem, removeWidget, updateWidget } from '@/lib/pages/operations';
 import { isLastRequiredWidget } from '@/lib/pages/header';
 import { readPagesDocument } from '@/lib/pages/store';
-import { GRID_COLUMNS, type Page, type WidgetInstance, type WidgetSettings } from '@/lib/pages/types';
+import { GRID_COLUMNS, type WidgetSettings } from '@/lib/pages/types';
 import { getWidgetCatalogEntry } from '@/lib/widgets/catalog';
 import type { McpActionId } from './areas';
 import { ask } from './inside';
-import { english, everyName, spoken, ToolError } from './errors';
+import { english, everyName, ToolError } from './errors';
 import { READINGS, type Reading } from './readings';
 import type { Deed } from './requests';
 import type { Arguments, Property, ToolContext } from './context';
 import { connectionsOf, containersOf, hostsNamed } from './found';
 import { remember } from './undo';
+import { DESIGN_PAGE } from './compose';
+import { nameKey, PAGE, pageNamed, place, PLACE, safeSettings, savePage, say, sayWidget, SETTINGS, text, widgetOf } from './pages';
 
 /**
  * What an AI can do: each tool turns its arguments into a deed (what it is,
@@ -37,7 +39,6 @@ export interface Act {
   required?: readonly string[];
   plan(context: ToolContext, args: Arguments): Promise<Deed>;
 }
-const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const DRAFT_ID = 'ai';
 
 /** One action of a kit connection. */
@@ -60,49 +61,6 @@ async function among<T extends { id?: string }>(context: ToolContext, id: keyof 
   if (found.length > 1) throw new ToolError(`Several are named "${wanted.name}": say which connection (${found.map(item => item.connectionName).join(', ')}).`);
   return found[0];
 }
-
-/* ---------- Pages ---------- */
-function pageNamed(wanted: string): Page {
-  const { pages } = readPagesDocument(), name = wanted.toLowerCase();
-  const page = pages.find(item => item.id === wanted) ?? pages.find(item => everyName(item.name).some(own => own.toLowerCase() === name));
-  if (!page) throw new ToolError(`No page named "${wanted}". Pages: ${pages.map(item => english(item.name)).join(', ')}.`);
-  return structuredClone(page);
-}
-const nameKey = (widget: WidgetInstance) => getWidgetCatalogEntry(widget.type)?.nameKey ?? widget.type;
-const titleOf = (widget: WidgetInstance) => text(widget.settings.customTitle) || english(nameKey(widget));
-/** As the administrator reads it, in the journal and in what they are asked. */
-const say = (context: ToolContext, value: string) => spoken(value, context.config.settings?.uiLanguage);
-const sayWidget = (context: ToolContext, widget: WidgetInstance) => text(widget.settings.customTitle) || say(context, nameKey(widget));
-function widgetOf(page: Page, id: string): WidgetInstance {
-  const widget = page.widgets.find(item => item.id === id);
-  if (!widget) throw new ToolError(`No widget ${id} on "${english(page.name)}". Read the page again with show_dashboard.`);
-  return widget;
-}
-/** Saves a page as an administrator's own editor would, and keeps the one it replaces. */
-async function savePage(context: ToolContext, before: Page, after: Page) {
-  const { PUT } = await import('@/app/api/pages/route');
-  const { page } = await ask<{ page: Page }>(context.user, PUT, '/api/pages', { method: 'PUT', body: { page: { ...after, revision: before.revision } } });
-  return { page, undo: remember({ kind: 'page', page: before }) };
-}
-/** The settings an AI may write on a widget: its own, never what it is locked or fed by an id that does not exist. */
-function safeSettings(context: ToolContext, type: string, value: unknown): WidgetSettings {
-  if (value === undefined) return {};
-  const settings = value as WidgetSettings;
-  if ('locked' in settings) throw new ToolError('Locking a widget is for a person.');
-  const { categoryId, integrationId } = settings;
-  if (categoryId != null && !(context.config.categories ?? []).some(category => category.id === categoryId && !category.isSecret)) throw new ToolError(`Unknown categoryId. Categories: ${(context.config.categories ?? []).filter(category => !category.isSecret).map(category => `${category.title} (${category.id})`).join(', ')}.`);
-  if (integrationId != null && !(context.config.integrations ?? []).some(instance => instance.id === integrationId)) throw new ToolError(`Unknown integrationId. Connections: ${(context.config.integrations ?? []).map(instance => `${instance.name} (${instance.id})`).join(', ')}.`);
-  // A page shown inside the dashboard, or an address it would fetch, is a person's choice.
-  if (type === 'webpage' || ['url', 'feeds', 'css', 'html'].some(name => name in settings)) throw new ToolError('Addresses in a widget are for a person to write.');
-  return settings;
-}
-const place = (page: Page, widget: WidgetInstance): Page => {
-  const locked = lockedIds(page.widgets), placed = pushOverlaps(clearOfLocked(page.widgets, widget.id, locked), widget.id, locked);
-  return applyPlacements(page, placed);
-};
-const PAGE = { page: { type: 'string', description: 'The page, by name or id.' } } satisfies Record<string, Property>;
-const PLACE = { x: { type: 'integer', description: 'Column of its left side, 0 to 23.', minimum: 0, maximum: 23 }, y: { type: 'integer', description: 'Row of its top (rows of 4 pixels).', minimum: 0, maximum: 20000 }, w: { type: 'integer', description: 'Width in columns, 1 to 24.', minimum: 1, maximum: 24 } } satisfies Record<string, Property>;
-const SETTINGS: Property = { type: 'object', description: 'Settings of the widget, as show_dashboard with "settings" shows them on one of the same type. Usual ones: integrationId (which connection), categoryId (service-category), showTitle, look ({opacity 0-1, blur 0-24, radius 0-32, outline, accent "#rrggbb"}).' };
 
 /* ---------- Appearance ---------- */
 const themesOf = (context: ToolContext) => readCustomThemes(context.config.settings?.customThemes);
@@ -241,19 +199,7 @@ export const ACTS: readonly Act[] = [
       } };
     },
   },
-  {
-    name: 'create_page', title: 'Create a page', actions: ['dashboard.page'], description: 'Creates an empty page on the dashboard, with its search, menu and buttons. Then fill it with add_widget.',
-    properties: { name: { type: 'string', description: 'Its name.' }, icon: { type: 'string', description: 'Its icon: "lucide:" and a Lucide icon name, such as lucide:Server.' } }, required: ['name'],
-    async plan(context, args) {
-      const name = text(args.name).slice(0, 60), icon = text(args.icon);
-      if (icon && !/^lucide:[A-Za-z0-9]{1,40}$/.test(icon)) throw new ToolError('An icon looks like lucide:Server.');
-      return { action: 'dashboard.page', about: name, run: async () => {
-        const { POST } = await import('@/app/api/pages/route');
-        const { page } = await ask<{ page: Page }>(context.user, POST, '/api/pages', { method: 'POST', body: { action: 'create', name, icon: icon || 'lucide:LayoutGrid' } });
-        return { result: { created: page.name, id: page.id, widgets: page.widgets.map(({ id, type, x, y, w, h }) => ({ id, type, x, y, w, h })) }, undo: remember({ kind: 'page-added', id: page.id }) };
-      } };
-    },
-  },
+  DESIGN_PAGE,
   {
     name: 'rename_page', title: 'Rename a page', actions: ['dashboard.page'], description: 'Changes the name or the icon of a page.', properties: { ...PAGE, name: { type: 'string', description: 'Its new name.' }, icon: { type: 'string', description: 'Its new icon, such as lucide:Server.' } }, required: ['page'],
     async plan(context, args) {
@@ -306,31 +252,6 @@ export const ACTS: readonly Act[] = [
         const next = { ...current, w, x: Math.min(GRID_COLUMNS - w, Number(args.x ?? current.x)), y: Number(args.y ?? current.y), settings: Object.fromEntries(Object.entries({ ...current.settings, ...settings, ...(args.title === undefined ? {} : { customTitle: text(args.title).slice(0, 80) }) }).filter(([, value]) => value !== null)) as WidgetSettings };
         const changed = updateWidget(before, widget.id, () => next), { page: saved, undo } = await savePage(context, before, moves ? place(changed, next) : changed), { x, y, h } = widgetOf(saved, widget.id);
         return { result: { id: widget.id, x, y, w, h }, undo };
-      } };
-    },
-  },
-  {
-    name: 'arrange_page', title: 'Arrange a page', actions: ['dashboard.widget'], description: 'Places several widgets of a page at once, in one change. Those not named stay where they are; overlaps are pushed down.',
-    properties: { ...PAGE, places: { type: 'array', description: 'Where each goes: [{"widget": id, "x": 0-23, "y": row, "w": 1-24}, …].' } }, required: ['page', 'places'],
-    async plan(context, args) {
-      const page = pageNamed(text(args.page)), places = (args.places as unknown[]).map(item => {
-        const { widget, x, y, w } = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>, current = widgetOf(page, String(widget));
-        if (isLocked(current)) throw new ToolError(`${titleOf(current)} is locked in place.`);
-        for (const [name, value, most] of [['x', x, 23], ['y', y, 20000], ['w', w, 24]] as const) if (value !== undefined && (!Number.isInteger(value) || (value as number) < (name === 'w' ? 1 : 0) || (value as number) > most)) throw new ToolError(`"${name}" must be a whole number up to ${most}.`);
-        return { id: current.id, x: x as number | undefined, y: y as number | undefined, w: w as number | undefined };
-      });
-      if (!places.length || places.length > 100) throw new ToolError('Give between 1 and 100 places.');
-      return { action: 'dashboard.widget', about: `${say(context, page.name)} · ${places.length}`, touches: everyName(page.name), run: async () => {
-        const before = pageNamed(page.id), locked = lockedIds(before.widgets), wanted = new Map(places.map(item => [item.id, item]));
-        let widgets = before.widgets.map(widget => {
-          const to = wanted.get(widget.id); if (!to) return widget;
-          const sizes = getWidgetCatalogEntry(widget.type)?.grid.sizes ?? [widget.w], w = to.w === undefined ? widget.w : [...sizes].sort((a, b) => Math.abs(a - to.w!) - Math.abs(b - to.w!))[0];
-          return { ...widget, w, x: Math.min(GRID_COLUMNS - w, to.x ?? widget.x), y: to.y ?? widget.y };
-        });
-        const first = [...widgets].filter(widget => wanted.has(widget.id)).sort((a, b) => a.y - b.y || a.x - b.x)[0];
-        widgets = pushOverlaps(clearOfLocked(widgets, first.id, locked), first.id, locked);
-        const { page: saved, undo } = await savePage(context, before, { ...before, widgets });
-        return { result: { page: english(saved.name), widgets: saved.widgets.filter(widget => !widget.hidden).map(({ id, type, x, y, w, h }) => ({ id, type, x, y, w, h })) }, undo };
       } };
     },
   },

@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- AI access (Settings → AI access): an assistant can look at the installation through NasDash and answer about it: what is wrong, services, machines and their history, Docker, Proxmox, network, media, downloads, alerts, pages. **Off by default, and a new access only looks.** Each assistant has a key of its own, and can be paused, given an end or removed.
+- Connect any agent with one message (**Connect an agent**): Claude Code, Codex, OpenCode, Hermes or another, as long as it can read a page and run a command. It reads `/agent.md` on your NasDash, shows its code, and you choose what it may do when it appears. It uses NasDash through MCP or from its command line. Its key goes straight to a file of its computer, without being read by it. The list of accesses says about how many tokens each one adds to a conversation.
+- An assistant can ask you something, on the dashboard and on your notification channels: one choice, several, a number, pictures, your own words, or a few questions in a row. An answer never permits an action by itself. It can wait for it without spending a token.
+- Two widgets: **Assistant's note**, what your assistant writes for you (a few sentences, and what stands out), and **Requests**, what your assistants wait for, answered in place.
+- An AI can also act, if you let it: start, restart, stop or update a container; start, restart, shut down, snapshot or back up a Proxmox machine; pause downloads; answer a media request; control a game server; build or rearrange a whole page in one go (you see what comes and what goes before you accept), place and set up widgets, add services, make and change themes. Three ways to decide: **Simple** (only speaks; looks, which is recommended; acts with your agreement; acts alone), **By part**, or **Detailed**, one page per part with every single thing. Under the first two, what it comes to is written out: what it sees, does at once, asks for first, and can never do.
+- What needs your agreement shows on the dashboard, in the bell and on your notification channels, with Accept and Decline. The journal lists everything asked and done; a change made to a page, a theme or the services can be undone from there. An open dashboard follows what an AI changes.
+- Whatever is chosen, an AI never touches accounts, passwords, keys, connections, the terminal or its own rights, deletes no container, volume, service or backup, and never goes back to a snapshot. Addresses and domains, people and what they do, and logs stay hidden until allowed. Each access has a number of actions an hour and a list of what it must never touch.
+
 ## [0.5.2] - 2027-01-01
 
 ### Upgrading from 0.5.1
@@ -15,10 +25,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- AI access (Settings → AI access): an assistant that speaks MCP (Claude, a local assistant…) can look at the installation through NasDash and answer about it: what is wrong, services, machines and their history, Docker, Proxmox, network, media, downloads, alerts, pages. **Off by default, and a new access only looks.** Each assistant has a key of its own, shown once, and can be paused, given an end or removed.
-- An AI can also act, if you let it: start, restart, stop or update a container; start, restart, shut down, snapshot or back up a Proxmox machine; pause downloads; answer a media request; control a game server; build pages, place and set up widgets, add services, make and change themes. Three ways to decide: **Simple** (look only, which is recommended; acts with your agreement; acts alone), **By part**, or **Detailed**, one page per part with every single thing. Under the first two, what it comes to is written out: what it sees, does at once, asks for first, and can never do.
-- What needs your agreement shows on the dashboard, in the bell and on your notification channels, with Accept and Decline. The journal lists everything asked and done; a change made to a page, a theme or the services can be undone from there. An open dashboard follows what an AI changes.
-- Whatever is chosen, an AI never touches accounts, passwords, keys, connections, the terminal or its own rights, deletes no container, volume, service or backup, and never goes back to a snapshot. Addresses and domains, people and what they do, and logs stay hidden until allowed. Each access has a number of actions an hour and a list of what it must never touch.
 - Lock a widget in place (edit mode → the lock among its controls): it can no longer be moved or resized, and moving or resizing the others never pushes it: they stop before it or go past it. A small lock on its corner tells it apart while editing. A widget above it that grows with its content still makes it move down, so that nothing overlaps.
 
 ### Changed

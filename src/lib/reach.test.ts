@@ -15,7 +15,7 @@ import { INTEGRATION_REACH, OWN_RULES, WIDGET_REACH, type Reach } from './reach'
  * (docs/ADDING.md, "What it brings elsewhere"), and add the missing rule or
  * figure rather than a reason, when there is one worth having.
  */
-const integrations = ['docker', ...DEVICE_INTEGRATION_IDS, ...SERVICE_INTEGRATIONS.map(item => item.id)];
+const integrations = ['docker', 'ai', ...DEVICE_INTEGRATION_IDS, ...SERVICE_INTEGRATIONS.map(item => item.id)];
 const widgets = WIDGET_DEFINITIONS.map(definition => definition.type);
 const answers = (): [string, Reach][] => [...Object.entries(INTEGRATION_REACH), ...Object.entries(WIDGET_REACH).filter((entry): entry is [string, Reach] => !('reads' in entry[1]))];
 const listed = (part: keyof Reach) => new Set<string>(answers().flatMap(([, reach]) => (typeof reach[part] === 'string' ? [] : [...reach[part]])));

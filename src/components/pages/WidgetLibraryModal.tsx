@@ -50,7 +50,7 @@ interface Pick { key: string; entry: WidgetCatalogEntry; settings: WidgetSetting
 export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget; onClose: () => void }) {
   const { t, locale } = useI18n();
   const { config, setCategoryModal } = useConfig();
-  const { addIntegration } = useOpenSettings();
+  const { addIntegration, openAiAccess } = useOpenSettings();
   const { pages, getPage, applyToPage } = usePages();
   const dialogRef = useDialogAccessibility(onClose);
   const page = getPage(target.pageId);
@@ -122,16 +122,18 @@ export function WidgetLibraryModal({ target, onClose }: { target: LibraryTarget;
   })).filter(({ entries }) => entries.length > 0);
   // The others, by what would bring them to life: connecting one of these is enough.
   const either = new Intl.ListFormat(locale, { type: 'disjunction' });
+  // Not a service to connect: the assistants, let in on a page of their own.
+  const nameOf = (type: string) => (type === 'ai' ? t('mcp.title') : integrationName(type));
   const discover = new Map<string, { types: string[]; names: string; entries: WidgetCatalogEntry[] }>();
   for (const entry of WIDGET_GROUP_ORDER.flatMap(group => offered.filter(candidate => candidate.group === group && !isWidgetInUse(candidate.type, connected)))) {
-    const types = readsOf(entry.type).filter(type => integrationName(type)), key = types.join();
-    const names = either.format(types.map(type => integrationName(type)!));
+    const types = readsOf(entry.type).filter(type => nameOf(type)), key = types.join();
+    const names = either.format(types.map(type => nameOf(type)!));
     if (!matches(`${t(entry.nameKey)} ${t(entry.descriptionKey)} ${names}`)) continue;
     if (!discover.has(key)) discover.set(key, { types, names, entries: [] });
     discover.get(key)!.entries.push(entry);
   }
   const waiting = [...discover.values()].reduce((sum, { entries }) => sum + entries.length, 0);
-  const connect = (type: string) => { onClose(); addIntegration(sectionOfType(type)); };
+  const connect = (type: string) => { onClose(); if (type === 'ai') openAiAccess(); else addIntegration(sectionOfType(type)); };
   const hidden = page.widgets.filter(widget => widget.hidden && matches(widgetName(widget)));
   // A search looks everywhere; otherwise one family at a time, or all of them.
   const shows = (id: string) => !!normalized || section === 'all' || section === id;

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Braces, Cpu, Plug, Webhook } from 'lucide-react';
+import { Braces, Cpu, Plug, Sparkles, Webhook } from 'lucide-react';
 import { getServiceIntegration } from '@/integrations/registry';
 
 /**
@@ -61,7 +61,7 @@ export function IntegrationLogo({ id, size = 28, bare }: { id: string; size?: nu
     <span className={`ndc-int-logo ${bare ? 'is-bare' : ''}`} style={{ width: size, height: size }} aria-hidden="true">
       {src && !failed
         ? <img src={src} alt="" width={Math.round(size * 0.72)} height={Math.round(size * 0.72)} loading="lazy" onError={() => setFailed(true)} />
-        : id === 'lhm' ? <Cpu size={Math.round(size * 0.55)} /> : id === 'webhook' ? <Webhook size={Math.round(size * 0.55)} /> : id === 'customapi' ? <Braces size={Math.round(size * 0.55)} /> : <Plug size={Math.round(size * 0.55)} />}
+        : id === 'lhm' ? <Cpu size={Math.round(size * 0.55)} /> : id === 'webhook' ? <Webhook size={Math.round(size * 0.55)} /> : id === 'ai' ? <Sparkles size={Math.round(size * 0.55)} /> : id === 'customapi' ? <Braces size={Math.round(size * 0.55)} /> : <Plug size={Math.round(size * 0.55)} />}
     </span>
   );
 }

@@ -52,6 +52,8 @@ import ups from './ups/view';
 import syncthing from './syncthing/view';
 import speedtest from './speedtest/view';
 import containerUpdates from './container-updates/view';
+import aiNote from './ai-note/view';
+import aiRequests from './ai-requests/view';
 import notes from './notes/view';
 import terminal from './terminal/view';
 import todo from './todo/view';
@@ -110,6 +112,8 @@ export const WIDGET_VIEWS: Readonly<Record<string, ComponentType<WidgetViewProps
   'syncthing': syncthing,
   'speedtest': speedtest,
   'container-updates': containerUpdates,
+  'ai-note': aiNote,
+  'ai-requests': aiRequests,
   'notes': notes,
   'terminal': terminal,
   'todo': todo,

@@ -173,7 +173,10 @@ const SOURCES: readonly Source[] = [
   { id: 'sync', rules: ['sync-failed'], every: 5 * MINUTE, read: async ({ config }) => syncSamples(await everyOne(config, ['syncthing'], ofKit<SyncthingSummary>)) },
   { id: 'backup', rules: ['nasdash-backup'], every: MINUTE, read: () => { const run = lastTaskRuns().backups; return run ? [{ rule: 'nasdash-backup', readings: [{ subject: 'backup', name: 'NasDash', active: !run.ok, ...(run.note && !run.ok ? { detail: run.note } : {}) }] }] : []; } },
   // An AI that waits for an answer: told once, wherever the administrator is.
-  { id: 'ai', rules: ['ai-request'], every: 5_000, read: () => [{ rule: 'ai-request', once: true, readings: waitingRequests().map(request => ({ subject: request.id, name: request.name, active: true, detail: `mcp.do.${request.action}`, parameters: { about: request.detail ?? '' } })) }] },
+  { id: 'ai', rules: ['ai-request'], every: 5_000, read: () => [{ rule: 'ai-request', once: true, readings: waitingRequests().map(({ id, kind, name, action, detail = '', questions }) => {
+    const [said, about] = kind === 'deed' ? [`mcp.do.${action}`, detail] : kind === 'join' ? ['mcp.join.title', ''] : ['mcp.said', questions![0].ask];
+    return { subject: id, name, active: true, detail: said, parameters: { name, about } };
+  }) }] },
 ];
 
 /** What is read from somewhere: a rule outside of it would never tell anything. */

@@ -131,7 +131,8 @@
       "media",
       "downloads",
       "music",
-      "feeds"
+      "feeds",
+      "assistants"
     ],
     "tabIcons": {},
     "hiddenSections": [],

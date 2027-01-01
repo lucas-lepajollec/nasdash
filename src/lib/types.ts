@@ -277,6 +277,8 @@ export interface DashboardConfig {
   version: number;
   /** Runtime-only flag exposed by the API; never persisted in config.json. */
   demoMode?: boolean;
+  /** Runtime-only, for administrators: an AI may come in (Settings → AI access). */
+  aiAccess?: boolean;
   /** Demo only: what the bundled dashboard holds. A browser's copy of an older one is dropped (demoTransport.ts). */
   demoRevision?: string;
   categories: Category[];

@@ -30,7 +30,7 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     label: "mcp.accesses",
     words: [
       "mcp.accessesHint",
-      "mcp.add"
+      "mcp.connect"
     ]
   },
   {

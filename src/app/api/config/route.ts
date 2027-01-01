@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readConfig, writeConfig, writeServices, writeCalendar } from '@/lib/config';
 import { checkAdmin, ensureViewerAccount } from '@/lib/auth';
 import { isDemoMode } from '@/lib/demoMode';
+import { readMcp } from '@/lib/mcp/store';
 import { resolveAccessPrincipal } from '@/lib/access';
 import { buildConfigForPrincipal } from '@/lib/configAccess';
 import { sanitizeCustomCss } from '@/lib/sanitizeCss';
@@ -124,7 +125,7 @@ async function handleGET(req: NextRequest) {
     return NextResponse.json({ error: 'Accès non autorisé.' }, { status: 401 });
   }
 
-  return NextResponse.json(buildConfigForPrincipal(config, principal));
+  return NextResponse.json({ ...buildConfigForPrincipal(config, principal), ...(principal.role === 'admin' ? { aiAccess: isDemoMode() || readMcp().enabled } : {}) });
 }
 
 async function handlePOST(req: NextRequest) {

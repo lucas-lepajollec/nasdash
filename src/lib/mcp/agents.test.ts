@@ -1,0 +1,216 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { NextRequest } from 'next/server';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { WIDGET_CATALOG } from '@/lib/widgets/catalog';
+import { profileLevels, startLimits, type McpProfile, type McpRule } from './areas';
+import { readAnswers, readQuestion, tellAnswers, type McpQuestion } from './asks';
+import { widthsOf } from './compose';
+import { GUIDES } from './guide';
+import { WIDGET_OPTIONS, wrongOption } from './widgetOptions';
+
+/*
+ * How an agent comes in, talks to a person and builds a page, whatever it is:
+ * played through the doors it really uses, on the demo.
+ */
+let store: typeof import('./store'), requests: typeof import('./requests'), notes: typeof import('./notes');
+type Handler = (request: never, context: never) => Promise<Response> | Response;
+const ROUTES = {
+  join: () => import('@/app/api/agent/join/route').then(({ POST }) => POST), call: () => import('@/app/api/agent/call/[tool]/route').then(({ POST }) => POST), tools: () => import('@/app/api/agent/tools/route').then(({ GET }) => GET),
+  wait: () => import('@/app/api/agent/wait/route').then(({ GET }) => GET), picture: () => import('@/app/api/agent/picture/route').then(({ POST }) => POST), page: () => import('@/app/agent.md/route').then(({ GET }) => GET),
+  settings: () => import('@/app/api/mcp/settings/route').then(({ PUT }) => PUT), shown: () => import('@/app/api/mcp/pictures/[id]/route').then(({ GET }) => GET),
+};
+const HOST = 'nas.test:2504', BY = { by: 'demo' };
+async function go(route: keyof typeof ROUTES, url: string, { key, body, params = {}, headers = {}, method }: { key?: string; body?: unknown; params?: Record<string, string>; headers?: Record<string, string>; method?: string } = {}) {
+  const handler = await ROUTES[route]() as Handler, raw = body === undefined ? undefined : Buffer.isBuffer(body) ? new Uint8Array(body) : JSON.stringify(body);
+  const request = new NextRequest(`http://${HOST}${url}`, { method: method ?? (raw === undefined ? 'GET' : 'POST'), headers: { host: HOST, ...(key ? { authorization: `Bearer ${key}` } : {}), ...headers }, ...(raw === undefined ? {} : { body: raw }) });
+  return handler(request as never, { params: Promise.resolve(params) } as never);
+}
+const text = async (response: Response) => (await response.text()).trim();
+const tool = async (key: string, name: string, body: unknown = {}) => { const response = await go('call', `/api/agent/call/${name}`, { key, body, params: { tool: name } }); return { status: response.status, text: await text(response) }; };
+const letIn = (profile: McpProfile, rules: Record<string, McpRule> = {}, handle?: string) => store.addAccess({ name: 'Helper', levels: profileLevels(profile, false), shows: [], rules, limits: { ...startLimits(), hourly: 60 }, by: 'demo', ...(handle ? { handle } : {}) });
+
+beforeAll(async () => {
+  vi.stubEnv('NASDASH_DEMO_MODE', 'true');
+  vi.resetModules();
+  store = await import('./store'); requests = await import('./requests'); notes = await import('./notes');
+  requests.patience.ms = 0;
+}, 60_000);
+afterAll(() => { vi.unstubAllEnvs(); });
+beforeEach(() => { store.setMcpEnabled(true); for (const access of store.readMcp().accesses) store.removeAccess(access.id); });
+
+describe('coming in', () => {
+  const settings = async (body: unknown) => (await go('settings', '/api/mcp/settings', { body, method: 'PUT' })).json();
+  it('is one page to read, the same for everyone, closed with the feature', async () => {
+    const page = await text(await go('page', '/agent.md'));
+    expect(page).toContain(`http://${HOST}/api/agent/join`);
+    expect(page).not.toMatch(/undefined|\[object|nasdash_/);
+    // Written in commands: an address made up by the caller must not become one.
+    for (const host of ['x;rm -rf ~', 'nas.test/"$(id)"', 'a b']) expect((await go('page', '/agent.md', { headers: { host } })).status).toBe(400);
+    store.setMcpEnabled(false);
+    expect((await go('page', '/agent.md')).status).toBe(403);
+    expect((await go('join', '/api/agent/join', { body: { code: 'AAAA-AAAA', name: 'x' } })).status).toBe(403);
+  });
+  it('waits for a person, who chooses what it may do, and gives the key once', async () => {
+    const { pairing } = await settings({ pair: true });
+    expect(pairing.code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    const asked = go('join', '/api/agent/join', { body: { code: pairing.code.toLowerCase(), name: 'Claude Code\n<b>', file: 'claude-code', machine: 'workshop' } });
+    await vi.waitFor(() => expect(requests.waitingRequests()).toHaveLength(1));
+    const [request] = requests.waitingRequests();
+    expect(request).toMatchObject({ kind: 'join', name: 'Claude Code <b>', machine: 'workshop' });
+    expect(JSON.stringify(request)).not.toContain(pairing.code.replace('-', ''));
+    expect(store.readMcp().accesses).toEqual([]);
+    await settings({ answer: request.id, agreed: true, access: { levels: profileLevels('talk', false), limits: startLimits() } });
+    const answer = await asked, key = await text(answer);
+    expect([answer.status, key]).toEqual([200, expect.stringMatching(/^nasdash_[A-Za-z0-9_-]{43}$/)]);
+    expect(store.readMcp().accesses[0]).toMatchObject({ name: 'Claude Code <b>', machine: 'workshop', handle: 'claude-code' });
+    expect((await text(await go('tools', '/api/agent/tools', { key }))).split('\n').map(line => line.split(':')[0])).toEqual(['overview', 'write_note', 'ask_person', 'check_request']);
+    // The code is spent, and nothing keeps the key.
+    expect((await go('join', '/api/agent/join', { body: { code: pairing.code, name: 'Other' } })).status).toBe(403);
+    expect(JSON.stringify(store.readMcp())).not.toContain(key);
+  });
+  it('is refused with a wrong code, or when the person declines', async () => {
+    expect((await go('join', '/api/agent/join', { body: { code: 'ZZZZ-ZZZZ', name: 'x' } })).status).toBe(403);
+    const { code } = requests.newCode(), asked = go('join', '/api/agent/join', { body: { code, name: 'Codex' } });
+    await vi.waitFor(() => expect(requests.waitingRequests()).toHaveLength(1));
+    await requests.answerRequest(requests.waitingRequests()[0].id, false, BY);
+    expect((await asked).status).toBe(403);
+    expect(store.readMcp().accesses).toEqual([]);
+    expect((await go('call', '/api/agent/call/overview', { body: {}, params: { tool: 'overview' } })).status).toBe(401);
+  });
+});
+
+describe('asking a person', () => {
+  const question = (value: Record<string, unknown>) => readQuestion(value) as McpQuestion;
+  it('takes every format, and says what is wrong with the others', () => {
+    expect(question({ question: 'Name?' })).toEqual({ ask: 'Name?', own: true });
+    expect(question({ question: 'Where?', options: ['NAS', { label: 'Disk', hint: 'at night' }], advised: 'nas' })).toEqual({ ask: 'Where?', own: true, options: [{ label: 'NAS' }, { label: 'Disk', hint: 'at night' }], advised: 'NAS' });
+    expect(question({ question: 'Days?', number: { min: 1, max: 30, start: 90, unit: 'days' } })).toMatchObject({ number: { min: 1, max: 30, step: 1, start: 30, unit: 'days' } });
+    for (const wrong of [{}, { question: 'x', options: ['one'] }, { question: 'x', options: ['a', 'A'] }, { question: 'x', options: 'a, b' }, { question: 'x', number: { min: 5, max: 5 } }]) expect(typeof readQuestion(wrong)).toBe('string');
+  });
+  it('keeps of an answer what the question allows', () => {
+    const questions = [question({ question: 'One', options: ['a', 'b'] }), question({ question: 'Many', options: ['a', 'b', 'c'], several: true }), question({ question: 'Words' }), question({ question: 'Number', number: { min: 0, max: 10 } })];
+    const answers = readAnswers(questions, [{ picked: ['a', 'b', 'z'] }, { picked: ['c', 'a'], own: 'and more' }, { own: ' Hall ' }, { number: 99 }])!;
+    expect(JSON.parse(tellAnswers(questions, answers))).toEqual([{ question: 'One', answer: 'a' }, { question: 'Many', answer: ['a', 'c'], note: 'and more' }, { question: 'Words', answer: 'Hall' }, { question: 'Number', answer: null, passed: true }]);
+    expect(readAnswers(questions, 'yes')).toBeNull();
+  });
+  it('is answered on the dashboard, and permits nothing by itself', async () => {
+    const { key } = letIn('ask', {}, 'helper'), asked = await tool(key, 'ask_person', { question: 'Stop jellyfin?', options: ['Yes', 'No'], more: [{ question: 'For how long?', number: { min: 1, max: 24, unit: 'h' } }] });
+    expect(asked).toMatchObject({ status: 200, text: expect.stringContaining('No answer yet') });
+    // Said how to wait without spending anything, with its own key file.
+    const [, id] = /wait\?id=(\w+)/.exec(asked.text)!;
+    expect(asked.text).toContain(`$(cat ~/.config/nasdash/helper)`);
+    const waiting = go('wait', `/api/agent/wait?id=${id}`, { key }).then(text);
+    expect(await requests.answerRequest(id, true, { ...BY, answers: [{ picked: ['Yes'] }, { number: 2 }] })).toBe(true);
+    expect(JSON.parse(await waiting)).toEqual([{ question: 'Stop jellyfin?', answer: 'Yes' }, { question: 'For how long?', answer: 2 }]);
+    expect((await tool(key, 'control_container', { container: 'jellyfin', action: 'stop' })).text).toContain('Waiting for an administrator');
+    await requests.answerRequest(requests.waitingRequests()[0].id, false, BY);
+  });
+  it('can be passed, is not asked twice, and belongs to who asked', async () => {
+    const { key } = letIn('talk'), other = letIn('talk');
+    for (let at = 0; at < 2; at += 1) await tool(key, 'ask_person', { question: 'Which colour?' });
+    const [request, ...more] = requests.waitingRequests();
+    expect(more).toEqual([]);
+    expect((await go('wait', `/api/agent/wait?id=${request.id}`, { key: other.key })).status).toBe(404);
+    await requests.answerRequest(request.id, false, BY);
+    expect((await tool(key, 'check_request', { id: request.id })).text).toContain('passed on this question');
+    for (const name of ['a', 'b', 'c']) await tool(key, 'ask_person', { question: name });
+    expect((await tool(key, 'ask_person', { question: 'd' })).status).toBe(422);
+    for (const { id } of requests.waitingRequests()) await requests.answerRequest(id, false, BY);
+  });
+  it('shows pictures it was sent, and nothing else', async () => {
+    const { key } = letIn('talk'), png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(40)]);
+    const id = await text(await go('picture', '/api/agent/picture', { key, body: png })), shown = await go('shown', `/api/mcp/pictures/${id}`, { params: { id } });
+    expect([shown.status, shown.headers.get('content-type')]).toEqual([200, 'image/png']);
+    expect((await go('picture', '/api/agent/picture', { key, body: Buffer.from('<svg onload=alert(1)>') })).status).toBe(415);
+    expect((await go('picture', '/api/agent/picture', { key, body: Buffer.alloc(5 * 1024 * 1024) })).status).toBe(413);
+    expect((await tool(key, 'ask_person', { question: 'Which?', options: [{ label: 'A', picture: id }, { label: 'B', picture: 'https://evil.example/x.png' }] })).status).toBe(422);
+    expect((await tool(letIn('talk').key, 'ask_person', { question: 'Which?', options: [{ label: 'A', picture: id }, { label: 'B' }] })).status).toBe(422);
+  });
+});
+
+describe('writing a note', () => {
+  it('replaces the last one, in words only, and goes with its access', async () => {
+    const { key, access } = letIn('talk');
+    expect((await tool(key, 'write_note', { text: 'First.' })).text).toBe('Written.');
+    expect((await tool(key, 'write_note', { text: 'All is well.', points: ['Backups done', { text: 'Disk 91 %', state: 'warn', detail: 'twelve days' }, { state: 'bad' }] })).status).toBe(200);
+    expect(notes.readNotes().filter(note => note.access === access.id)).toEqual([expect.objectContaining({ text: 'All is well.', points: [{ text: 'Backups done', state: 'ok' }, { text: 'Disk 91 %', detail: 'twelve days', state: 'warn' }] })]);
+    expect((await tool(key, 'write_note', { text: 'x'.repeat(5000) })).status).toBe(422);
+    await go('settings', '/api/mcp/settings', { body: { remove: access.id }, method: 'PUT' });
+    expect(notes.readNotes().filter(note => note.access === access.id)).toEqual([]);
+  });
+});
+
+describe('building a whole page', () => {
+  const apart = (widgets: { id: string; x: number; y: number; w: number; h: number }[]) => widgets.flatMap((a, at) => widgets.slice(at + 1).filter(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map(b => `${a.id}/${b.id}`));
+  it('shares the columns of a row', () => {
+    expect(widthsOf([{}, {}, {}])).toEqual([8, 8, 8]);
+    expect(widthsOf([{ w: 6 }, {}, {}, {}])).toEqual([6, 6, 6, 6]);
+    expect(widthsOf([{ w: 7 }, {}, {}])).toEqual([7, 9, 8]);
+    expect(() => widthsOf([{ w: 20 }, { w: 8 }])).toThrow('28 columns');
+    expect(() => widthsOf([{ w: 20 }, {}, {}])).toThrow('4 columns left');
+  });
+  it('is agreed to once, and shows what it comes to before', async () => {
+    const { key } = letIn('ask');
+    expect((await tool(key, 'design_guide', { about: 'pages' })).text).toContain('24 columns');
+    const asked = await tool(key, 'design_page', { page: 'Evening', icon: 'lucide:Clapperboard', rows: [[{ type: 'media-recent', w: 16, settings: { display: 'hero' } }, { w: 8, stack: [{ type: 'clock' }, 'media-requests'] }], [{ type: 'service-category', settings: { category: 'Infrastructure' } }, { type: 'dns', settings: { connection: 'pi-hole · atlas nas' } }]] });
+    const [request] = requests.waitingRequests();
+    expect([asked.text.slice(0, 7), request?.action, request?.detail]).toEqual(['Waiting', 'dashboard.compose', 'Evening']);
+    expect(request.changes?.map(change => change.sign)).toEqual(['+', '+', '+', '+', '+']);
+    await requests.answerRequest(request.id, true, BY);
+    const built = JSON.parse((await tool(key, 'check_request', { id: request.id })).text);
+    expect(built.widgets.map(({ type, x, w }: { type: string; x: number; w: number }) => [type, x, w])).toEqual(expect.arrayContaining([['media-recent', 0, 16], ['clock', 16, 8], ['media-requests', 16, 8], ['service-category', 0, 12], ['dns', 12, 12]]));
+    const at = (type: string) => built.widgets.find((widget: { type: string }) => widget.type === type);
+    expect(at('media-requests').y).toBe(at('clock').y + at('clock').h);
+    // Right under what is above, without a hole: guessed heights never become empty space.
+    expect(at('service-category').y).toBe(at('media-recent').y + at('media-recent').h);
+    expect(at('dns').y).toBe(Math.max(at('media-recent').y + at('media-recent').h, at('media-requests').y + at('media-requests').h));
+    expect(apart(built.widgets)).toEqual([]);
+  });
+  it('rearranges a page, and asks before it removes anything', async () => {
+    const { key } = letIn('act'), make = async (body: Record<string, unknown>) => tool(key, 'design_page', body), made = JSON.parse((await make({ page: 'Work', rows: [['clock', 'weather'], ['notes']] })).text), id = (type: string) => made.widgets.find((widget: { type: string }) => widget.type === type).id as string;
+    const turned = JSON.parse((await make({ page: 'Work', rows: [[{ id: id('notes'), w: 24 }], [{ type: 'quotes' }]] })).text).widgets as { id: string; type: string; x: number; y: number; w: number; h: number }[];
+    const order = [...turned].sort((a, b) => a.y - b.y || a.x - b.x).map(widget => widget.type);
+    expect(order).toEqual(['notes', 'quotes', 'clock', 'weather']);
+    expect(apart(turned)).toEqual([]);
+    expect((await make({ page: 'Work', rows: [[{ id: id('notes') }]], replace: true })).text).toContain('Waiting for an administrator');
+    const [request] = requests.waitingRequests();
+    expect(request.changes?.map(change => change.sign)).toEqual(['-', '-', '-']);
+    await requests.answerRequest(request.id, false, BY);
+  });
+  it('says what is wrong before anyone is asked', async () => {
+    const { key } = letIn('ask'), wrong: [Record<string, unknown>, string][] = [
+      [{ rows: [['nothing-like-it']] }, 'unknown type'], [{ rows: [[{ type: 'docker-explorer', w: 6 }]] }, 'needs at least 12'], [{ rows: [['page-menu']] }, 'every page already'],
+      [{ rows: [[{ type: 'clock', settings: { design: 'neon' } }]] }, 'design'], [{ rows: [['service-category']] }, 'which category'], [{ rows: [[{ type: 'service-category', settings: { category: 'Nowhere' } }]] }, 'Categories:'],
+      [{ rows: [[{ type: 'webpage', settings: { url: 'https://evil.example' } }]] }, 'for a person'], [{ rows: [[{ id: 'w-none' }]] }, 'no widget'], [{ rows: [['network-topology']] }, 'only one'],
+    ];
+    expect((await tool(key, 'design_page', { page: 'Home', rows: [] })).text).toContain('at least one');
+    for (const [body, said] of wrong) expect((await tool(key, 'design_page', { page: 'Wrong', ...body })).text).toContain(said);
+    expect(requests.waitingRequests()).toEqual([]);
+  });
+  it('knows the widgets and how they are set up', async () => {
+    const { key } = letIn('look'), all = (await tool(key, 'list_widget_types')).text;
+    expect(all).toContain('- clock (4 wide)');
+    expect(JSON.parse((await tool(key, 'list_widget_types', { type: 'dns' })).text)).toMatchObject({ type: 'dns', settings: { style: expect.stringContaining('bars') }, connections: expect.any(Array) });
+    const sources = [...walk(path.join(process.cwd(), 'src/widgets')), ...walk(path.join(process.cwd(), 'src/components'))].filter(file => /\.tsx?$/.test(file) && !/test/.test(file)).map(file => fs.readFileSync(file, 'utf8')).join('\n');
+    const types = new Set(WIDGET_CATALOG.map(entry => entry.type)), lost: string[] = [];
+    for (const [type, options] of Object.entries(WIDGET_OPTIONS)) {
+      if (!types.has(type)) lost.push(type);
+      for (const [name, option] of Object.entries(options)) {
+        if (!new RegExp(`\\b${name}\\b`).test(sources)) lost.push(`${type}.${name}`);
+        if (Array.isArray(option)) for (const value of option) if (!sources.includes(`'${value}'`)) lost.push(`${type}.${name}: ${value}`);
+      }
+    }
+    expect(lost, 'src/lib/mcp/widgetOptions.ts names what no widget reads').toEqual([]);
+    expect([wrongOption('clock', { design: 'glow', align: null }), wrongOption('clock', { align: 'middle' })]).toEqual([undefined, expect.stringContaining('left | center | right')]);
+    // What the guide advises exists.
+    for (const named of GUIDES.pages.match(/\b[a-z]+(?:-[a-z]+)+\b/g) ?? []) if (/^(docker|proxmox|media|service|list)-/.test(named)) expect(types.has(named), named).toBe(true);
+  });
+  it('stays light', async () => {
+    const { toolContext, weightOf } = await import('./tools'), user = { username: 'demo', role: 'admin' as const, passwordHash: '', sessionVersion: 0 };
+    const weigh = (profile: McpProfile) => weightOf(toolContext(letIn(profile).access, user));
+    // Paid in every conversation: raise these only for something worth it.
+    expect([weigh('talk') <= 800, weigh('look') <= 2600, weigh('ask') <= 6000]).toEqual([true, true, true]);
+  });
+});
+function walk(folder: string): string[] { return fs.readdirSync(folder, { withFileTypes: true }).flatMap(entry => (entry.isDirectory() ? walk(path.join(folder, entry.name)) : [path.join(folder, entry.name)])); }

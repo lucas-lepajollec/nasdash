@@ -40,7 +40,7 @@ function savedAccess(value: unknown): Saved[] {
   const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
   if (typeof raw.id !== 'string' || typeof raw.by !== 'string' || typeof raw.hash !== 'string' || !/^[0-9a-f]{64}$/.test(raw.hash)) return [];
   return [{
-    id: raw.id, name: text(raw.name, 60) || 'AI', levels: readLevels(raw.levels), shows: readShows(raw.shows), rules: readRules(raw.rules), limits: readLimits(raw.limits), paused: raw.paused === true, by: raw.by,
+    id: raw.id, name: text(raw.name, 60) || 'AI', ...(text(raw.machine, 60) ? { machine: text(raw.machine, 60) } : {}), ...(text(raw.handle, 40) ? { handle: text(raw.handle, 40) } : {}), levels: readLevels(raw.levels), shows: readShows(raw.shows), rules: readRules(raw.rules), limits: readLimits(raw.limits), paused: raw.paused === true, by: raw.by,
     createdAt: time(raw.createdAt), ...(raw.usedAt ? { usedAt: time(raw.usedAt) } : {}), hash: raw.hash,
   }];
 }
@@ -69,10 +69,10 @@ export function setMcpEnabled(enabled: boolean) { save({ ...state(), enabled });
 const fingerprint = (key: string) => crypto.createHash('sha256').update(key).digest('hex');
 
 /** Lets someone in: the only time its key exists in the open. */
-export type AccessChoice = Pick<McpAccess, 'name' | 'levels' | 'shows' | 'rules' | 'limits'>;
-export function addAccess({ name, levels, shows, rules, limits, by }: AccessChoice & { by: string }): { access: McpAccess; key: string } {
+export type AccessChoice = Pick<McpAccess, 'name' | 'machine' | 'handle' | 'levels' | 'shows' | 'rules' | 'limits'>;
+export function addAccess({ name, machine, handle, levels, shows, rules, limits, by }: AccessChoice & { by: string }): { access: McpAccess; key: string } {
   const current = state(), key = `nasdash_${crypto.randomBytes(32).toString('base64url')}`;
-  const access: McpAccess = { id: crypto.randomUUID(), name, levels, shows, rules, limits, paused: false, by, createdAt: Date.now() };
+  const access: McpAccess = { id: crypto.randomUUID(), name, ...(machine ? { machine } : {}), ...(handle ? { handle } : {}), levels, shows, rules, limits, paused: false, by, createdAt: Date.now() };
   save({ ...current, accesses: [...current.accesses, { ...access, hash: fingerprint(key) }] });
   return { access, key };
 }
