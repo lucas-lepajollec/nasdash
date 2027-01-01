@@ -55,6 +55,9 @@ The same answer decides what is in sight (`src/lib/inUse.ts`): a widget whose `r
 **Discover** in the library, and an alert or a figure of the overview that nothing connected brings is not listed in the
 settings. Name every service a widget can read, or it stays hidden from someone who has that service.
 
+An AI may ask about it too: a new family of integrations gets a reading in `src/lib/mcp/readings.ts`, with each of its
+fields declared plain, private or left out ([MCP.md](MCP.md)); `mcp.test.ts` fails until then.
+
 | Ask | When yes | When no |
 | --- | --- | --- |
 | Can something of it go wrong while nobody looks? | A rule (next section), listed in `notifications` | One sentence saying why |
@@ -89,4 +92,5 @@ Waiting, telling once, relapses, quiet hours, destinations and the settings page
 - Look at it narrow (3 columns), wide (24), on a phone, in a light theme, **under the pointer and in edit mode**.
 - Look at it with nothing connected, while loading, and with its source stopped: the last data stays, greyed.
 - `npm test`, `npm run lint`, `npm run check:i18n`, `npm run build`.
+- Worth a word to everyone after the next update? A line of `NEWS` in `src/lib/news.ts` (five at most per version).
 - `CHANGELOG.md` under `[Unreleased]`, `README.md` when it is worth a line, and the five languages of the documentation site before the release.

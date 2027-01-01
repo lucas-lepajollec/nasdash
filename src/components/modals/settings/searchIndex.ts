@@ -6,6 +6,50 @@ export interface SettingsIndexEntry { tab: string; label: string; words: readonl
 
 export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   {
+    tab: "ai-access",
+    label: "settings.themes.name",
+    words: [
+      "mcp.nameHint",
+      "mcp.namePlaceholder"
+    ]
+  },
+  {
+    tab: "ai-access",
+    label: "mcp.enabled",
+    words: [
+      "mcp.enabledHint"
+    ]
+  },
+  {
+    tab: "ai-access",
+    label: "mcp.requests",
+    words: []
+  },
+  {
+    tab: "ai-access",
+    label: "mcp.accesses",
+    words: [
+      "mcp.accessesHint",
+      "mcp.connect"
+    ]
+  },
+  {
+    tab: "ai-access",
+    label: "mcp.address",
+    words: [
+      "mcp.addressHint"
+    ]
+  },
+  {
+    tab: "ai-access",
+    label: "mcp.log",
+    words: [
+      "mcp.logHint",
+      "mcp.log.all",
+      "mcp.log.acted"
+    ]
+  },
+  {
     tab: "apparence",
     label: "settings.calme.theme",
     words: [
@@ -117,7 +161,10 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     tab: "apparence",
     label: "settings.calme.bundledWallpapers",
     words: [
-      "settings.calme.bundledWallpapersHint"
+      "settings.calme.bundledWallpapersHint",
+      "settings.calme.wallpaperColors",
+      "settings.calme.wallpaperClosest",
+      "settings.calme.wallpaperAuto"
     ]
   },
   {

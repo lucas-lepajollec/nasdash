@@ -52,7 +52,7 @@ describe('raw <button> elements', () => {
     // One icon or picture of a window that closes when it is pressed; the current colour, which opens its window.
     'nd-icon-cell|ndc-swatch-button',
     // Rows and cards pressed as a whole, titles that fold.
-    'ndc-int-tile|ndc-help-card|ndc-lib-row|ndc-set-list-item|nd-sheet-action|ndc-cal-|ndc-fleet-edit|ndc-setup-step|ndc-sub-head|ndw-family-row|ndw-pve-history-line|ndw-bookmark|ndw-music-next-row|ndw-music-playlist-head|ndw-photo|ndw-slide|ndw-media-shelf-thumb|ndc-map|ndw-api-node-toggle|ndc-bookmark-fold|is-drop-inside|nd-page-empty-slot|nd-page-signature|ndc-report-drop|handleSelect',
+    'ndc-int-tile|ndc-help-card|ndc-lib-row|nd-news-item|ndc-set-list-item|nd-sheet-action|ndc-cal-|ndc-fleet-edit|ndc-setup-step|ndc-sub-head|ndw-family-row|ndw-pve-history-line|ndw-bookmark|ndw-music-next-row|ndw-music-playlist-head|ndw-photo|ndw-slide|ndw-media-shelf-thumb|ndc-map|ndw-api-node-toggle|ndc-bookmark-fold|is-drop-inside|nd-page-empty-slot|nd-page-signature|ndc-report-drop|handleSelect',
     // Handles, a drop-down field, the seek bar.
     'nd-look-pick|nd-toast-open|grip|drag|handle|nd-sheet-grabber|GripVertical|nd-input|ndw-music-seek|BookmarksWidgetTab',
   ].join('|'));

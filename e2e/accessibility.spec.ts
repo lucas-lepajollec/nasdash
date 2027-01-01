@@ -34,9 +34,18 @@ test('reduced-motion preference stops decorative movement', async ({ page }) => 
   expect(motionStyles.animationIterationCount).toBe('1');
   expect(motionStyles.scrollBehavior).toBe('auto');
   expect(motionStyles.transitionDelay).toBe('0s');
-  expect(motionStyles.transitionDuration).toBe('1e-05s');
+  expect(motionStyles.transitionDuration).toBe('0s');
+
+  // A size read right after a change is the new one: the header's buttons are measured that way.
+  expect(await motionProbe.evaluate(element => {
+    element.style.cssText = 'width: 100px';
+    element.getBoundingClientRect();
+    element.style.width = '300px';
+    return element.getBoundingClientRect().width;
+  })).toBe(300);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await motionProbe.evaluate(element => { element.style.cssText = 'animation: spin 10s linear 5s infinite; transition: transform 10s linear 5s; scroll-behavior: smooth'; });
   const normalMotionStyles = await motionProbe.evaluate(element => {
     const styles = window.getComputedStyle(element);
     return {

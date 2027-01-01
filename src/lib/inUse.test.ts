@@ -7,7 +7,7 @@ import { RULES } from './notifications/rules';
 import { connectedTo, figuresInUse, isWidgetInUse, readsOf, rulesInUse } from './inUse';
 
 const nothing = connectedTo({ integrations: [], devices: [], dockerHosts: [] });
-const everything = new Set(['docker', ...DEVICE_INTEGRATION_IDS, ...SERVICE_INTEGRATIONS.map(item => item.id)]);
+const everything = new Set(['docker', 'ai', ...DEVICE_INTEGRATION_IDS, ...SERVICE_INTEGRATIONS.map(item => item.id)]);
 
 describe('what is in sight', () => {
   it('is what works by itself, as long as nothing is connected', () => {
@@ -25,6 +25,11 @@ describe('what is in sight', () => {
     expect(rulesInUse(proxmox).has('proxmox-guest')).toBe(true);
     expect(rulesInUse(proxmox).has('power-low')).toBe(false);
   });
+  it('offers what assistants write and ask once one may come in', () => {
+    expect([isWidgetInUse('ai-note', nothing), rulesInUse(nothing).has('ai-request')]).toEqual([false, false]);
+    const open = connectedTo({ integrations: [], devices: [], dockerHosts: [], aiAccess: true });
+    expect([isWidgetInUse('ai-note', open), isWidgetInUse('ai-requests', open), rulesInUse(open).has('ai-request')]).toEqual([true, true, true]);
+  });
   it('is everything once all is connected: nothing can be out of reach', () => {
     expect(WIDGET_CATALOG.filter(entry => !isWidgetInUse(entry.type, everything)).map(entry => entry.type)).toEqual([]);
     expect(RULES.filter(rule => !rulesInUse(everything).has(rule.id)).map(rule => rule.id)).toEqual([]);
@@ -32,7 +37,9 @@ describe('what is in sight', () => {
   });
   it('says for each widget that waits what to connect, and where', () => {
     const listed = INTEGRATION_SECTIONS.flatMap(section => section.types);
-    expect(WIDGET_CATALOG.filter(entry => readsOf(entry.type).length && !readsOf(entry.type).some(type => integrationName(type) && listed.includes(type))).map(entry => entry.type)).toEqual([]);
+    // The assistants are let in on a page of their own (Settings → AI access).
+    const waiting = WIDGET_CATALOG.filter(entry => !readsOf(entry.type).includes('ai'));
+    expect(waiting.filter(entry => readsOf(entry.type).length && !readsOf(entry.type).some(type => integrationName(type) && listed.includes(type))).map(entry => entry.type)).toEqual([]);
     expect([...selectableDeviceIntegrations(), ...SERVICE_INTEGRATIONS].filter(item => !listed.includes(item.id)).map(item => item.id)).toEqual([]);
   });
 });

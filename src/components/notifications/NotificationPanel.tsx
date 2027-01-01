@@ -12,6 +12,8 @@ import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useHidden } from '@/hooks/useHidden';
 import { eventDetail, eventTitle, lasted, type NotificationEvent } from '@/lib/notifications/rules';
+import { AiRequestLine } from '@/components/ai/AiRequests';
+import { useAiRequests } from '@/components/ai/useAiRequests';
 import { useNotifications } from './useNotifications';
 
 const isOpen = (event: NotificationEvent) => !event.once && !event.endedAt;
@@ -21,6 +23,7 @@ export function NotificationPanel({ anchor, onClose }: { anchor?: React.RefObjec
   const { t } = useI18n();
   const { setSettingsModal } = useConfig();
   const { feed, act } = useNotifications();
+  const { requests } = useAiRequests();
   const dialogRef = useDialogAccessibility(onClose);
   const [place, setPlace] = useState<React.CSSProperties>({});
   // What was new when the panel opened stays marked while it is read.
@@ -62,6 +65,7 @@ export function NotificationPanel({ anchor, onClose }: { anchor?: React.RefObjec
           <IconButton label={t('Fermer')} size="m" onClick={onClose}><X /></IconButton>
         </header>
         <div className="nd-notif-list">
+          {requests.length > 0 && <section><h3 className="nd-type-label">{t('mcp.requests')}</h3>{requests.map(request => <AiRequestLine key={request.id} request={request} className="nd-notif-event" />)}</section>}
           {feed?.enabled === false
             ? <WidgetState title={t('notifications.offText')}><Button size="s" onClick={settings}>{t('notifications.settings')}</Button></WidgetState>
             : !events.length ? <WidgetState title={t('notifications.none')} text={t('notifications.noneText')} />

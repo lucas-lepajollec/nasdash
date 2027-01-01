@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowUpToLine, Eye, EyeOff } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, Eye, EyeOff, Lock } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -22,6 +22,8 @@ export const WidgetTitleContext = createContext<{
   /** The title drawn inside the widget's block rather than above it (`settings.titleInside`). */
   inside?: boolean;
   setInside?: (inside: boolean) => void;
+  /** Held in place (`settings.locked`): lets it go. */
+  unlock?: () => void;
 } | null>(null);
 
 /**
@@ -34,6 +36,13 @@ export function useTitleShown(hiddenByDefault = false): boolean {
   return context?.visible ?? (!(config?.settings?.hideWidgetTitles ?? false) && !hiddenByDefault);
 }
 
+/** Edit mode: a locked widget says so on the line of its name, where a press lets it go. */
+export function WidgetTitleLock() {
+  const { t } = useI18n();
+  const unlock = useContext(WidgetTitleContext)?.unlock;
+  return unlock ? <IconButton label={t('pages.widget.unlock')} size="xs" className="ndc-title-eye ndc-title-lock" data-no-widget-drag onClick={event => { event.stopPropagation(); unlock(); }}><Lock /></IconButton> : null;
+}
+
 /** Edit mode: the eye next to a title shows or hides it outside edit mode, for this widget only. */
 export function WidgetTitleVisibility({ shown }: { shown: boolean }) {
   const { t } = useI18n();
@@ -41,9 +50,12 @@ export function WidgetTitleVisibility({ shown }: { shown: boolean }) {
   if (!context?.setVisible) return null;
   const label = shown ? t('pages.widget.hideTitle') : t('pages.widget.showTitle');
   return (
-    <IconButton label={label} size="xs" className="ndc-title-eye" data-no-widget-drag onClick={event => { event.stopPropagation(); context.setVisible?.(!shown); }}>
-      {shown ? <Eye /> : <EyeOff />}
-    </IconButton>
+    <>
+      <WidgetTitleLock />
+      <IconButton label={label} size="xs" className="ndc-title-eye" data-no-widget-drag onClick={event => { event.stopPropagation(); context.setVisible?.(!shown); }}>
+        {shown ? <Eye /> : <EyeOff />}
+      </IconButton>
+    </>
   );
 }
 

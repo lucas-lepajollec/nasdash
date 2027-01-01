@@ -79,9 +79,9 @@ The wallpaper can follow the active theme. In Settings, search Integrations or W
 | --- | --- |
 | <img src="docs/assets/screenshots/nasdash-demo-services.jpg" alt="NasDash services page with fictional categories and bookmarks" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-feeds.jpg" alt="NasDash feeds page with news, markets and the calendar" width="640" /> |
 
-| GitHub Light | Apple Dark |
+| Gruvbox Light | Apple Dark |
 | --- | --- |
-| <img src="docs/assets/screenshots/nasdash-demo-home-github-light.jpg" alt="NasDash home dashboard in the GitHub Light theme" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-home-apple-dark.jpg" alt="NasDash home dashboard in the Apple Dark theme" width="640" /> |
+| <img src="docs/assets/screenshots/nasdash-demo-home-gruvbox-light.jpg" alt="NasDash home dashboard in the Gruvbox Light theme" width="640" /> | <img src="docs/assets/screenshots/nasdash-demo-home-apple-dark.jpg" alt="NasDash home dashboard in the Apple Dark theme" width="640" /> |
 
 | Dracula | Nord |
 | --- | --- |
@@ -111,6 +111,7 @@ The wallpaper can follow the active theme. In Settings, search Integrations or W
 - Widgets that keep their shape: a service that stops answering or a machine that is off keeps its last data, greyed, with a red dot and since when.
 - Proxmox VE: the cluster with its nodes and storages, every virtual machine and container (sorted by load, start, restart, shut down, snapshots, live logs, a terminal), its physical disks and waiting updates, and which ones are backed up or late.
 - Notifications: the server watches machines, services, containers, power, certificates and backups on its own, and tells administrators in the dashboard, on ntfy, Gotify, Discord, Telegram or any webhook, with quiet hours.
+- AI access: an assistant that speaks MCP can look at the installation and answer about it, then act or build your pages if you let it, with your agreement each time or alone. Off by default and read only at first, with one key per assistant, a journal, and addresses, people and logs hidden until you allow them.
 - Your own themes, made from another one, a colour or your wallpaper, then shared as files; and a look of its own (opacity, blur, corners, outline, accent) for any widget.
 - Themes, wallpapers, fonts and an accent presence (discreet, balanced or strong) that goes for the whole interface.
 - Problem reports: `Ctrl + Alt + B` prepares a file about a bug that comes and goes, saved on your computer and sent nowhere.
@@ -209,7 +210,7 @@ Development binds to `127.0.0.1:2499` by default. Use `npm run dev:lan` only whe
 
 See [backup procedures](https://docs.nasdash.lucas-homelab.fr/en/docs/operations/backup) for named-volume and bind-mount procedures, and [installation and permissions](https://docs.nasdash.lucas-homelab.fr/en/docs/getting-started/docker-installation) for permission diagnostics, and [first-start recovery](https://docs.nasdash.lucas-homelab.fr/en/docs/getting-started/first-start) for a lost password without deleting data. Startup initialization, permission checks and offline recovery are available in version 0.2.2 or later.
 
-Share installation experiences and constructive feedback through [GitHub Issues](https://github.com/lucas-lepajollec/nasdash/issues/new/choose), using **User feedback**, **Bug report**, or **Feature request**. Remove initial passwords and other secrets from logs before posting.
+Questions, ideas and your own dashboards are welcome in the [forum](https://github.com/lucas-lepajollec/nasdash/discussions). Report a problem through [GitHub Issues](https://github.com/lucas-lepajollec/nasdash/issues/new/choose). Remove initial passwords and other secrets from logs before posting.
 
 ## Security, privacy, and limitations
 

@@ -8,6 +8,7 @@ import {
   applyThemeClass, applyThemeRules, colorsOfPicture, colorsOfTheme, isLightColors, isLightTheme, mendTheme, readCustomThemes, themeFromColor, themeProblems,
   type CustomTheme, type ThemeColor, type ThemeColors,
 } from '@/lib/customThemes';
+import { closestScene } from '@/lib/wallpapers';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -112,7 +113,8 @@ export function ThemeEditor({ theme, isNew, wallpaper, onClose }: {
     applyThemeClass(theme.id, isLightColors(colors));
     applyAccent();
   }, [base, colors, saved, theme]);
-  useEffect(() => { setThemeDraft({ base, light }); }, [base, light, setThemeDraft]);
+  const scene = closestScene(colors);
+  useEffect(() => { setThemeDraft({ scene }); }, [scene, setThemeDraft]);
   // Closed, whatever the way: back to what is saved (which is this theme once saved).
   useEffect(() => () => setThemeDraft(null), [setThemeDraft]);
 

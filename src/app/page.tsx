@@ -30,6 +30,8 @@ import { usePages } from '@/providers/PagesProvider';
 import { PageFooter } from '@/components/layout/PageFooter';
 import { insertWidget, newWidgetInstance, removeWidget } from '@/lib/pages/operations';
 import { ProductTour, type TourPlace } from '@/components/welcome/ProductTour';
+import { WhatsNew } from '@/components/welcome/WhatsNew';
+import { NEWS, newsSince } from '@/lib/news';
 
 export default function Shell() {
   const { t } = useI18n();
@@ -73,6 +75,19 @@ export default function Shell() {
     window.addEventListener('nasdash:tour', start);
     return () => { window.clearTimeout(timer); window.removeEventListener('nasdash:tour', start); };
   }, [isAdmin, pagesReady, setupPending]);
+  // After an update: what it brings, once the page is there, and never over something else.
+  const unread = isAdmin && pagesReady && !setupPending && !config?.demoMode ? newsSince(config?.settings?.newsSeen) : undefined;
+  const [askedNews, setAskedNews] = useState(false), [newsRead, setNewsRead] = useState(false);
+  useEffect(() => {
+    const show = () => setAskedNews(true);
+    window.addEventListener('nasdash:news', show);
+    return () => window.removeEventListener('nasdash:news', show);
+  }, []);
+  const news = askedNews ? NEWS[0] : unread && !newsRead && !touring && !editing && !settingsModal.open ? unread : undefined;
+  const closeNews = () => {
+    setAskedNews(false); setNewsRead(true);
+    if (unread) void updateConfig({ type: 'settings', newsSeen: unread.version });
+  };
   const [libraryTarget, setLibraryTarget] = useState<LibraryTarget | null>(null);
   // A page just created from the settings opens on the widget library.
   useEffect(() => {
@@ -284,6 +299,7 @@ export default function Shell() {
         <PageFooter showSecretSections={showSecretSections} onToggleSecretSections={toggleSecretSections} />
       </div>
 
+      {news && <WhatsNew news={news} onClose={closeNews} onOpen={tab => { closeNews(); setSettingsModal({ open: true, targetTab: tab }); }} />}
       {touring && <ProductTour onGo={showTourPlace} onClose={() => setTouring(false)} />}
 
       {settingsModal.open && user?.role === 'admin' && (

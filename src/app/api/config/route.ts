@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readConfig, writeConfig, writeServices, writeCalendar } from '@/lib/config';
 import { checkAdmin, ensureViewerAccount } from '@/lib/auth';
 import { isDemoMode } from '@/lib/demoMode';
+import { readMcp } from '@/lib/mcp/store';
 import { resolveAccessPrincipal } from '@/lib/access';
 import { buildConfigForPrincipal } from '@/lib/configAccess';
 import { sanitizeCustomCss } from '@/lib/sanitizeCss';
@@ -124,7 +125,7 @@ async function handleGET(req: NextRequest) {
     return NextResponse.json({ error: 'Accès non autorisé.' }, { status: 401 });
   }
 
-  return NextResponse.json(buildConfigForPrincipal(config, principal));
+  return NextResponse.json({ ...buildConfigForPrincipal(config, principal), ...(principal.role === 'admin' ? { aiAccess: isDemoMode() || readMcp().enabled } : {}) });
 }
 
 async function handlePOST(req: NextRequest) {
@@ -490,8 +491,10 @@ async function handlePUT(req: NextRequest) {
     if (body.borderRadius !== undefined) config.settings.borderRadius = body.borderRadius;
     if (body.cardOpacity !== undefined) config.settings.cardOpacity = body.cardOpacity;
     if (body.surfaceBlur !== undefined) config.settings.surfaceBlur = body.surfaceBlur;
+    if (body.wallpaperTheme !== undefined) { if (body.wallpaperTheme) config.settings.wallpaperTheme = body.wallpaperTheme; else delete config.settings.wallpaperTheme; }
     if (body.wallpaperDim !== undefined) config.settings.wallpaperDim = body.wallpaperDim;
     if (body.softEdges !== undefined) config.settings.softEdges = body.softEdges;
+    if (body.newsSeen !== undefined) config.settings.newsSeen = body.newsSeen;
     if (body.onboardingDismissed !== undefined) config.settings.onboardingDismissed = body.onboardingDismissed;
     if (body.tasks !== undefined) config.settings.tasks = { ...(config.settings.tasks ?? {}), ...body.tasks };
     if (body.hideOutlines !== undefined) config.settings.hideOutlines = body.hideOutlines;

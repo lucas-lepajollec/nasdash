@@ -30,3 +30,21 @@ body.is-touring .nd-modal-overlay > :is(.nd-settings-modal, .nd-page-library) { 
   .nd-tour-card.is-raised { width: calc(100% - 32px); border-width: 1px; border-radius: 12px; padding-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .nd-tour-blocker { transition: none; } }
+
+/* What a new version brings (WhatsNew.tsx). */
+.nd-news-list { display: flex; flex-direction: column; gap: 2px; margin: 0 -10px; padding: 0; list-style: none; }
+.nd-news-item { display: flex; align-items: flex-start; gap: 14px; box-sizing: border-box; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: none; color: var(--nd-text); font: inherit; text-align: start; }
+button.nd-news-item { cursor: pointer; transition: background 0.15s ease; }
+button.nd-news-item:is(:hover, :focus-visible) { background: var(--nd-fill); }
+.nd-news-item > .nd-news-icon { flex: none; margin-top: 2px; color: var(--nd-accent); }
+.nd-news-item > span { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; color: var(--nd-text-muted); font: var(--nd-type-note); text-wrap: pretty; }
+.nd-news-item strong { color: var(--nd-text); font: var(--nd-type-body-strong); }
+.nd-news-go { flex: none; align-self: center; width: 15px; height: 15px; color: var(--nd-text-dimmed); }
+.nd-news-next { margin: 14px 0 0; color: var(--nd-text-muted); font: var(--nd-type-note); text-wrap: pretty; }
+.nd-news-next > strong { color: var(--nd-text); font: var(--nd-type-note-strong); }
+.nd-news-project { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; padding: 14px; border-radius: var(--nd-tile-radius, 8px); background: var(--nd-fill); }
+.nd-news-project > p { margin: 0; color: var(--nd-text-muted); font: var(--nd-type-note); text-wrap: pretty; }
+.nd-news-project > span { display: flex; flex-wrap: wrap; gap: 8px; }
+.nd-news-all { display: inline-flex; align-items: center; gap: 4px; color: var(--nd-text-muted); font: var(--nd-type-note); text-decoration: none; }
+.nd-news-all:hover { color: var(--nd-text); }
+.nd-news-all > svg { width: 13px; height: 13px; }

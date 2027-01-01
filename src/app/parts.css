@@ -237,3 +237,9 @@ body { --nd-tile-radius: max(4px, min(var(--nd-nested-radius), 14px)); --nd-cove
 @media (hover: hover) {
   body:is([data-blur="on"], [data-look-blur])::after { content: ''; position: fixed; inset: 0; z-index: 9000; opacity: 0.004; pointer-events: none; -webkit-backdrop-filter: drop-shadow(0 0 0 transparent); backdrop-filter: drop-shadow(0 0 0 transparent); }
 }
+
+/* Something to take elsewhere: a command, an address, a key (CopyCommand). */
+.ndw-command { display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; min-width: 0; padding: 4px 4px 4px 10px; border-radius: 6px; background: var(--nd-fill); }
+.ndw-command code { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font: var(--nd-type-code); color: var(--nd-text); }
+.ndw-command.is-words { align-items: flex-start; padding: 8px 6px 8px 12px; }
+.ndw-command.is-words > code { overflow-wrap: anywhere; white-space: normal; font: var(--nd-type-body); }

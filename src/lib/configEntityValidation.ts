@@ -1,3 +1,4 @@
+import { THEMED_WALLPAPERS } from './wallpapers';
 import { validateCalendarDates } from './calendarDates';
 import { BUTTONS_STYLES } from './pages/buttons';
 import { MENU_LIMITS, MENU_STYLES } from './pages/menu';
@@ -460,6 +461,7 @@ function validateSettingsPayload(body: JsonObject, allowProfiles = true): void {
   readNumber(body, 'borderRadius', { min: 0, max: 100 });
   readNumber(body, 'cardOpacity', { min: 0, max: 1 });
   readNumber(body, 'surfaceBlur', { min: 0, max: 40 });
+  readEnum(body, 'wallpaperTheme', ['', ...THEMED_WALLPAPERS]);
   readNumber(body, 'wallpaperDim', { min: 0, max: 0.8 });
   readNumber(body, 'softEdges', { min: 0, max: 32 });
   if (body.tasks !== undefined) {
@@ -479,6 +481,7 @@ function validateSettingsPayload(body: JsonObject, allowProfiles = true): void {
   }
   readBoolean(body, 'hideOutlines');
   readBoolean(body, 'onboardingDismissed');
+  if (body.newsSeen !== undefined && !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(String(body.newsSeen))) throw new RequestValidationError('newsSeen : version attendue');
   if (body.favoriteColors !== undefined) {
     const colors = readArray(body, 'favoriteColors', 24);
     if (colors && !colors.every(color => typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color))) {

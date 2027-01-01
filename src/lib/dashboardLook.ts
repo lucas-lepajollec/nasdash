@@ -1,5 +1,5 @@
 import { applyAccent, applyCardOpacity, applySoftEdges, applyWallpaperDim } from '@/lib/appearance';
-import { applyThemeClass, applyThemeRules, draftWallpaperTheme, isLightTheme, knownTheme, readCustomThemes, themeRule, wallpaperTheme, type ThemeDraft } from '@/lib/customThemes';
+import { applyThemeClass, applyThemeRules, isLightTheme, knownTheme, readCustomThemes, themeRule, wallpaperTheme, type ThemeDraft } from '@/lib/customThemes';
 import type { DashboardConfig } from '@/lib/types';
 import { resolveWallpaper, signInWallpaper } from '@/lib/wallpapers';
 
@@ -9,7 +9,7 @@ import { resolveWallpaper, signInWallpaper } from '@/lib/wallpapers';
  * `LOOK_KEYS` and in `applyDashboardLook`, and every screen follows it.
  */
 export const LOOK_KEYS = [
-  'theme', 'mode', 'customThemes', 'accentColor', 'accentPresence', 'interfaceFont', 'globalFont', 'backgroundImage', 'wallpaperDim',
+  'theme', 'mode', 'customThemes', 'accentColor', 'accentPresence', 'interfaceFont', 'globalFont', 'backgroundImage', 'wallpaperTheme', 'wallpaperDim',
   'borderRadius', 'cardOpacity', 'surfaceBlur', 'softEdges', 'hideOutlines',
   'mobileTheme', 'mobileWallpaper', 'mobileBorderRadius', 'mobileCardOpacity', 'mobileGlobalFont',
 ] as const satisfies readonly (keyof DashboardConfig['settings'])[];
@@ -37,9 +37,9 @@ export function applyDashboardLook(look: Partial<DashboardLook>, phone: boolean,
   const phoneFirst = <T,>(own: T | undefined, general: T | undefined, legacyDefault: T): T | undefined =>
     (phone ? custom(own || own === 0 ? own : undefined, legacyDefault) : undefined) ?? custom(general, legacyDefault);
 
-  // The wallpaper that follows the theme becomes that theme's picture (light or dark for NasDash's own theme).
+  // A shipped wallpaper is drawn in the colours of the theme, or of the one chosen for it.
   const wallpaper = resolveWallpaper((phone && look.mobileWallpaper) || look.backgroundImage || '',
-    draft ? draftWallpaperTheme(draft) : wallpaperTheme(theme, themes), phone, draft ? draft.light : (look.mode || 'dark') === 'light');
+    draft && !look.wallpaperTheme ? draft.scene : wallpaperTheme(theme, themes, look.mode, look.wallpaperTheme), phone);
   const remember = (key: string, value: string | undefined) => { try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch { /* Restricted browser storage. */ } };
   if (!wallpaper) document.documentElement.style.removeProperty('--nd-boot-wallpaper');
   Object.assign(body.style, { backgroundColor: wallpaper ? 'transparent' : '', backgroundImage: '', backgroundSize: '', backgroundAttachment: '', backgroundPosition: '', backgroundRepeat: '' });

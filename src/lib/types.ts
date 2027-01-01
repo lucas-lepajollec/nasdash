@@ -277,6 +277,8 @@ export interface DashboardConfig {
   version: number;
   /** Runtime-only flag exposed by the API; never persisted in config.json. */
   demoMode?: boolean;
+  /** Runtime-only, for administrators: an AI may come in (Settings → AI access). */
+  aiAccess?: boolean;
   /** Demo only: what the bundled dashboard holds. A browser's copy of an older one is dropped (demoTransport.ts). */
   demoRevision?: string;
   categories: Category[];
@@ -477,6 +479,8 @@ export interface DashboardConfig {
     hideOutlines?: boolean;
     /** Background blur (px) behind widgets, dialogs and settings. */
     surfaceBlur?: number;
+    /** The theme whose pictures the shipped wallpapers take; left out, the one worn (or the closest to it). */
+    wallpaperTheme?: string;
     /** Veil over the wallpaper (0–0.8): darkens it in dark mode, lightens it in light mode. */
     wallpaperDim?: number;
     /** Soft edges (px): surfaces fade into the page instead of ending on a hard line. */
@@ -484,6 +488,8 @@ export interface DashboardConfig {
     emojiTheme?: string;
     /** The Home page's first steps were closed by an admin. */
     onboardingDismissed?: boolean;
+    /** The version whose news an administrator has read (`src/lib/news.ts`). */
+    newsSeen?: string;
     /**
      * A new installation whose first-run guide is not finished: only the fresh-install template sets it, never a
      * recovered configuration. Cleared by `/api/setup` when the administrator completes or skips the guide.

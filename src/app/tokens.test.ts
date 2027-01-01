@@ -85,4 +85,16 @@ describe('themes', () => {
     expect(contrast(hex(value('text-dimmed')), card)).toBeGreaterThanOrEqual(3.6);
     expect(contrast(hex(value('text-muted')), card)).toBeGreaterThanOrEqual(4.2);
   });
+
+  const light = themes.filter(([, , block]) => luminance(hex(/--nd-bg:\s*(#[\da-f]{6})/i.exec(block)![1])) > 0.4);
+  it.each(light.map(match => [match[1], match[2]] as const))('%s: paper lighter than what is behind it, and colours one can read on it', (_name, block) => {
+    const value = (name: string) => new RegExp(`--nd-${name}:\\s*([^;]+);`).exec(block)?.[1].trim() ?? '', card = value('card-bg-rgb').split(',').map(Number), text = hex(value('text')), ground = hex(value('bg'));
+    expect(luminance(card)).toBeGreaterThan(luminance(ground));
+    for (const name of ['accent', 'green', 'yellow', 'orange', 'red', 'purple', 'blue']) expect([name, contrast(hex(value(name)), card) >= 3.9]).toEqual([name, true]);
+    // What the page really uses (design-calme.css): the text blended into the ground.
+    const rule = /\.light\[class\*="theme-"\] \{([^}]*)\}/.exec(read(path.join(directory, 'design-calme.css')))![1];
+    const blend = (name: string) => { const share = Number(new RegExp(`--nd-text-${name}:[^;]*?(\\d+)%`).exec(rule)![1]) / 100; return text.map((part, index) => part * share + ground[index] * (1 - share)); };
+    expect(contrast(blend('muted'), card)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(blend('dimmed'), card)).toBeGreaterThanOrEqual(3.6);
+  });
 });

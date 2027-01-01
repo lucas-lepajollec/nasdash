@@ -34,6 +34,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: 'media', place: { edit: true, library: 'media' } },
   { id: 'look', place: { settings: 'apparence' } },
   { id: 'notifications', place: { settings: 'notifications' } },
+  { id: 'agents', place: { settings: 'ai-access' } },
   { id: 'access', place: { settings: 'security' } },
   { id: 'backups', place: { settings: 'tasks' } },
   { id: 'privacy', light: 'privacy' },

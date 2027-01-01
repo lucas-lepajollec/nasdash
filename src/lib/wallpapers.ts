@@ -1,16 +1,35 @@
+import { luminance, toOklch } from './color';
 import { LIGHT_THEMES } from './themes';
 
-/** The themes each scene is drawn for (`nasdash` is the default theme; `apple-light` stands for any other light one). */
-export const THEMED_WALLPAPERS = [
-  'nasdash', 'apple-dark', 'apple-light', 'catppuccin-latte', 'catppuccin-macchiato', 'cyberpunk', 'dracula', 'everforest-dark', 'everforest-light',
-  'github-dark', 'github-light', 'gruvbox-dark', 'gruvbox-light', 'kanagawa-wave', 'matrix-cyber', 'midnight', 'nord', 'nord-light', 'ocean',
-  'one-dark-pro', 'rose-pine-dark', 'rose-pine-dawn', 'solarized-dark', 'solarized-light', 'tokyo-night', 'tokyo-night-day',
-];
+/**
+ * The themes each scene is drawn for (`nasdash` is the default theme; `apple-light` stands for any other light one),
+ * with the ground and the accent their pictures are tinted after: a theme made by the user takes the pictures of the
+ * closest one. `wallpapers.test.ts` checks them against the stylesheet.
+ */
+export const SCENE_COLORS: Readonly<Record<string, readonly [ground: string, accent: string]>> = {
+  nasdash: ['#121417', '#5fd3e6'], 'apple-dark': ['#000000', '#2997ff'], 'apple-light': ['#f5f5f7', '#0071e3'], 'catppuccin-latte': ['#e6e9ef', '#8839ef'], 'catppuccin-macchiato': ['#181926', '#8aadf4'],
+  cyberpunk: ['#090112', '#ff007f'], dracula: ['#1a1b24', '#ff79c6'], 'everforest-dark': ['#2b3339', '#a7c080'], 'everforest-light': ['#f2efdf', '#657400'], 'github-dark': ['#0d1117', '#58a6ff'], 'github-light': ['#f6f8fa', '#0969da'],
+  'gruvbox-dark': ['#282828', '#fe8019'], 'gruvbox-light': ['#f2e5bc', '#af3a03'], 'kanagawa-wave': ['#1f1f28', '#7e9cd8'], 'matrix-cyber': ['#070c0a', '#00ff88'], midnight: ['#000000', '#ffffff'], nord: ['#20242c', '#88c0d0'], 'nord-light': ['#e5e9f0', '#4a6f9f'],
+  ocean: ['#070b12', '#38bdf8'], 'one-dark-pro': ['#21252b', '#61afef'], 'rose-pine-dark': ['#191724', '#eb6f92'], 'rose-pine-dawn': ['#f2e9e1', '#b4637a'], 'solarized-dark': ['#002b36', '#268bd2'], 'solarized-light': ['#eee8d5', '#1f78b8'],
+  'tokyo-night': ['#1a1b26', '#7aa2f7'], 'tokyo-night-day': ['#e1e2e7', '#2468cf'],
+};
+export const THEMED_WALLPAPERS = Object.keys(SCENE_COLORS);
+
+/** The theme whose pictures go best with these colours: light with light, then the accent, which is what the scenes glow with. */
+export function closestScene({ background, accent, text }: { background: string; accent: string; text: string }): string {
+  const parts = (hex: string) => { const { l, c, h } = toOklch(hex), angle = h * Math.PI / 180; return { l, a: c * Math.cos(angle), b: c * Math.sin(angle) }; };
+  const light = luminance(background) > luminance(text), ground = parts(background), glow = parts(accent);
+  const far = ([otherGround, otherGlow]: readonly [string, string]) => {
+    const under = parts(otherGround), lit = parts(otherGlow);
+    return Math.hypot(glow.a - lit.a, glow.b - lit.b) + 0.15 * Math.abs(glow.l - lit.l) + 1.2 * Math.hypot(ground.a - under.a, ground.b - under.b) + 0.35 * Math.abs(ground.l - under.l);
+  };
+  return Object.entries(SCENE_COLORS).filter(([, [other]]) => luminance(other) > 0.4 === light).reduce((best, next) => (far(next[1]) < far(best[1]) ? next : best))[0];
+}
 
 /**
  * The wallpapers shipped with NasDash: pixel-art scenes, each drawn once per theme in that theme's colours
  * (`public/wallpapers/scenes/<scene>/<theme>.webp`, and `-portrait` for phones; made for NasDash with an image
- * model, then tinted per theme). A scene is saved as its folder and drawn through `resolveWallpaper`.
+ * model, then tinted per theme). By night in the dark themes, by day in the light ones. A scene is saved as its folder and drawn through `resolveWallpaper`.
  */
 export const SCENE_WALLPAPERS = ['pond', 'valley', 'bridge', 'grotto'] as const;
 const sceneFolder = (scene: string) => `/wallpapers/scenes/${scene}/`;

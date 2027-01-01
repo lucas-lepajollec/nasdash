@@ -942,7 +942,8 @@ body {
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, never a very short time: every change would then be a transition, and a size read at once the one before it. */
+    transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
 }/* ==================== SHELL ==================== */
@@ -1876,27 +1877,8 @@ div[id^="group-box-"]:hover .nd-anchor-plus {
   cursor: grabbing;
 }
 
-/* A locked widget: nothing to grab, and a small lock on its corner, in the
-   gutter, until its controls show. */
+/* A locked widget: nothing to grab. Its lock is beside its title. */
 .nd-page-grid--editing > .grid-stack-item[data-locked] > .grid-stack-item-content { cursor: default; }
-.nd-page-lock-mark {
-  position: absolute;
-  top: -13px;
-  right: -13px;
-  z-index: 300;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--nd-bg-surface);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nd-text) 16%, transparent);
-  color: var(--nd-accent);
-  pointer-events: none;
-}
-.nd-page-lock-mark > svg { width: 11px; height: 11px; }
-.nd-page-grid:not(.nd-page-grid--gesture) > .grid-stack-item:hover .nd-page-lock-mark,
-.nd-page-widget--editing:has(:focus-visible) > .nd-page-lock-mark { display: none; }
 
 .nd-page-widget--editing {
   border-radius: var(--nd-card-radius);

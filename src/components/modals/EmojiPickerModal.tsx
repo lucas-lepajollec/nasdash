@@ -1,18 +1,21 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Ban, ImagePlus, Palette } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { FilePick } from '@/components/ui/FilePick';
-import { Button, IconButton } from '@/components/ui/Button';
-import { EMOJI_CATEGORIES } from '@/lib/constants';
-import { Emoji, EMOJI_TO_LUCIDE, normalizeEmoji } from '../shared/Emoji';
+import { Button } from '@/components/ui/Button';
+import { SearchField } from '@/components/ui/SearchField';
+import { WidgetState } from '@/components/ui/WidgetState';
+import { CalmeDialog } from '@/components/shared/CalmeDialog';
+import CustomSelect from '@/components/shared/CustomSelect';
+import { Emoji, normalizeEmoji } from '@/components/shared/Emoji';
 import { useConfig } from '@/hooks/useConfig';
-import ThemeGalleryView from './ThemeGalleryView';
 import { useDialogAccessibility } from '@/hooks/useDialogAccessibility';
 import { useI18n } from '@/i18n/I18nProvider';
-import { SearchField } from '@/components/ui/SearchField';
+import { ICON_GROUPS, MORE_EMOJIS } from '@/lib/icons/catalog';
+import { prepareSearchText, searchTerms, textMatches } from '@/lib/search/match';
+import { EMOJI_STYLES, themeName } from './ThemeGalleryView';
 
 interface EmojiPickerModalProps {
   initialEmoji?: string;
@@ -23,60 +26,60 @@ interface EmojiPickerModalProps {
   /** Offers to import a logo (an image file), chosen as the icon. */
   allowLogo?: boolean;
 }
+/** What is saved, its name, and the words it is found by. */
+interface Cell { value: string; name: string; words: string }
 
-const ALL_EMOJIS = Object.keys(EMOJI_TO_LUCIDE);
-const ALL_LUCIDE_ICONS = Object.values(EMOJI_TO_LUCIDE);
+/** Styles that draw icons rather than emojis: the same catalogue, saved as `lucide:Name`. */
+const DRAWN = new Set(['lucide', 'tabler', 'bootstrap', 'mdi']), MOST_OTHERS = 90;
+const spaced = (name: string) => name.replace(/([a-z])([A-Z0-9])/g, '$1 $2');
+/** Every other icon of Lucide, each once (many have several names), found by searching. */
+const others = (() => {
+  let list: string[] | undefined;
+  return () => {
+    if (list) return list;
+    const known = new Set(ICON_GROUPS.flatMap(group => group.icons.map(([name]) => name))), seen = new Set<unknown>([...known].map(name => (LucideIcons as Record<string, unknown>)[name]));
+    return list = Object.entries(LucideIcons as Record<string, unknown>).filter(([name, icon]) => {
+      if (!/^[A-Z]/.test(name) || /^Lucide|Icon$/.test(name) || typeof icon !== 'object' || seen.has(icon)) return false;
+      seen.add(icon);
+      return true;
+    }).map(([name]) => name);
+  };
+})();
 
-export default function EmojiPickerModal({ 
-  initialEmoji, 
-  onSelect, 
-  onClose, 
-  title,
-  allowNone = true,
-  allowLogo = false,
-}: EmojiPickerModalProps) {
-  const { t } = useI18n();
-  const { config } = useConfig();
-  const emojiTheme = config?.settings?.emojiTheme || 'native';
-  const isLucideActive = emojiTheme === 'lucide';
-  
-  const modalTitle = title || (isLucideActive ? "Choisir une icône" : "Choisir un émoji");
-  
-  const [searchQuery, setSearchQuery] = useState('');
-  const [emoji, setEmoji] = useState(initialEmoji || '');
-  const [showGallery, setShowGallery] = useState(false);
-  const dialogRef = useDialogAccessibility(onClose);
-  const galleryDialogRef = useDialogAccessibility(() => setShowGallery(false), showGallery);
+/** Chooses an icon: one search, families in order, and the style of the icons beside it. */
+export default function EmojiPickerModal({ initialEmoji = '', onSelect, onClose, title, allowNone = true, allowLogo = false }: EmojiPickerModalProps) {
+  const { t, language } = useI18n();
+  const { config, updateConfig } = useConfig();
+  const style = config?.settings?.emojiTheme || 'native', drawn = DRAWN.has(style);
+  const dialogRef = useDialogAccessibility(onClose), heading = title || t('icons.title');
+  const [query, setQuery] = useState(''), [words, setWords] = useState<Record<string, string>>({});
+  const [uploading, setUploading] = useState(false), [uploadError, setUploadError] = useState('');
+  const choose = (value: string) => { onSelect(value); onClose(); };
 
-  // Filter Emojis semantically
-  const filteredEmojis = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return ALL_EMOJIS;
+  // What each emoji is called in the interface's language (Unicode CLDR), read when the window opens.
+  useEffect(() => {
+    let open = true;
+    void import(`@/lib/icons/words.${language}.json`).then((module: { default: Record<string, string> }) => { if (open) setWords(module.default); }, () => {});
+    return () => { open = false; };
+  }, [language]);
 
-    return ALL_EMOJIS.filter(e => {
-      // 1. Direct char match
-      if (e.includes(q)) return true;
-      // 2. Semantic Lucide map name match
-      const mapped = EMOJI_TO_LUCIDE[normalizeEmoji(e)];
-      if (mapped && mapped.toLowerCase().includes(q)) return true;
-      // 3. Category match
-      for (const [cat, list] of Object.entries(EMOJI_CATEGORIES)) {
-        if (cat.toLowerCase().includes(q) && list.includes(e)) return true;
-      }
-      return false;
-    });
-  }, [searchQuery]);
+  const groups = useMemo(() => ICON_GROUPS.map(({ id, icons }) => {
+    const named = (emoji: string) => words[emoji] ?? '', first = (text: string) => text.split('|')[0];
+    const cells = icons.map(([icon, emoji, more = '']): Cell => (drawn
+      ? { value: `lucide:${icon}`, name: (!more && first(named(emoji))) || spaced(icon), words: `${spaced(icon)} ${more} ${named(emoji)}` }
+      : { value: emoji, name: first(named(emoji)) || emoji, words: `${spaced(icon)} ${more} ${named(emoji)} ${emoji}` }));
+    const extra = drawn ? [] : MORE_EMOJIS.filter(item => item.id === id).flatMap(item => item.emojis).map((emoji): Cell => ({ value: emoji, name: first(named(emoji)) || emoji, words: `${named(emoji)} ${emoji}` }));
+    return { id, title: t(`icons.group.${id}`), cells: [...cells, ...extra] };
+  }), [drawn, t, words]);
 
-  // Filter Lucide icons
-  const filteredLucideIcons = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return ALL_LUCIDE_ICONS;
-    
-    return ALL_LUCIDE_ICONS.filter(name => name.toLowerCase().includes(q));
-  }, [searchQuery]);
+  const shown = useMemo(() => {
+    const terms = searchTerms(query);
+    if (!terms.length) return groups;
+    const found = groups.map(group => ({ ...group, cells: textMatches(terms, prepareSearchText(group.title)) ? group.cells : group.cells.filter(cell => textMatches(terms, prepareSearchText(cell.words))) }));
+    const more = drawn ? others().filter(name => textMatches(terms, prepareSearchText(spaced(name)))).slice(0, MOST_OTHERS).map((name): Cell => ({ value: `lucide:${name}`, name: spaced(name), words: '' })) : [];
+    return [...found, ...(more.length ? [{ id: 'others', title: t('icons.group.others'), cells: more }] : [])].filter(group => group.cells.length);
+  }, [drawn, groups, query, t]);
 
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
   const importLogo = async (file: File) => {
     setUploading(true);
     setUploadError('');
@@ -84,127 +87,39 @@ export default function EmojiPickerModal({
       const form = new FormData();
       form.append('file', file);
       const response = await fetch('/api/upload', { method: 'POST', body: form });
-      if (!response.ok) throw new Error();
-      const { url } = await response.json() as { url?: string };
+      const { url } = response.ok ? await response.json() as { url?: string } : {};
       if (!url) throw new Error();
-      handleSelect(url);
-    } catch {
-      setUploadError(t('icons.importFailed'));
-    } finally {
-      setUploading(false);
-    }
+      choose(url);
+    } catch { setUploadError(t('icons.importFailed')); }
+    finally { setUploading(false); }
   };
-
-  const handleSelect = (e: string) => {
-    setEmoji(e);
-    onSelect(e);
-    onClose();
-  };
+  const current = normalizeEmoji(initialEmoji);
 
   return createPortal(
-    <div className="nd-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} style={{ zIndex: 10000 }}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={modalTitle} tabIndex={-1} className="nd-modal" onClick={(e) => e.stopPropagation()} style={{ width: 440, maxWidth: '95%', maxHeight: '80vh', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-          <h3 style={{ font: 'var(--nd-type-dialog-title)', margin: 0, color: 'var(--nd-text)' }}>{modalTitle}</h3>
-          <IconButton label={t("Fermer")} size="m" onClick={onClose}><X /></IconButton>
+    <div className="nd-modal-overlay" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }} style={{ zIndex: 100001 }}>
+      <CalmeDialog dialogRef={dialogRef} label={heading} title={heading} onClose={onClose} width={600} className="nd-icon-window"
+        start={allowNone ? <Button variant="link" aria-pressed={!initialEmoji} onClick={() => choose('')}>{t('icons.none')}</Button> : undefined}
+        footer={allowLogo && config?.demoMode !== true
+          ? <FilePick accept=".png,.jpg,.jpeg,.webp,.svg,.ico" onFiles={([file]) => void importLogo(file)}>{open => <Button busy={uploading} onClick={open}>{t('icons.importLogo')}</Button>}</FilePick>
+          : <Button onClick={onClose}>{t('Annuler')}</Button>}>
+        <div className="nd-icon-bar">
+          <SearchField value={query} onChange={setQuery} label={t('icons.search')} placeholder={t('icons.searchHint')} data-dialog-autofocus autoFocus />
+          <span className="nd-icon-style"><CustomSelect ariaLabel={t('icons.style')} value={style} onChange={next => void updateConfig({ emojiTheme: next })} options={EMOJI_STYLES.map(item => ({ value: item.key, label: themeName(t(item.name)) }))} /></span>
         </div>
-
-        {/* Unified Search Input */}
-        <SearchField
-          value={searchQuery}
-          onChange={setSearchQuery}
-          label={isLucideActive ? t("Rechercher une icône") : t("Rechercher un émoji")}
-          placeholder={isLucideActive ? t("Rechercher une icône (ex: server, cloud, home...)") : t("Rechercher un émoji (ex: maison, dev, café...)")}
-          data-dialog-autofocus
-          autoFocus
-        />
-
-        {/* Scrollable grid area */}
-        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16, paddingLeft: 4, paddingRight: 8 }}>
-          {allowLogo && !searchQuery && config?.demoMode !== true && (
-            <FilePick accept=".png,.jpg,.jpeg,.webp,.svg,.ico" onFiles={([file]) => void importLogo(file)}>
-              {open => <Button block busy={uploading} onClick={open}><ImagePlus />{t('icons.importLogo')}</Button>}
-            </FilePick>
-          )}
-          {uploadError && <p role="alert" className="ndc-dialog-hint" style={{ color: 'var(--nd-red)', margin: 0 }}>{uploadError}</p>}
-          {allowNone && !searchQuery && (
-            <Button block aria-pressed={emoji === ''} onClick={() => handleSelect('')}><Ban />{t("Aucun")}</Button>
-          )}
-
-          {/* Emojis View */}
-          {!isLucideActive && filteredEmojis.length > 0 && (
-            <div>
-              <div className="nd-type-section" style={{ marginBottom: 8 }}>
-                {t("🎨 Emojis disponibles (")}{filteredEmojis.length})
-              </div>
+        {uploadError && <p role="alert" className="ndc-dialog-hint" style={{ color: 'var(--nd-red)' }}>{uploadError}</p>}
+        <div className="nd-icon-list" tabIndex={-1}>
+          {shown.map(group => (
+            <section key={group.id} aria-label={group.title}>
+              <div role="heading" aria-level={3} className="nd-type-section">{group.title}</div>
               <div className="nd-icon-cells">
-                {filteredEmojis.map((e) => {
-                  const isSelected = emoji === e;
-                  return (
-                    <button key={e} type="button" className="nd-icon-cell" aria-pressed={isSelected} aria-label={e} onClick={() => handleSelect(e)}><Emoji emoji={e} /></button>
-                  );
-                })}
+                {group.cells.map(cell => <button key={cell.value} type="button" className="nd-icon-cell" aria-pressed={normalizeEmoji(cell.value) === current} aria-label={cell.name} title={cell.name} onClick={() => choose(cell.value)}><Emoji emoji={cell.value} /></button>)}
               </div>
-            </div>
-          )}
-
-          {/* Lucide Icons View */}
-          {isLucideActive && filteredLucideIcons.length > 0 && (
-            <div>
-              <div className="nd-type-section" style={{ marginBottom: 8 }}>
-                {t("✨ Icônes Vectorielles (Lucide) (")}{filteredLucideIcons.length})
-              </div>
-              <div className="nd-icon-cells">
-                {filteredLucideIcons.map((name) => {
-                  const iconKey = `lucide:${name}`;
-                  const isSelected = emoji === iconKey;
-                  const IconComp = (LucideIcons as any)[name];
-
-                  if (!IconComp) return null;
-
-                  return (
-                    <button key={name} type="button" className="nd-icon-cell" aria-pressed={isSelected} aria-label={name} title={name} onClick={() => handleSelect(iconKey)}><IconComp size={18} strokeWidth={2} /></button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {((!isLucideActive && filteredEmojis.length === 0) || (isLucideActive && filteredLucideIcons.length === 0)) && (
-            <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--nd-text-muted)', font: 'var(--nd-type-note)' }}>
-              {t("Aucun élément ne correspond à votre recherche \"")}{searchQuery}"
-            </div>
-          )}
+            </section>
+          ))}
+          {!shown.length && <WidgetState title={t('icons.noResult', { query: query.trim() })}><Button size="s" onClick={() => setQuery('')}>{t('Effacer la recherche')}</Button></WidgetState>}
         </div>
-
-        {/* Footer Link to Icon & Emoji Gallery */}
-        <div style={{
-          borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-          paddingTop: 8,
-          marginTop: -4,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          flexShrink: 0
-        }}>
-          <Button variant="link" size="s" onClick={() => setShowGallery(true)}><Palette />{t("Galerie des bibliothèques d'icônes")}</Button>
-        </div>
-
-        {showGallery && (
-          <div className="nd-modal-overlay" onClick={() => setShowGallery(false)} style={{ zIndex: 10001 }}>
-            <div ref={galleryDialogRef} role="dialog" aria-modal="true" aria-label={t("Galerie des icônes")} tabIndex={-1} className="nd-modal" onClick={(e) => e.stopPropagation()} style={{ width: 850, maxWidth: '95%', height: '85vh', padding: 0, overflow: 'hidden' }}>
-              <ThemeGalleryView
-                currentTheme={config?.settings?.theme || 'default'}
-                onSelectTheme={async () => {}}
-                onClose={() => setShowGallery(false)}
-                initialTab="emojis"
-              />
-            </div>
-          </div>
-        )}
-      </div>
+      </CalmeDialog>
     </div>,
-    document.body
+    document.body,
   );
 }

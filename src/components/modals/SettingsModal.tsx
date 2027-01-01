@@ -51,43 +51,43 @@ export const THEME_PRESETS: Record<string, {
     primaryColor: '#0071e3',
     accentColor: '#0071e3',
     cardBg: '#ffffff',
-    cardBorder: 'rgba(0, 0, 0, 0.05)',
+    cardBorder: '#e3e3e8',
     text: '#1d1d1f',
-    textMuted: '#6e6e73',
-    bgGradient: 'linear-gradient(135deg, #f5f5f7 0%, #ebebeb 100%)',
+    textMuted: '#4d4d4f',
+    bgGradient: 'linear-gradient(135deg, #f5f5f7 0%, #eaeaec 100%)',
     borderRadius: '20px',
   },
   'rose-pine-dawn': {
     name: 'Rosé Pine Dawn',
-    primaryColor: '#d7827e',
-    accentColor: '#d7827e',
+    primaryColor: '#b4637a',
+    accentColor: '#b4637a',
     cardBg: '#fffaf3',
-    cardBorder: '#e8dfd5',
+    cardBorder: '#e6dace',
     text: '#464261',
-    textMuted: '#6e6a86',
-    bgGradient: 'linear-gradient(135deg, #faf4ed 0%, #f4ece1 100%)',
+    textMuted: '#6c677d',
+    bgGradient: 'linear-gradient(135deg, #f2e9e1 0%, #e9e1db 100%)',
     borderRadius: '14px',
   },
   'solarized-light': {
     name: 'Solarized Light',
-    primaryColor: '#268bd2',
-    accentColor: '#268bd2',
-    cardBg: '#eee8d5',
-    cardBorder: '#d3c7a6',
-    text: '#002b36',
-    textMuted: '#586e75',
-    bgGradient: 'linear-gradient(135deg, #fdf6e3 0%, #f4ebd0 100%)',
+    primaryColor: '#1f78b8',
+    accentColor: '#1f78b8',
+    cardBg: '#fdf6e3',
+    cardBorder: '#ddd5bb',
+    text: '#073642',
+    textMuted: '#3a5d62',
+    bgGradient: 'linear-gradient(135deg, #eee8d5 0%, #e2dfce 100%)',
     borderRadius: '12px',
   },
   'catppuccin-latte': {
     name: 'Catppuccin Latte',
     primaryColor: '#8839ef',
     accentColor: '#8839ef',
-    cardBg: '#e6e9ef',
-    cardBorder: '#ccd0da',
+    cardBg: '#f8f9fc',
+    cardBorder: '#d5d9e4',
     text: '#4c4f69',
-    textMuted: '#6c6f85',
-    bgGradient: 'linear-gradient(135deg, #eff1f5 0%, #e6e9ef 100%)',
+    textMuted: '#6e7186',
+    bgGradient: 'linear-gradient(135deg, #e6e9ef 0%, #dee1e8 100%)',
     borderRadius: '12px',
   },
   'github-light': {
@@ -95,10 +95,10 @@ export const THEME_PRESETS: Record<string, {
     primaryColor: '#0969da',
     accentColor: '#0969da',
     cardBg: '#ffffff',
-    cardBorder: '#d0d7de',
+    cardBorder: '#d8dee4',
     text: '#1f2328',
-    textMuted: '#57606a',
-    bgGradient: 'linear-gradient(135deg, #f6f8fa 0%, #eaeef2 100%)',
+    textMuted: '#4e5256',
+    bgGradient: 'linear-gradient(135deg, #f6f8fa 0%, #ebedf0 100%)',
     borderRadius: '10px',
   },
   'github-dark': {
@@ -136,46 +136,46 @@ export const THEME_PRESETS: Record<string, {
   },
   'everforest-light': {
     name: 'Everforest Light',
-    primaryColor: '#8da101',
-    accentColor: '#8da101',
+    primaryColor: '#657400',
+    accentColor: '#657400',
     cardBg: '#fffbef',
-    cardBorder: '#e0dcc9',
-    text: '#5c6a72',
-    textMuted: '#7f8c8d',
-    bgGradient: 'linear-gradient(135deg, #f2efdf 0%, #e6e3d1 100%)',
+    cardBorder: '#e3dfcb',
+    text: '#445058',
+    textMuted: '#6a7376',
+    bgGradient: 'linear-gradient(135deg, #f2efdf 0%, #e9e7d8 100%)',
     borderRadius: '12px',
   },
   'tokyo-night-day': {
     name: 'Tokyo Night Day',
-    primaryColor: '#2e7de9',
-    accentColor: '#2e7de9',
-    cardBg: '#e9e9ed',
-    cardBorder: '#c4c8d4',
-    text: '#3760bf',
-    textMuted: '#6172b0',
-    bgGradient: 'linear-gradient(135deg, #e1e2e7 0%, #d5d6db 100%)',
+    primaryColor: '#2468cf',
+    accentColor: '#2468cf',
+    cardBg: '#f5f6fa',
+    cardBorder: '#cfd1dc',
+    text: '#343b58',
+    textMuted: '#5a6077',
+    bgGradient: 'linear-gradient(135deg, #e1e2e7 0%, #d8dae0 100%)',
     borderRadius: '12px',
   },
   'gruvbox-light': {
     name: 'Gruvbox Light',
     primaryColor: '#af3a03',
     accentColor: '#af3a03',
-    cardBg: '#f2e5bc',
-    cardBorder: '#d5c4a1',
+    cardBg: '#fbf5dc',
+    cardBorder: '#e0d1a6',
     text: '#3c3836',
-    textMuted: '#665c54',
-    bgGradient: 'linear-gradient(135deg, #fbf1c7 0%, #ebdbb2 100%)',
+    textMuted: '#645e53',
+    bgGradient: 'linear-gradient(135deg, #f2e5bc 0%, #e9dcb5 100%)',
     borderRadius: '12px',
   },
   'nord-light': {
     name: 'Nord Light',
-    primaryColor: '#5e81ac',
-    accentColor: '#5e81ac',
-    cardBg: '#eceff4',
-    cardBorder: '#c8d0e0',
+    primaryColor: '#4a6f9f',
+    accentColor: '#4a6f9f',
+    cardBg: '#f8fafc',
+    cardBorder: '#d3dae6',
     text: '#2e3440',
-    textMuted: '#4c566a',
-    bgGradient: 'linear-gradient(135deg, #e5e9f0 0%, #d8dee9 100%)',
+    textMuted: '#565c67',
+    bgGradient: 'linear-gradient(135deg, #e5e9f0 0%, #dce0e7 100%)',
     borderRadius: '12px',
   },
   'one-dark-pro': {
@@ -343,6 +343,7 @@ import { IntegrationsTab } from './settings/tabs/IntegrationsTab';
 import { ThemeEditor } from './settings/shared/ThemeEditor';
 import { MediaTab } from './settings/tabs/MediaTab';
 import { NotificationsTab } from './settings/tabs/NotificationsTab';
+import { AiAccessTab } from './settings/tabs/AiAccessTab';
 import { TasksTab } from './settings/tabs/TasksTab';
 import { HelpTab } from './settings/tabs/HelpTab';
 import { applyThemeClass, isLightTheme, wallpaperTheme, type CustomTheme } from '@/lib/customThemes';
@@ -397,7 +398,7 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
     }
   }, [activeTab]);
 
-  if (editedTheme) return <ThemeEditor key={editedTheme.theme.id} theme={editedTheme.theme} isNew={editedTheme.isNew} wallpaper={resolveWallpaper(config?.settings?.backgroundImage, wallpaperTheme(activeTheme, customThemes), false, activeMode === 'light')} onClose={() => setEditedTheme(null)} />;
+  if (editedTheme) return <ThemeEditor key={editedTheme.theme.id} theme={editedTheme.theme} isNew={editedTheme.isNew} wallpaper={resolveWallpaper(config?.settings?.backgroundImage, wallpaperTheme(activeTheme, customThemes, activeMode, config?.settings?.wallpaperTheme))} onClose={() => setEditedTheme(null)} />;
 
   return (
     <div className="nd-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -493,6 +494,7 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
                 <MediaTab onOpenThemeGallery={(tab) => { setGalleryInitialTab(tab); setIsThemeGalleryOpen(true); }} />
               )}
               {currentTab === 'notifications' && <NotificationsTab />}
+              {currentTab === 'ai-access' && <AiAccessTab />}
               {currentTab === 'tasks' && <TasksTab />}
               {currentTab === 'help' && <HelpTab />}
               {currentTab === 'mobile' && <MobileTab />}

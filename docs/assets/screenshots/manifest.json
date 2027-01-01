@@ -1,8 +1,8 @@
 {
-  "productVersion": "0.5.0",
-  "sourceRevision": "71adeba4efd57322f61562ac12ab2f6bd324640b",
-  "capturedAt": "2026-12-23T17:08:49.583Z",
-  "demoReferenceTime": "2026-12-23T17:06:15.622Z",
+  "productVersion": "0.5.2",
+  "sourceRevision": "7de9f0f590a6c14f05edff38f0342a3562651cb2",
+  "capturedAt": "2027-01-01T16:46:43.028Z",
+  "demoReferenceTime": "2027-01-01T16:44:20.047Z",
   "language": "en",
   "shots": [
     {
@@ -14,7 +14,7 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "b497e8126c938c89990003d0d201456f33797f88a91da532c0096e1441a3453f"
+      "sha256": "2521ae04e65734701155bba0c8224504ad4188f6f8b7273b48b83b898747b069"
     },
     {
       "file": "nasdash-demo-services.jpg",
@@ -25,18 +25,18 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "5428c71cfc7045fff10cdad5fda9ea3759a360c9472fc76300122790b428c7d3"
+      "sha256": "ea57aeaf2209429f043f19b72130e70afefe8d48b82aa116f972689b129343b0"
     },
     {
       "file": "nasdash-demo-overview.jpg",
       "width": 445,
-      "height": 187,
+      "height": 214,
       "viewport": {
         "width": 1920,
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "18b938606665fa7fb598ebc88307db38c77e7532be8ad9056c11448d45fbe8d5"
+      "sha256": "22d6d82e47672fb80912b4f226e96c560247fcade862398c037b808e9653b383"
     },
     {
       "file": "nasdash-demo-machines.jpg",
@@ -47,7 +47,7 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "31a0316ce6b06a55be1e2ededdf376d527e17f97fd5247430698123baf5bde15"
+      "sha256": "ef75685e3470aab7b9b94cf99bfcedeae390dc5bfa65c015b9a1e52ab58f6533"
     },
     {
       "file": "nasdash-demo-terminal.jpg",
@@ -58,7 +58,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "e2ca4f202a78cbda5e8c8aa6bf02075a30be888016c583bbb63456049314802b"
+      "sha256": "83f3f1050ddc43ea109131857b69d5091c4d54574b82119bbaf6c4e7dd1b30d3"
     },
     {
       "file": "nasdash-demo-docker.jpg",
@@ -69,7 +69,7 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "4b35497188db9c806662a149d26bdf5ef97745ba2c6d2bc6b54027c407b331f2"
+      "sha256": "007a5fdb6a338eb44e452e4bd19b9c185ffaed3a2dff3d1989de31c9e1478abf"
     },
     {
       "file": "nasdash-demo-repositories.jpg",
@@ -80,7 +80,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "a64b4a038279f7a7dbcc014a024dfd6f1c46dc3824644af2fe8d860e7aefc643"
+      "sha256": "d7494160e5f1842ab343e6421491831f66b4aca5ca240ff8d785b09a50a71235"
     },
     {
       "file": "nasdash-demo-networks.jpg",
@@ -91,18 +91,18 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "01cdaa94406ba02de85680b36ccbf5a0b0e15e90f44b2c46b0df62cd2fad677c"
+      "sha256": "5147f89520ca02c276b81dcf954de390e14c04216a4eadc23fb9a922b9331ab1"
     },
     {
       "file": "nasdash-demo-media.jpg",
       "width": 1920,
-      "height": 2385,
+      "height": 2489,
       "viewport": {
         "width": 1920,
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "abe1d6f71564fc8725ede34f51a7652fae94b567bafb0370f25c2a9bd2cf3394"
+      "sha256": "e75d61c620a21a8c3f6f28daad5af5a34a0cc97c9781d6f998f6dd9fa048c9d6"
     },
     {
       "file": "nasdash-demo-game-servers.jpg",
@@ -113,7 +113,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "5aea03fb36043ccd2120d70cd495d324fe1dba891c7b7d5c39775e5f47586640"
+      "sha256": "5993516bb5cf8e5846815605a3a3783a313ffdbdbf801dcef7c589e7e26b8e31"
     },
     {
       "file": "nasdash-demo-retro-library.jpg",
@@ -135,7 +135,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "1389c22b5e0a4cbbbc272b8c0cf89c6ea297d94a73ecbe8d147d5bd5fe59b0a7"
+      "sha256": "88e980a1f2a1757577a8b06daf844567d00119f579468e607729bb4e6327e87d"
     },
     {
       "file": "nasdash-demo-music.jpg",
@@ -146,7 +146,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "0018bc18d77dc37ac141ae764495f76866bd4c8e08cc77f49962356326a966e6"
+      "sha256": "aa786b1856cd8369a9de64f816aee52cefacd5fa80b4c7a23701295ab8956eaa"
     },
     {
       "file": "nasdash-demo-feeds.jpg",
@@ -157,7 +157,7 @@
         "height": 848
       },
       "fullPage": false,
-      "sha256": "6f01b392d70cb12e21af7810f492685e48d46cdb1df51dfa91b38d8e0aab04bd"
+      "sha256": "19242d508e597966951a032274fbf6b95659f2f307320a9a4864275517ee2d99"
     },
     {
       "file": "nasdash-demo-settings.jpg",
@@ -168,7 +168,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "5b92388375fc4d35397cc4cd5c8386d33731d76afca97e411d5becb7fdee117c"
+      "sha256": "12d9e2566ea9f62b36b72e0faa42ef59e942480cff1b949a61dcf47599019919"
     },
     {
       "file": "nasdash-demo-themes.jpg",
@@ -179,7 +179,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "8a351d4d3bb32bc67aa607203369750f32b52ffe09c08304342e0a9db076fb5d"
+      "sha256": "1f14974e9057e939bc0b0a05e89210c128b70b298ac0f877464562c98887809c"
     },
     {
       "file": "nasdash-demo-settings-integrations.jpg",
@@ -190,7 +190,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "7521f42195bd9b7f1d53bef4fa7c1db64a5d086714a170811001ee1cdd80f389"
+      "sha256": "d60075275f46674efb245feac279190f9d910c5ce40e9f16abdbdc2f60c450ac"
     },
     {
       "file": "nasdash-demo-settings-widgets.jpg",
@@ -201,7 +201,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "b89909340b0070a586304854052b704504ae0eb3c4b9e932040a9813a8e72b33"
+      "sha256": "78fe2854a4a266b08fe3365632fe3f3dc85837702f63c2b5be679bb81adc0885"
     },
     {
       "file": "nasdash-demo-editor.jpg",
@@ -212,7 +212,7 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "f54b4e617fa19c9c63dec11ae8d2e4379801aeae36ecaaf9664fe422838d5a14"
+      "sha256": "5ca78fa59c5ad126f6edcb901bd4f98f676ff3af75129d95af109ac3f3694e43"
     },
     {
       "file": "nasdash-demo-library.jpg",
@@ -223,10 +223,10 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "9ac2dbb12bc2a1eab44eb571b74ffc100a1482110b4ee9133a6423a140c30e5e"
+      "sha256": "e90adf1d19e843aef6e2d9fe50140110e6712f2cb1e06503e4ea1a4741d08f55"
     },
     {
-      "file": "nasdash-demo-home-github-light.jpg",
+      "file": "nasdash-demo-home-gruvbox-light.jpg",
       "width": 1920,
       "height": 1169,
       "viewport": {
@@ -234,7 +234,7 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "67fd93b7b81262bc2581ce4fe6f2a0090da35ed46e23217070bdfcfa980d173c"
+      "sha256": "e5808abc034acc4a3dfbb044e94f709b64bc3438444acdbbc0f46a08c75d83d1"
     },
     {
       "file": "nasdash-demo-home-apple-dark.jpg",
@@ -245,7 +245,7 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "b97ffef3edf4e487b01afd338dfe3e7e1dde624c9288cc70488d364ac3e41d58"
+      "sha256": "4298fdbf03fa8d07ad59291b7b892dd5c597b2ab38f3b304490b5269ad6bc7f7"
     },
     {
       "file": "nasdash-demo-home-dracula.jpg",
@@ -256,7 +256,7 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "bbe7cbd1ca52e7402ed8eae4fc7119eb05503faab4834b31a530c6e8f92a6771"
+      "sha256": "5aae2b6f33d3dfeb00d53cd64d3c4fbd656d8e61d04f879bb131fe71291fc628"
     },
     {
       "file": "nasdash-demo-home-nord.jpg",
@@ -267,7 +267,7 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "e4f4872efbbab9759995104dbff5fdda06fb0e2d7396fb9a54acebc3f4b0d2fa"
+      "sha256": "6c7ff8ff9c2f0eb70f0efd10a7644a95b9c3aa4a8becbe9e1c35f68ae3c9076c"
     },
     {
       "file": "nasdash-demo-home-cyberpunk.jpg",
@@ -278,7 +278,7 @@
         "height": 1080
       },
       "fullPage": true,
-      "sha256": "2e09c235067b7fd0a7c23d5170a08577c1325d13f79d037d701ca5036f920f1c"
+      "sha256": "c06895151cebec4b06dd09a1458175f11bb65b1165e8c39699d73168b0e39e99"
     },
     {
       "file": "nasdash-demo-mobile-home.jpg",
@@ -289,7 +289,7 @@
         "height": 844
       },
       "fullPage": false,
-      "sha256": "fb6d6f785a32575c1287e07c887f1d5c2c2a015814ce1b28e8319a78a67fb151"
+      "sha256": "98bd13dd070c03b6455734f5e548a8df68c1a647efd46cc8996990d5c5c01612"
     },
     {
       "file": "nasdash-demo-mobile-docker.jpg",
@@ -300,7 +300,7 @@
         "height": 844
       },
       "fullPage": false,
-      "sha256": "f785f3087f39bf7d9ebf344d50734389389246f66c9fa6327554f9421cbf7100"
+      "sha256": "cf5196a9ff442ba54dedd580495c0f340a1d6d4c1e16d72e28d5cf3a5a82a2cf"
     },
     {
       "file": "nasdash-first-start-code.jpg",
@@ -311,7 +311,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "4c6a25e3b0ecc687d45f1c33db0bce2cf788e5b9f518d3f7d43f1be57d0ce270"
+      "sha256": "7b1c546a5796cd017773e729b2bae5949b8c531b307154a3f0c75e604ac62c92"
     },
     {
       "file": "nasdash-guide-account.jpg",
@@ -322,7 +322,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "50e588a418eb8ba16bc1c0e47d3deaa5d92ebf64ce4432b6cace7a11975ea0fc"
+      "sha256": "a5e060cb511627fa276f9f6dd829f834e13dede03a95ce6a5cb2452dafd2419d"
     },
     {
       "file": "nasdash-guide-appearance.jpg",
@@ -333,7 +333,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "3830fee066d7e5a64c5ee7f9d7cf8addc55af255b3a888491ae34457ca7bf33c"
+      "sha256": "371aa1fcd84c258fb412e18ef1a8129bae704a120c7ab2e953a4dddc2fa45f1c"
     },
     {
       "file": "nasdash-guide-integrations.jpg",
@@ -344,7 +344,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "7883df3eb42fc7b4dd43d318256ba3c07c11bb0ee532377dd839fc295d52e595"
+      "sha256": "37887a83d31536f7956f4c1ebd778d09b90a3a77ac95f995f24c2aca7026b5c5"
     },
     {
       "file": "nasdash-guide-widgets.jpg",
@@ -355,7 +355,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "8038a384f3f13d2239316454ddce077b7661e7ed20dce15b190d75262a23f08a"
+      "sha256": "df971cb81d624d12299f2b563151b61d5be6899f4be8678589811bf2b9f0f349"
     },
     {
       "file": "nasdash-guide-access.jpg",
@@ -366,7 +366,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "de0bc7a7d1e36312a3b9df7618cbd592e9b282aa1b6ac58de2ff13f7f3881cf4"
+      "sha256": "b11c031be5e476eba6df8318c63b18cb628a065de1751df232795b7217d41eb1"
     },
     {
       "file": "nasdash-tour.jpg",
@@ -377,7 +377,7 @@
         "height": 1080
       },
       "fullPage": false,
-      "sha256": "82fe86128bd8541ab4641d3cf69fb8bebb5ca0c9b25f2191b01524c9789fae67"
+      "sha256": "c5da2092630e13dfa149c6c25fec56346379f02264edb55ed7b8d7f2e33f705b"
     }
   ]
 }

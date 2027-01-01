@@ -33,7 +33,7 @@ describe('setup route', () => {
     expect((await POST(post({ action: 'other' }))).status).toBe(400);
     state.settings = { setupPending: true, title: 'kept' };
     expect(await (await POST(post({ action: 'complete' }))).json()).toEqual({ pending: false });
-    expect(state.written).toEqual([{ settings: { title: 'kept' } }]);
+    expect(state.written).toEqual([{ settings: { title: 'kept', newsSeen: expect.stringMatching(/^\d+\.\d+\.\d+$/) } }]);
   });
 });
 

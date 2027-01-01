@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Questions, ideas and dashboards
+    url: https://github.com/lucas-lepajollec/nasdash/discussions
+    about: The forum. Ask how to do something, suggest an idea or show what you built.
   - name: Documentation and support
     url: https://docs.nasdash.lucas-homelab.fr
     about: Check setup, access control, backup and troubleshooting guidance before opening an issue.

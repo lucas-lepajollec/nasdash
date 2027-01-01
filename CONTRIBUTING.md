@@ -5,7 +5,7 @@ Thank you for helping improve NasDash. Focused bug fixes, documentation improvem
 ## Before you start
 
 - Search existing GitHub issues and pull requests before opening a duplicate.
-- Open an issue before investing in a large feature or architectural change.
+- Talk about it in the [forum](https://github.com/lucas-lepajollec/nasdash/discussions) before investing in a large feature or architectural change.
 - Report suspected vulnerabilities privately through [SECURITY.md](SECURITY.md), not in a public issue.
 - Keep a pull request focused on one coherent change and avoid unrelated formatting or dependency churn.
 
@@ -85,4 +85,4 @@ Keep the README quick start, community/security/contribution policy, changelog, 
 
 ## User experience feedback
 
-Positive and constructive experience reports are welcome through the **User feedback** template in [GitHub Issues](https://github.com/lucas-lepajollec/nasdash/issues/new/choose). Use **Bug report** for reproducible faults and **Feature request** for proposals. Include platform/application versions and sanitized installation settings. Never post generated initial-password lines, credential files, tokens or private infrastructure details. See [first-start troubleshooting](https://docs.nasdash.lucas-homelab.fr/en/docs/getting-started/first-start).
+Experience reports, questions and proposals are welcome in the [forum](https://github.com/lucas-lepajollec/nasdash/discussions). Use [GitHub Issues](https://github.com/lucas-lepajollec/nasdash/issues/new/choose) for reproducible faults. Include platform/application versions and sanitized installation settings. Never post generated initial-password lines, credential files, tokens or private infrastructure details. See [first-start troubleshooting](https://docs.nasdash.lucas-homelab.fr/en/docs/getting-started/first-start).

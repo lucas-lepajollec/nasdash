@@ -16,7 +16,7 @@ import { colorsOfTheme, isLightTheme, newThemeId, readCustomThemes, wallpaperThe
 import { canAddTheme, parseThemeFile } from '../shared/themeFile';
 import { CalmeHeading, CalmeRow, CalmeSlider } from '../shared/CalmeControls';
 import { WallpaperGallery } from '../shared/WallpaperGallery';
-import { BUNDLED_WALLPAPERS, resolveWallpaper } from '@/lib/wallpapers';
+import { BUNDLED_WALLPAPERS, resolveWallpaper, THEMED_WALLPAPERS } from '@/lib/wallpapers';
 import { Switch } from '@/components/ui/Checks';
 import { Choices, Segmented, Swatch, moveChoice } from '@/components/ui/Choices';
 import { ThemePreview, WallpaperPreview } from '@/components/modals/ThemePreview';
@@ -330,10 +330,12 @@ function SoftEdgesSlider() {
 
 function Wallpaper(props: CalmeAppearanceProps) {
   const { t } = useI18n();
-  const { config } = useConfig();
+  const { config, updateConfig } = useConfig();
   const demoMode = config?.demoMode === true;
-  // The wallpaper that follows the theme shows the current theme's picture.
-  const tileTheme = wallpaperTheme(config?.settings?.theme || 'nasdash', readCustomThemes(config?.settings?.customThemes)), tileLight = config?.settings?.mode === 'light';
+  const { settings } = config ?? {}, themes = readCustomThemes(settings?.customThemes), chosen = settings?.wallpaperTheme ?? '';
+  const nameOf = (id: string) => { const found = THEME_GALLERY.find(theme => theme.key === id); return found ? themeName(t(found.name)) : id; };
+  // The tiles show what the page would: the pictures of the theme worn, of the closest to it, or of the one chosen.
+  const scene = wallpaperTheme(settings?.theme, themes, settings?.mode, chosen), closest = themes.some(theme => theme.id === settings?.theme) ? nameOf(wallpaperTheme(settings?.theme, themes, settings?.mode)) : '';
   return (
     <div className="ndc-set-page">
       <section className="ndc-set-block">
@@ -359,7 +361,10 @@ function Wallpaper(props: CalmeAppearanceProps) {
       </section>
 
       <section className="ndc-set-block">
-        <CalmeHeading info={t('settings.calme.bundledWallpapersHint')}>{t('settings.calme.bundledWallpapers')}</CalmeHeading>
+        <CalmeHeading info={t('settings.calme.bundledWallpapersHint')} action={
+          <span className="ndc-wallpaper-colors"><CustomSelect ariaLabel={t('settings.calme.wallpaperColors')} value={chosen} onChange={wallpaperTheme => void updateConfig({ wallpaperTheme })}
+            options={[{ value: '', label: closest ? t('settings.calme.wallpaperClosest', { theme: closest }) : t('settings.calme.wallpaperAuto') }, ...THEMED_WALLPAPERS.map(id => ({ value: id, label: nameOf(id) })).sort((a, b) => a.label.localeCompare(b.label))]} /></span>
+        }>{t('settings.calme.bundledWallpapers')}</CalmeHeading>
         {/* The photos shipped with NasDash, reused as they are (the existing gallery tiles). */}
         <Choices
           label={t('settings.calme.bundledWallpapers')}
@@ -368,7 +373,7 @@ function Wallpaper(props: CalmeAppearanceProps) {
           className="ndc-wallpapers"
           value={props.backgroundImage}
           onChange={props.onPickBackground}
-          options={BUNDLED_WALLPAPERS.map(item => ({ value: item.src, label: t(`wallpaper.${item.id}`), preview: <WallpaperPreview url={resolveWallpaper(item.src, tileTheme, false, tileLight)} /> }))}
+          options={BUNDLED_WALLPAPERS.map(item => ({ value: item.src, label: t(`wallpaper.${item.id}`), preview: <WallpaperPreview url={resolveWallpaper(item.src, scene)} /> }))}
         />
       </section>
 

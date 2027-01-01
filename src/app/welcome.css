@@ -36,8 +36,6 @@
 .ndw .nd-input.is-code { font: var(--nd-type-touch); letter-spacing: var(--nd-track-label); }
 .ndw-alert { margin: 0; font: var(--nd-type-note); color: var(--nd-text-muted); }
 .ndw-alert.is-error { color: var(--nd-red); }
-.ndw-command { display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; min-width: 0; padding: 4px 4px 4px 10px; border-radius: 6px; background: var(--nd-fill); }
-.ndw-command code { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font: var(--nd-type-code); color: var(--nd-text); }
 .ndw-small { margin: 0; font: var(--nd-type-note); color: var(--nd-text-dimmed); }
 
 /* ---------- First-run guide: the settings' window, its steps where the settings have their sections ---------- */

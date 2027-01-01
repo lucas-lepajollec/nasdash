@@ -25,6 +25,11 @@ export function useOpenSettings() {
       setDeviceModal({ open: false });
       setSettingsModal({ open: true, targetTab: tab });
     },
+    /** Where assistants are let in. */
+    openAiAccess: () => {
+      setDeviceModal({ open: false });
+      setSettingsModal({ open: true, targetTab: 'ai-access' });
+    },
     openMachines: () => {
       setDeviceModal({ open: false });
       setSettingsModal({ open: true, targetTab: 'widget-devices' });

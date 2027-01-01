@@ -12,7 +12,7 @@ NasDash is a self-hosted cockpit for homelab services, infrastructure telemetry 
 - Local development: `npm run dev`; trusted-LAN development: `npm run dev:lan`.
 - Validate normal changes with `npm test` and `npm run build`.
 - Adding a widget, an integration or a notification: follow `docs/ADDING.md` line by line.
-- Nothing is added alone: a new widget or integration also says, in `src/lib/reach.ts`, what it brings to the notifications and to the overview, or why nothing (`reach.test.ts` fails until then). When it fails, look for the missing rule or figure first; never write a reason only to make it pass.
+- Nothing is added alone: a new widget or integration also says, in `src/lib/reach.ts`, what it brings to the notifications and to the overview, or why nothing (`reach.test.ts` fails until then). When it fails, look for the missing rule or figure first; never write a reason only to make it pass. What an AI may read of it is declared field by field in `src/lib/mcp/readings.ts` ([docs/MCP.md](docs/MCP.md)): never make a private field plain to pass its test.
 - What identifies someone or somewhere (addresses, places, people, logs) passes through `useHidden`, so the eye of the header hides it; `e2e/15-hidden-information.spec.ts` checks every page of the demo.
 - Interface: follow `docs/DESIGN_SYSTEM.md`; take text roles from `src/app/tokens.css` and buttons, choices, fields, numbers and states from `src/components/ui/`, and never write a size, weight or spacing by hand.
 - Keep user-facing copy complete in English, French, Spanish, German, and Italian; run `npm run check:i18n` after interface changes.

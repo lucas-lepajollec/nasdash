@@ -22,7 +22,7 @@ const minutes = (value: number): RuleParameter => ({ id: 'minutes', choices: [1,
 const percent = (value: number): RuleParameter => ({ id: 'percent', choices: [70, 80, 85, 90, 95, 98], default: value });
 const days = (value: number): RuleParameter => ({ id: 'days', choices: [1, 2, 3, 7, 14, 30], default: value });
 
-export const RULE_GROUPS = ['machines', 'services', 'docker', 'proxmox', 'network', 'media', 'power', 'backups'] as const;
+export const RULE_GROUPS = ['machines', 'services', 'docker', 'proxmox', 'network', 'media', 'power', 'backups', 'ai'] as const;
 
 /** Adding one: a line here, its reading in `watch.ts`, what brings it in `src/lib/reach.ts`, its texts (`notifications.rule.<id>`, `.event.<id>`, `.over.<id>`, `.short.<id>`). */
 export const RULES = [
@@ -58,6 +58,7 @@ export const RULES = [
   { id: 'proxmox-late', group: 'backups', level: 'warning', on: true, parameters: [days(3)] },
   { id: 'sync-failed', group: 'backups', level: 'warning', on: true, parameters: [minutes(30)] },
   { id: 'nasdash-backup', group: 'backups', level: 'warning', on: true, parameters: [] },
+  { id: 'ai-request', group: 'ai', level: 'warning', on: true, parameters: [] },
 ] as const satisfies readonly NotificationRule[];
 export type RuleId = (typeof RULES)[number]['id'];
 export const isRule = (value: unknown): value is RuleId => RULES.some(rule => rule.id === value);

@@ -23,7 +23,7 @@ const DEMO_LOOKS = [
   { id: 'rose-pine', name: 'Rosé Pine', theme: 'rose-pine-dark', scene: 'valley', radius: 18 },
   { id: 'ocean', name: 'Ocean', theme: 'ocean', scene: 'bridge', radius: 14 },
   { id: 'matrix', name: 'Matrix', theme: 'matrix-cyber', scene: 'grotto', radius: 4 },
-  { id: 'github-light', name: 'GitHub Light', theme: 'github-light', scene: 'pond', radius: 8 },
+  { id: 'gruvbox-light', name: 'Gruvbox Light', theme: 'gruvbox-light', scene: 'pond', radius: 10 },
 ] as const;
 type DemoLook = (typeof DEMO_LOOKS)[number];
 const sceneOf = (look: DemoLook) => `/wallpapers/scenes/${look.scene}/`;

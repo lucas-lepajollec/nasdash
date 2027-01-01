@@ -32,7 +32,7 @@ const UPS = { notifications: ['power-battery', 'power-low', 'power-replace'], ov
 const DNS = { notifications: ['dns-off'], overview: ['blocked'] } satisfies Reach;
 const MESSAGES = { notifications: 'It carries messages itself (NasDash can send its own through it): telling them twice helps nobody.', overview: 'Its messages have their widget, and NasDash its own bell.' } satisfies Reach;
 
-/** By integration id (`registry.ts`), and Docker, which is connected apart. */
+/** By integration id (`registry.ts`), with Docker and the assistants, which are connected apart. */
 export const INTEGRATION_REACH: Readonly<Record<string, Reach>> = {
   docker: { notifications: ['docker-down', 'container-stopped', 'container-unhealthy'], overview: ['containers'] },
   glances: MACHINE, netdata: MACHINE, beszel: MACHINE, prometheus: MACHINE, lhm: MACHINE, homeassistant: MACHINE, custom: MACHINE,
@@ -60,6 +60,8 @@ export const INTEGRATION_REACH: Readonly<Record<string, Reach>> = {
   tmdb: { notifications: 'A public catalogue asked for posters and dates: not part of the installation.', overview: 'A public catalogue asked for posters and dates: not part of the installation.' },
   forgejo: FORGE, gitea: FORGE, github: FORGE, gitlab: FORGE,
   customapi: { notifications: 'NasDash does not know what the figures of a custom API mean, so it cannot say that one is wrong.', overview: 'Its figures only make sense under the names given in its widget.' },
+  // Not an integration: the assistants let in by Settings → AI access.
+  ai: { notifications: ['ai-request'], overview: 'What an assistant waits for shows over the page and in the bell until it is answered.' },
   // new:integration reach
 };
 
@@ -95,6 +97,7 @@ export const WIDGET_REACH: Readonly<Record<string, Reach | { reads: readonly str
   calendar: { notifications: 'Reminders belong to the calendar application, which knows the alarms set for each event.', overview: ['event'] },
   clock: PIECE, spacer: PIECE, 'page-search': PIECE, 'page-menu': PIECE, 'page-actions': PIECE,
   notes: OWN_TEXT, todo: OWN_TEXT, countdown: OWN_TEXT, bookmarks: OWN_TEXT,
+  'ai-note': reads('ai'), 'ai-requests': reads('ai'),
   // new:integration widget reach
 };
 

@@ -1699,6 +1699,64 @@
           "h": 53
         }
       ]
+    },
+    {
+      "id": "assistants",
+      "name": "Assistants",
+      "icon": "lucide:Sparkles",
+      "description": "What your assistants say and ask",
+      "revision": 1,
+      "widgets": [
+        {
+          "id": "page-search-assistants",
+          "type": "page-search",
+          "settings": {},
+          "x": 0,
+          "y": 0,
+          "w": 4,
+          "h": 19
+        },
+        {
+          "id": "page-menu-assistants",
+          "type": "page-menu",
+          "settings": {
+            "align": "center"
+          },
+          "x": 4,
+          "y": 0,
+          "w": 15,
+          "h": 19
+        },
+        {
+          "id": "page-actions-assistants",
+          "type": "page-actions",
+          "settings": {
+            "align": "end"
+          },
+          "x": 19,
+          "y": 0,
+          "w": 5,
+          "h": 19
+        },
+        {
+          "id": "assistants-note",
+          "type": "ai-note",
+          "settings": {},
+          "x": 0,
+          "y": 20,
+          "w": 14,
+          "h": 60
+        },
+        {
+          "id": "assistants-requests",
+          "type": "ai-requests",
+          "settings": {},
+          "x": 14,
+          "y": 20,
+          "w": 10,
+          "h": 30
+        }
+      ]
     }
   ]
 }

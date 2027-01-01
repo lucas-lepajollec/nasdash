@@ -1,4 +1,5 @@
 import { contrast, fromOklch, hexToRgb, isHex, luminance, mix, readableOn, toOklch } from './color';
+import { closestScene, THEMED_WALLPAPERS } from './wallpapers';
 import { LIGHT_THEMES } from './themes';
 
 /**
@@ -68,16 +69,19 @@ export function knownTheme(theme: string | undefined, custom: readonly CustomThe
   return isCustomThemeId(theme) && !custom?.some(item => item.id === theme) ? 'nasdash' : theme;
 }
 
-/** The shipped theme whose wallpapers go with this one, light or dark as it is. */
-export function wallpaperTheme(theme: string | undefined, custom: readonly CustomTheme[] | undefined): string | undefined {
+/**
+ * The theme whose pictures the shipped wallpapers take: the one chosen for them (`wallpaperTheme` in the settings),
+ * the theme's own, or the closest to a theme made by the user.
+ */
+export function wallpaperTheme(theme: string | undefined, custom: readonly CustomTheme[] | undefined, mode?: string | null, chosen?: string): string {
+  if (chosen && THEMED_WALLPAPERS.includes(chosen)) return chosen;
   const own = custom?.find(item => item.id === theme);
-  return own ? baseWallpaperTheme(own.base, isLightColors(own.colors)) : theme;
+  if (own) return closestScene(own.colors);
+  return !theme || theme === 'nasdash' ? (mode === 'light' ? 'apple-light' : 'nasdash') : THEMED_WALLPAPERS.includes(theme) ? theme : LIGHT_THEMES.includes(theme) ? 'apple-light' : 'nasdash';
 }
-const baseWallpaperTheme = (base: string, light: boolean) => (LIGHT_THEMES.includes(base) === light ? base : light ? 'apple-light' : 'nasdash');
 
 /** A theme being made, as far as the page behind it is concerned: its colours are drawn by the editor itself. */
-export interface ThemeDraft { base: string; light: boolean }
-export const draftWallpaperTheme = ({ base, light }: ThemeDraft) => baseWallpaperTheme(base, light);
+export interface ThemeDraft { scene: string }
 
 /** The colours worked out from the chosen ones. */
 export function derivedColors({ background, card, text: chosen }: Pick<ThemeColors, 'background' | 'card' | 'text'>) {
