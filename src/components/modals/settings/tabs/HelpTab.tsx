@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowUpRight, BookOpen, Bug, ClipboardList, LifeBuoy, Lightbulb, MousePointerClick, Plug, Rocket, Shield, Sparkles, Star, Wrench } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Bug, ClipboardList, LifeBuoy, MessagesSquare, MousePointerClick, Plug, Rocket, Shield, Sparkles, Star, Wrench } from 'lucide-react';
 import { useConfig } from '@/hooks/useConfig';
 import { PROBLEM_SHORTCUT, requestProblemReport } from '@/components/shared/ProblemReporter';
 import { requestProductTour } from '@/components/welcome/ProductTour';
@@ -100,9 +100,9 @@ export function HelpTab() {
             <span className="ndc-help-text"><span className="ndc-help-title">{t('help.issue')}</span><span className="ndc-help-desc">{t('help.issueDesc')}</span></span>
             <ArrowUpRight size={13} className="ndc-help-arrow" aria-hidden="true" />
           </a>
-          <a className="ndc-help-card" href={COMMUNITY.ideas} target="_blank" rel="noopener noreferrer">
-            <span className="ndc-help-icon"><Lightbulb size={16} /></span>
-            <span className="ndc-help-text"><span className="ndc-help-title">{t('help.idea')}</span><span className="ndc-help-desc">{t('help.ideaDesc')}</span></span>
+          <a className="ndc-help-card" href={COMMUNITY.forum} target="_blank" rel="noopener noreferrer">
+            <span className="ndc-help-icon"><MessagesSquare size={16} /></span>
+            <span className="ndc-help-text"><span className="ndc-help-title">{t('help.forum')}</span><span className="ndc-help-desc">{t('help.forumDesc')}</span></span>
             <ArrowUpRight size={13} className="ndc-help-arrow" aria-hidden="true" />
           </a>
           <a className="ndc-help-card" href={COMMUNITY.repository} target="_blank" rel="noopener noreferrer">

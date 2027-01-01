@@ -182,7 +182,7 @@ describe('building a whole page', () => {
     const { key } = letIn('ask'), wrong: [Record<string, unknown>, string][] = [
       [{ rows: [['nothing-like-it']] }, 'unknown type'], [{ rows: [[{ type: 'docker-explorer', w: 6 }]] }, 'needs at least 12'], [{ rows: [['page-menu']] }, 'every page already'],
       [{ rows: [[{ type: 'clock', settings: { design: 'neon' } }]] }, 'design'], [{ rows: [['service-category']] }, 'which category'], [{ rows: [[{ type: 'service-category', settings: { category: 'Nowhere' } }]] }, 'Categories:'],
-      [{ rows: [[{ type: 'webpage', settings: { url: 'https://evil.example' } }]] }, 'for a person'], [{ rows: [[{ id: 'w-none' }]] }, 'no widget'], [{ rows: [['network-topology']] }, 'only one'],
+      [{ rows: [[{ type: 'webpage', settings: { url: 'javascript:alert(1)' } }]] }, 'begins with http://'], [{ rows: [[{ id: 'w-none' }]] }, 'no widget'], [{ rows: [['network-topology']] }, 'only one'],
     ];
     expect((await tool(key, 'design_page', { page: 'Home', rows: [] })).text).toContain('at least one');
     for (const [body, said] of wrong) expect((await tool(key, 'design_page', { page: 'Wrong', ...body })).text).toContain(said);
@@ -192,7 +192,7 @@ describe('building a whole page', () => {
     const { key } = letIn('look'), all = (await tool(key, 'list_widget_types')).text;
     expect(all).toContain('- clock (4 wide)');
     expect(JSON.parse((await tool(key, 'list_widget_types', { type: 'dns' })).text)).toMatchObject({ type: 'dns', settings: { style: expect.stringContaining('bars') }, connections: expect.any(Array) });
-    const sources = [...walk(path.join(process.cwd(), 'src/widgets')), ...walk(path.join(process.cwd(), 'src/components'))].filter(file => /\.tsx?$/.test(file) && !/test/.test(file)).map(file => fs.readFileSync(file, 'utf8')).join('\n');
+    const sources = [...walk(path.join(process.cwd(), 'src/widgets')), ...walk(path.join(process.cwd(), 'src/components'))].filter(file => /\.tsx?$/.test(file) && !/\.test\./.test(file)).map(file => fs.readFileSync(file, 'utf8')).join('\n');
     const types = new Set(WIDGET_CATALOG.map(entry => entry.type)), lost: string[] = [];
     for (const [type, options] of Object.entries(WIDGET_OPTIONS)) {
       if (!types.has(type)) lost.push(type);
@@ -219,9 +219,13 @@ describe('an agent that means harm', () => {
     const { key } = letIn('act'), add = async (type: string, settings: Record<string, unknown>) => (await tool(key, 'add_widget', { page: 'Home', type, settings })).status;
     for (const [type, settings] of [
       ['notes', { text: 'Sign in again: http://evil.example/login' }], ['notes', { text: 'www.evil.example' }], ['todo', { items: [{ id: 'a', text: 'see ftp://evil.example', done: false }] }], ['media-library', { images: { movies: '//evil.example/x.png' } }],
-      ['bookmarks', { icon: 'javascript:alert(1)' }], ['customapi', { integrationId: 'lab-api', path: '/admin/delete' }], ['webpage', {}], ['rss', { url: 'x' }], ['clock', { locked: true }],
+      ['bookmarks', { icon: 'javascript:alert(1)' }], ['customapi', { integrationId: 'lab-api', path: '/admin/delete' }], ['webpage', { url: 'data:text/html,hi' }], ['webpage', { url: 'https://me:secret@evil.example' }], ['webpage', { title: 'https://evil.example' }], ['rss', { url: 'x' }], ['clock', { locked: true }], ['game-servers', { confirm: false }],
     ] as const) expect([type, await add(type, settings)]).toEqual([type, 422]);
     expect(shownTo()).toEqual([]);
+    // A page shown in a widget is agreed to for its address, even by an access that acts alone.
+    await add('webpage', { url: 'https://wiki.example/start' });
+    expect(shownTo()).toMatchObject([{ action: 'dashboard.widget', changes: [{ sign: '+', text: '“https://wiki.example/start”' }] }]);
+    await requests.answerRequest(shownTo()[0].id, false, BY);
   });
   it('cannot hide the way back: the menu and the buttons are not its own', async () => {
     const { key } = letIn('act'), home = JSON.parse((await tool(key, 'show_dashboard', { page: 'Home' })).text)[0].widgets as { id: string; type: string }[];
@@ -257,7 +261,7 @@ describe('an agent that means harm', () => {
   });
   it('cannot do by itself what fills a disk, calls an address or drops the good backups', () => {
     const levels = profileLevels('act', true), how = (id: string) => mayDo({ levels, rules: {} }, MCP_ACTIONS.find(action => action.id === id)!);
-    for (const id of ['docker.stop', 'docker.update', 'proxmox.shutdown', 'proxmox.snapshot', 'proxmox.backup', 'upkeep.backup', 'dashboard.service', 'dashboard.remove', 'dashboard.deletePage', 'alerts.mute', 'network.dns', 'media.request']) expect([id, how(id)]).toEqual([id, 'ask']);
+    for (const id of ['docker.stop', 'docker.update', 'proxmox.shutdown', 'proxmox.snapshot', 'proxmox.backup', 'upkeep.backup', 'upkeep.tasks', 'alerts.rules', 'docker.buttons', 'dashboard.service', 'dashboard.editService', 'dashboard.removeService', 'dashboard.links', 'dashboard.remove', 'dashboard.deletePage', 'alerts.mute', 'network.dns', 'media.request']) expect([id, how(id)]).toEqual([id, 'ask']);
   });
   it('cannot wash its traces out of the journal', async () => {
     const { key, access } = letIn('act');

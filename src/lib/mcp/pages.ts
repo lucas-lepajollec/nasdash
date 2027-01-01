@@ -35,6 +35,13 @@ export async function savePage(context: ToolContext, before: Page, after: Page, 
 }
 /** An address anywhere in what is written, however deep. */
 const holdsAddress = (value: unknown): boolean => (typeof value === 'string' ? /[a-z][a-z0-9+.-]*:\/\/|\b(?:javascript|data|vbscript):|\bwww\.|^\s*\/\//i.test(value) : !!value && typeof value === 'object' && Object.values(value).some(holdsAddress));
+/** A web address one may open or NasDash may read: http(s), without a password in it. */
+export function webAddress(value: unknown): string | undefined {
+  const address = text(value);
+  try { const url = new URL(address); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && address.length <= 2000 && !/\s/.test(address) ? address : undefined; } catch { return undefined; }
+}
+/** What goes with an address in a widget's settings: it is agreed to as one. */
+export const addressed = (settings: readonly WidgetSettings[]): { also?: readonly ['dashboard.links'] } => (settings.some(item => item.url !== undefined) ? { also: ['dashboard.links'] } : {});
 /** What it writes for people to read, in its own words: shown to whoever has to agree. */
 export function wordsIn(settings: WidgetSettings, title = ''): McpChange[] {
   const said: string[] = title ? [title] : [];
@@ -56,9 +63,16 @@ export function safeSettings(context: ToolContext, type: string, value: unknown)
   if ('locked' in settings) throw new ToolError('Locking a widget is for a person.');
   if (settings.categoryId != null && !categories.some(item => item.id === settings.categoryId)) throw new ToolError(`No such category. Categories: ${categories.map(item => item.title).join(', ') || 'none'}.`);
   if (settings.integrationId != null && !integrations.some(item => item.id === settings.integrationId)) throw new ToolError(`No such connection. Connections: ${integrations.map(item => item.name).join(', ') || 'none'}.`);
-  // A page shown inside the dashboard, an address it would fetch or a link one would press is a person's choice;
-  // so is what is asked of an API with a saved key.
-  if (type === 'webpage' || type === 'customapi' || ['url', 'feeds', 'css', 'html'].some(name => name in settings) || holdsAddress(settings)) throw new ToolError('Addresses and API requests in a widget are for a person to write.');
+  // What is asked of an API with a saved key is a person's choice. An address has its own places, where whoever
+  // agrees reads it: a page shown in a widget, and the lists of feeds and links (`lists.ts`).
+  if (type === 'customapi') throw new ToolError('API requests in a widget are for a person to write.');
+  if (type === 'webpage') {
+    const { url, ...rest } = settings;
+    if (url !== undefined && !webAddress(url)) throw new ToolError('"url" begins with http:// or https://, without a password.');
+    if (holdsAddress(rest)) throw new ToolError('Only "url" holds an address.');
+  } else if (['url', 'feeds', 'css', 'html'].some(name => name in settings) || holdsAddress(settings)) throw new ToolError('No address here. They go in a service (add_service), the feeds or the bookmarks (change_settings), or the "url" of a "webpage" widget.');
+  // It is what stands between a wrong press and a machine cut off.
+  if (settings.confirm === false) throw new ToolError('Doing without the confirmation is for a person to choose.');
   // The menu and the buttons lead everywhere else: hidden or emptied, a person could not undo it.
   if (HEADER_WIDGET_TYPES.has(type) && Object.keys(settings).length) throw new ToolError('The search, the menu and the buttons of a page are for a person to set up.');
   const wrong = wrongOption(type, settings);

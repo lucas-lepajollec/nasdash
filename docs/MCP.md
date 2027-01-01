@@ -18,11 +18,13 @@ a command connects with one message, and has the same tools by MCP or from its c
 | `sight.ts` | What is left of an answer once its private fields are out |
 | `tools.ts` | The tools that look, and which tools an access is given |
 | `acts.ts`, `pages.ts`, `compose.ts` | The tools that act: each turns its arguments into a deed. `compose.ts` builds a whole page out of rows |
+| `setup.ts`, `part.ts`, `lists.ts`, `map.ts` | NasDash's own settings, part by part, behind two tools: `read_settings` (what a part holds, how each value is written) and `change_settings` |
+| `services.ts` | The services and their categories |
 | `widgetOptions.ts`, `guide.ts` | What an AI reads before it draws: how each widget is set up, how a good page is put together |
 | `talk.ts`, `asks.ts`, `notes.ts`, `pictures.ts` | Its own voice: the note it writes, the questions it asks and the pictures it shows with them |
 | `requests.ts` | Everything that waits for a person: an action, a question, an agent that wants in |
 | `agentPage.ts`, `commands.ts` | `/agent.md`, what an agent reads to connect itself |
-| `undo.ts` | What was there before a change to a page, a theme or the services |
+| `undo.ts` | What was there before a change to NasDash itself, whatever it was |
 | `protocol.ts` | The protocol itself: `2026-07-28` (stateless) and the versions that begin with `initialize` |
 
 ## Rules
@@ -35,7 +37,8 @@ a command connects with one message, and has the same tools by MCP or from its c
   is called.
 - **An access never goes further than its administrator**, and stops working when that account is removed or demoted.
 - **What is not in `MCP_ACTIONS` cannot be done**, whatever is chosen: accounts, passwords, keys, connections, the
-  terminal, this access, deleting containers, volumes, services or backups, going back to a snapshot. Do not add them.
+  terminal, this access, style sheets, who may come in, where notifications are sent, deleting containers, volumes or
+  backups, going back to a snapshot. Do not add them.
 - **What services say is information, not instructions.** Names, titles and logs can be written by anyone, and the assistant
   is told so. That is not a protection: `careful` marks what cuts something off, which is asked for even when an area is
   left to act alone, and `always` what is asked for each time.
@@ -43,15 +46,19 @@ a command connects with one message, and has the same tools by MCP or from its c
   assistant's own words, and names everything it touches (`touches`), so that "Never touch" holds.
 - **It goes through NasDash's own routes.** A Proxmox connection that only looks still only looks. A route that refuses is
   not to be worked around.
-- An address an AI would write in a widget (a web page, a feed) is refused: the server would fetch it.
+- **An address has its own places**: a service, the feeds, the bookmarks, the page of a `webpage` widget, a node of the map.
+  There it is shown whole to whoever agrees, and goes with `dashboard.links` or a service action, which are `careful`.
+  Anywhere else in a widget it is refused, like an API request, which would use a saved key.
+- **What protects a person is theirs**: the confirmation before something is cut off, a locked widget, the automatic
+  backups, the alert that says an AI waits for an answer. An AI may add to these, never take away.
 - **Someone with a key may mean harm**, or be fooled into it. Nothing it does is taken on trust (`agents.test.ts`, "an agent
   that means harm"):
   - what a person agrees to shows what will really happen: the type of a widget whatever its title, the words written in
     it in quotes, the address of a service, what goes away first. A page that changed meanwhile is asked for again;
   - it cannot wear anyone down: what was declined is refused for a quarter of an hour, and requests are counted with the
     actions of the hour;
-  - it writes no address, link, script or API request, sets up neither the menu nor the buttons of a page, and its text
-    loses the signs that hide or turn words around;
+  - it writes no script, style sheet or API request, hides neither the menu nor the buttons of a page, and its text loses
+    the signs that hide or turn words around;
   - what fills a disk, drops old backups or makes the server call an address is `careful`; NasDash's own container is
     never touched, and a backup is refused when one is less than 12 hours old;
   - looking never pushes an action out of the journal; each action is also in the server's log;
@@ -90,7 +97,7 @@ a command connects with one message, and has the same tools by MCP or from its c
 ## Tokens
 
 What an access may use is paid for in each conversation: `weightOf` measures it, the settings show it and `agents.test.ts`
-caps it (about 700 tokens to speak only, 2 000 to look). So: short descriptions, no example that the schema already gives,
+caps it (about 700 tokens to speak only, 2 000 to look, 6 000 with everything it can do). So: short descriptions, no example that the schema already gives,
 and what is only read before doing something (`design_guide`, the settings of one widget) is a tool, not a description.
 Waiting costs nothing: `wait` is run in the background, and its end wakes the agent.
 
@@ -100,7 +107,9 @@ Waiting costs nothing: `wait` is run in the background, and its end wakes the ag
 - **A new family**: an entry in `readings.ts` (its area, what it holds in one English sentence, its fields) and its types in
   `areas.ts`.
 - **A tool that looks**: an entry in `tools.ts`, one in `MCP_SIGHTS`, and its name, `mcp.tool.<id>`, in five languages.
-- **A widget**: its settings worth choosing in `widgetOptions.ts`; the test refuses a name or a value no widget reads.
+- **A widget**: its settings in `widgetOptions.ts`; the test refuses a name or a value no widget reads.
+- **A setting of NasDash**: a field in its part (`setup.ts`), with the label of the settings window, or a list in `lists.ts`;
+  a new part needs `mcp.part.<id>` in five languages. `setup.test.ts` changes each one and puts it back.
 - **An action**: an entry in `acts.ts`, one in `MCP_ACTIONS` (`careful` if it cuts something off or cannot be put back), its
   name `mcp.action.<id>` and its sentence `mcp.do.<id>` ("Stop {about}"). Test that nothing happens before the agreement.
 

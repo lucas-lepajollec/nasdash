@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowUpRight, ChevronRight, Lightbulb, Star } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, MessagesSquare, Star } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { CalmeDialog } from '@/components/shared/CalmeDialog';
 import { Emoji } from '@/components/shared/Emoji';
@@ -30,8 +30,8 @@ export function WhatsNew({ news, onOpen, onClose }: { news: News; onOpen: (setti
           <div className="nd-news-project">
             <p>{t('news.project')}</p>
             <span>
+              <Button size="s" href={COMMUNITY.forum} target="_blank" rel="noopener noreferrer"><MessagesSquare />{t('news.forum')}</Button>
               <Button size="s" href={COMMUNITY.repository} target="_blank" rel="noopener noreferrer"><Star />{t('news.star')}</Button>
-              <Button size="s" href={COMMUNITY.ideas} target="_blank" rel="noopener noreferrer"><Lightbulb />{t('news.idea')}</Button>
             </span>
           </div>
         </CalmeDialog>

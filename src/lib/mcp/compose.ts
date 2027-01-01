@@ -9,7 +9,7 @@ import type { McpChange } from './areas';
 import type { Arguments, ToolContext } from './context';
 import { english, everyName, ToolError } from './errors';
 import { ask } from './inside';
-import { nameKey, pageNamed, safeSettings, savePage, say, text, wordsIn } from './pages';
+import { addressed, nameKey, pageNamed, safeSettings, savePage, say, text, wordsIn } from './pages';
 
 /**
  * A whole page in one change, so that a person agrees to a page and not to
@@ -137,7 +137,7 @@ export const DESIGN_PAGE: Act = {
     ];
     const changes = changesOf(draft), shape = (list: readonly McpChange[]) => JSON.stringify(list);
     return {
-      action: 'dashboard.compose', ...(draft.removed.length ? { also: ['dashboard.remove' as const] } : {}), about: page ? say(context, page.name) : wanted, changes, touches: page ? [...everyName(page.name), ...draft.removed.flatMap(widget => [text(widget.settings.customTitle), ...everyName(nameKey(widget))])] : [wanted],
+      action: 'dashboard.compose', also: [...(draft.removed.length ? ['dashboard.remove' as const] : []), ...addressed(draft.added.map(widget => widget.settings)).also ?? []], about: page ? say(context, page.name) : wanted, changes, touches: page ? [...everyName(page.name), ...draft.removed.flatMap(widget => [text(widget.settings.customTitle), ...everyName(nameKey(widget))])] : [wanted],
       run: async () => {
         let before = page ? pageNamed(page.id) : undefined;
         const fresh = !before;

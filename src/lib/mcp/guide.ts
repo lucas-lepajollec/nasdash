@@ -33,6 +33,13 @@ CARE.
 - tint (0 to 100): how much the surfaces take that colour. 10 to 25 stays neutral, 40 is clearly coloured, 70 and more is a statement.
 - colors: only when the person wants a precise palette. background is behind everything, card is the ground of the widgets (close to the background, a little lighter), text is read on both. green, yellow, orange, red carry states: keep them recognisable. Text that could not be read is corrected.
 - Name it with a word or two in the person's language, and show it before saying it is good: they see it on their dashboard.`,
+  network_map: `The map answers "what runs where, and through what does it go?". Written with change_settings, part "network_map", and shown by the widget "network-topology".
+- Look first: list_machines, list_services (its addresses say which machine carries what, when you may see them), list_containers, read_service "domains", "vpn_tunnel", "dns_blocking". Never guess a machine: ask with ask_person, or leave it out.
+- kind "infra": the internet, the box, switches. "machine": each computer. "network": DNS, VPN, proxy. "service": the rest.
+- Tie a node to its service or machine ("service", "machine"): it takes its name and its address, and follows them.
+- One group per category of services, with the same name. Link a machine to the group rather than to each of its services: fewer lines, read at a glance.
+- Links go from what carries to what is carried: internet → box → switch → machine → group. A label only when it says something: "2.5 Gb/s", "VLAN 20", "via the VPN".
+- Under 60 nodes. When something changes later, send only what changes: the rest stays.`,
 } as const;
 export type GuideTopic = keyof typeof GUIDES;
 export const TOPIC: Property = { type: 'string', description: 'What you are about to draw.', enum: Object.keys(GUIDES) };

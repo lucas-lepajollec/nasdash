@@ -20,7 +20,8 @@ import { ask } from './inside';
 import { checkRequest, patience, perform, type Deed } from './requests';
 import { logCall } from './store';
 import { READINGS, type Reading } from './readings';
-import { plainText, seen, type Sight } from './sight';
+import { partsFor, readPart, SETTINGS_PART, tellParts } from './setup';
+import { cleaned, plainText, seen, type Sight } from './sight';
 
 /**
  * The tools an AI is given (docs/MCP.md). Few, each named after what a person
@@ -296,6 +297,15 @@ export const TOOLS: readonly Tool[] = [
     },
   },
   {
+    name: 'read_settings', title: 'Settings of NasDash', description: 'One part of NasDash\'s settings: what it holds now, and how each value is written.', inputSchema: schema(), detail: args => args.part as string | undefined,
+    async run(context, args) {
+      const part = settingsFor(context).find(id => id === args.part);
+      if (!part) throw new ToolError(`"${args.part}" cannot be read with this access.`);
+      const { now, how } = await readPart(context, part);
+      return { now: cleaned(now, context.access.shows), how };
+    },
+  },
+  {
     name: 'nasdash_upkeep', title: 'NasDash itself', description: 'NasDash\'s own state: version, what it is connected to, its background tasks and its backups.', inputSchema: schema(),
     async run(context) {
       const [{ GET: tasks }, { GET: backups }] = await Promise.all([import('@/app/api/tasks/route'), import('@/app/api/backups/route')]);
@@ -313,8 +323,7 @@ const UPKEEP: Sight = { plain: 'settings monitoringSeconds idleMonitoringSeconds
 /** How a widget is set up, without what a person wrote in it or where it reads: those have their own tools and rules. */
 function shownSettings(type: string, settings: Record<string, unknown>, allowed: readonly McpPrivate[]) {
   if (['notes', 'todo', 'countdown', 'webpage', 'customapi'].includes(type)) return {};
-  const clean = (value: unknown): unknown => (typeof value === 'string' ? plainText(value, allowed) : Array.isArray(value) ? value.map(clean) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, clean(item)])) : value);
-  return clean(settings);
+  return cleaned(settings, allowed);
 }
 
 /* ---------- What it is given ---------- */
@@ -324,13 +333,13 @@ const actsFor = (context: ToolContext) => ACTS.filter(act => act.actions.some(id
   return mayDo(context.access, action) !== 'never' && (!feeds || feeds.some(type => context.connected.has(type)));
 }));
 const voiceOf = ({ action, ...voice }: Voice): Tool => { void action; return { ...voice, voice: true }; };
-const mayDraw = ({ access }: ToolContext) => (['dashboard.compose', 'dashboard.widget', 'appearance.theme'] as const).some(id => mayDo(access, actionOf(id)!) !== 'never');
+const mayDraw = ({ access }: ToolContext) => (['dashboard.compose', 'dashboard.widget', 'dashboard.map', 'appearance.theme'] as const).some(id => mayDo(access, actionOf(id)!) !== 'never');
 const GUIDE: Tool = {
-  name: 'design_guide', title: 'How to draw a good page', description: 'How a good page, or a theme, is put together in NasDash. Read it once before the first one you make.', open: true,
+  name: 'design_guide', title: 'How to draw a good page', description: 'How a good page, a theme or a network map is put together in NasDash. Read it once before the first one you make.', open: true,
   inputSchema: schema({ about: TOPIC }, ['about']), run: async (_, args) => GUIDES[args.about as GuideTopic],
 };
-const toolOf = (act: Act): Tool => ({
-  name: act.name, title: act.title, description: act.description, inputSchema: schema(act.properties, act.required), acts: act.actions.some(id => actionOf(id)?.careful || actionOf(id)?.always) ? 'careful' : 'plain',
+const toolOf = (act: Act, { access }: ToolContext): Tool => ({
+  name: act.name, title: act.title, description: act.description, inputSchema: schema(act.offers?.(id => mayDo(access, actionOf(id)!) !== 'never') ?? act.properties, act.required), acts: act.actions.some(id => actionOf(id)?.careful || actionOf(id)?.always) ? 'careful' : 'plain',
   async run(context, args) {
     let deed: Deed;
     try { deed = await act.plan(context, args); }
@@ -345,9 +354,15 @@ const CHECK: Tool = {
 /** Every tool there is, for the protocol to tell an unknown name from a closed one. */
 export const TOOL_NAMES: readonly string[] = [...TOOLS.map(tool => tool.name), ...VOICE.map(voice => voice.name), GUIDE.name, ...ACTS.map(act => act.name), CHECK.name];
 
+/** The settings are read to be changed: an access that only looks is not told of them. */
+const settingsFor = (context: ToolContext) => partsFor(part => may(context, part.sight) && mayDo(context.access, actionOf(part.action)!) !== 'never');
 /** Only what this access may use, in the same order each time. */
 export function toolsFor(context: ToolContext): Tool[] {
   const looks = TOOLS.flatMap(tool => {
+    if (tool.name === 'read_settings') {
+      const parts = settingsFor(context);
+      return parts.length ? [{ ...tool, description: `${tool.description}\n${tellParts(parts)}`, inputSchema: schema({ part: SETTINGS_PART(parts) }, ['part']) }] : [];
+    }
     if (tool.name !== 'read_service') return tool.open || may(context, tool.name) ? [tool] : [];
     const offered = readable(context);
     if (!offered.length) return [];
@@ -358,7 +373,7 @@ export function toolsFor(context: ToolContext): Tool[] {
   });
   const acts = actsFor(context), voices = VOICE.filter(voice => mayDo(context.access, actionOf(voice.action)!) !== 'never');
   const waits = voices.some(voice => voice.name === 'ask_person') || acts.some(act => act.actions.some(id => mayDo(context.access, actionOf(id)!) === 'ask'));
-  return [...looks, ...voices.map(voiceOf), ...(mayDraw(context) ? [GUIDE] : []), ...acts.map(toolOf), ...(waits ? [CHECK] : [])];
+  return [...looks, ...voices.map(voiceOf), ...(mayDraw(context) ? [GUIDE] : []), ...acts.map(act => toolOf(act, context)), ...(waits ? [CHECK] : [])];
 }
 
 export function toolContext(access: McpAccess, user: User, address = ''): ToolContext {

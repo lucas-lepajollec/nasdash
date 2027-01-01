@@ -30,6 +30,8 @@ export function plainText(value: string, shows: readonly McpPrivate[]): string {
   const clean = shows.includes('addresses') ? value : value.replace(ADDRESS, HIDDEN);
   return clean.length > LONGEST ? `${clean.slice(0, LONGEST)}…` : clean;
 }
+/** The same for every text of something NasDash holds itself, whose fields are all known. */
+export const cleaned = (value: unknown, shows: readonly McpPrivate[]): unknown => (typeof value === 'string' ? plainText(value, shows) : Array.isArray(value) ? value.map(item => cleaned(item, shows)) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, cleaned(item, shows)])) : value);
 /** A moment, as a date an AI can read. */
 const isMoment = (name: string, value: number) => value > 1e12 && value < 1e13 && /(^at|At|time|start|end|notAfter|notBefore|lastSeen)$/.test(name);
 

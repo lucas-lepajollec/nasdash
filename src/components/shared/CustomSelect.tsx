@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useId } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -89,14 +89,22 @@ export default function CustomSelect({ value, options, onChange, className, styl
     const wanted = Math.min(280, 12 + options.length * 36);
     const up = below < wanted && above > below;
     const maxHeight = Math.max(36, Math.min(280, (up ? above : below) - 4));
+    // At least as wide as its field, and as wide as its longest choice needs.
     const width = Math.min(Math.max(inline ? 200 : 120, box.width), Math.max(0, window.innerWidth - margin * 2));
+    const drawn = Math.max(width, listRef.current?.offsetWidth ?? 0);
     setPlace({
-      left: Math.max(margin, Math.min(box.left, window.innerWidth - width - margin)),
+      left: Math.max(margin, Math.min(box.left, window.innerWidth - drawn - margin)),
       width,
       maxHeight,
       ...(up ? { bottom: window.innerHeight - box.top + 4 } : { top: box.bottom + 4 }),
     });
   };
+
+  // Its real width is only known once drawn: a list near the right edge moves back in.
+  useLayoutEffect(() => {
+    if (isOpen) measure();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -246,7 +254,9 @@ export default function CustomSelect({ value, options, onChange, className, styl
           position: 'fixed',
           ...(place.top !== undefined ? { top: place.top } : { bottom: place.bottom }),
           left: place.left,
-          ...(inline ? { minWidth: place.width, maxWidth: `min(340px, calc(100vw - ${place.left + 8}px))` } : { width: place.width }),
+          width: 'max-content',
+          minWidth: place.width,
+          maxWidth: `min(${Math.max(360, place.width)}px, calc(100vw - 16px))`,
           boxSizing: 'border-box',
           // Opaque, whatever the card opacity chosen in Appearance.
           background: 'var(--nd-bg-surface, var(--nd-bg))',

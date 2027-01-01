@@ -59,6 +59,12 @@ body[data-design="calme"].light:not([class*="theme-"]) {
   --nd-accent: #0e7490;
   --nd-accent-glow: rgba(14, 116, 144, 0.12);
   --nd-accent-dim: rgba(14, 116, 144, 0.5);
+  --nd-green: #2e8b57;
+  --nd-yellow: #9a6b00;
+  --nd-orange: #b8561b;
+  --nd-red: #c43c3c;
+  --nd-blue: #1f73b7;
+  --nd-purple: #6f55c9;
 }
 
 /* ---------- Structure: every theme ---------- */
@@ -182,6 +188,10 @@ body[data-design="calme"] .nd-page {
      so a note beside the title ("2 / 4 online") never touches them. */
   padding-right: var(--nd-page-actions-width, 0px);
 }
+
+/* By day the wallpaper is full of colour: what is written straight on it, out of any card, takes the text's own. */
+body[data-design="calme"].light :is(.ndc-title, .nd-category-title-above, .nd-hw-menu .nd-tab):not(.nd-titled-box > *) { color: var(--nd-text); }
+body[data-design="calme"].light .ndc-title-aside { color: color-mix(in srgb, var(--nd-text) 88%, var(--nd-bg)); }
 
 /* Edit mode: notes beside the title ("1 playing") stay at the edge until the
    controls show (hover, keyboard focus), then make room for them. */
@@ -2299,7 +2309,7 @@ body {
 
 body.light {
   --ndc-kind-memory: hsl(262 48% 52%);
-  --ndc-kind-disk: hsl(32 78% 42%);
+  --ndc-kind-disk: hsl(34 76% 46%);
   --ndc-kind-gpu: hsl(152 50% 34%);
   --ndc-kind-alert: var(--nd-red);
   --ndc-series-5: hsl(330 55% 48%);
@@ -2707,6 +2717,11 @@ body[data-outlines="off"][data-design="calme"] :is(.nd-header, .nd-hw) :is(.nd-s
 body[data-design="calme"][class*="theme-"] {
   --nd-text-muted: color-mix(in srgb, var(--nd-text) 62%, var(--nd-bg));
   --nd-text-dimmed: color-mix(in srgb, var(--nd-text) 40%, var(--nd-bg));
+}
+/* On paper the same blend reads much fainter than on black (`tokens.test.ts` measures it). */
+body[data-design="calme"].light[class*="theme-"] {
+  --nd-text-muted: color-mix(in srgb, var(--nd-text) 84%, var(--nd-bg));
+  --nd-text-dimmed: color-mix(in srgb, var(--nd-text) 72%, var(--nd-bg));
 }
 
 /* Secondary link of a service: a small opaque pill above it (legible over
@@ -3452,6 +3467,7 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .ndc-access-list .nd-check-row { min-width: 0; }
 .nd-check-row > .ndc-dot { margin-left: auto; }
 .ndc-wallpapers { gap: 8px; }
+.ndc-wallpaper-colors { width: 210px; }
 .nd-docker-tabs { justify-content: space-between; margin-bottom: 12px; }
 /* The note sits inside the second tab (beside it in the page: a tab holds no other control). */
 .nd-page-mobile-switch { position: relative; flex: 1; }

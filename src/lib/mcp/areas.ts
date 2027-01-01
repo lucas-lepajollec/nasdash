@@ -203,7 +203,8 @@ export interface McpAction {
 /**
  * Everything an AI can do. What is not here cannot be done, whatever is
  * allowed: accounts, passwords, keys, connections, the terminal, this access,
- * deleting containers, volumes, services or backups, going back to a snapshot.
+ * style sheets, where notifications are sent, deleting containers, volumes or
+ * backups, going back to a snapshot.
  */
 export const MCP_ACTIONS = [
   { id: 'talk.note', area: 'talk' },
@@ -212,6 +213,7 @@ export const MCP_ACTIONS = [
   { id: 'docker.restart', area: 'docker', reads: ['docker'] },
   { id: 'docker.stop', area: 'docker', reads: ['docker'], careful: true },
   { id: 'docker.update', area: 'docker', reads: ['wud'], careful: true },
+  { id: 'docker.buttons', area: 'docker', reads: ['docker'], careful: true },
   { id: 'proxmox.start', area: 'proxmox' },
   { id: 'proxmox.reboot', area: 'proxmox', careful: true },
   { id: 'proxmox.shutdown', area: 'proxmox', careful: true },
@@ -228,15 +230,24 @@ export const MCP_ACTIONS = [
   { id: 'games.stop', area: 'games', reads: ['crafty'], careful: true },
   { id: 'personal.event', area: 'personal' },
   { id: 'alerts.mute', area: 'alerts', careful: true },
+  { id: 'alerts.rules', area: 'alerts', careful: true },
   { id: 'dashboard.page', area: 'dashboard' },
   { id: 'dashboard.compose', area: 'dashboard' },
   { id: 'dashboard.widget', area: 'dashboard' },
   { id: 'dashboard.remove', area: 'dashboard', careful: true },
+  { id: 'dashboard.settings', area: 'dashboard' },
+  { id: 'dashboard.map', area: 'dashboard' },
+  // Whatever puts an address on the dashboard: a feed, a link, a page shown in a widget, a node of the map.
+  { id: 'dashboard.links', area: 'dashboard', careful: true },
   { id: 'dashboard.service', area: 'dashboard', careful: true },
+  { id: 'dashboard.editService', area: 'dashboard', careful: true },
+  { id: 'dashboard.removeService', area: 'dashboard', always: true },
   { id: 'dashboard.deletePage', area: 'dashboard', always: true },
   { id: 'appearance.theme', area: 'appearance' },
   { id: 'appearance.apply', area: 'appearance' },
+  { id: 'appearance.look', area: 'appearance' },
   { id: 'upkeep.backup', area: 'upkeep', careful: true },
+  { id: 'upkeep.tasks', area: 'upkeep', careful: true },
 ] as const satisfies readonly McpAction[];
 export type McpActionId = (typeof MCP_ACTIONS)[number]['id'];
 export const actionOf = (id: string): McpAction | undefined => (MCP_ACTIONS as readonly McpAction[]).find(action => action.id === id);

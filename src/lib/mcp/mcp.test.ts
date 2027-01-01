@@ -35,7 +35,7 @@ const SAMPLE: Record<string, Record<string, unknown>> = { write_note: { text: 'A
 async function askAll(key: string) {
   const answers: Record<string, string> = {};
   for (const tool of await list(key)) {
-    for (const args of tool.name === 'read_service' ? tool.inputSchema.properties.what.enum!.map(what => ({ what })) : [SAMPLE[tool.name] ?? {}]) {
+    for (const args of tool.name === 'read_service' ? tool.inputSchema.properties.what.enum!.map(what => ({ what })) : tool.name === 'read_settings' ? tool.inputSchema.properties.part.enum!.map(part => ({ part })) : [SAMPLE[tool.name] ?? {}]) {
       const { text, failed } = await call(key, tool.name, args);
       expect([tool.name, args, failed ? text : 'ok']).toEqual([tool.name, args, 'ok']);
       answers['what' in args ? String(args.what) : tool.name] = text;
@@ -206,7 +206,7 @@ describe('what it does', () => {
     expect(widgets.find(widget => widget.id === second.id)).toMatchObject({ title: 'Battery', w: 12, settings: { look: { opacity: 0.5 } } });
     expect(widgets.find(widget => widget.id === first.id)).toMatchObject({ x: 12 });
     expect(apart(widgets)).toEqual([]);
-    for (const [name, args] of [['add_widget', { page: 'Built', type: 'webpage', settings: { url: 'https://evil.example' } }], ['add_widget', { page: 'Built', type: 'rss', settings: { feeds: ['https://evil.example'] } }], ['change_widget', { page: 'Built', widget: first.id, settings: { locked: true } }], ['change_widget', { page: 'Built', widget: first.id, settings: { integrationId: 'nowhere' } }], ['add_service', { category: 'New', name: 'X', address: 'javascript:alert(1)' }]] as const) expect([name, (await call(key, name, args)).failed]).toEqual([name, true]);
+    for (const [name, args] of [['add_widget', { page: 'Built', type: 'webpage', settings: { url: 'javascript:alert(1)' } }], ['add_widget', { page: 'Built', type: 'rss', settings: { feeds: ['https://evil.example'] } }], ['change_widget', { page: 'Built', widget: first.id, settings: { locked: true } }], ['change_widget', { page: 'Built', widget: first.id, settings: { integrationId: 'nowhere' } }], ['add_service', { category: 'New', name: 'X', address: 'javascript:alert(1)' }]] as const) expect([name, (await call(key, name, args)).failed]).toEqual([name, true]);
   });
   it('makes a theme that can be read', async () => {
     const { key } = letIn(all('act')), made = JSON.parse((await call(key, 'create_theme', { name: 'Forest', accent: '#2f855a' })).text);
@@ -216,7 +216,7 @@ describe('what it does', () => {
     expect((await call(key, 'create_theme', { name: 'Bad', accent: 'red' })).failed).toBe(true);
   });
   it('is listed in the settings, piece by piece', () => {
-    const looks = [...TOOLS.map(tool => tool.name).filter(name => !['overview', 'read_service'].includes(name)), ...Object.keys(READINGS)];
+    const looks = [...TOOLS.map(tool => tool.name).filter(name => !['overview', 'read_service', 'read_settings'].includes(name)), ...Object.keys(READINGS)];
     expect(MCP_SIGHTS.map(sight => sight.id).sort()).toEqual(looks.sort());
     for (const [id, entry] of Object.entries(READINGS)) expect(MCP_SIGHTS.find(sight => sight.id === id)).toMatchObject({ area: entry.area, ...(entry.needs ? { needs: entry.needs } : {}) });
     expect([...new Set([...ACTS.flatMap(act => act.actions), ...VOICE.map(voice => voice.action)])].sort()).toEqual(MCP_ACTIONS.map(action => action.id).sort());

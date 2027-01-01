@@ -5,6 +5,7 @@ import { listBackups } from '@/lib/backups';
 import { isDemoMode } from '@/lib/demoMode';
 import { invalidateDownloadStatus } from '@/lib/widgetData/downloadStatus';
 import { CUSTOM_THEME_LIMIT, isLightColors, mendTheme, newThemeId, readCustomThemes, THEME_COLORS, themeFromColor, themeProblems, type CustomTheme } from '@/lib/customThemes';
+import { HEADER_WIDGET_TYPES } from '@/lib/pages/header';
 import { LIGHT_THEMES } from '@/lib/themes';
 import { THEMED_WALLPAPERS } from '@/lib/wallpapers';
 import type { NotificationEvent } from '@/lib/notifications/rules';
@@ -13,7 +14,7 @@ import { isLastRequiredWidget } from '@/lib/pages/header';
 import { readPagesDocument } from '@/lib/pages/store';
 import { GRID_COLUMNS, type WidgetSettings } from '@/lib/pages/types';
 import { getWidgetCatalogEntry } from '@/lib/widgets/catalog';
-import type { McpActionId } from './areas';
+import type { McpActionId, McpChange } from './areas';
 import { ask } from './inside';
 import { english, everyName, ToolError } from './errors';
 import { READINGS, type Reading } from './readings';
@@ -22,7 +23,10 @@ import type { Arguments, Property, ToolContext } from './context';
 import { connectionsOf, containersOf, hostsNamed } from './found';
 import { remember } from './undo';
 import { DESIGN_PAGE } from './compose';
-import { nameKey, PAGE, pageNamed, place, PLACE, safeSettings, savePage, say, sayWidget, SETTINGS, text, widgetOf, wordsIn } from './pages';
+import { isIcon, line, saveSettings } from './part';
+import { SERVICES } from './services';
+import { CHANGE_SETTINGS } from './setup';
+import { addressed, nameKey, PAGE, pageNamed, place, PLACE, safeSettings, savePage, say, sayWidget, SETTINGS, text, widgetOf, wordsIn } from './pages';
 
 /**
  * What an AI can do: each tool turns its arguments into a deed (what it is,
@@ -38,6 +42,8 @@ export interface Act {
   actions: readonly McpActionId[];
   properties: Record<string, Property>;
   required?: readonly string[];
+  /** Its arguments for an access, when they depend on what it may do. */
+  offers?(allowed: (action: McpActionId) => boolean): Record<string, Property>;
   plan(context: ToolContext, args: Arguments): Promise<Deed>;
 }
 const DRAFT_ID = 'ai', RECENT_MS = 12 * 3_600_000;
@@ -65,11 +71,6 @@ async function among<T extends { id?: string }>(context: ToolContext, id: keyof 
 
 /* ---------- Appearance ---------- */
 const themesOf = (context: ToolContext) => readCustomThemes(context.config.settings?.customThemes);
-async function saveSettings(context: ToolContext, before: Record<string, unknown>, after: Record<string, unknown>) {
-  const { PUT } = await import('@/app/api/config/route');
-  await ask(context.user, PUT, '/api/config', { method: 'PUT', body: { type: 'settings', ...after } });
-  return remember({ kind: 'settings', settings: before });
-}
 
 const POWER: Record<string, { action: McpActionId; done: string }> = { start: { action: 'docker.start', done: 'started' }, restart: { action: 'docker.restart', done: 'restarted' }, stop: { action: 'docker.stop', done: 'stopped' } };
 const GAME: Record<string, McpActionId> = { start: 'games.start', restart: 'games.restart', stop: 'games.stop' };
@@ -204,12 +205,17 @@ export const ACTS: readonly Act[] = [
   },
   DESIGN_PAGE,
   {
-    name: 'rename_page', title: 'Rename a page', actions: ['dashboard.page'], description: 'Changes the name or the icon of a page.', properties: { ...PAGE, name: { type: 'string', description: 'Its new name.' }, icon: { type: 'string', description: 'Its new icon, such as lucide:Server.' } }, required: ['page'],
+    name: 'change_page', title: 'Change a page', actions: ['dashboard.page'], description: 'Changes the name or the icon of a page, and how it reads on phones: the order of its widgets and those left out.',
+    properties: { ...PAGE, name: { type: 'string', description: 'Its new name.' }, icon: { type: 'string', description: 'Its new icon, such as lucide:Server.' }, phone_order: { type: 'array', items: { type: 'string' }, description: 'On phones and tablets: ids of widgets from top to bottom; the others follow. [] for the usual order.' }, phone_hidden: { type: 'array', items: { type: 'string' }, description: 'Ids of the widgets not shown there.' } }, required: ['page'],
     async plan(context, args) {
-      const page = pageNamed(text(args.page)), name = text(args.name).slice(0, 60), icon = text(args.icon);
-      if (!name && !icon) throw new ToolError('Give a name or an icon.');
-      if (icon && !/^lucide:[A-Za-z0-9]{1,40}$/.test(icon)) throw new ToolError('An icon looks like lucide:Server.');
-      return { action: 'dashboard.page', about: [say(context, page.name), name].filter(Boolean).join(' → '), touches: everyName(page.name), run: async () => { const { undo } = await savePage(context, pageNamed(page.id), { ...page, ...(name ? { name } : {}), ...(icon ? { icon } : {}) }); return { result: 'Done.', undo }; } };
+      const page = pageNamed(text(args.page)), name = text(args.name).slice(0, 60), icon = text(args.icon), order = args.phone_order as string[] | undefined, hidden = args.phone_hidden as string[] | undefined;
+      if (!name && !icon && !order && !hidden) throw new ToolError('Give a name, an icon, phone_order or phone_hidden.');
+      if (icon && !isIcon(icon)) throw new ToolError('An icon looks like lucide:Server.');
+      const widgets = [...order ?? [], ...hidden ?? []].map(id => widgetOf(page, String(id)));
+      if (hidden?.some(id => HEADER_WIDGET_TYPES.has(widgetOf(page, id).type))) throw new ToolError('The search, the menu and the buttons stay on phones too.');
+      const mobile = order || hidden ? { ...page.mobile, ...(order ? { order } : {}), ...(hidden ? { hidden } : {}) } : undefined;
+      const changes: McpChange[] = [...(order?.length ? [line(context, 'mcp.change.phone', order.map(id => sayWidget(context, widgetOf(page, id))).join(', '))] : []), ...(hidden ?? []).map(id => ({ sign: '-' as const, text: sayWidget(context, widgetOf(page, id)) }))];
+      return { action: 'dashboard.page', about: [say(context, page.name), name].filter(Boolean).join(' → '), changes, touches: [...everyName(page.name), ...widgets.map(widget => text(widget.settings.customTitle))], run: async () => { const before = pageNamed(page.id), { undo } = await savePage(context, before, { ...before, ...(name ? { name } : {}), ...(icon ? { icon } : {}), ...(mobile ? { mobile } : {}) }); return { result: 'Done.', undo }; } };
     },
   },
   {
@@ -233,7 +239,7 @@ export const ACTS: readonly Act[] = [
       const settings = safeSettings(context, type, args.settings);
       if (type === 'service-category' && !settings.categoryId) throw new ToolError('A service-category needs settings.categoryId (list_services gives the categories).');
       const { sizes } = entry.grid, title = text(args.title).slice(0, 80);
-      return { action: 'dashboard.widget', about: `${say(context, page.name)} · ${say(context, entry.nameKey)}`, changes: wordsIn(settings, title), touches: everyName(page.name), run: async () => {
+      return { action: 'dashboard.widget', ...addressed([settings]), about: `${say(context, page.name)} · ${say(context, entry.nameKey)}`, changes: wordsIn(settings, title), touches: everyName(page.name), run: async () => {
         const before = pageNamed(page.id);
         let widget = newWidgetInstance(type, { ...settings, ...(title ? { customTitle: title } : {}) }, before);
         const w = args.w === undefined ? widget.w : [...sizes].sort((a, b) => Math.abs(a - Number(args.w)) - Math.abs(b - Number(args.w)))[0];
@@ -244,15 +250,18 @@ export const ACTS: readonly Act[] = [
     },
   },
   {
-    name: 'change_widget', title: 'Move or set up a widget', actions: ['dashboard.widget'], description: 'Moves, resizes, renames or sets up a widget. What is not given stays. Settings are added to those it has; null takes one away. A locked widget does not move.',
-    properties: { ...PAGE, widget: { type: 'string', description: 'Its id, from show_dashboard.' }, title: { type: 'string', description: 'Its title; empty for its usual one.' }, ...PLACE, settings: SETTINGS }, required: ['page', 'widget'],
+    name: 'change_widget', title: 'Move or set up a widget', actions: ['dashboard.widget'], description: 'Moves, resizes, renames, sets up, locks or hides a widget. What is not given stays. Settings are added to those it has; null takes one away. A locked widget does not move.',
+    properties: { ...PAGE, widget: { type: 'string', description: 'Its id, from show_dashboard.' }, title: { type: 'string', description: 'Its title; empty for its usual one.' }, ...PLACE, settings: SETTINGS, lock: { type: 'boolean', description: 'true: it stays where it is, and nothing pushes it. Only a person unlocks.' }, hidden: { type: 'boolean', description: 'true: kept on the page, but seen in edit mode only.' } }, required: ['page', 'widget'],
     async plan(context, args) {
       const page = pageNamed(text(args.page)), widget = widgetOf(page, text(args.widget)), settings = safeSettings(context, widget.type, args.settings), moves = args.x !== undefined || args.y !== undefined || args.w !== undefined;
       if (moves && isLocked(widget)) throw new ToolError('This widget is locked in place: a person unlocks it in edit mode.');
-      return { action: 'dashboard.widget', about: `${say(context, page.name)} · ${sayWidget(context, widget)}`, changes: wordsIn(settings, text(args.title).slice(0, 80)), touches: [...everyName(page.name), text(widget.settings.customTitle), ...everyName(nameKey(widget))], run: async () => {
+      if (args.lock === false && isLocked(widget)) throw new ToolError('Unlocking a widget is for a person, in edit mode.');
+      if (args.hidden === true && HEADER_WIDGET_TYPES.has(widget.type)) throw new ToolError('The search, the menu and the buttons of a page stay in sight.');
+      return { action: 'dashboard.widget', ...addressed([settings]), about: `${say(context, page.name)} · ${sayWidget(context, widget)}`, changes: [...wordsIn(settings, text(args.title).slice(0, 80)), ...(args.lock ? [{ sign: '+' as const, text: 'mcp.change.locked' }] : []), ...(args.hidden === undefined ? [] : [{ sign: args.hidden ? '-' as const : '+' as const, text: 'mcp.change.sight' }])], touches: [...everyName(page.name), text(widget.settings.customTitle), ...everyName(nameKey(widget))], run: async () => {
         const before = pageNamed(page.id), current = widgetOf(before, widget.id), sizes = getWidgetCatalogEntry(current.type)?.grid.sizes ?? [current.w];
         const w = args.w === undefined ? current.w : [...sizes].sort((a, b) => Math.abs(a - Number(args.w)) - Math.abs(b - Number(args.w)))[0];
-        const next = { ...current, w, x: Math.min(GRID_COLUMNS - w, Number(args.x ?? current.x)), y: Number(args.y ?? current.y), settings: Object.fromEntries(Object.entries({ ...current.settings, ...settings, ...(args.title === undefined ? {} : { customTitle: text(args.title).slice(0, 80) }) }).filter(([, value]) => value !== null)) as WidgetSettings };
+        const next = { ...current, w, x: Math.min(GRID_COLUMNS - w, Number(args.x ?? current.x)), y: Number(args.y ?? current.y), settings: Object.fromEntries(Object.entries({ ...current.settings, ...settings, ...(args.lock ? { locked: true } : {}), ...(args.title === undefined ? {} : { customTitle: text(args.title).slice(0, 80) }) }).filter(([, value]) => value !== null)) as WidgetSettings };
+        if (args.hidden !== undefined) next.hidden = args.hidden === true;
         const changed = updateWidget(before, widget.id, () => next), { page: saved, undo } = await savePage(context, before, moves ? place(changed, next) : changed), { x, y, h } = widgetOf(saved, widget.id);
         return { result: { id: widget.id, x, y, w, h }, undo };
       } };
@@ -267,23 +276,8 @@ export const ACTS: readonly Act[] = [
       return { action: 'dashboard.remove', about: `${say(context, page.name)} · ${sayWidget(context, widget)}`, touches: [...everyName(page.name), text(widget.settings.customTitle), ...everyName(nameKey(widget))], run: async () => { const before = pageNamed(page.id), { undo } = await savePage(context, before, removeWidget(before, widget.id)); return { result: 'Removed.', undo }; } };
     },
   },
-  {
-    name: 'add_service', title: 'Add a service', actions: ['dashboard.service'], description: 'Adds a service (a name, its address, its logo) to a category of the dashboard, creating the category when it does not exist.',
-    properties: { category: { type: 'string', description: 'The category, by title.' }, name: { type: 'string', description: 'The service\'s name.' }, address: { type: 'string', description: 'Its address on the network, http:// or https://.' } }, required: ['category', 'name', 'address'],
-    async plan(context, args) {
-      const wanted = text(args.category).slice(0, 60), name = text(args.name).slice(0, 60), address = text(args.address);
-      let url: URL;
-      try { url = new URL(address); } catch { throw new ToolError('The address must begin with http:// or https://.'); }
-      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new ToolError('The address must begin with http:// or https://, without a password.');
-      return { action: 'dashboard.service', about: `${wanted} · ${name}`, changes: [{ sign: '+', text: address.slice(0, 200) }], touches: [wanted, name], run: async () => {
-        const { POST } = await import('@/app/api/config/route');
-        const found = (context.config.categories ?? []).find(category => category.title.toLowerCase() === wanted.toLowerCase() && !category.isSecret);
-        const category = found ?? await ask<{ id: string; title: string }>(context.user, POST, '/api/config', { method: 'POST', body: { type: 'category', title: wanted, emoji: 'lucide:Folder' } });
-        const service = await ask<{ id: string }>(context.user, POST, '/api/config', { method: 'POST', body: { type: 'service', categoryId: category.id, name, localUrl: address } });
-        return { result: { service: service.id, category: category.title, categoryId: category.id, ...(found ? {} : { note: 'New category: show it on a page with add_widget, type service-category.' }) }, undo: remember({ kind: 'service-added', id: service.id }) };
-      } };
-    },
-  },
+  ...SERVICES,
+  CHANGE_SETTINGS,
   {
     name: 'create_theme', title: 'Create a theme', actions: ['appearance.theme'], description: 'Makes a theme from one colour, or from all of them. It is only added to the themes: use_theme puts it on. Text that would not be readable is corrected.',
     properties: { name: { type: 'string', description: 'Its name.' }, accent: { type: 'string', description: 'The colour it is built from, #rrggbb.' }, light: { type: 'boolean', description: 'A light theme rather than a dark one.' }, tint: { type: 'integer', description: 'How much the surfaces take the colour, 0 to 100 (40 by default).', minimum: 0, maximum: 100 }, colors: { type: 'object', description: `Colours chosen one by one, over those worked out: ${THEME_COLORS.join(', ')} (#rrggbb).` } }, required: ['name', 'accent'],
@@ -296,7 +290,7 @@ export const ACTS: readonly Act[] = [
       const drawn = { ...themeFromColor(accent, args.light === true, Number(args.tint ?? 40) / 100), ...own } as CustomTheme['colors'], colors = themeProblems(drawn).length ? mendTheme(drawn) : drawn;
       return { action: 'appearance.theme', about: name, run: async () => {
         const before = readCustomThemes((await import('@/lib/config')).readConfig().settings?.customThemes), theme: CustomTheme = { id: newThemeId(), name, base: 'nasdash', colors };
-        return { result: { created: name, id: theme.id, colors }, undo: await saveSettings(context, { customThemes: before }, { customThemes: [...before, theme] }) };
+        return { result: { created: name, id: theme.id, colors }, undo: await saveSettings(context, { customThemes: [...before, theme] }) };
       } };
     },
   },
@@ -307,8 +301,8 @@ export const ACTS: readonly Act[] = [
       const id = own?.id ?? shipped;
       if (!id) throw new ToolError(`No theme named "${args.theme}": see show_appearance.`);
       return { action: 'appearance.apply', about: own?.name ?? id, run: async () => {
-        const { settings } = (await import('@/lib/config')).readConfig(), light = own ? isLightColors(own.colors) : LIGHT_THEMES.includes(id);
-        return { result: `The dashboard wears ${own?.name ?? id}.`, undo: await saveSettings(context, { theme: settings.theme ?? 'nasdash', mode: settings.mode ?? 'dark', accentColor: settings.accentColor ?? '' }, { theme: id, mode: light ? 'light' : 'dark', accentColor: '' }) };
+        const light = own ? isLightColors(own.colors) : LIGHT_THEMES.includes(id);
+        return { result: `The dashboard wears ${own?.name ?? id}.`, undo: await saveSettings(context, { theme: id, mode: light ? 'light' : 'dark', accentColor: '' }) };
       } };
     },
   },

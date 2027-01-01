@@ -7,11 +7,11 @@ import { LIGHT_THEMES } from './themes';
  * closest one. `wallpapers.test.ts` checks them against the stylesheet.
  */
 export const SCENE_COLORS: Readonly<Record<string, readonly [ground: string, accent: string]>> = {
-  nasdash: ['#121417', '#5fd3e6'], 'apple-dark': ['#000000', '#2997ff'], 'apple-light': ['#f5f5f7', '#0071e3'], 'catppuccin-latte': ['#eff1f5', '#8839ef'], 'catppuccin-macchiato': ['#181926', '#8aadf4'],
-  cyberpunk: ['#090112', '#ff007f'], dracula: ['#1a1b24', '#ff79c6'], 'everforest-dark': ['#2b3339', '#a7c080'], 'everforest-light': ['#f2efdf', '#8da101'], 'github-dark': ['#0d1117', '#58a6ff'], 'github-light': ['#f6f8fa', '#0969da'],
-  'gruvbox-dark': ['#282828', '#fe8019'], 'gruvbox-light': ['#fbf1c7', '#af3a03'], 'kanagawa-wave': ['#1f1f28', '#7e9cd8'], 'matrix-cyber': ['#070c0a', '#00ff88'], midnight: ['#000000', '#ffffff'], nord: ['#20242c', '#88c0d0'], 'nord-light': ['#e5e9f0', '#5e81ac'],
-  ocean: ['#070b12', '#38bdf8'], 'one-dark-pro': ['#21252b', '#61afef'], 'rose-pine-dark': ['#191724', '#eb6f92'], 'rose-pine-dawn': ['#faf4ed', '#d7827e'], 'solarized-dark': ['#002b36', '#268bd2'], 'solarized-light': ['#fdf6e3', '#268bd2'],
-  'tokyo-night': ['#1a1b26', '#7aa2f7'], 'tokyo-night-day': ['#e1e2e7', '#2e7de9'],
+  nasdash: ['#121417', '#5fd3e6'], 'apple-dark': ['#000000', '#2997ff'], 'apple-light': ['#f5f5f7', '#0071e3'], 'catppuccin-latte': ['#e6e9ef', '#8839ef'], 'catppuccin-macchiato': ['#181926', '#8aadf4'],
+  cyberpunk: ['#090112', '#ff007f'], dracula: ['#1a1b24', '#ff79c6'], 'everforest-dark': ['#2b3339', '#a7c080'], 'everforest-light': ['#f2efdf', '#657400'], 'github-dark': ['#0d1117', '#58a6ff'], 'github-light': ['#f6f8fa', '#0969da'],
+  'gruvbox-dark': ['#282828', '#fe8019'], 'gruvbox-light': ['#f2e5bc', '#af3a03'], 'kanagawa-wave': ['#1f1f28', '#7e9cd8'], 'matrix-cyber': ['#070c0a', '#00ff88'], midnight: ['#000000', '#ffffff'], nord: ['#20242c', '#88c0d0'], 'nord-light': ['#e5e9f0', '#4a6f9f'],
+  ocean: ['#070b12', '#38bdf8'], 'one-dark-pro': ['#21252b', '#61afef'], 'rose-pine-dark': ['#191724', '#eb6f92'], 'rose-pine-dawn': ['#f2e9e1', '#b4637a'], 'solarized-dark': ['#002b36', '#268bd2'], 'solarized-light': ['#eee8d5', '#1f78b8'],
+  'tokyo-night': ['#1a1b26', '#7aa2f7'], 'tokyo-night-day': ['#e1e2e7', '#2468cf'],
 };
 export const THEMED_WALLPAPERS = Object.keys(SCENE_COLORS);
 
@@ -29,7 +29,7 @@ export function closestScene({ background, accent, text }: { background: string;
 /**
  * The wallpapers shipped with NasDash: pixel-art scenes, each drawn once per theme in that theme's colours
  * (`public/wallpapers/scenes/<scene>/<theme>.webp`, and `-portrait` for phones; made for NasDash with an image
- * model, then tinted per theme). A scene is saved as its folder and drawn through `resolveWallpaper`.
+ * model, then tinted per theme). By night in the dark themes, by day in the light ones. A scene is saved as its folder and drawn through `resolveWallpaper`.
  */
 export const SCENE_WALLPAPERS = ['pond', 'valley', 'bridge', 'grotto'] as const;
 const sceneFolder = (scene: string) => `/wallpapers/scenes/${scene}/`;

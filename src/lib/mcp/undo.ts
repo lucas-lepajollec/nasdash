@@ -5,7 +5,10 @@ import { readConfig, safeWriteFileSync, writeConfig } from '@/lib/config';
 import { getDataPath } from '@/lib/dataDirectory';
 import { isDemoMode } from '@/lib/demoMode';
 import { readPagesDocument, writePagesDocument } from '@/lib/pages/store';
+import { readChoices, writeChoices } from '@/lib/notifications/store';
+import type { NotificationSettings } from '@/lib/notifications/rules';
 import type { Page } from '@/lib/pages/types';
+import type { Category, DockerActionConfig } from '@/lib/types';
 import { forgetUndo } from './store';
 
 /**
@@ -18,6 +21,11 @@ type Before =
   | { kind: 'page-added'; id: string }
   | { kind: 'service-added'; id: string }
   | { kind: 'category-added'; id: string }
+  /** The categories touched, whole, and the order of them all. */
+  | { kind: 'categories'; categories: Category[]; order: string[] }
+  | { kind: 'machines'; machines: { id: string; name: string; icon?: string }[] }
+  | { kind: 'dockerActions'; actions: DockerActionConfig[] }
+  | { kind: 'alerts'; settings: NotificationSettings }
   | { kind: 'settings'; settings: Record<string, unknown> };
 interface Kept { id: string; at: number; before: Before }
 const FILE = getDataPath('mcp-undo.json'), KEPT = 50;
@@ -55,9 +63,18 @@ export function putBack(id: string, user: User): boolean {
     } else if (index === -1 || document.pages.length < 2) done = false;
     else document.pages.splice(index, 1);
     if (done) writePagesDocument(document, { backup: true });
+  } else if (before.kind === 'alerts') {
+    writeChoices({ ...readChoices(), settings: before.settings });
   } else {
     const config = readConfig();
-    if (before.kind === 'settings') config.settings = { ...config.settings, ...before.settings };
+    // `null`: it was not set.
+    if (before.kind === 'settings') config.settings = Object.fromEntries(Object.entries({ ...config.settings, ...before.settings }).filter(([name, value]) => value !== null || !(name in before.settings))) as typeof config.settings;
+    else if (before.kind === 'categories') {
+      const was = new Map(before.categories.map(category => [category.id, category])), kept = config.categories.map(category => was.get(category.id) ?? category);
+      const all = [...kept, ...before.categories.filter(category => !kept.some(item => item.id === category.id))], at = (id: string) => { const index = before.order.indexOf(id); return index < 0 ? before.order.length : index; };
+      config.categories = all.sort((a, b) => at(a.id) - at(b.id)).map((category, order) => ({ ...category, order }));
+    } else if (before.kind === 'machines') for (const was of before.machines) { const device = config.devices?.find(item => item.id === was.id); if (device) Object.assign(device, { name: was.name, icon: was.icon }); }
+    else if (before.kind === 'dockerActions') config.dockerActions = before.actions;
     else if (before.kind === 'service-added') config.categories = config.categories.map(category => ({ ...category, services: category.services.filter(service => service.id !== before.id) }));
     else config.categories = config.categories.filter(category => category.id !== before.id || category.services.length > 0);
     done = writeConfig(config);

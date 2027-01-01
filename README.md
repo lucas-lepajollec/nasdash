@@ -210,7 +210,7 @@ Development binds to `127.0.0.1:2499` by default. Use `npm run dev:lan` only whe
 
 See [backup procedures](https://docs.nasdash.lucas-homelab.fr/en/docs/operations/backup) for named-volume and bind-mount procedures, and [installation and permissions](https://docs.nasdash.lucas-homelab.fr/en/docs/getting-started/docker-installation) for permission diagnostics, and [first-start recovery](https://docs.nasdash.lucas-homelab.fr/en/docs/getting-started/first-start) for a lost password without deleting data. Startup initialization, permission checks and offline recovery are available in version 0.2.2 or later.
 
-Share installation experiences and constructive feedback through [GitHub Issues](https://github.com/lucas-lepajollec/nasdash/issues/new/choose), using **User feedback**, **Bug report**, or **Feature request**. Remove initial passwords and other secrets from logs before posting.
+Questions, ideas and your own dashboards are welcome in the [forum](https://github.com/lucas-lepajollec/nasdash/discussions). Report a problem through [GitHub Issues](https://github.com/lucas-lepajollec/nasdash/issues/new/choose). Remove initial passwords and other secrets from logs before posting.
 
 ## Security, privacy, and limitations
 

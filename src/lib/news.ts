@@ -14,17 +14,18 @@ export const NEWS: readonly News[] = [
     { id: 'aiPages', icon: 'LayoutDashboard', settings: 'ai-access' },
     { id: 'lock', icon: 'Lock' },
     { id: 'tidy', icon: 'Puzzle', settings: 'integrations' },
-    { id: 'icons', icon: 'Palette', settings: 'media' },
+    { id: 'icons', icon: 'Sun', settings: 'media' },
   ] },
 ];
 /** What is being thought about: `news.next.<id>`, a few words each. Nothing dated, nothing promised. */
-export const COMING = ['localAi', 'quotas', 'map', 'mobile'] as const;
+export const COMING = ['localAi', 'quotas', 'mobile'] as const;
 
 const REPOSITORY = 'https://github.com/lucas-lepajollec/nasdash';
 /** Where the project is talked about. */
 export const COMMUNITY = {
   repository: REPOSITORY,
-  ideas: `${REPOSITORY}/issues/new?template=feature_request.md`,
+  /** Questions, ideas, dashboards to show. */
+  forum: `${REPOSITORY}/discussions`,
   bug: `${REPOSITORY}/issues/new?template=bug_report.md`,
   issues: `${REPOSITORY}/issues`,
   changes: `${REPOSITORY}/releases`,
