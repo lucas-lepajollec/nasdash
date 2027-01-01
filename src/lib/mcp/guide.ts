@@ -17,7 +17,7 @@ WHAT GOES WHERE. What matters most is top left. Then what is looked at every day
 
 SETS THAT WORK TOGETHER, on the same page:
 - Docker: left, 6 wide, a stack of docker-hosts and docker-container-list; right, 18 wide, docker-explorer. Choosing a container on the left shows it on the right.
-- Proxmox: proxmox, 8 wide, beside proxmox-guests, 16 wide; proxmox-backups under them, 24 wide. To act on one machine: proxmox-guests, 8 wide, with proxmox-guest, 16 wide.
+- Proxmox: proxmox, 8 wide (a tall one), beside a stack of proxmox-guests and proxmox-backups, 16 wide. To act on one machine: proxmox-guests, 8 wide, with proxmox-guest, 16 wide.
 - Services: one service-category per category, several per row, all the same width.
 - Media evening: media-nowplaying, media-recent (display hero or posters, 16 or 24 wide), media-upcoming, media-requests.
 

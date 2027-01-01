@@ -144,9 +144,9 @@ const count = <T>(items: readonly T[], test: (item: T) => boolean) => items.filt
 
 export const TOOLS: readonly Tool[] = [
   {
-    name: 'overview', title: 'Overview', description: 'Start here. The state of the whole installation in one answer: open problems, then how many services, machines and containers are up. Also says what this access may see and do.', inputSchema: schema(), open: true,
+    name: 'overview', title: 'Overview', description: 'The state of the whole installation in one answer, to begin with: open problems, then how many services, machines and containers are up. Also says what this access may see and do.', inputSchema: schema(), open: true,
     async run(context) {
-      const { access } = context, answer: Record<string, unknown> = { nasdash: productVersion, now: new Date().toISOString(), sees: MCP_SIGHTS.filter(sight => may(context, sight.id)).map(sight => sight.id), does: [...VOICE, ...actsFor(context)].flatMap(act => ('actions' in act ? act.actions : [act.action]).filter(id => mayDo(access, actionOf(id)!) !== 'never').map(id => (mayDo(access, actionOf(id)!) === 'ask' ? `${id} (asks a person first)` : id))), keptPrivate: (['addresses', 'people', 'logs'] as const).filter(kind => !access.shows.includes(kind)) };
+      const { access } = context, answer: Record<string, unknown> = { nasdash: productVersion, now: new Date().toISOString(), sees: MCP_SIGHTS.filter(sight => may(context, sight.id)).map(sight => sight.id), does: [...new Set([...VOICE, ...actsFor(context)].flatMap(act => ('actions' in act ? act.actions : [act.action]).filter(id => mayDo(access, actionOf(id)!) !== 'never').map(id => (mayDo(access, actionOf(id)!) === 'ask' ? `${id} (asks a person first)` : id))))], keptPrivate: (['addresses', 'people', 'logs'] as const).filter(kind => !access.shows.includes(kind)) };
       const [open, up, machine, docker] = await Promise.all([
         may(context, 'list_alerts') ? settled(alerts(context)) : undefined,
         may(context, 'list_services') && openCategories(context.config).some(category => category.services.length) ? settled(services(context)) : undefined,

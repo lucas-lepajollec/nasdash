@@ -3166,6 +3166,8 @@ body[data-design="calme"] .nd-hw .nd-button.nd-hw-user:is(:hover, [aria-expanded
 /* Edit mode: the eye next to a title shows or hides it outside edit mode, for that widget. */
 /* One pair per widget in edit mode: they stay in the background. */
 .ndc-title-eye:not(:hover) { color: var(--nd-text-dimmed); }
+/* A lock that holds is the one thing of the line to notice. */
+.ndc-title-lock:not(:hover) { color: var(--nd-accent); }
 .ndc-title.is-hidden-title > :not(.ndc-title-eye),
 .is-hidden-title > :not(.ndc-title-eye):not(.nd-category-edit-actions) { opacity: 0.45; }
 

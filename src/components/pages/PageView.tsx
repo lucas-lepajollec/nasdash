@@ -18,9 +18,9 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { Check, List, Lock, LockOpen, Plus, RotateCcw, Settings2, SquareStack, X } from 'lucide-react';
+import { Check, List, LockOpen, Plus, RotateCcw, Settings2, SquareStack, X } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
-import { WidgetTitleContext, WidgetTitleText, WidgetTitleVisibility } from '@/widgets/calme';
+import { WidgetTitleContext, WidgetTitleLock, WidgetTitleText, WidgetTitleVisibility } from '@/widgets/calme';
 import { WidgetIcon } from '@/components/shared/WidgetIcon';
 import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -1079,7 +1079,8 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
     rename: (title: string) => updateWidgetSettings(pageId, widget.id, { customTitle: title }),
     visible: showTitle,
     setVisible: (visible: boolean) => updateWidgetSettings(pageId, widget.id, { showTitle: visible }),
-  }), [customTitle, pageId, showTitle, titleInside, updateWidgetSettings, widget.id]);
+    ...(canLock && locked ? { unlock: () => updateWidgetSettings(pageId, widget.id, { locked: false }) } : {}),
+  }), [canLock, customTitle, locked, pageId, showTitle, titleInside, updateWidgetSettings, widget.id]);
   const reportWidth = useCallback((px: number) => onMeasureWidth(widget.id, px), [onMeasureWidth, widget.id]);
 
   useEffect(() => {
@@ -1158,7 +1159,7 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
         {UNTITLED_TYPES.has(widget.type) && !CALME_TITLED_TYPES.has(widget.type) && (editMode || (showTitle === true && widget.type !== 'spacer')) && (
           <div className={`nd-page-widget-edit-title nd-section-title ${showTitle === true || widget.type === 'spacer' ? '' : 'is-hidden-title'}`}>
             <WidgetIcon type={widget.type} /> {widget.type === 'spacer' ? name : <WidgetTitleText title={name} editMode={editMode} />}
-            {editMode && widget.type !== 'spacer' && <WidgetTitleVisibility shown={showTitle === true} />}
+            {editMode && (widget.type === 'spacer' ? <WidgetTitleLock /> : <WidgetTitleVisibility shown={showTitle === true} />)}
           </div>
         )}
         <WidgetFitContext.Provider value={reportWidth}>
@@ -1200,15 +1201,15 @@ const WidgetFrame = React.memo(function WidgetFrame({ pageId, widget, name, remo
       {editMode && picked !== null && resetLook && (
         <span className="nd-look-reset" data-no-widget-drag><IconButton label={t('pages.look.resetNamed', { name: customTitle?.trim() || name })} title={t('pages.look.reset')} onClick={resetLook}><RotateCcw /></IconButton></span>
       )}
-      {editMode && canLock && locked && <span className="nd-page-lock-mark" aria-hidden="true"><Lock /></span>}
       {editMode && (
         <div ref={actions} className="nd-page-widget-actions" data-no-widget-drag>
           <span ref={setSlot} className="nd-page-widget-actions-slot" />
           {configure && (
             <IconButton label={t('pages.widget.configureNamed', { name })} onClick={configure}><Settings2 /></IconButton>
           )}
-          {canLock && (
-            <IconButton label={t(locked ? 'pages.widget.unlockNamed' : 'pages.widget.lockNamed', { name })} title={t(locked ? 'pages.widget.unlock' : 'pages.widget.lock')} pressed={locked} onClick={() => updateWidgetSettings(pageId, widget.id, { locked: !locked })}>{locked ? <Lock /> : <LockOpen />}</IconButton>
+          {/* Once locked, the lock is beside the title and opens from there (WidgetTitleLock). */}
+          {canLock && !locked && (
+            <IconButton label={t('pages.widget.lockNamed', { name })} title={t('pages.widget.lock')} onClick={() => updateWidgetSettings(pageId, widget.id, { locked: true })}><LockOpen /></IconButton>
           )}
           {/* The last menu and the last buttons of a page stay: without them the page would be a dead end. */}
           {removable && (
