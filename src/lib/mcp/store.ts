@@ -12,7 +12,7 @@ import { readLevels, readLimits, readRules, readShows, type McpAccess, type McpL
  * that cannot be read closes the door and is set aside, never overwritten.
  */
 const FILE = getDataPath('mcp.json'), LOG_FILE = getDataPath('mcp-log.json');
-const LOGGED = 300, LOG_DELAY_MS = 5_000;
+const LOGGED = 300, LOOKED = 60, LOG_DELAY_MS = 5_000;
 export const ACCESS_LIMIT = 20;
 
 type Saved = McpAccess & { /** SHA-256 of the key. */ hash: string };
@@ -62,7 +62,7 @@ function log(): McpLogEntry[] {
 /** Everything the settings show; never a key nor its fingerprint. */
 export function readMcp(): Omit<McpSettings, 'requests'> {
   const { enabled, accesses } = state();
-  return { enabled, accesses: accesses.map(({ hash: _hash, ...access }) => { void _hash; return access; }), log: log().slice(0, 100) };
+  return { enabled, accesses: accesses.map(({ hash: _hash, ...access }) => { void _hash; return access; }), log: log().slice(0, LOOKED + 100) };
 }
 export function setMcpEnabled(enabled: boolean) { save({ ...state(), enabled }); }
 
@@ -108,11 +108,17 @@ export function accessOf(key: string): { access: McpAccess; user: User } | null 
   return user?.role === 'admin' ? { access, user } : null;
 }
 
+/** What someone else wrote, on one line: it goes in a list and in the server's own log. */
+const oneLine = (value: string) => value.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 200);
 /** Writes down what was asked, soon: a hundred questions are not a hundred writes. */
 export function logCall(access: McpAccess, entry: Pick<McpLogEntry, 'tool' | 'detail' | 'outcome' | 'acted' | 'undo'>) {
   const at = Date.now(), saved = state().accesses.find(item => item.id === access.id);
   if (saved) saved.usedAt = at;
-  cache.log = [{ at, access: access.id, name: access.name, ...entry }, ...log()].slice(0, LOGGED);
+  const made = { at, access: access.id, name: access.name, ...entry, ...(entry.detail ? { detail: oneLine(entry.detail) } : {}) };
+  // Looking is never what pushes an action out of the journal: nothing can be hidden by asking a lot.
+  let looks = 0;
+  cache.log = [made, ...log()].filter(item => item.acted || (looks += 1) <= LOOKED).slice(0, LOGGED);
+  if (entry.acted) console.info(`[mcp] ${oneLine(access.name)}: ${entry.tool} ${made.detail ?? ''} (${entry.outcome})`);
   keepLog();
 }
 /** How many things an access did in the last hour. */

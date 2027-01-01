@@ -4,7 +4,7 @@ import React, { useId, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { CheckRow, Radio } from '@/components/ui/Checks';
-import { Choices, moveChoice, OptionCard } from '@/components/ui/Choices';
+import { ChoiceList, Choices } from '@/components/ui/Choices';
 import { Figure } from '@/components/ui/Parts';
 import { CalmeDialog } from '@/components/shared/CalmeDialog';
 import { useRelativeTime } from '@/components/widgets/content/relativeTime';
@@ -14,7 +14,6 @@ import { MCP_PROFILES, profileLevels, startLimits, type McpChange, type McpProfi
 import { ASK_LIMITS, isAnswered, type McpAnswer, type McpQuestion } from '@/lib/mcp/asks';
 import { DialogPortal } from '@/widgets/devices/ColorDialog';
 import { AiAccessEditor, type AiAccessDraft } from './AiAccessEditor';
-import { PROFILE_ICONS } from './profileIcons';
 import { useAiRequests } from './useAiRequests';
 import { requestText, tidy } from './words';
 
@@ -117,13 +116,10 @@ export function AiJoin({ request, onDone }: { request: McpRequest; onDone?: () =
         <small>{request.machine ? t('mcp.join.from', { machine: request.machine }) : t('mcp.join.unknown')}</small>
       </div>
       {fine ? <AiAccessEditor draft={draft} onChange={patch => setDraft(current => ({ ...current, ...patch }))} /> : (
-        <div className="nd-option-cards nd-ai-profiles" role="radiogroup" aria-label={t('mcp.join.may')} onKeyDown={event => moveChoice(event)}>
-          {MCP_PROFILES.map(item => (
-            <OptionCard key={item} radio icon={PROFILE_ICONS[item]} picked={profile === item} onClick={() => choose(item)}
-              title={<>{t(`mcp.profile.${item}`)}{item === 'look' && <span className="ndc-tag">{t('mcp.advised')}</span>}</>} detail={t(`mcp.profile.${item}.text`)} />
-          ))}
-        </div>
+        <ChoiceList label={t('mcp.join.may')} value={profile} onChange={choose}
+          options={MCP_PROFILES.map(item => ({ value: item, title: t(`mcp.profile.${item}`), detail: t(`mcp.profile.${item}.text`), tag: item === 'look' ? t('mcp.advised') : undefined }))} />
       )}
+      <p className="nd-ai-careful">{t('mcp.careful.join')}</p>
       <div className="nd-ai-question-foot">
         {!fine && <Button variant="link" onClick={() => setFine(true)}>{t('mcp.join.fine')}</Button>}
         <span className="nd-ai-question-gap" />

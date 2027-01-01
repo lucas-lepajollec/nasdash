@@ -74,7 +74,15 @@ tools: toolsFor(toolContext(who.access, who.user, who.address)).map(described), 
 }
 
 /** One tool, for whoever called it and however they did: what it says, or why not. */
-export async function runTool(name: string, given: unknown, { access, user, address }: Who): Promise<{ text: string; failed: boolean }> {
+const busy = new Map<string, number>(), AT_ONCE = 8;
+export async function runTool(name: string, given: unknown, who: Who): Promise<{ text: string; failed: boolean }> {
+  const { id } = who.access, running = busy.get(id) ?? 0;
+  if (running >= AT_ONCE) return { text: `${AT_ONCE} calls of this access are running already: wait for one to end.`, failed: true };
+  busy.set(id, running + 1);
+  try { return await runOne(name, given, who); }
+  finally { const left = (busy.get(id) ?? 1) - 1; if (left > 0) busy.set(id, left); else busy.delete(id); }
+}
+async function runOne(name: string, given: unknown, { access, user, address }: Who): Promise<{ text: string; failed: boolean }> {
   const context = toolContext(access, user, address), tool = toolsFor(context).find(item => item.name === name);
   if (!tool) {
     logCall(access, { tool: name, outcome: 'refused' });

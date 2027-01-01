@@ -1,3 +1,4 @@
+import { version as productVersion } from '../../../../package.json';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAdmin } from '@/lib/auth';
 import { readConfig, writeConfig } from '@/lib/config';
@@ -32,6 +33,8 @@ export async function POST(request: NextRequest) {
   const config = readConfig();
   if (config.settings.setupPending) {
     delete config.settings.setupPending;
+    // Nothing is new to someone who starts today.
+    config.settings.newsSeen = productVersion;
     if (!writeConfig(config)) return NextResponse.json({ error: 'Impossible d’enregistrer la configuration.' }, { status: 500, headers });
   }
   return NextResponse.json({ pending: false }, { headers });

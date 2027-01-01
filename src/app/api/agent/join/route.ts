@@ -19,6 +19,8 @@ export async function POST(request: Request) {
   let body: Record<string, unknown>;
   try { body = await boundedJson(request); } catch { return words('Send {"code", "name", "file", "machine"} in JSON.', 400); }
   const name = line(body.name);
+  // It would be read as coming from NasDash itself.
+  if (/nas\s*dash/i.test(name)) return words('Give the name of your own application, not NasDash\'s.', 400);
   if (!name || typeof body.code !== 'string') return words('Give the code, and the name of your application.', 400);
   const file = handleOf(line(body.file) || name), answer = await join(body.code.slice(0, 40), { name, machine: line(body.machine), file }, HELD_MS);
   if (!answer) { countWrong(); return words('This code is not good, or not any more: ask the person for a new one (Settings → AI access → Connect an agent).', 403); }

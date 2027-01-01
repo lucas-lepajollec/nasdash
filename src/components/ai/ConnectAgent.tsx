@@ -28,6 +28,8 @@ export function ConnectAgent({ pair, onByHand, onClose }: {
   // One code for this window, also when React mounts it twice.
   useEffect(() => { if (!asked.current) { asked.current = true; make(); } });
   const newcomer = requests.find(request => request.kind === 'join' && request.id !== answered), title = t('mcp.connect.title');
+  // Over the internet without HTTPS, anyone on the way reads the key.
+  const open = typeof window !== 'undefined' && window.location.protocol === 'http:' && !/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.|\[|[^.]+$)|\.(local|lan|home|internal|arpa|ts\.net)$/i.test(window.location.hostname);
   const message = t('mcp.connect.message', { address: `${typeof window === 'undefined' ? '' : window.location.origin}/agent.md`, code: code || '…' });
   return (
     <DialogPortal onClose={onClose}>
@@ -41,6 +43,7 @@ export function ConnectAgent({ pair, onByHand, onClose }: {
                 {error ? <p className="ndc-dialog-hint" role="alert" style={{ color: 'var(--nd-red)' }}>{t(error)} <Button variant="link" onClick={make}>{t('Réessayer')}</Button></p>
                   : <p className="nd-ai-waiting" role="status"><StatusDot state="warn" />{t('mcp.connect.waiting')}</p>}
                 <p className="ndc-dialog-hint">{t('mcp.connect.reach')}</p>
+                {open && <p className="ndc-dialog-hint">{t('mcp.connect.open')}</p>}
               </div>}
         </CalmeDialog>
       )}

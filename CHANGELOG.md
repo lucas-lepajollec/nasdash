@@ -15,8 +15,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - An AI can also act, if you let it: start, restart, stop or update a container; start, restart, shut down, snapshot or back up a Proxmox machine; pause downloads; answer a media request; control a game server; build or rearrange a whole page in one go (you see what comes and what goes before you accept), place and set up widgets, add services, make and change themes. Three ways to decide: **Simple** (only speaks; looks, which is recommended; acts with your agreement; acts alone), **By part**, or **Detailed**, one page per part with every single thing. Under the first two, what it comes to is written out: what it sees, does at once, asks for first, and can never do.
 - What needs your agreement shows on the dashboard, in the bell and on your notification channels, with Accept and Decline. The journal lists everything asked and done; a change made to a page, a theme or the services can be undone from there. An open dashboard follows what an AI changes.
 - Whatever is chosen, an AI never touches accounts, passwords, keys, connections, the terminal or its own rights, deletes no container, volume, service or backup, and never goes back to a snapshot. Addresses and domains, people and what they do, and logs stay hidden until allowed. Each access has a number of actions an hour and a list of what it must never touch.
+- After an update, a card says what the new version brings (administrators, once), what is being worked on, and where to suggest an idea or leave a star. It can be read again from Settings → Help, which also leads to the project. Nothing is sent: it ships with the version.
+- Settings → Media: choose whose colours the wallpapers that come with NasDash take. By default they follow the theme; with a theme you made, the closest shipped one is found from its colours, while you edit it too.
+- The guided tour shows AI access.
 
 ### Changed
+
+- The window that chooses an icon is redone: families in order, icons found by name in your language (every Lucide icon, not only those shown), the style of the icons beside the search. What a page or a category was given keeps its meaning when the style changes: many emojis used to turn into an unrelated icon.
 
 - The lock of a widget is beside its title, with the eye and the arrow, instead of a badge on the corner of the card: it shows in colour while the widget is locked, and a press lets it go. The lock among the controls is only there to lock.
 

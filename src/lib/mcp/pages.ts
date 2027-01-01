@@ -2,6 +2,8 @@ import { applyPlacements, clearOfLocked, lockedIds, pushOverlaps } from '@/lib/p
 import { readPagesDocument } from '@/lib/pages/store';
 import type { Page, WidgetInstance, WidgetSettings } from '@/lib/pages/types';
 import { getWidgetCatalogEntry } from '@/lib/widgets/catalog';
+import { HEADER_WIDGET_TYPES } from '@/lib/pages/header';
+import type { McpChange } from './areas';
 import type { Property, ToolContext } from './context';
 import { english, everyName, spoken, ToolError } from './errors';
 import { ask } from './inside';
@@ -31,6 +33,15 @@ export async function savePage(context: ToolContext, before: Page, after: Page, 
   const { page } = await ask<{ page: Page }>(context.user, PUT, '/api/pages', { method: 'PUT', body: { page: { ...after, revision: before.revision } } });
   return { page, undo: remember(isNew ? { kind: 'page-added', id: before.id } : { kind: 'page', page: before }) };
 }
+/** An address anywhere in what is written, however deep. */
+const holdsAddress = (value: unknown): boolean => (typeof value === 'string' ? /[a-z][a-z0-9+.-]*:\/\/|\b(?:javascript|data|vbscript):|\bwww\.|^\s*\/\//i.test(value) : !!value && typeof value === 'object' && Object.values(value).some(holdsAddress));
+/** What it writes for people to read, in its own words: shown to whoever has to agree. */
+export function wordsIn(settings: WidgetSettings, title = ''): McpChange[] {
+  const said: string[] = title ? [title] : [];
+  const walk = (value: unknown) => { if (typeof value === 'string') { if (!/^[\w.:#+-]*$/.test(value.trim())) said.push(value); } else if (value && typeof value === 'object') Object.values(value).forEach(walk); };
+  walk(settings);
+  return said.slice(0, 8).map(value => ({ sign: '+', text: `“${value.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 140)}”` }));
+}
 /**
  * The settings an AI may write on a widget: its own, never a lock, an address
  * or an id that does not exist. `connection` and `category` are names, turned
@@ -45,8 +56,11 @@ export function safeSettings(context: ToolContext, type: string, value: unknown)
   if ('locked' in settings) throw new ToolError('Locking a widget is for a person.');
   if (settings.categoryId != null && !categories.some(item => item.id === settings.categoryId)) throw new ToolError(`No such category. Categories: ${categories.map(item => item.title).join(', ') || 'none'}.`);
   if (settings.integrationId != null && !integrations.some(item => item.id === settings.integrationId)) throw new ToolError(`No such connection. Connections: ${integrations.map(item => item.name).join(', ') || 'none'}.`);
-  // A page shown inside the dashboard, or an address it would fetch, is a person's choice.
-  if (type === 'webpage' || ['url', 'feeds', 'css', 'html'].some(name => name in settings)) throw new ToolError('Addresses in a widget are for a person to write.');
+  // A page shown inside the dashboard, an address it would fetch or a link one would press is a person's choice;
+  // so is what is asked of an API with a saved key.
+  if (type === 'webpage' || type === 'customapi' || ['url', 'feeds', 'css', 'html'].some(name => name in settings) || holdsAddress(settings)) throw new ToolError('Addresses and API requests in a widget are for a person to write.');
+  // The menu and the buttons lead everywhere else: hidden or emptied, a person could not undo it.
+  if (HEADER_WIDGET_TYPES.has(type) && Object.keys(settings).length) throw new ToolError('The search, the menu and the buttons of a page are for a person to set up.');
   const wrong = wrongOption(type, settings);
   if (wrong) throw new ToolError(wrong);
   return settings;

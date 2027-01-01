@@ -195,7 +195,7 @@ export interface McpAction {
   id: string;
   area: McpAreaId;
   reads?: readonly string[];
-  /** It cuts something off or cannot be put back: an area left to act alone still asks for it, until it is set by itself. */
+  /** It cuts something off, fills a disk, makes the server call an address or cannot be put back: an area left to act alone still asks for it, until it is set by itself. */
   careful?: true;
   /** Asked for each time, whatever is chosen. */
   always?: true;
@@ -215,8 +215,8 @@ export const MCP_ACTIONS = [
   { id: 'proxmox.start', area: 'proxmox' },
   { id: 'proxmox.reboot', area: 'proxmox', careful: true },
   { id: 'proxmox.shutdown', area: 'proxmox', careful: true },
-  { id: 'proxmox.snapshot', area: 'proxmox' },
-  { id: 'proxmox.backup', area: 'proxmox' },
+  { id: 'proxmox.snapshot', area: 'proxmox', careful: true },
+  { id: 'proxmox.backup', area: 'proxmox', careful: true },
   { id: 'network.speedtest', area: 'network', reads: ['speedtest'] },
   { id: 'network.dns', area: 'network', reads: ['pihole', 'adguard', 'technitium'], careful: true },
   { id: 'network.vpn', area: 'network', reads: ['gluetun'], careful: true },
@@ -232,11 +232,11 @@ export const MCP_ACTIONS = [
   { id: 'dashboard.compose', area: 'dashboard' },
   { id: 'dashboard.widget', area: 'dashboard' },
   { id: 'dashboard.remove', area: 'dashboard', careful: true },
-  { id: 'dashboard.service', area: 'dashboard' },
+  { id: 'dashboard.service', area: 'dashboard', careful: true },
   { id: 'dashboard.deletePage', area: 'dashboard', always: true },
   { id: 'appearance.theme', area: 'appearance' },
   { id: 'appearance.apply', area: 'appearance' },
-  { id: 'upkeep.backup', area: 'upkeep' },
+  { id: 'upkeep.backup', area: 'upkeep', careful: true },
 ] as const satisfies readonly McpAction[];
 export type McpActionId = (typeof MCP_ACTIONS)[number]['id'];
 export const actionOf = (id: string): McpAction | undefined => (MCP_ACTIONS as readonly McpAction[]).find(action => action.id === id);

@@ -38,8 +38,14 @@ describe('custom themes', () => {
     expect(isLightTheme('github-light', 'dark', [])).toBe(true);
     expect(knownTheme('custom-gone12', [theme])).toBe('nasdash');
     expect(knownTheme('nord', [theme])).toBe('nord');
-    expect(wallpaperTheme(theme.id, [theme])).toBe('nord');
-    expect(wallpaperTheme(light.id, [light])).toBe('apple-light');
+  });
+
+  it('take the pictures of the closest shipped theme, or of the one chosen', () => {
+    const made = (background: string, accent: string, light = false) => wallpaperTheme('custom-made12', [{ ...theme, id: 'custom-made12', colors: { ...NASDASH_COLORS[light ? 'light' : 'dark'], background, accent } }], 'dark');
+    expect([made('#121a15', '#7fb58a'), made('#101411', '#4fbf7a'), made('#15100f', '#e8893a'), made('#16121a', '#ef86c4'), made('#0e1416', '#4fd0d8'), made('#fbf3f5', '#c8507a', true)]).toEqual(['everforest-dark', 'matrix-cyber', 'gruvbox-dark', 'dracula', 'nasdash', 'rose-pine-dawn']);
+    expect(wallpaperTheme(theme.id, [theme], 'dark', 'ocean')).toBe('ocean');
+    expect(wallpaperTheme('dracula', [], 'dark', 'nowhere')).toBe('dracula');
+    expect([wallpaperTheme('nasdash', [], 'light'), wallpaperTheme(undefined, undefined), wallpaperTheme('nasdash', [], 'light', 'nasdash')]).toEqual(['apple-light', 'nasdash', 'nasdash']);
   });
 
   it('made from one colour always read well', () => {

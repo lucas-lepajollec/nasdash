@@ -3,7 +3,7 @@ import { checkAdmin, getSessionFromRequest } from '@/lib/auth';
 import { isDemoMode } from '@/lib/demoMode';
 import { profileLevels, readLevels, readLimits, readRules, readShows } from '@/lib/mcp/areas';
 import { forgetNote } from '@/lib/mcp/notes';
-import { answerRequest, lastChange, newCode, waitingRequests } from '@/lib/mcp/requests';
+import { answerRequest, forgetRequests, lastChange, newCode, waitingRequests } from '@/lib/mcp/requests';
 import { toolContext, weightOf } from '@/lib/mcp/tools';
 import { putBack } from '@/lib/mcp/undo';
 import { readUsers } from '@/lib/auth';
@@ -33,7 +33,7 @@ export async function PUT(request: NextRequest) {
   try {
     const body = await boundedJson(request);
     if (shared()) return NextResponse.json(all(), { headers });
-    if (typeof body.enabled === 'boolean') setMcpEnabled(body.enabled);
+    if (typeof body.enabled === 'boolean') { setMcpEnabled(body.enabled); if (!body.enabled) forgetRequests(); }
     else if (body.add && typeof body.add === 'object') {
       const { name, levels, shows, rules, limits } = body.add as Record<string, unknown>;
       if (typeof name !== 'string' || !name.trim()) throw new ServiceError('mcp.error.name', 400);

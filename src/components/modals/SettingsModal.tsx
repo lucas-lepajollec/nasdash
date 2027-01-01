@@ -398,7 +398,7 @@ export default function SettingsModal({ onClose, restoreFocus, showSensitive = f
     }
   }, [activeTab]);
 
-  if (editedTheme) return <ThemeEditor key={editedTheme.theme.id} theme={editedTheme.theme} isNew={editedTheme.isNew} wallpaper={resolveWallpaper(config?.settings?.backgroundImage, wallpaperTheme(activeTheme, customThemes), false, activeMode === 'light')} onClose={() => setEditedTheme(null)} />;
+  if (editedTheme) return <ThemeEditor key={editedTheme.theme.id} theme={editedTheme.theme} isNew={editedTheme.isNew} wallpaper={resolveWallpaper(config?.settings?.backgroundImage, wallpaperTheme(activeTheme, customThemes, activeMode, config?.settings?.wallpaperTheme))} onClose={() => setEditedTheme(null)} />;
 
   return (
     <div className="nd-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

@@ -44,6 +44,21 @@ a command connects with one message, and has the same tools by MCP or from its c
 - **It goes through NasDash's own routes.** A Proxmox connection that only looks still only looks. A route that refuses is
   not to be worked around.
 - An address an AI would write in a widget (a web page, a feed) is refused: the server would fetch it.
+- **Someone with a key may mean harm**, or be fooled into it. Nothing it does is taken on trust (`agents.test.ts`, "an agent
+  that means harm"):
+  - what a person agrees to shows what will really happen: the type of a widget whatever its title, the words written in
+    it in quotes, the address of a service, what goes away first. A page that changed meanwhile is asked for again;
+  - it cannot wear anyone down: what was declined is refused for a quarter of an hour, and requests are counted with the
+    actions of the hour;
+  - it writes no address, link, script or API request, sets up neither the menu nor the buttons of a page, and its text
+    loses the signs that hide or turn words around;
+  - what fills a disk, drops old backups or makes the server call an address is `careful`; NasDash's own container is
+    never touched, and a backup is refused when one is less than 12 hours old;
+  - looking never pushes an action out of the journal; each action is also in the server's log;
+  - eight calls at once, 120 a minute; wrong keys hold back whoever tries them, not those who have a good one. Turned
+    off, everything that waits is dropped.
+- **What it cannot protect from**: an agent that runs on a computer does there what that computer lets it do. The page says
+  so, and that its owner answers for it.
 - Few tools, named after what a person would ask. Prefer a new reading of `read_service` to a new tool.
 
 ## Connecting an agent

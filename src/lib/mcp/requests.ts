@@ -30,8 +30,24 @@ const LIVES_MS = 10 * 60_000, WAITING = 10, QUESTIONS = 3, MANY = 'Too many requ
 export const patience = { ms: 40_000 };
 type State = 'waiting' | 'running' | 'done' | 'declined' | 'failed';
 type Kept = McpRequest & { accessId?: string; deed?: Deed; code?: string; file?: string; state: State; answer?: string; listeners: Set<() => void> };
-const memory = globalThis as typeof globalThis & { __nasdashMcpRequests?: Map<string, Kept>; __nasdashMcpCodes?: Map<string, number> };
+const memory = globalThis as typeof globalThis & { __nasdashMcpRequests?: Map<string, Kept>; __nasdashMcpCodes?: Map<string, number>; __nasdashMcpAsked?: Map<string, number[]>; __nasdashMcpDeclined?: Map<string, number> };
 const kept = (memory.__nasdashMcpRequests ??= new Map());
+
+/*
+ * Someone who is asked often enough ends up saying yes. What was declined is
+ * not shown again for a while, and an access shows a person no more requests
+ * in an hour than it may do things.
+ */
+const HOUR_MS = 3_600_000, DECLINED_MS = 15 * 60_000;
+const asked: Map<string, number[]> = (memory.__nasdashMcpAsked ??= new Map()), declined: Map<string, number> = (memory.__nasdashMcpDeclined ??= new Map());
+const same = (request: Pick<Kept, 'accessId' | 'action' | 'detail' | 'questions'>) => JSON.stringify([request.accessId, request.action, request.detail, request.questions?.map(question => question.ask.toLowerCase())]);
+function mayShow(access: McpAccess, request: Pick<Kept, 'accessId' | 'action' | 'detail' | 'questions'>, now = Date.now()) {
+  for (const [key, until] of declined) if (until < now) declined.delete(key);
+  if (declined.has(same(request))) throw new ToolError('The person said no to this a moment ago. Do not ask again, in these words or others, unless they bring it up.');
+  const lately = (asked.get(access.id) ?? []).filter(at => at > now - HOUR_MS);
+  if (lately.length >= access.limits.hourly) throw new ToolError(`This access may ask a person ${access.limits.hourly} times an hour, and has. Put several questions, or a whole page, in one request; try later.`);
+  asked.set(access.id, [...lately, now]);
+}
 
 function expire(now = Date.now()) {
   for (const request of kept.values()) {
@@ -45,6 +61,7 @@ function close(request: Kept, state: 'done' | 'declined' | 'failed', answer: str
   request.answer = answer;
   // A question answered early is kept as long as an action, not for the rest of its day.
   request.until = Math.min(request.until, Date.now() + LIVES_MS);
+  if (state === 'declined' && request.accessId) declined.set(same(request), Date.now() + DECLINED_MS);
   const access = state === 'declined' && request.accessId ? openAccess(request.accessId) : undefined;
   if (access) logCall(access, request.kind === 'deed' ? { tool: request.action!, detail: request.detail, outcome: 'declined', acted: true } : { tool: 'ask_person', detail: request.questions![0].ask, outcome: 'declined' });
   request.listeners.forEach(listener => listener());
@@ -95,17 +112,20 @@ export async function perform(access: McpAccess, deed: Deed, waitMs: number): Pr
 
   expire();
   const mine = [...kept.values()].filter(request => request.kind === 'deed' && isWaiting(request, access));
-  const same = mine.find(request => request.action === deed.action && request.detail === deed.about && JSON.stringify(request.changes) === JSON.stringify(deed.changes));
-  if (!same && mine.length >= WAITING) throw new ToolError(MANY);
-  return told(await outcome(same ?? open({ kind: 'deed', accessId: access.id, name: access.name, action: deed.action, ...(deed.about ? { detail: deed.about.slice(0, 160) } : {}), ...(deed.changes?.length ? { changes: deed.changes.slice(0, 60) } : {}), until: Date.now() + LIVES_MS, deed }), waitMs));
+  const wanted = { kind: 'deed' as const, accessId: access.id, name: access.name, action: deed.action, ...(deed.about ? { detail: deed.about.slice(0, 160) } : {}), ...(deed.changes?.length ? { changes: deed.changes.slice(0, 60) } : {}) };
+  const already = mine.find(request => request.action === wanted.action && request.detail === wanted.detail && JSON.stringify(request.changes) === JSON.stringify(wanted.changes));
+  if (!already && mine.length >= WAITING) throw new ToolError(MANY);
+  if (!already) mayShow(access, wanted);
+  return told(await outcome(already ?? open({ ...wanted, until: Date.now() + LIVES_MS, deed }), waitMs));
 }
 
 /** Asks a person something. Its answer is information: an action still goes through `perform`. */
 export async function askPerson(access: McpAccess, questions: McpQuestion[], minutes: number, waitMs: number, address: string): Promise<string> {
   expire();
-  const mine = [...kept.values()].filter(request => request.kind === 'question' && isWaiting(request, access)), same = mine.find(request => JSON.stringify(request.questions) === JSON.stringify(questions));
-  if (!same && mine.length >= QUESTIONS) throw new ToolError(`${QUESTIONS} of your questions are waiting already: put several in one with "more", or wait for an answer.`);
-  return told(await outcome(same ?? open({ kind: 'question', accessId: access.id, name: access.name, questions, until: Date.now() + minutes * 60_000 }), waitMs, address));
+  const mine = [...kept.values()].filter(request => request.kind === 'question' && isWaiting(request, access)), already = mine.find(request => JSON.stringify(request.questions) === JSON.stringify(questions));
+  if (!already && mine.length >= QUESTIONS) throw new ToolError(`${QUESTIONS} of your questions are waiting already: put several in one with "more", or wait for an answer.`);
+  if (!already) mayShow(access, { accessId: access.id, questions });
+  return told(await outcome(already ?? open({ kind: 'question', accessId: access.id, name: access.name, questions, until: Date.now() + minutes * 60_000 }), waitMs, address));
 }
 
 interface Outcome { state: State; text: string }
@@ -139,6 +159,12 @@ export async function checkRequest(access: McpAccess, id: string, waitMs: number
   const found = requestOf(access, id, waitMs);
   if (!found) throw new ToolError(`No request ${id}: it was forgotten, or never made.`);
   return told(await found);
+}
+
+/** The feature was turned off: nothing waits any more, and no code is good. */
+export function forgetRequests() {
+  codes.clear();
+  for (const request of kept.values()) if (request.state === 'waiting') close(request, 'failed', 'AI access was turned off in NasDash.');
 }
 
 /* ---------- Coming in ---------- */

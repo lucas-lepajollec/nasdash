@@ -3,6 +3,7 @@ import { safeWriteFileSync } from '@/lib/config';
 import { getDataPath } from '@/lib/dataDirectory';
 import { isDemoMode } from '@/lib/demoMode';
 import type { McpAccess, McpNote } from './areas';
+import { plainWords } from './asks';
 
 /**
  * What the assistants wrote for the dashboard (`mcp-notes.json`): the last note
@@ -11,7 +12,7 @@ import type { McpAccess, McpNote } from './areas';
 const FILE = getDataPath('mcp-notes.json'), KEPT = 20;
 export const NOTE_LIMITS = { text: 700, points: 8, point: 140, detail: 200 } as const;
 const memory = globalThis as typeof globalThis & { __nasdashMcpNotes?: McpNote[] };
-const words = (value: unknown, most: number) => (typeof value === 'string' ? value.trim().slice(0, most) : '');
+const words = plainWords;
 
 function point(value: unknown): McpNote['points'] {
   const raw = (typeof value === 'string' ? { text: value } : value && typeof value === 'object' ? value : {}) as Record<string, unknown>, text = words(raw.text, NOTE_LIMITS.point), detail = words(raw.detail, NOTE_LIMITS.detail);

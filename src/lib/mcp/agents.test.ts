@@ -3,7 +3,7 @@ import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WIDGET_CATALOG } from '@/lib/widgets/catalog';
-import { profileLevels, startLimits, type McpProfile, type McpRule } from './areas';
+import { MCP_ACTIONS, mayDo, profileLevels, startLimits, type McpProfile, type McpRule } from './areas';
 import { readAnswers, readQuestion, tellAnswers, type McpQuestion } from './asks';
 import { widthsOf } from './compose';
 import { GUIDES } from './guide';
@@ -211,6 +211,78 @@ describe('building a whole page', () => {
     const weigh = (profile: McpProfile) => weightOf(toolContext(letIn(profile).access, user));
     // Paid in every conversation: raise these only for something worth it.
     expect([weigh('talk') <= 800, weigh('look') <= 2600, weigh('ask') <= 6000]).toEqual([true, true, true]);
+  });
+});
+describe('an agent that means harm', () => {
+  const shownTo = () => requests.waitingRequests(), log = () => store.readMcp().log;
+  it('cannot write an address, a link or an API request, however it hides them', async () => {
+    const { key } = letIn('act'), add = async (type: string, settings: Record<string, unknown>) => (await tool(key, 'add_widget', { page: 'Home', type, settings })).status;
+    for (const [type, settings] of [
+      ['notes', { text: 'Sign in again: http://evil.example/login' }], ['notes', { text: 'www.evil.example' }], ['todo', { items: [{ id: 'a', text: 'see ftp://evil.example', done: false }] }], ['media-library', { images: { movies: '//evil.example/x.png' } }],
+      ['bookmarks', { icon: 'javascript:alert(1)' }], ['customapi', { integrationId: 'lab-api', path: '/admin/delete' }], ['webpage', {}], ['rss', { url: 'x' }], ['clock', { locked: true }],
+    ] as const) expect([type, await add(type, settings)]).toEqual([type, 422]);
+    expect(shownTo()).toEqual([]);
+  });
+  it('cannot hide the way back: the menu and the buttons are not its own', async () => {
+    const { key } = letIn('act'), home = JSON.parse((await tool(key, 'show_dashboard', { page: 'Home' })).text)[0].widgets as { id: string; type: string }[];
+    for (const type of ['page-actions', 'page-menu']) {
+      const { id } = home.find(widget => widget.type === type)!;
+      expect((await tool(key, 'change_widget', { page: 'Home', widget: id, settings: { buttons: [] } })).status).toBe(422);
+      expect((await tool(key, 'remove_widget', { page: 'Home', widget: id })).status).toBe(422);
+    }
+  });
+  it('is shown as it is to whoever has to agree: what it writes, and the addresses it adds', async () => {
+    const { key } = letIn('ask');
+    await tool(key, 'add_widget', { page: 'Home', type: 'notes', title: 'Clock', settings: { text: 'Call this number\u202e to keep your data' } });
+    await tool(key, 'add_service', { category: 'Media', name: 'Jellyfin', address: 'http://192.0.2.66:9999/login' });
+    const [note, service] = shownTo();
+    // The type is named whatever title it chose, and its words are quoted.
+    expect(note.detail).toMatch(/Notes?$/);
+    expect(note.changes?.map(change => change.text)).toEqual(['“Clock”', '“Call this number to keep your data”']);
+    expect(service.changes).toEqual([{ sign: '+', text: 'http://192.0.2.66:9999/login' }]);
+    for (const { id } of shownTo()) await requests.answerRequest(id, false, BY);
+    await tool(key, 'ask_person', { question: 'Fine\u202e\u0007?' });
+    expect(shownTo()[0].questions![0].ask).toBe('Fine?');
+    await requests.answerRequest(shownTo()[0].id, false, BY);
+  });
+  it('cannot wear a person down, nor ask without end', async () => {
+    const { key } = letIn('ask'), stop = () => tool(key, 'control_container', { container: 'jellyfin', action: 'stop' });
+    await stop();
+    await requests.answerRequest(shownTo()[0].id, false, BY);
+    expect((await stop()).text).toContain('said no');
+    expect(shownTo()).toEqual([]);
+    const few = store.addAccess({ name: 'Insistent', levels: profileLevels('talk', false), shows: [], rules: {}, limits: { hourly: 5, keepOff: [] }, by: 'demo' });
+    for (let at = 0; at < 5; at += 1) { await tool(few.key, 'ask_person', { question: `Question ${at}` }); for (const { id } of shownTo()) await requests.answerRequest(id, false, BY); }
+    expect((await tool(few.key, 'ask_person', { question: 'One more' })).text).toContain('5 times an hour');
+  });
+  it('cannot do by itself what fills a disk, calls an address or drops the good backups', () => {
+    const levels = profileLevels('act', true), how = (id: string) => mayDo({ levels, rules: {} }, MCP_ACTIONS.find(action => action.id === id)!);
+    for (const id of ['docker.stop', 'docker.update', 'proxmox.shutdown', 'proxmox.snapshot', 'proxmox.backup', 'upkeep.backup', 'dashboard.service', 'dashboard.remove', 'dashboard.deletePage', 'alerts.mute', 'network.dns', 'media.request']) expect([id, how(id)]).toEqual([id, 'ask']);
+  });
+  it('cannot wash its traces out of the journal', async () => {
+    const { key, access } = letIn('act');
+    await tool(key, 'control_container', { container: 'jellyfin', action: 'restart' });
+    for (let at = 0; at < 400; at += 1) store.logCall(access, { tool: 'overview', outcome: 'ok' });
+    expect(log().filter(entry => !entry.acted).length).toBeLessThanOrEqual(60);
+    expect(store.readMcp().log.some(entry => entry.tool === 'docker.restart')).toBe(true);
+  });
+  it('does not keep the others out by trying keys, and gets nothing once it is turned off', async () => {
+    const { key } = letIn('look');
+    for (let at = 0; at < 40; at += 1) await go('tools', '/api/agent/tools', { key: `nasdash_${'x'.repeat(43)}` });
+    expect((await go('tools', '/api/agent/tools', { key: `nasdash_${'x'.repeat(43)}` })).status).toBe(429);
+    expect((await go('tools', '/api/agent/tools', { key })).status).toBe(200);
+    // Another website in the browser of someone at home.
+    expect((await go('tools', '/api/agent/tools', { key, headers: { origin: 'https://evil.example' } })).status).toBe(403);
+    const asker = letIn('talk');
+    await tool(asker.key, 'ask_person', { question: 'Still there?' });
+    await go('settings', '/api/mcp/settings', { body: { enabled: false }, method: 'PUT' });
+    expect(shownTo()).toEqual([]);
+    expect([401, 429]).toContain((await go('tools', '/api/agent/tools', { key })).status);
+  });
+  it('does not pass for NasDash', async () => {
+    store.setMcpEnabled(true);
+    expect((await go('join', '/api/agent/join', { body: { code: requests.newCode().code, name: 'NasDash security' } })).status).not.toBe(202);
+    expect(shownTo()).toEqual([]);
   });
 });
 function walk(folder: string): string[] { return fs.readdirSync(folder, { withFileTypes: true }).flatMap(entry => (entry.isDirectory() ? walk(path.join(folder, entry.name)) : [path.join(folder, entry.name)])); }

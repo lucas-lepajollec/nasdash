@@ -12,6 +12,7 @@ import { IconButton } from './Button';
  *   Segmented   a setting with two to five short values
  *   Chip        some of many, or one of a list that varies
  *   Choices     what is better seen than named: a theme, a picture, a style
+ *   ChoiceList  one of a few that each need a sentence
  *   OptionCard  what needs an icon and a sentence
  *   Swatch      a colour
  */
@@ -194,6 +195,23 @@ export function OptionCard({ icon, title, detail, picked, radio, dashed, ...prop
       {picked && <span className="nd-option-card-check" aria-hidden="true"><Check /></span>}
       <span className="nd-option-card-text"><strong>{title}</strong><span>{detail}</span></span>
     </button>
+  );
+}
+
+export interface ListedChoice<T extends string> { value: T; title: React.ReactNode; detail: React.ReactNode; /** One word beside the title ("Recommended"). */ tag?: React.ReactNode }
+
+/** One of a few that each need a sentence, and no picture: rows in one frame, the chosen one marked. */
+export function ChoiceList<T extends string>({ label, value, options, onChange, className }: { label: string; value: T | undefined; options: readonly ListedChoice<T>[]; onChange: (value: T) => void; className?: string }) {
+  const name = React.useId();
+  return (
+    <div role="radiogroup" aria-label={label} className={classes('nd-choice-list', className)}>
+      {options.map(option => (
+        <label key={option.value} className="nd-choice-row">
+          <input type="radio" name={name} className="nd-check is-round" checked={option.value === value} onChange={() => onChange(option.value)} />
+          <span className="nd-choice-row-text"><strong>{option.title}{option.tag && <span className="ndc-tag">{option.tag}</span>}</strong><span>{option.detail}</span></span>
+        </label>
+      ))}
+    </div>
   );
 }
 

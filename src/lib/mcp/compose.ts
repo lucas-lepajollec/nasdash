@@ -9,7 +9,7 @@ import type { McpChange } from './areas';
 import type { Arguments, ToolContext } from './context';
 import { english, everyName, ToolError } from './errors';
 import { ask } from './inside';
-import { nameKey, pageNamed, safeSettings, savePage, say, text } from './pages';
+import { nameKey, pageNamed, safeSettings, savePage, say, text, wordsIn } from './pages';
 
 /**
  * A whole page in one change, so that a person agrees to a page and not to
@@ -130,11 +130,12 @@ export const DESIGN_PAGE: Act = {
     // Tried before anyone is asked: a person never agrees to a page that cannot be built.
     const draft = build(context, page ?? { id: 'new', name: wanted, icon: '', revision: 0, widgets: [] }, rows, alone);
     // What goes away first: it is what one must not miss.
-    const changes: McpChange[] = [
+    const changesOf = (draft: Built): McpChange[] => [
       ...draft.removed.map(widget => ({ sign: '-' as const, text: named(widget) })),
-      ...draft.added.map(widget => ({ sign: '+' as const, text: widget.type === 'service-category' ? context.config.categories?.find(category => category.id === widget.settings.categoryId)?.title ?? named(widget) : named(widget) })),
+      ...draft.added.flatMap(widget => [{ sign: '+' as const, text: widget.type === 'service-category' ? context.config.categories?.find(category => category.id === widget.settings.categoryId)?.title ?? nameKey(widget) : nameKey(widget) }, ...wordsIn({ ...widget.settings, customTitle: null }, text(widget.settings.customTitle))]),
       ...(page && draft.moved ? [{ sign: '~' as const, text: String(draft.moved) }] : []),
     ];
+    const changes = changesOf(draft), shape = (list: readonly McpChange[]) => JSON.stringify(list);
     return {
       action: 'dashboard.compose', ...(draft.removed.length ? { also: ['dashboard.remove' as const] } : {}), about: page ? say(context, page.name) : wanted, changes, touches: page ? [...everyName(page.name), ...draft.removed.flatMap(widget => [text(widget.settings.customTitle), ...everyName(nameKey(widget))])] : [wanted],
       run: async () => {
@@ -144,7 +145,10 @@ export const DESIGN_PAGE: Act = {
           const { POST } = await import('@/app/api/pages/route');
           before = (await ask<{ page: Page }>(context.user, POST, '/api/pages', { method: 'POST', body: { action: 'create', name: wanted, icon: icon || 'lucide:LayoutGrid' } })).page;
         }
-        const built = build(context, before, rows, alone), { page: saved, undo } = await savePage(context, before, { ...built.page, ...(icon ? { icon } : {}) }, fresh);
+        const built = build(context, before, rows, alone);
+        // Someone changed the page meanwhile: what was shown is not what it would come to any more.
+        if (!fresh && shape(changesOf(built)) !== shape(changes)) throw new ToolError('The page changed meanwhile: nothing was done. Look at it again, then ask again.');
+        const { page: saved, undo } = await savePage(context, before, { ...built.page, ...(icon ? { icon } : {}) }, fresh);
         return {
           result: { page: english(saved.name), id: saved.id, widgets: saved.widgets.filter(widget => !widget.hidden && !HEADER_WIDGET_TYPES.has(widget.type)).map(({ id, type, x, y, w, h }) => ({ id, type, x, y, w, h })), ...(built.advice.length ? { look_at: [...new Set(built.advice)] } : {}) },
           undo,

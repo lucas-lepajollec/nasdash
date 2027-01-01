@@ -22,7 +22,9 @@ export interface McpAnswer { picked?: string[]; own?: string; number?: number }
 
 export const ASK_LIMITS = { questions: 6, options: 12, ask: 300, about: 600, label: 120, hint: 160, own: 2000 } as const;
 
-const text = (value: unknown, most: number) => (typeof value === 'string' ? value.trim().slice(0, most) : '');
+/** Words an assistant wrote, for a person: no hidden sign that would turn them around or hide a part. */
+export const plainWords = (value: unknown, most: number) => (typeof value === 'string' ? value.replace(/[^\P{C}\n]/gu, '').trim().slice(0, most) : '');
+const text = plainWords;
 const object = (value: unknown) => (value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {});
 const finite = (value: unknown, otherwise: number) => (typeof value === 'number' && Number.isFinite(value) ? value : otherwise);
 

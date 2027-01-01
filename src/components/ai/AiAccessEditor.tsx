@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Chip, Chips, moveChoice, OptionCard, Segmented, Tabs } from '@/components/ui/Choices';
+import { Chip, Chips, ChoiceList, Segmented, Tabs } from '@/components/ui/Choices';
 import { Switch } from '@/components/ui/Checks';
 import CustomSelect from '@/components/shared/CustomSelect';
 import { Emoji } from '@/components/shared/Emoji';
@@ -12,7 +12,6 @@ import { useConfig } from '@/hooks/useConfig';
 import { useI18n } from '@/i18n/I18nProvider';
 import { connectedTo } from '@/lib/inUse';
 import { HOURLY, levelsOf, MCP_ACTIONS, MCP_AREAS, MCP_PRIVATE, MCP_PROFILES, MCP_SIGHTS, mayDo, profileLevels, profileOf, sees, startLimits, type McpAccess, type McpAction, type McpArea, type McpAreaId, type McpLevel, type McpRule, type McpSight } from '@/lib/mcp/areas';
-import { PROFILE_ICONS } from './profileIcons';
 
 export type AiAccessDraft = Pick<McpAccess, 'name' | 'levels' | 'shows' | 'rules' | 'limits'>;
 export const newAccess = (): AiAccessDraft => ({ name: '', levels: profileLevels('look', false), shows: [], rules: {}, limits: startLimits() });
@@ -56,12 +55,8 @@ function Simple({ draft, onChange }: PartProps) {
   const choose = (profile: (typeof MCP_PROFILES)[number], shown: boolean) => onChange({ levels: profileLevels(profile, shown), shows: shown ? [...MCP_PRIVATE] : [], rules: {} });
   return (
     <section className="ndc-set-block ndc-ai-simple">
-      <div className="nd-option-cards" role="radiogroup" aria-label={t('mcp.way.simple')} onKeyDown={event => moveChoice(event)}>
-        {MCP_PROFILES.map(profile => (
-          <OptionCard key={profile} radio icon={PROFILE_ICONS[profile]} picked={current?.profile === profile} onClick={() => choose(profile, privately)}
-            title={<>{t(`mcp.profile.${profile}`)}{profile === 'look' && <span className="ndc-tag">{t('mcp.advised')}</span>}</>} detail={t(`mcp.profile.${profile}.text`)} />
-        ))}
-      </div>
+      <ChoiceList label={t('mcp.way.simple')} value={current?.profile} onChange={profile => choose(profile, privately)}
+        options={MCP_PROFILES.map(profile => ({ value: profile, title: t(`mcp.profile.${profile}`), detail: t(`mcp.profile.${profile}.text`), tag: profile === 'look' ? t('mcp.advised') : undefined }))} />
       {!current && <p className="ndc-dialog-hint">{t('mcp.custom')}</p>}
       <CalmeRow label={t('mcp.privately')} info={t('mcp.privatelyHint')}><Switch label={t('mcp.privately')} checked={privately} onChange={on => choose(current?.profile ?? 'look', on)} /></CalmeRow>
     </section>

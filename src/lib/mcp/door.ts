@@ -40,11 +40,12 @@ export function refuseVisitor(request: Request): Refusal | null {
 export const countWrong = () => { tooMany('wrong-keys', WRONG_KEYS); };
 
 export function enter(request: Request): { who: { access: McpAccess; user: User } } | { refused: Refusal } {
-  const refused = refuseVisitor(request);
-  if (refused) return { refused };
   const key = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1];
-  const who = key ? accessOf(key) : null;
+  const who = key && !foreignPage(request) ? accessOf(key) : null;
   if (!who) {
+    // Someone trying keys must not keep out those who have a good one: only what fails is held back.
+    const refused = refuseVisitor(request);
+    if (refused) return { refused };
     if (key) countWrong();
     return { refused: { status: 401, message: 'An access key made in NasDash (Settings → AI access) is needed, as "Authorization: Bearer <key>".', headers: { 'WWW-Authenticate': 'Bearer realm="NasDash"' } } };
   }

@@ -1,17 +1,18 @@
 'use client';
 
 import React from 'react';
-import { ArrowUpRight, BookOpen, Bug, ClipboardList, LifeBuoy, MousePointerClick, Plug, Rocket, Shield, Wrench } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Bug, ClipboardList, LifeBuoy, Lightbulb, MousePointerClick, Plug, Rocket, Shield, Sparkles, Star, Wrench } from 'lucide-react';
 import { useConfig } from '@/hooks/useConfig';
 import { PROBLEM_SHORTCUT, requestProblemReport } from '@/components/shared/ProblemReporter';
 import { requestProductTour } from '@/components/welcome/ProductTour';
+import { requestNews } from '@/components/welcome/WhatsNew';
 import { inSameLanguage, useI18n } from '@/i18n/I18nProvider';
+import { COMMUNITY } from '@/lib/news';
 import type { UiLanguage } from '@/i18n/messages';
 import { CalmeHeading } from '../shared/CalmeControls';
 
 const DOCS = 'https://docs.nasdash.lucas-homelab.fr';
 const DOCS_HOST = new URL(DOCS).host;
-const REPOSITORY = 'https://github.com/lucas-lepajollec/nasdash';
 
 /** A page of the documentation, in the interface language. */
 export function docsUrl(language: UiLanguage, page = ''): string {
@@ -46,6 +47,10 @@ export function HelpTab() {
               <span className="ndc-help-title">{t('tour.help.replay')}</span>
               <span className="ndc-help-desc">{t('tour.help.replayHint')}</span>
             </span>
+          </button>
+          <button type="button" className="ndc-help-card" onClick={() => { setSettingsModal({ open: false }); window.setTimeout(requestNews, 250); }}>
+            <span className="ndc-help-icon"><Sparkles size={16} /></span>
+            <span className="ndc-help-text"><span className="ndc-help-title">{t('help.news')}</span><span className="ndc-help-desc">{t('help.newsDesc')}</span></span>
           </button>
           {config?.demoMode && (
             <a className="ndc-help-card" href={inSameLanguage('/login?setup')}>
@@ -90,9 +95,19 @@ export function HelpTab() {
               <span className="ndc-help-desc">{t('report.helpDesc', { shortcut: PROBLEM_SHORTCUT })}</span>
             </span>
           </button>
-          <a className="ndc-help-card" href={`${REPOSITORY}/issues`} target="_blank" rel="noopener noreferrer">
+          <a className="ndc-help-card" href={COMMUNITY.bug} target="_blank" rel="noopener noreferrer">
             <span className="ndc-help-icon"><Bug size={16} /></span>
             <span className="ndc-help-text"><span className="ndc-help-title">{t('help.issue')}</span><span className="ndc-help-desc">{t('help.issueDesc')}</span></span>
+            <ArrowUpRight size={13} className="ndc-help-arrow" aria-hidden="true" />
+          </a>
+          <a className="ndc-help-card" href={COMMUNITY.ideas} target="_blank" rel="noopener noreferrer">
+            <span className="ndc-help-icon"><Lightbulb size={16} /></span>
+            <span className="ndc-help-text"><span className="ndc-help-title">{t('help.idea')}</span><span className="ndc-help-desc">{t('help.ideaDesc')}</span></span>
+            <ArrowUpRight size={13} className="ndc-help-arrow" aria-hidden="true" />
+          </a>
+          <a className="ndc-help-card" href={COMMUNITY.repository} target="_blank" rel="noopener noreferrer">
+            <span className="ndc-help-icon"><Star size={16} /></span>
+            <span className="ndc-help-text"><span className="ndc-help-title">{t('news.star')}</span><span className="ndc-help-desc">{t('help.starDesc')}</span></span>
             <ArrowUpRight size={13} className="ndc-help-arrow" aria-hidden="true" />
           </a>
           <a className="ndc-help-card" href={docsUrl(language)} target="_blank" rel="noopener noreferrer">

@@ -356,7 +356,8 @@ export const THEME_GALLERY: ThemeDefinition[] = [
   }
 ];
 
-const EMOJI_STYLES = [
+/** How icons are drawn, everywhere at once. */
+export const EMOJI_STYLES = [
   {
     key: 'native',
     name: 'Native (Système)',

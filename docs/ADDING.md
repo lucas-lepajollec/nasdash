@@ -92,4 +92,5 @@ Waiting, telling once, relapses, quiet hours, destinations and the settings page
 - Look at it narrow (3 columns), wide (24), on a phone, in a light theme, **under the pointer and in edit mode**.
 - Look at it with nothing connected, while loading, and with its source stopped: the last data stays, greyed.
 - `npm test`, `npm run lint`, `npm run check:i18n`, `npm run build`.
+- Worth a word to everyone after the next update? A line of `NEWS` in `src/lib/news.ts` (five at most per version).
 - `CHANGELOG.md` under `[Unreleased]`, `README.md` when it is worth a line, and the five languages of the documentation site before the release.

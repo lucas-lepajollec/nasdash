@@ -3554,8 +3554,7 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .ndc-ai-simple > .ndc-dialog-hint { margin: 0 0 12px; }
 .ndc-ai-page > .nd-tabs { margin: 18px 0 4px; }
 .ndc-ai-page > .ndc-ai-back, .ndc-ai-back { align-self: flex-start; margin: 0 0 12px -4px; }
-.ndc-ai-simple .nd-option-cards { grid-template-columns: 1fr; margin-bottom: 12px; }
-.ndc-ai-simple .ndc-tag { margin-left: 8px; }
+.ndc-ai-simple > .nd-choice-list { margin-bottom: 12px; }
 .ndc-ai-never strong { color: var(--nd-text); font: var(--nd-type-note-strong); }
 /* What an access comes to: a name, then the list of it. */
 .ndc-ai-outcome { display: flex; flex-direction: column; margin: 0; }
@@ -3593,8 +3592,12 @@ body[data-design="calme"] .nd-page-grid:not(.nd-page-grid--compact-editing) .nd-
 .nd-ai-number { display: flex; align-items: center; gap: 14px; }
 .nd-ai-question-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .nd-ai-question-gap { flex: 1; }
-.nd-ai-profiles { grid-template-columns: 1fr; }
-.nd-ai-profiles .ndc-tag { margin-left: 8px; }
+/* What one answers for: said once on the page, and where someone is let in. */
+.nd-ai-careful { margin: 0; color: var(--nd-text-muted); font: var(--nd-type-note); text-wrap: pretty; }
+.ndc-ai-careful { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; padding: 14px; border-radius: var(--nd-tile-radius, 8px); background: color-mix(in srgb, var(--nd-yellow) 10%, transparent); }
+.ndc-ai-careful > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--nd-yellow); }
+.ndc-ai-careful strong { display: block; margin-bottom: 2px; color: var(--nd-text); font: var(--nd-type-body-strong); }
+.ndc-ai-careful p { margin: 0; color: var(--nd-text-muted); font: var(--nd-type-note); text-wrap: pretty; }
 .nd-ai-question .nd-choice-frame img { width: 100%; height: 100%; object-fit: cover; }
 .nd-ai-dialog > .ndc-dialog-foot:not(:has(button, a)) { display: none; }
 .nd-ai-waiting { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--nd-text-muted); font: var(--nd-type-note); }

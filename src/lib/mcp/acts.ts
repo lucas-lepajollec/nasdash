@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { controlDownloadClient } from '@/integrations/downloads/action';
 import { isHex } from '@/lib/color';
+import { listBackups } from '@/lib/backups';
 import { isDemoMode } from '@/lib/demoMode';
 import { invalidateDownloadStatus } from '@/lib/widgetData/downloadStatus';
 import { CUSTOM_THEME_LIMIT, isLightColors, mendTheme, newThemeId, readCustomThemes, THEME_COLORS, themeFromColor, themeProblems, type CustomTheme } from '@/lib/customThemes';
@@ -21,7 +22,7 @@ import type { Arguments, Property, ToolContext } from './context';
 import { connectionsOf, containersOf, hostsNamed } from './found';
 import { remember } from './undo';
 import { DESIGN_PAGE } from './compose';
-import { nameKey, PAGE, pageNamed, place, PLACE, safeSettings, savePage, say, sayWidget, SETTINGS, text, widgetOf } from './pages';
+import { nameKey, PAGE, pageNamed, place, PLACE, safeSettings, savePage, say, sayWidget, SETTINGS, text, widgetOf, wordsIn } from './pages';
 
 /**
  * What an AI can do: each tool turns its arguments into a deed (what it is,
@@ -39,7 +40,7 @@ export interface Act {
   required?: readonly string[];
   plan(context: ToolContext, args: Arguments): Promise<Deed>;
 }
-const DRAFT_ID = 'ai';
+const DRAFT_ID = 'ai', RECENT_MS = 12 * 3_600_000;
 
 /** One action of a kit connection. */
 async function kitAction(context: ToolContext, widget: string, connection: string, action: string, target?: string) {
@@ -79,14 +80,15 @@ export const ACTS: readonly Act[] = [
     name: 'control_container', title: 'Start or stop a container', actions: ['docker.start', 'docker.restart', 'docker.stop'], description: 'Starts, restarts or stops one Docker container.',
     properties: { container: { type: 'string', description: 'Its name or id.' }, action: { type: 'string', description: 'What to do.', enum: ['start', 'restart', 'stop'] }, host: { type: 'string', description: 'Its Docker host, by name, when there are several.' } }, required: ['container', 'action'],
     async plan(context, args) {
-      const wanted = text(args.container).replace(/^\//, '').toLowerCase(), found: { host: { id: string; name: string }; id: string; name: string }[] = [];
+      const wanted = text(args.container).replace(/^\//, '').toLowerCase(), found: { host: { id: string; name: string }; id: string; name: string; image: string }[] = [];
       for (const host of hostsNamed(context, args.host as string | undefined)) for (const item of await containersOf(context, host.id).catch(() => [])) {
         const names = (item.names ?? []).map(name => name.replace(/^\//, ''));
-        if (item.id === args.container || item.fullId === args.container || names.some(name => name.toLowerCase() === wanted)) found.push({ host, id: item.id, name: names[0] ?? item.id });
+        if (item.id === args.container || item.fullId === args.container || names.some(name => name.toLowerCase() === wanted)) found.push({ host, id: item.id, name: names[0] ?? item.id, image: item.image ?? '' });
       }
       if (!found.length) throw new ToolError(`No container named "${args.container}".`);
       if (found.length > 1) throw new ToolError(`"${args.container}" exists on several hosts: say which (${found.map(item => item.host.name).join(', ')}).`);
-      const [{ host, id, name }] = found, { action, done } = POWER[String(args.action)];
+      const [{ host, id, name, image }] = found, { action, done } = POWER[String(args.action)];
+      if (/nasdash/i.test(`${name} ${image}`)) throw new ToolError('NasDash itself is for a person to stop or restart.');
       return { action, about: name, touches: [name, host.name], run: async () => {
         const { POST } = await import('@/app/api/docker/[hostId]/containers/[id]/route');
         await ask(context.user, POST, `/api/docker/${encodeURIComponent(host.id)}/containers/${encodeURIComponent(id)}?action=${args.action}`, { method: 'POST', params: { hostId: host.id, id } });
@@ -100,6 +102,7 @@ export const ACTS: readonly Act[] = [
     async plan(context, args) {
       const { connection, item, name } = await among<{ id?: string; name: string; updatable?: boolean; latest?: string }>(context, 'container_updates', { name: text(args.name), connection: args.connection as string | undefined }, (summary: { updates?: [] }) => summary.updates ?? [], update => update.name);
       if (!item.id || !item.updatable) throw new ToolError(`${name} cannot be updated from here.`);
+      if (/nasdash/i.test(name)) throw new ToolError('NasDash itself is for a person to update.');
       return { action: 'docker.update', about: [name, item.latest].filter(Boolean).join(' · '), touches: [name], run: async () => { await kitAction(context, 'container-updates', connection, 'update', item.id); return { result: `The update of ${name} has started. Read container_updates again in a few minutes.` }; } };
     },
   },
@@ -230,7 +233,7 @@ export const ACTS: readonly Act[] = [
       const settings = safeSettings(context, type, args.settings);
       if (type === 'service-category' && !settings.categoryId) throw new ToolError('A service-category needs settings.categoryId (list_services gives the categories).');
       const { sizes } = entry.grid, title = text(args.title).slice(0, 80);
-      return { action: 'dashboard.widget', about: `${say(context, page.name)} · ${title || say(context, entry.nameKey)}`, touches: everyName(page.name), run: async () => {
+      return { action: 'dashboard.widget', about: `${say(context, page.name)} · ${say(context, entry.nameKey)}`, changes: wordsIn(settings, title), touches: everyName(page.name), run: async () => {
         const before = pageNamed(page.id);
         let widget = newWidgetInstance(type, { ...settings, ...(title ? { customTitle: title } : {}) }, before);
         const w = args.w === undefined ? widget.w : [...sizes].sort((a, b) => Math.abs(a - Number(args.w)) - Math.abs(b - Number(args.w)))[0];
@@ -246,7 +249,7 @@ export const ACTS: readonly Act[] = [
     async plan(context, args) {
       const page = pageNamed(text(args.page)), widget = widgetOf(page, text(args.widget)), settings = safeSettings(context, widget.type, args.settings), moves = args.x !== undefined || args.y !== undefined || args.w !== undefined;
       if (moves && isLocked(widget)) throw new ToolError('This widget is locked in place: a person unlocks it in edit mode.');
-      return { action: 'dashboard.widget', about: `${say(context, page.name)} · ${sayWidget(context, widget)}`, touches: [...everyName(page.name), text(widget.settings.customTitle), ...everyName(nameKey(widget))], run: async () => {
+      return { action: 'dashboard.widget', about: `${say(context, page.name)} · ${sayWidget(context, widget)}`, changes: wordsIn(settings, text(args.title).slice(0, 80)), touches: [...everyName(page.name), text(widget.settings.customTitle), ...everyName(nameKey(widget))], run: async () => {
         const before = pageNamed(page.id), current = widgetOf(before, widget.id), sizes = getWidgetCatalogEntry(current.type)?.grid.sizes ?? [current.w];
         const w = args.w === undefined ? current.w : [...sizes].sort((a, b) => Math.abs(a - Number(args.w)) - Math.abs(b - Number(args.w)))[0];
         const next = { ...current, w, x: Math.min(GRID_COLUMNS - w, Number(args.x ?? current.x)), y: Number(args.y ?? current.y), settings: Object.fromEntries(Object.entries({ ...current.settings, ...settings, ...(args.title === undefined ? {} : { customTitle: text(args.title).slice(0, 80) }) }).filter(([, value]) => value !== null)) as WidgetSettings };
@@ -272,7 +275,7 @@ export const ACTS: readonly Act[] = [
       let url: URL;
       try { url = new URL(address); } catch { throw new ToolError('The address must begin with http:// or https://.'); }
       if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new ToolError('The address must begin with http:// or https://, without a password.');
-      return { action: 'dashboard.service', about: `${wanted} · ${name}`, touches: [wanted, name], run: async () => {
+      return { action: 'dashboard.service', about: `${wanted} · ${name}`, changes: [{ sign: '+', text: address.slice(0, 200) }], touches: [wanted, name], run: async () => {
         const { POST } = await import('@/app/api/config/route');
         const found = (context.config.categories ?? []).find(category => category.title.toLowerCase() === wanted.toLowerCase() && !category.isSecret);
         const category = found ?? await ask<{ id: string; title: string }>(context.user, POST, '/api/config', { method: 'POST', body: { type: 'category', title: wanted, emoji: 'lucide:Folder' } });
@@ -312,6 +315,9 @@ export const ACTS: readonly Act[] = [
   {
     name: 'make_backup', title: 'Back up NasDash', actions: ['upkeep.backup'], description: 'Makes a backup of NasDash\'s own data now (not of the machines).', properties: {},
     async plan(context) {
+      // The oldest backup gives way past the number kept: many in a row would drop every good one.
+      const [last] = listBackups();
+      if (last && Date.now() - last.createdAt < RECENT_MS) throw new ToolError('NasDash was backed up less than 12 hours ago: that is recent enough.');
       return { action: 'upkeep.backup', run: async () => { const { POST } = await import('@/app/api/backups/route'); await ask(context.user, POST, '/api/backups', { method: 'POST' }); return { result: 'NasDash was backed up.' }; } };
     },
   },

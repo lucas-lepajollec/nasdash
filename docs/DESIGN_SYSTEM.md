@@ -172,7 +172,8 @@ Never a hand-made `role="tab"`, `role="radio"`, switch or box: a component of
 | a setting takes one of two to five short values | `Segmented` |
 | … one of many, or of a list with long names | the drop-down list (`CustomSelect`) |
 | … one that is better seen than named: a theme, a wallpaper, a style | `Choices` |
-| … one that needs an icon and a sentence | `OptionCard` with `radio` |
+| … one of a few that each need a sentence | `ChoiceList` |
+| … one that needs a picture or an icon to be told apart, and a sentence | `OptionCard` with `radio` |
 | … a colour | `Swatch` |
 | something is on or off, at once | `Switch` |
 | several things are ticked in a list, before saving | `CheckRow`, or `Checkbox` alone in a table or before a text |

@@ -10,7 +10,7 @@ import { forgetUndo } from './store';
 
 /**
  * What an AI changed in NasDash itself can be put back from the journal: the
- * last twenty changes, kept in `mcp-undo.json`. The page as it was, not a
+ * last fifty changes, kept in `mcp-undo.json`. The page as it was, not a
  * list of steps: putting it back is one write.
  */
 type Before =
@@ -20,7 +20,7 @@ type Before =
   | { kind: 'category-added'; id: string }
   | { kind: 'settings'; settings: Record<string, unknown> };
 interface Kept { id: string; at: number; before: Before }
-const FILE = getDataPath('mcp-undo.json'), KEPT = 20;
+const FILE = getDataPath('mcp-undo.json'), KEPT = 50;
 const memory = globalThis as typeof globalThis & { __nasdashMcpUndo?: Kept[] };
 
 function all(): Kept[] {

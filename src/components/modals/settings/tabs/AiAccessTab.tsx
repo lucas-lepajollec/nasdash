@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import useSWR from 'swr';
-import { ChevronLeft, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
+import { ChevronLeft, Pencil, Plus, Trash2, TriangleAlert, Undo2 } from 'lucide-react';
 import { AiAccessEditor, newAccess, type AiAccessDraft } from '@/components/ai/AiAccessEditor';
 import { AiRequestLine } from '@/components/ai/AiRequests';
 import { ConnectAgent } from '@/components/ai/ConnectAgent';
@@ -12,6 +12,7 @@ import { logText } from '@/components/ai/words';
 import { CopyCommand } from '@/components/shared/CopyCommand';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Checks';
+import { Segmented } from '@/components/ui/Choices';
 import { StatusDot } from '@/components/ui/Parts';
 import { WidgetState } from '@/components/ui/WidgetState';
 import { useShowMore } from '@/components/widgets/content/kit';
@@ -46,7 +47,8 @@ export function AiAccessTab() {
   const { refresh } = useConfig();
   const { refreshPages } = usePages();
   const [opened] = useState(() => Date.now());
-  const [log, more] = useShowMore(data?.log ?? [], LOG_SHOWN);
+  const [only, setOnly] = useState<'all' | 'acted'>('all');
+  const [log, more] = useShowMore((data?.log ?? []).filter(entry => only === 'all' || entry.acted), LOG_SHOWN);
   if (!data) return <div className="ndc-set-page"><div className="ndc-empty"><span className="nd-spinner" aria-hidden="true" /></div></div>;
 
   /** Throws the message to show. */
@@ -98,6 +100,7 @@ export function AiAccessTab() {
   return (
     <div className="ndc-set-page ndc-int-page">
       <section className="ndc-set-block">
+        <div className="ndc-ai-careful" role="note"><TriangleAlert aria-hidden="true" /><div><strong>{t('mcp.careful')}</strong><p>{t('mcp.careful.text')}</p></div></div>
         {data.demo && <p className="ndc-dialog-hint">{t(data.demo === 'shared' ? 'mcp.demoShared' : 'mcp.demoOwn')}</p>}
         <CalmeRow label={t('mcp.enabled')} info={t('mcp.enabledHint')}><Switch label={t('mcp.enabled')} checked={data.enabled} onChange={enabled => { change({ enabled }, { enabled }); window.setTimeout(() => void refresh(), 400); }} /></CalmeRow>
         {!data.enabled && <p className="ndc-dialog-hint">{t('mcp.offText')}</p>}
@@ -128,7 +131,7 @@ export function AiAccessTab() {
           <CopyCommand command={aiAddress()} label={t('mcp.address.copy')} />
         </section>
         <section className="ndc-set-block">
-          <CalmeHeading info={t('mcp.logHint')}>{t('mcp.log')}</CalmeHeading>
+          <CalmeHeading info={t('mcp.logHint')} action={data.log.some(entry => entry.acted) ? <Segmented size="s" label={t('mcp.log')} value={only} options={[{ value: 'all', label: t('mcp.log.all') }, { value: 'acted', label: t('mcp.log.acted') }]} onChange={setOnly} /> : undefined}>{t('mcp.log')}</CalmeHeading>
           {log.length ? (
             <ul className="ndc-ai-log">
               {log.map((entry, index) => (

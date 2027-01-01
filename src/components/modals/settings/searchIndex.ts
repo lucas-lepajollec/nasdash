@@ -44,7 +44,9 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     tab: "ai-access",
     label: "mcp.log",
     words: [
-      "mcp.logHint"
+      "mcp.logHint",
+      "mcp.log.all",
+      "mcp.log.acted"
     ]
   },
   {
@@ -159,7 +161,10 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     tab: "apparence",
     label: "settings.calme.bundledWallpapers",
     words: [
-      "settings.calme.bundledWallpapersHint"
+      "settings.calme.bundledWallpapersHint",
+      "settings.calme.wallpaperColors",
+      "settings.calme.wallpaperClosest",
+      "settings.calme.wallpaperAuto"
     ]
   },
   {
