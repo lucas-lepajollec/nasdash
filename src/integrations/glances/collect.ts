@@ -24,6 +24,26 @@ interface GlancesResponse {
   core?: { log?: number; phys?: number };
 }
 
+/**
+ * Glances 5 wraps each list as `{ data: [...] }`, gives the uptime as `{ seconds }` and reports
+ * `bytes_recv` / `bytes_sent` as a rate per second. Brings it back to the shape of version 4.
+ */
+export function normalizeGlances(raw: Record<string, unknown>): GlancesResponse {
+  const data: Record<string, unknown> = { ...raw };
+  const inner = (value: unknown, key: string): unknown =>
+    value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>)[key] : undefined;
+  for (const key of ['sensors', 'fs', 'gpu', 'network']) {
+    const items = inner(data[key], 'data');
+    if (!Array.isArray(items)) continue;
+    data[key] = key !== 'network' ? items : items.map(item => (item && typeof item === 'object'
+      ? { ...item, bytes_recv_rate_per_sec: item.bytes_recv, bytes_sent_rate_per_sec: item.bytes_sent }
+      : item));
+  }
+  const seconds = inner(data.uptime, 'seconds');
+  if (typeof seconds === 'number') data.uptime = seconds;
+  return data as GlancesResponse;
+}
+
 const API_VERSIONS = ['/api/5/all', '/api/4/all', '/api/3/all', '/api/2/all'];
 const IGNORED_MOUNTS = ['boot', 'efi', 'overlay', 'tmpfs', 'docker'];
 
@@ -159,7 +179,8 @@ export const collectGlances: DeviceCollector = async (connection, context) => {
 
   let data: GlancesResponse;
   try {
-    data = JSON.parse(await response.text()) as GlancesResponse;
+    const raw: unknown = JSON.parse(await response.text());
+    data = raw && typeof raw === 'object' && !Array.isArray(raw) ? normalizeGlances(raw as Record<string, unknown>) : raw as GlancesResponse;
   } catch {
     throw new CollectError('integrations.invalidResponse', new MonitoringInvalidResponseError(`Received HTML instead of JSON from ${usedUrl}.`));
   }
