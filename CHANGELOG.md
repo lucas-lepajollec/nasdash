@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Glances 5: disks, graphics card, temperatures, network and uptime are back. Only the processor and the memory were read, because this version arranges its answers differently.
 - A drop-down list is as wide as its longest choice: names no longer wrap on two lines in a narrow one.
 - With animations turned off on the device (reduced motion), the buttons of the header could run off the right edge of the page.
 

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { CollectResult } from '../types';
 import { collectGlances, glancesMetrics } from './collect';
 
 describe('Glances CPU temperatures', () => {
@@ -73,6 +74,28 @@ describe('Glances endpoint and filesystem resilience', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(data))));
     await expect(collectGlances({ url: 'http://monitor.example' }, context())).rejects.toThrow('integrations.invalidResponse');
   });
+  it('reads disks, graphics, temperatures, network and uptime from Glances 5', async () => {
+    const wrap = (data: unknown[]) => ({ data, time_since_update: 2, _levels: {} });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+      cpu: { total: 4.7 },
+      mem: { percent: 21.6, total: 32 },
+      sensors: wrap([{ label: 'Composite', unit: 'C', value: 36, type: 'temperature_core' }, { label: 'Package id 0', unit: 'C', value: 27, type: 'temperature_core' }]),
+      fs: wrap([{ mnt_point: '/', device_name: '/dev/nvme0n1p3', size: 1000, percent: 64.1 }]),
+      gpu: wrap([{ gpu_id: 'nvidia0', name: 'RTX 5060 Ti', proc: 3, temperature: 37 }]),
+      network: wrap([{ interface_name: 'lo', bytes_recv: 9, bytes_sent: 9 }, { interface_name: 'eth0', bytes_recv: 269.4, bytes_sent: 120, bytes_recv_cumul: 532652 }]),
+      load: { min1: 1.5, min5: 0.8, min15: 0.9, cpucore: 16 },
+      uptime: { seconds: 4038, time_since_update: 2 },
+    }), { status: 200 })));
+    const result = await collectGlances({ url: 'http://glances.test' }, context()) as Exclude<CollectResult, unknown[]>;
+    expect(result.metrics).toEqual([
+      { key: 'cpu.usage', kind: 'cpu', percent: 4.7, temperatureC: 27 },
+      { key: 'memory.usage', kind: 'memory', percent: 21.6, totalBytes: 32 },
+      expect.objectContaining({ key: 'disk.usage:/', percent: 64.1, totalBytes: 1000 }),
+      { key: 'gpu.usage:RTX 5060 Ti', kind: 'gpu', name: 'RTX 5060 Ti', percent: 3, temperatureC: 37 },
+    ]);
+    expect(result.vitals).toEqual({ uptimeSeconds: 4038, load: [1.5, 0.8, 0.9], cores: 16, netRxBps: 269, netTxBps: 120 });
+  });
+
   it('retains independent filesystems with identical capacity and identifies actual bind mounts', () => {
     const metrics = glancesMetrics({ fs: [
       { mnt_point: '/a', size: 1000, percent: 20 },
